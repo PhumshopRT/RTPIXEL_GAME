@@ -32,6 +32,7 @@ export interface AppEvents {
   'xray:step-updated': { stepIndex: number; completedSteps: string[] };
   'xray:exposed': { score: number; rank: string; passed: boolean };
   'xray:station-open': { station: 'patient' | 'tube' | 'console' | null };
+  'input:escape': undefined;
   'debug:toggle-physics': { enabled: boolean };
 }
 

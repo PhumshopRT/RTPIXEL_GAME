@@ -40,7 +40,7 @@ export class InputManager {
     this.heldCodes.add(code);
 
     if (code === 'Escape') {
-      eventBus.emit('menu:open', { menu: 'settings' });
+      eventBus.emit('input:escape');
       return;
     }
 

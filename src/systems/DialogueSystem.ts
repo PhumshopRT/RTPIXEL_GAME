@@ -4,6 +4,7 @@ import { getLocale } from '../core/i18n';
 import { inputManager } from '../core/InputManager';
 import dialogueEn from '../data/dialogue.en.json';
 import dialogueTh from '../data/dialogue.th.json';
+import { achievementSystem } from './AchievementSystem';
 import { questSystem } from './QuestSystem';
 
 interface DialogueChoice {
@@ -75,7 +76,13 @@ export class DialogueSystem {
 
     if (npcId === 'doctor-female') {
       const s1 = questSystem.getState('s1-garden-marker');
+      const q2 = questSystem.getState('q2-chest-pa');
       const q3 = questSystem.getState('q3-debrief-skills');
+      if (q2 === 'ready_to_turn_in') {
+        questSystem.turnInQuest('q2-chest-pa');
+        questSystem.startQuest('q3-debrief-skills');
+        return this.openNode('maya-q3-debrief');
+      }
       if (q3 === 'active' || q3 === 'ready_to_turn_in') {
         return this.openNode('maya-q3-debrief');
       }
@@ -141,8 +148,10 @@ export class DialogueSystem {
       questSystem.startQuest(arg1);
     } else if (kind === 'completeObjective' && arg1 && arg2) {
       questSystem.completeObjective(arg1, arg2);
+      achievementSystem.syncAllFromProfile();
     } else if (kind === 'turnInQuest' && arg1) {
       questSystem.turnInQuest(arg1);
+      achievementSystem.syncAllFromProfile();
     } else if (kind === 'giveItem' && arg1) {
       gameStore.mutateProfile('quest_step', (draft) => {
         draft.inventory[arg1] = (draft.inventory[arg1] ?? 0) + 1;

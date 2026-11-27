@@ -8,6 +8,7 @@ import { createThaiText } from '../core/ThaiText';
 import { questSystem } from '../systems/QuestSystem';
 import { procedureSystem } from '../systems/ProcedureSystem';
 import { DialogueBox } from '../ui/DialogueBox';
+import { MenuModalRenderer } from '../ui/MenuModals';
 import { MinimapWidget } from '../ui/MinimapWidget';
 import { createNineSlicePanel } from '../ui/Panel9Slice';
 import { TouchControls } from '../ui/TouchControls';
@@ -35,7 +36,9 @@ export class UIScene extends Phaser.Scene {
   private minimap?: MinimapWidget;
   private toastText!: Phaser.GameObjects.Text;
   private toastBg!: Phaser.GameObjects.Container;
-  private modalContainer?: Phaser.GameObjects.Container;
+  private modalRenderer?: MenuModalRenderer;
+  private mainMissionLabel?: Phaser.GameObjects.Text;
+  private dockLabels: Phaser.GameObjects.Text[] = [];
 
   constructor() {
     super('UIScene');
@@ -115,6 +118,31 @@ export class UIScene extends Phaser.Scene {
       }),
     );
 
+    this.bag.trackCleanup(
+      eventBus.on('input:escape', () => {
+        if (!this.scene.isActive()) return;
+        if (gameStore.getActiveMenu() !== null) {
+          this.closeModalOverlay();
+        } else if (gameStore.isDialogueOpen()) {
+          gameStore.setDialogueOpen(false);
+          inputManager.setLocked(false);
+          eventBus.emit('dialogue:close');
+        } else {
+          this.handleMenuToggle('settings');
+        }
+      }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('locale:changed', () => {
+        if (!this.scene.isActive()) return;
+        this.mainMissionLabel?.setText(t('hud.main_mission'));
+        const dockKeys = ['hud.dock.bag', 'hud.dock.skills', 'hud.dock.achievement', 'hud.dock.learning'];
+        this.dockLabels.forEach((lbl, idx) => lbl.setText(t(dockKeys[idx])));
+        this.refreshFromStore();
+      }),
+    );
+
     if (gameStore.getLoadStatus() === 'corrupt_recovered') {
       this.showToast(t('save.corrupt_recovered'));
     }
@@ -176,12 +204,20 @@ export class UIScene extends Phaser.Scene {
   }
 
   private buildHospitalHud(): void {
-    // Main Mission box (15,119 - 268,222)
-    createNineSlicePanel(this, 15, 119, 253, 103, 'navy');
+    this.dockLabels = [];
+    // Main Mission box (15,119 - 268,222) - clickable to open Quest Log!
+    const missionPanel = createNineSlicePanel(this, 15, 119, 253, 103, {
+      variant: 'navy',
+      onClick: () => {
+        eventBus.emit('audio:play', { cue: 'ui_click' });
+        eventBus.emit('menu:open', { menu: 'quest' });
+      },
+    });
+    this.bag.trackCleanup(() => missionPanel.destroy());
     if (this.textures.exists('ui-atlas')) {
       this.add.image(34, 140, 'ui-atlas', 'icon-clipboard').setDisplaySize(24, 24);
     }
-    createThaiText(this, 54, 127, t('hud.main_mission'), {
+    this.mainMissionLabel = createThaiText(this, 54, 127, t('hud.main_mission'), {
       preset: 'hud',
       fontSize: '15px',
       color: '#ffdb72',
@@ -222,11 +258,12 @@ export class UIScene extends Phaser.Scene {
       if (this.textures.exists('ui-atlas')) {
         this.add.image(bx + 48, by + 35, 'ui-atlas', item.iconFrame).setDisplaySize(40, 40);
       }
-      createThaiText(this, bx + 48, by + 72, item.label, {
+      const dockTxt = createThaiText(this, bx + 48, by + 72, item.label, {
         preset: 'caption',
         fontSize: '12px',
         color: '#ffffff',
       }).setOrigin(0.5);
+      this.dockLabels.push(dockTxt);
     });
   }
 
@@ -275,94 +312,13 @@ export class UIScene extends Phaser.Scene {
     gameStore.setActiveMenu(menu);
     inputManager.setLocked(true);
 
-    if (menu === 'map') {
-      this.openFullMapModal();
-    } else {
-      this.openPlaceholderMenuModal(menu);
-    }
-  }
-
-  private openFullMapModal(): void {
-    const shade = this.add.rectangle(640, 360, 1280, 720, 0x060c20, 0.72).setInteractive();
-    const frame = createNineSlicePanel(this, 240, 110, 800, 500, 'navy');
-    const title = createThaiText(this, 640, 138, 'แผนที่แผนกรังสีวิทยา (Hospital Campus Map)', {
-      preset: 'heading',
-      fontSize: '20px',
-      color: '#ffd966',
-    }).setOrigin(0.5);
-
-    const legend = createThaiText(
-      this,
-      300,
-      195,
-      [
-        '• อาคารกลาง (RADIOLOGY): ประตูกระจกเดินเข้าล็อบบี้รับใบส่งตรวจที่ Reception & Lightbox',
-        '• ลานน้ำพุกลางแจ้ง: คุณหมอหญิง (เควสต์ R/L Marker) และคุณหมอแว่น (ความปลอดภัยรังสี)',
-        '• ด้านขวา (ตามป้ายลูกศร): X-Ray Room (พร้อมฝึก), CT Room (ล็อก), MRI Room (ล็อก)',
-        '• ด้านซ้าย: ถนนรถพยาบาลและป้ายรถประจำทาง',
-      ].join('\n'),
-      { preset: 'body', fontSize: '14px', color: '#e6f0ff', wrapWidth: 680, lineSpacing: 8 },
-    );
-
-    const closeBtn = createNineSlicePanel(this, 550, 534, 180, 44, {
-      variant: 'gold',
-      onClick: () => this.closeModalOverlay(),
-    });
-    const closeLbl = createThaiText(this, 640, 556, t('common.close'), {
-      preset: 'hud',
-      fontSize: '15px',
-      color: '#1b2442',
-    }).setOrigin(0.5);
-
-    shade.on('pointerdown', () => this.closeModalOverlay());
-
-    this.modalContainer = this.add
-      .container(0, 0, [shade, frame, title, legend, closeBtn, closeLbl])
-      .setDepth(80);
-  }
-
-  private openPlaceholderMenuModal(menu: MenuId): void {
-    const shade = this.add.rectangle(640, 360, 1280, 720, 0x060c20, 0.65).setInteractive();
-    const frame = createNineSlicePanel(this, 360, 180, 560, 340, 'navy');
-    const title = createThaiText(this, 640, 224, `เมนู: ${menu.toUpperCase()}`, {
-      preset: 'heading',
-      fontSize: '22px',
-      color: '#ffd966',
-    }).setOrigin(0.5);
-    const note = createThaiText(
-      this,
-      640,
-      305,
-      menu === 'bag'
-        ? `ไอเทมในกระเป๋า: ${Object.entries(gameStore.getProfile().inventory).map(([k, v]) => `${k} ×${v}`).join(', ')}`
-        : 'กำลังปลดล็อกระบบเต็มรูปแบบใน Phase 4',
-      { preset: 'body', fontSize: '15px', color: '#e6f0ff', wrapWidth: 480, align: 'center' },
-    ).setOrigin(0.5);
-
-    const closeBtn = createNineSlicePanel(this, 560, 446, 160, 42, {
-      variant: 'gold',
-      onClick: () => this.closeModalOverlay(),
-    });
-    const closeLbl = createThaiText(this, 640, 467, t('common.close'), {
-      preset: 'hud',
-      fontSize: '15px',
-      color: '#1b2442',
-    }).setOrigin(0.5);
-
-    shade.on('pointerdown', () => this.closeModalOverlay());
-    this.modalContainer = this.add
-      .container(0, 0, [shade, frame, title, note, closeBtn, closeLbl])
-      .setDepth(80);
+    this.modalRenderer = new MenuModalRenderer(this, () => this.closeModalOverlay());
+    this.modalRenderer.renderMenu(menu);
   }
 
   private closeModalOverlay(): void {
-    if (this.modalContainer) {
-      for (const child of this.modalContainer.list) {
-        child.removeAllListeners();
-      }
-      this.modalContainer.destroy(true);
-      this.modalContainer = undefined;
-    }
+    this.modalRenderer?.destroy();
+    this.modalRenderer = undefined;
     gameStore.setActiveMenu(null);
     inputManager.setLocked(gameStore.isDialogueOpen());
   }

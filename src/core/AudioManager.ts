@@ -1,4 +1,5 @@
 import { eventBus, type AudioCueId } from './EventBus';
+import { gameStore } from './GameStore';
 
 /**
  * WebAudio procedural fallback synthesizer.
@@ -9,13 +10,20 @@ export class AudioManager {
   private sfxVolume = 0.7;
   private bgmVolume = 0.35;
   private unsub: (() => void) | null = null;
+  private storeUnsub: (() => void) | null = null;
 
   bind(): () => void {
     if (this.unsub) return this.unsub;
     this.unsub = eventBus.on('audio:play', ({ cue }) => this.playCue(cue));
+    this.storeUnsub = eventBus.on('store:changed', () => {
+      const s = gameStore.getProfile().settings;
+      this.setVolumes(s.sfxVolume, s.bgmVolume);
+    });
     return () => {
       this.unsub?.();
+      this.storeUnsub?.();
       this.unsub = null;
+      this.storeUnsub = null;
     };
   }
 

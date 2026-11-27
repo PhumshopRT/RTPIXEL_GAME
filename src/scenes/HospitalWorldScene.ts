@@ -17,6 +17,7 @@ import { createThaiText } from '../core/ThaiText';
 import hospitalMapJson from '../data/maps/hospital.json';
 import { dialogueSystem } from '../systems/DialogueSystem';
 import { questSystem } from '../systems/QuestSystem';
+import { achievementSystem } from '../systems/AchievementSystem';
 
 const MOVE_SPEED = 84;
 const CORNER_SLIDE_MAX_PX = 6;
@@ -240,11 +241,13 @@ export class HospitalWorldScene extends Phaser.Scene {
     }
   }
 
-  public getPlayerPosition(): { x: number; y: number } {
+  public getPlayerPosition(): { x: number; y: number } | null {
+    if (!this.player || !this.player.active) return null;
     return { x: Math.round(this.player.x), y: Math.round(this.player.y) };
   }
 
   public setPlayerPosition(x: number, y: number): boolean {
+    if (!this.player || !this.player.active) return false;
     const safe = this.validateWorldPosition(x, y);
     this.player.setPosition(safe.x, safe.y);
     this.clickPath = [];
@@ -631,6 +634,7 @@ export class HospitalWorldScene extends Phaser.Scene {
     }
 
     if (pt.id === 'chest-lightbox') {
+      achievementSystem.unlock('explorer');
       eventBus.emit('toast:show', {
         message: 'Lightbox: ภาพ Chest PA มาตรฐาน — เห็น posterior ribs >= 10 ซี่และ scapula พ้นปอด (SIM)',
         tone: 'info',

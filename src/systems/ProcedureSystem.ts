@@ -1,7 +1,6 @@
 import { eventBus } from '../core/EventBus';
 import { gameStore } from '../core/GameStore';
 import { getLocale } from '../core/i18n';
-import { levelInfoForXp } from '../core/SaveManager';
 import chestPaCase from '../data/cases/chest-pa.json';
 import {
   clampKvp,
@@ -15,6 +14,7 @@ import {
 } from './ExposureModel';
 import { questSystem } from './QuestSystem';
 import { skillTreeSystem } from './SkillTreeSystem';
+import { achievementSystem } from './AchievementSystem';
 
 export type XRayStationId = 'patient' | 'tube' | 'console';
 
@@ -271,14 +271,9 @@ export class ProcedureSystem {
       const baseCoins = Math.round((60 + evaluation.totalScore) * lowDoseBonus);
 
       gameStore.mutateProfile('case_complete', (draft) => {
-        const beforeLevel = levelInfoForXp(draft.xp).level;
         draft.xp += baseXp;
         draft.coins += baseCoins;
         draft.missions += 1;
-        const afterLevel = levelInfoForXp(draft.xp).level;
-        if (afterLevel > beforeLevel) {
-          draft.skillPoints += afterLevel - beforeLevel;
-        }
         if (!draft.completedCases.includes(chestPaCase.id)) {
           draft.completedCases.push(chestPaCase.id);
         }
@@ -286,6 +281,13 @@ export class ProcedureSystem {
       });
 
       questSystem.completeObjective('q2-chest-pa', 'obj-chest-pa');
+      achievementSystem.syncAllFromProfile();
+      if (this.state.retakesUsed === 0) {
+        achievementSystem.unlock('no-retake');
+      }
+      if ((evaluation.grade === 'A' || evaluation.grade === 'S') && Math.abs(evaluation.physics.deviationIndex) <= 1.0) {
+        achievementSystem.unlock('alara-hero');
+      }
       eventBus.emit('audio:play', { cue: 'level_up' });
     } else {
       this.state.retakesUsed += 1;

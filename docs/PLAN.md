@@ -42,11 +42,11 @@
 - [x] `[P3][phaser-engineer]` Implement walkable 3-station `XRayRoomScene` (`640×360` @ `zoom 2`) + `XRayHudView` (`ChestXrayPreview` + `StationDrawer` matching `REF-XRAY`, hold-to-accelerate steppers, golden `EXPOSE`, post-exposure clinical review)
 - [x] `[P3][playwright→game-playtest]` Gate: 7 unit tests on `ExposureModel` + `xray.spec.ts` passing (3-heart -> 0-heart retry reset, full Grade S `100/100` workflow, 844×390 responsive screenshot vs `REF-XRAY`)
 
-### Phase 4 — Chapter 1 Progression, Skill Tree & Menus (NEXT)
-- [ ] `[P4][phaser-engineer]` Implement `QuestSystem` (`locked → available → active → ready_to_turn_in → completed`, Ch.1 `Q1`, `Q2`, `Q3`, `S1` lost R/L marker in garden, `S2` safety board quiz), `SkillTree` (`src/data/skills.json`, 4 branches × 4–5 tiers, single `getModifiers()`, SVG/canvas tree connectors, confirm dialog, coin respec, unit tests for prereqs/cycles/save-load), `Bag` key items, `Achievement` (~10 items), `Learning` (5 lessons + 3–5Q quizzes with EXP), `Settings` (BGM/SFX, TH/EN i18n, text speed/size, hints, keybinds, 2-step save reset), `TitleScene` (`New Game / Continue / Settings`)
-- [ ] `[P4][playwright→game-playtest]` Gate: level up → gain SP → learn skill → observable modifier effect in next X-Ray case, reload persistence, schema 5 save migration E2E
+### Phase 4 — Chapter 1 Progression, Skill Tree & Menus (DONE)
+- [x] `[P4][phaser-engineer]` Implement `QuestSystem` (`locked → available → active → ready_to_turn_in → completed`, Ch.1 `Q1`, `Q2`, `Q3`, `S1` lost R/L marker in garden, `S2` safety board quiz), `SkillTreeSystem` (`src/data/skills.json`, 4 branches × 4 tiers, single `getModifiers()`, drawn DAG tree connectors in `MenuModals`, confirm dialog, 100-coin respec, unit tests for prereqs/cycles/save-load), `Bag` key items, `AchievementSystem` + modal (10 items), `LessonSystem` + interactive quiz UI (5 lessons + 3–4Q quizzes with EXP), `Settings` (BGM/SFX, TH/EN i18n, text speed/hints, keybinds, 2-step save reset), `TitleScene` (`New Game / Continue / Settings`)
+- [x] `[P4][playwright→game-playtest]` Gate: level up → gain 1 SP cleanly → learn skill → observable `+1` ALARA heart (`4` hearts) in next X-Ray case, Learning quiz S2 completion, live TH→EN locale switch, reload persistence, schema 5 save migration E2E
 
-### Phase 5 — Polish, Accessibility & QA Matrix
+### Phase 5 — Polish, Accessibility & QA Matrix (NEXT)
 - [ ] `[P5][pixelfx→phaser-engineer]` Scene transitions, WebAudio SFX/ambient, UI sound feedback, EXPOSE/level-up/coin/fountain/siren juice, keyboard navigation & 44px touch targets
 - [ ] `[P5][playwright→game-playtest]` Run full QA matrix (`1920×1080`, `1366×768`, `1280×720`, `844×390`, `390×844` rotate prompt), desktop FPS >= 60 check, 10× scene restart listener/object leak check, 3-minute headless random-walk bot -> `docs/QA_REPORT.md`
 

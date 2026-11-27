@@ -119,7 +119,7 @@ export class QuestSystem {
 
       const allMet = def.objectives.every((entry) => (draft.questProgress[`${questId}:${entry.id}`] ?? 0) >= entry.count);
       if (allMet) {
-        if (questId === 'q1-first-day') {
+        if (questId === 'q1-first-day' || questId === 'q3-debrief-skills') {
           this.applyQuestRewardsToDraft(draft, def);
         } else {
           draft.questStates[questId] = 'ready_to_turn_in';

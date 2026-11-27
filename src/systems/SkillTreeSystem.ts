@@ -2,6 +2,8 @@ import { eventBus } from '../core/EventBus';
 import { gameStore } from '../core/GameStore';
 import type { ProfileV6 } from '../core/SaveManager';
 import skillsData from '../data/skills.json';
+import { achievementSystem } from './AchievementSystem';
+import { questSystem } from './QuestSystem';
 
 export interface SkillNodeDef {
   id: string;
@@ -76,6 +78,10 @@ export class SkillTreeSystem {
         draft.unlockedSkills.push(id);
       }
     });
+    if (questSystem.getState('q3-debrief-skills') === 'active' || questSystem.getState('q3-debrief-skills') === 'available') {
+      questSystem.completeObjective('q3-debrief-skills', 'obj-learn-first-skill');
+    }
+    achievementSystem.syncAllFromProfile();
     eventBus.emit('audio:play', { cue: 'level_up' });
     return true;
   }

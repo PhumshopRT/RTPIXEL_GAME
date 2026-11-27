@@ -65,18 +65,10 @@ test.describe('Phase 3 XRayRoom Gate Checks', () => {
     await clickCanvas(page, 720, 242); // Shoulders forward
     await clickCanvas(page, 785, 310); // Center rotation 0°
 
-    // Wait briefly until breath wave hits green inspiration zone or click Hold Breath cleanly
-    await page.waitForTimeout(600);
+    // Wait until breath wave enters peak 2nd-inspiration zone (>= 0.78) then click Hold Breath cleanly
+    await page.waitForFunction(() => (window.__RTPIXEL__?.getState().mission.breathPhase ?? 0) >= 0.78);
     await clickCanvas(page, 909, 369); // Hold breath!
     await page.waitForTimeout(150);
-
-    // If breath happened to land on exhalation trough, toggle release & wait half wave to catch peak
-    const midSnap = await page.evaluate(() => window.__RTPIXEL__!.getState().mission);
-    if (midSnap.breathQuality < 0.72) {
-      await clickCanvas(page, 909, 369); // release
-      await page.waitForTimeout(1150);
-      await clickCanvas(page, 909, 369); // hold at peak
-    }
 
     // 3. Open Station 2 Tube & Bucky
     await clickCanvas(page, 858, 450); // Click "ถัดไป: สถานีหลอดเอกซเรย์"
@@ -117,9 +109,8 @@ test.describe('Phase 3 XRayRoom Gate Checks', () => {
     const errors = await attachErrorCollectors(page);
     await page.goto('/?scene=XRayRoomScene', { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.__RTPIXEL__?.getState().activeScene === 'XRayRoomScene');
-    await page.evaluate(() => window.__RTPIXEL__!.setQuestState('q2-chest-pa', 'active'));
     await page.waitForTimeout(450);
-    await page.screenshot({ path: 'docs/screenshots/p3-xray-844x390.png' });
+    await page.screenshot({ path: 'test-results/p3-xray-844x390-live.png' });
     expect(errors).toEqual([]);
     await ctx.close();
   });
