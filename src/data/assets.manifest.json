@@ -127,6 +127,12 @@
       "pivot": { "x": 0.5, "y": 1 }
     },
     {
+      "key": "patient-rig-parts",
+      "type": "atlas",
+      "path": "assets/patient-rig-parts.png",
+      "atlasJson": "assets/patient-rig-parts.json"
+    },
+    {
       "key": "xray-chest-layers",
       "type": "atlas",
       "path": "assets/xray-chest-layers.png",

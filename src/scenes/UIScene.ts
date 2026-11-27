@@ -9,6 +9,7 @@ import { createThaiText } from '../core/ThaiText';
 import { questSystem } from '../systems/QuestSystem';
 import { procedureSystem } from '../systems/ProcedureSystem';
 import { DialogueBox } from '../ui/DialogueBox';
+import { FxManager } from '../ui/FxManager';
 import { MenuModalRenderer } from '../ui/MenuModals';
 import { MinimapWidget } from '../ui/MinimapWidget';
 import { createNineSlicePanel } from '../ui/Panel9Slice';
@@ -39,6 +40,7 @@ export class UIScene extends Phaser.Scene {
   private toastBg!: Phaser.GameObjects.Container;
   private modalRenderer?: MenuModalRenderer;
   private xrayHud?: XRayHudView;
+  private fxManager?: FxManager;
   private mainMissionLabel?: Phaser.GameObjects.Text;
   private dockLabels: Phaser.GameObjects.Text[] = [];
   private lastKnownLevel = 1;
@@ -68,6 +70,14 @@ export class UIScene extends Phaser.Scene {
     }
     this.buildFooterNotice();
     this.buildToastOverlay();
+    this.fxManager = new FxManager(this, this.bag);
+
+    this.bag.trackCleanup(
+      eventBus.on('fx:play', ({ fxId, x, y, layer, critical, scale }) => {
+        if (!this.scene.isActive()) return;
+        this.fxManager?.playBurst(fxId, x, y, { layer, critical, scale });
+      }),
+    );
 
     if (import.meta.env.VITE_TEST_HOOKS === '1') {
       attachDevReferenceOverlay(this);
@@ -159,30 +169,9 @@ export class UIScene extends Phaser.Scene {
   }
 
   private playCelebrateFx(texKey: 'fx-level-up' | 'fx-quest-complete', x: number, y: number): void {
-    if (!this.textures.exists(texKey) || !this.scene.isActive()) return;
+    if (!this.scene.isActive()) return;
     if (gameStore.getActiveMenu() !== null || this.xrayHud?.hasBlockingReviewModal()) return;
-    const animKey = `${texKey}-anim`;
-    if (!this.anims.exists(animKey)) {
-      const frames = this.textures
-        .get(texKey)
-        .getFrameNames()
-        .filter((n) => n !== '__BASE');
-      if (frames.length > 0) {
-        this.anims.create({
-          key: animKey,
-          frames: frames.map((frame) => ({ key: texKey, frame })),
-          frameRate: 24,
-          repeat: 0,
-        });
-      }
-    }
-    if (!this.anims.exists(animKey)) return;
-    // Keep celebratory FX safely beneath Toast (60), StationDrawer (70), MenuModals (82), and ReviewModal (85)
-    const fx = this.add.sprite(x, y, texKey).setDepth(48).setScale(0.75);
-    fx.play(animKey);
-    fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
-      if (fx.active) fx.destroy();
-    });
+    this.fxManager?.playBurst(texKey, x, y, { layer: 'hud_below_modal', scale: 0.75, critical: false });
   }
 
   private buildTopHud(): void {

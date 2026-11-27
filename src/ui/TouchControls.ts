@@ -14,9 +14,10 @@ export class TouchControls {
   private readonly thumb: Phaser.GameObjects.Arc;
   private readonly interactBtn: Phaser.GameObjects.Arc;
   private readonly interactLabel: Phaser.GameObjects.Text;
-  private readonly baseX = 112;
-  private readonly baseY = 472;
-  private readonly maxRadius = 44;
+  // Positioned in the clear upper-left margin (below Main Mission y=222 and well above yard signpost y=450 & Dock y=608)
+  private readonly baseX = 88;
+  private readonly baseY = 344;
+  private readonly maxRadius = 40;
   private activePointerId: number | null = null;
 
   constructor(scene: Phaser.Scene, bag: SceneDisposalBag) {
@@ -25,11 +26,10 @@ export class TouchControls {
       typeof window !== 'undefined' &&
       (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window || window.innerWidth <= 960);
 
-    // Joystick base placed neatly at x=112, y=472 (safe gap between Main Mission y=222 and Dock y=608)
-    const ring = scene.add.circle(this.baseX, this.baseY, 54, 0x122658, 0.52).setStrokeStyle(3, 0x8bc6ff, 0.85);
-    const crossH = scene.add.rectangle(this.baseX, this.baseY, 84, 2, 0x8bc6ff, 0.28);
-    const crossV = scene.add.rectangle(this.baseX, this.baseY, 2, 84, 0x8bc6ff, 0.28);
-    this.thumb = scene.add.circle(this.baseX, this.baseY, 22, 0x56c9ff, 0.92).setStrokeStyle(3, 0xe4f5ff);
+    const ring = scene.add.circle(this.baseX, this.baseY, 48, 0x122658, 0.52).setStrokeStyle(3, 0x8bc6ff, 0.85);
+    const crossH = scene.add.rectangle(this.baseX, this.baseY, 74, 2, 0x8bc6ff, 0.28);
+    const crossV = scene.add.rectangle(this.baseX, this.baseY, 2, 74, 0x8bc6ff, 0.28);
+    this.thumb = scene.add.circle(this.baseX, this.baseY, 20, 0x56c9ff, 0.92).setStrokeStyle(3, 0xe4f5ff);
 
     ring.setInteractive({ useHandCursor: true });
     const updateStick = (px: number, py: number) => {

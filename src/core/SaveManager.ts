@@ -13,6 +13,7 @@ export interface PlayerSettings {
   textSpeed: 'normal' | 'fast' | 'instant';
   fontScale: 'normal' | 'large';
   showHints: boolean;
+  reducedMotion: boolean;
 }
 
 export interface ProfileV6 {
@@ -56,6 +57,7 @@ export const DEFAULT_SETTINGS: Readonly<PlayerSettings> = {
   textSpeed: 'normal',
   fontScale: 'normal',
   showHints: true,
+  reducedMotion: false,
 };
 
 /** Returns a fresh, validated default schema-6 profile. */
@@ -345,6 +347,7 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
       textSpeed: settings.textSpeed === 'fast' || settings.textSpeed === 'instant' ? settings.textSpeed : 'normal',
       fontScale: settings.fontScale === 'large' ? 'large' : 'normal',
       showHints: typeof settings.showHints === 'boolean' ? settings.showHints : true,
+      reducedMotion: typeof settings.reducedMotion === 'boolean' ? settings.reducedMotion : false,
     },
     legacyState: sanitizeLegacyState(raw.legacyState, base.legacyState),
   };

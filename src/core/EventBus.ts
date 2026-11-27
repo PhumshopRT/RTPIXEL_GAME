@@ -34,6 +34,14 @@ export interface AppEvents {
   'xray:station-open': { station: 'patient' | 'tube' | 'console' | null };
   'input:escape': undefined;
   'debug:toggle-physics': { enabled: boolean };
+  'fx:play': {
+    fxId: string;
+    x: number;
+    y: number;
+    layer?: 'world_floor' | 'world_actor_over' | 'hud_below_modal';
+    critical?: boolean;
+    scale?: number;
+  };
 }
 
 type Listener<T> = (payload: T) => void;

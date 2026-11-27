@@ -113,6 +113,20 @@ export function renderSettingsContent(ctx: ModalRenderContext, state: SettingsMo
     ),
   );
 
+  items.push(
+    createThaiText(scene, mx + 540, my + 452, t('settings.reduced_motion'), {
+      preset: 'hud',
+      fontSize: '13px',
+      color: '#eaf3ff',
+    }),
+  );
+  makeBtn(mx + 740, my + 440, 120, 44, s.reducedMotion ? 'ON (WCAG)' : 'OFF', s.reducedMotion ? 'gold' : 'navy', () => {
+    gameStore.mutateProfile('settings', (d) => {
+      d.settings.reducedMotion = !d.settings.reducedMotion;
+    });
+    reRender('settings');
+  });
+
   const resetLabel =
     state.resetConfirmStep === 0
       ? t('settings.reset_save')

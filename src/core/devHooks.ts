@@ -26,6 +26,7 @@ export interface RTTestHooksApi {
   setTechnique: (kvp: number, mas: number, sid: number) => void;
   setKeyDown: (code: string, down: boolean) => void;
   triggerBlur: () => void;
+  setRigPreviewMode?: (mode: 'stand_ap' | 'chest_pa' | 'chest_lat' | 'cspine_lat' | 'skull_caldwell' | null) => void;
 }
 
 declare global {
@@ -92,6 +93,14 @@ export function installTestHooks(game: Phaser.Game): void {
     },
     triggerBlur: () => {
       window.dispatchEvent(new Event('blur'));
+    },
+    setRigPreviewMode: (mode) => {
+      const xrayScene = game.scene.getScene('XRayRoomScene') as Phaser.Scene & {
+        setRigPreviewMode?: (m: typeof mode) => void;
+      };
+      if (xrayScene?.scene.isActive() && xrayScene.setRigPreviewMode) {
+        xrayScene.setRigPreviewMode(mode);
+      }
     },
   };
 }

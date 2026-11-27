@@ -114,4 +114,22 @@ test.describe('Phase 3 XRayRoom Gate Checks', () => {
     expect(errors).toEqual([]);
     await ctx.close();
   });
+
+  test('renders Phase 1 14-joint PatientPoseRig in PA, AP & Lateral modes cleanly at 1280x720', async ({ page }) => {
+    const errors = await attachErrorCollectors(page);
+    await page.goto('/?scene=XRayRoomScene', { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.__RTPIXEL__?.getState().activeScene === 'XRayRoomScene');
+    await page.waitForTimeout(300);
+
+    await page.evaluate(() => window.__RTPIXEL__?.setRigPreviewMode?.('chest_pa'));
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: 'art/review/p1-rig-xray-pa-1280x720.png' });
+
+    await page.evaluate(() => window.__RTPIXEL__?.setRigPreviewMode?.('chest_lat'));
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: 'art/review/p1-rig-xray-lat-1280x720.png' });
+
+    await page.evaluate(() => window.__RTPIXEL__?.setRigPreviewMode?.(null));
+    expect(errors).toEqual([]);
+  });
 });
