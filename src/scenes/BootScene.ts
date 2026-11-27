@@ -24,7 +24,7 @@ export class BootScene extends Phaser.Scene {
       this.syncRotatePromptLocale();
     });
 
-    const WORLD_SCENES: SceneId[] = ['TitleScene', 'HospitalWorldScene', 'XRayRoomScene'];
+    const WORLD_SCENES: SceneId[] = ['TitleScene', 'HospitalWorldScene', 'XRayRoomScene', 'DungeonScene'];
     sceneRouter.bind((target, data) => {
       if (this.scene.isActive('PreloadScene')) {
         this.scene.stop('PreloadScene');
@@ -34,11 +34,12 @@ export class BootScene extends Phaser.Scene {
           this.scene.stop(sceneKey);
         }
       }
-      if (target === 'HospitalWorldScene' || target === 'XRayRoomScene') {
+      if (target === 'HospitalWorldScene' || target === 'XRayRoomScene' || target === 'DungeonScene') {
         if (this.scene.isActive('UIScene')) {
           this.scene.stop('UIScene');
         }
-        this.scene.launch('UIScene', { mode: target === 'XRayRoomScene' ? 'xray' : 'hospital' });
+        const uiMode = target === 'XRayRoomScene' ? 'xray' : target === 'DungeonScene' ? 'dungeon' : 'hospital';
+        this.scene.launch('UIScene', { mode: uiMode });
       } else if (this.scene.isActive('UIScene')) {
         this.scene.stop('UIScene');
       }
@@ -48,6 +49,14 @@ export class BootScene extends Phaser.Scene {
       if (this.scene.isActive('UIScene')) {
         this.scene.bringToTop('UIScene');
       }
+    });
+
+    eventBus.on('zone:transferRequested', ({ targetZone, targetSpawn }) => {
+      sceneRouter.goTo('HospitalWorldScene', { zoneId: targetZone, spawnName: targetSpawn });
+    });
+
+    eventBus.on('dungeon:enter', ({ dungeonId }) => {
+      sceneRouter.goTo('DungeonScene', { dungeonId });
     });
 
     this.scene.start('PreloadScene');

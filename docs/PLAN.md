@@ -54,3 +54,41 @@
 - [x] `[P6][jev-system-one→phaser-engineer]` Live JEV P6 evaluation (`req_01a21bbb77c27343b85c20fa311c0a2b`, `conf 1.00`): keep `Noise Lab`, `Nora Shop`, `Crafting`, `Relationships`, `Collection`, and `Cases 2–5` cleanly disabled behind `featureFlags` (tested in `featureFlags.test.ts`) for Chapter 2 while preserving `schema 5→6` migration
 - [x] `[Deploy][playwright]` Created public repo `PhumshopRT/RTPIXEL_GAME` (`phumshop` remote), pushed `main` & `overhaul/v2`, deployed clean production build (`VITE_TEST_HOOKS=0`, base `/RTPIXEL_GAME/`) to `gh-pages` (`https://phumshoprt.github.io/RTPIXEL_GAME/`), and verified live in Playwright (`0` console/page/HTTP errors)
 - [x] `[QA][bugHunt]` Fixed modal/drawer interior click-through shields, patient ID/DOB/order safety gate (`mandatoryRetake`), same-tick dialogue `E` reopen/skip guards, blocked-tile click fallback, `Esc`/locale/`reviewModal` lock hierarchy, quiz explanations, and Settings reset -> `TitleScene` (`23/23` unit + `18/18` Playwright including zero-shortcut organic Chapter 1 playthrough)
+
+---
+
+## MMORPG Expansion Execution (Approved 2026-11-27 · Mode: Single-Player + AI Fellows Priority `1B`, Zero Art Degradation, PvP Deferred)
+Master blueprints live in [NEXT_INDEX.md](file:///c:/Users/phumshop/Desktop/เว้ปอ่านหนังสือ/docs/NEXT_INDEX.md) and [NEXT_ROADMAP.md](file:///c:/Users/phumshop/Desktop/เว้ปอ่านหนังสือ/docs/NEXT_ROADMAP.md).
+
+### Expansion Phase 0 — Core Hygiene, Bugfixes & Monolith Split (DONE)
+- [x] `[Exp-P0]` Fix `bug.save.01` (`SaveManager` schema-6 `legacyState` loss) + keep regression unit test
+- [x] `[Exp-P0]` Fix `bug.ux.01..04` (`fx-level-up` modal overlap, `StationDrawer` toast overlap, NPC `E - คุย` vs `!` overlap, EN localization & Settings `fontScale` / `showHints` / `TitleScene` New Game confirm)
+- [x] `[Exp-P0]` Wire `featureFlags`, defer unused `~708 KB` FX preloads, configure Vite `vendor-phaser` chunk split (`index 196.83 kB` + `vendor-phaser 1,194.42 kB`)
+- [x] `[Exp-P0]` Split `MenuModals.ts` (`789` lines) & `HospitalWorldScene.ts` (`712` lines) into focused sub-modules (`src/ui/modals/*`, `src/scenes/hospital/HospitalWorldProps.ts`)
+- [x] `[Exp-P0]` Resolve `npm run format:check` across all tracked files and pass `npm run check` (`25/25` unit) & `npm run e2e` (`18/18` E2E)
+
+### Expansion Phase 1 — Art Lock, Pooled FxManager & 14-Joint Rig Spike (DONE)
+- [x] `[Exp-P1]` Pooled `FxManager` (`MAX_ACTIVE_FX = 12`) + `FlashGovernor` (WCAG 2.3.1 max 3 flashes/1000ms) + `settings.reducedMotion` toggle in Settings modal
+- [x] `[Exp-P1]` Fixed `#bug.ux.03` mobile joystick HUD overlap on `844×390` (`TouchControls` moved to `(88, 344, r=48)`)
+- [x] `[Exp-P1]` Built 2-Day `PatientPoseRig` 14-joint pixel spike (`tools/art/build_patient_rig.py`, `src/systems/PoseRigMath.ts`, `src/game/rig/PatientPoseRig.ts`, `public/assets/patient-rig-parts.{png,json}`) matching `#141A33` outline + 52-color Art Bible (`29/29` unit, `19/19` E2E, `1280×720` PA/Lat visuals verified)
+
+### Expansion Phase 2 — Multi-Pose Clinical (`6` ท่า), v1 Skills (`30` โหนด) & `10`-Slot Paper-Doll (DONE)
+- [x] `[Exp-P2]` Built `PoseEvaluator.ts` + generalized `ExposureModel.ts` + unlocked `Cases 2–5` & `C-Spine Lat` (`chest-lateral`, `hand-pa`, `wrist-pa`, `knee-ap`, `c-spine-lat`) with bespoke `xray-proj-layers` pixel radiographs & CR Tube tilt (`-20°..+20°`)
+- [x] `[Exp-P2]` Upgraded `SaveManager` to schema `v7`, piecewise `Lv.1–99` EXP curve (preserving Lv.1–3 baseline & monotonic continuity), `SpecId` (`Lv.25`), `hotbarSlots[6]`, `Free Respec <= Lv.25`, and expanded `skills.json` to `30` v1 nodes (`6 Common + 4×6 Spec`) + `HotbarSystem` (`Key 1–6`)
+- [x] `[Exp-P2]` Implemented `EquipmentSystem` (`10` slots), `CharacterGearModalView` (`Key C`), and `$0` pixel `paper-doll-layers` synced live onto `HospitalWorldScene` player sprite (`34/34` unit, `21/21` E2E, `1280×720` visuals verified)
+
+### Expansion Phase 3 — Expanded Hospital Zones, 7 Shops, Craft Bench & QA Lab (DONE)
+- [x] `[Exp-P3]` Built `zones.json` (`13` zones: `9` early active + `4` Phase 6 gated wings), `ZoneSystem` (`visitZone`, `isPorterUnlocked`, `canEnterZone`, `fastTravel`), multi-zone `HospitalWorldScene`, `$0` pixel `zone-props.{png,json}` (`10` props), and connected Tiled maps (`hospital` Plaza + `7` zone JSONs) verified `100%` BFS reachable & bidirectional Warp Parity (`4,972` reachable tiles)
+- [x] `[Exp-P3]` Graduated `noiseLab`, `noraShop`, and `crafting` flags to `true`, built Interactive Atlas + Porter Fast Travel (`WorldAtlasModalView` on `Key M`), `ShopSystem` + `CraftingSystem` (`ShopCraftOverlayModal` hosting `7` shops + `5` 100%-deterministic Craft Bench recipes + `40%` sellback), `QaEngine` + `QaLabOverlayModal` (`5` simulated radiographic defect cases), and Bag `[Use]` Stamina consumables (`39/39` unit, `22/22` E2E, `1280×720` visuals verified)
+
+### Expansion Phase 4 — Scatter Crypt Dungeon #1 MVP, AI Fellows & Token Pity (DONE)
+- [x] `[Exp-P4]` Built `dungeon.scatter_crypt` (`DungeonScene`, `58×18` 4-chamber darkroom map, `$0` 16-bit `dungeon-crypt.{png,json}` atlas with Mottle Slime, Artifact Mimic, Compton Scatter Bat, Foggy Grid Wraith Mini-Boss, Lord Scattered Photon Boss, Lead Dome & Collimator Beam VFX)
+- [x] `[Exp-P4]` Built `DungeonSystem` (`RunScore` + `ALARA Perfection +15%`, 6-run Duty Token Pity Guarantee, Codex Card `card-scattered-photon`), `FellowSystem` (`Fellow Sompong`, `Fellow Mali <65% Heal`, `Dr. Keng AI Hint + DPS`), `FellowPartyModalView` in `zone_guild_hall`, Async Lobby Ghost in `zone_garden`, and `DungeonOverlayView` (`20s` Tactical Clinical Bursts + Grade `S/A/B/C` Debrief Card) (`41/41` unit, `23/23` E2E, `1280×720` visuals verified)
+
+### Expansion Phase 5 — Authoritative Multiplayer (`Colyseus SG + Supabase`), Quick-Chat & PDPA (DONE)
+- [x] `[Exp-P5]` Upgraded `SaveManager` to schema `v8` (`v5/v6/v7 → v8` migration keeping `legacyState`), built `PdpaSafetySystem` (`ม.20` age bracket, `ม.26` 13-digit Thai Citizen ID / phone / non-SIM HN redaction, `16` clinical Quick-Chat presets, rate limit, mute/report), `InterpolationBuffer` (`20 Hz → 100 ms` `Math.round` + `32 px` snap), and offline-first `MultiplayerClient`
+- [x] `[Exp-P5]` Authored deployable Singapore Colyseus TS + Supabase PostgreSQL server package (`server/src/rooms/{HospitalChannelRoom,DungeonInstanceRoom}.ts`, `server/src/shared/ServerValidator.ts`, `server/supabase/migrations/001_init_radtech_v8.sql`) and wired `FellowPartyModalView` 3-tab hub (`Key P` + Guild Hall Board) (`45/45` unit, `24/24` E2E verified)
+
+### Expansion Phase 6 — Full Endgame Modalities (`CT / MRI / RT / NucMed · Lv.99`) (DONE)
+- [x] `[Exp-P6]` Graduated `ctMriWings`, `collection`, and `relationships` to `true`, unlocked all `13` connected walkable hospital zones (`zone_ward_{ct,mri,rt,nucmed}` with `$0` props `ct-gantry`, `mri-scanner`, `linac-gantry`, `pet-scanner` and interactive SIM consoles, `7,955` total reachable tiles, `100%` warp parity)
+- [x] `[Exp-P6]` Expanded `skills.json` to exact `76` acyclic nodes (`12 Common + 4×16 Spec`, keeping `30` v1 nodes intact) with `Lv.75+` Dual Specialization UI, added `5` playable dungeons (`scatter_crypt`, `helix_vortex`, `tesla_quench`, `bunker_isocenter`, `isotope_vault`) with `$0` boss art & educational Clinical Bursts, built `CollectionSystem` (`5` Boss Codex Cards + `4` Department Mentors), added `Skull Caldwell (-15°)` & `L-Spine AP` (`8` X-Ray Cases), verified `48/48` unit + `26/26` E2E + `5` Viewports QA Matrix, merged to `main` & deployed `gh-pages`

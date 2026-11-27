@@ -6,6 +6,7 @@ import { PreloadScene } from './scenes/PreloadScene';
 import { TitleScene } from './scenes/TitleScene';
 import { HospitalWorldScene } from './scenes/HospitalWorldScene';
 import { XRayRoomScene } from './scenes/XRayRoomScene';
+import { DungeonScene } from './scenes/DungeonScene';
 import { UIScene } from './scenes/UIScene';
 
 const game = new Phaser.Game({
@@ -33,7 +34,7 @@ const game = new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, PreloadScene, TitleScene, HospitalWorldScene, XRayRoomScene, UIScene],
+  scene: [BootScene, PreloadScene, TitleScene, HospitalWorldScene, XRayRoomScene, DungeonScene, UIScene],
 });
 
 if (import.meta.env.VITE_TEST_HOOKS === '1') {

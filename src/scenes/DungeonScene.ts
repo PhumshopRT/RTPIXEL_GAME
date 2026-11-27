@@ -1,0 +1,716 @@
+import Phaser from 'phaser';
+import { eventBus } from '../core/EventBus';
+import { buildWalkGrid, isTileBlocked, type TiledMapData, type WalkGrid } from '../core/GridPathfinder';
+import { getLocale } from '../core/i18n';
+import { inputManager } from '../core/InputManager';
+import { SceneDisposalBag } from '../core/SceneRouter';
+import { createThaiText } from '../core/ThaiText';
+import cryptMapJson from '../data/maps/dungeon_scatter_crypt.json';
+import { dungeonSystem, type ClinicalBurstDef, type DungeonDef } from '../systems/DungeonSystem';
+import { equipmentSystem } from '../systems/EquipmentSystem';
+import { fellowSystem } from '../systems/FellowSystem';
+import { hotbarSystem } from '../systems/HotbarSystem';
+
+interface LiveEnemy {
+  id: string;
+  name: string;
+  hp: number;
+  maxHp: number;
+  boss: boolean;
+  spriteKey: string;
+  sprite: Phaser.GameObjects.Image;
+  hpFill: Phaser.GameObjects.Rectangle;
+  hpBg: Phaser.GameObjects.Rectangle;
+  scatterRateMs: number;
+  nextAttackAtMs: number;
+  stunUntilMs: number;
+}
+
+interface TelegraphHazard {
+  x: number;
+  y: number;
+  radius: number;
+  triggerAtMs: number;
+  graphic: Phaser.GameObjects.Graphics;
+}
+
+const MOVE_SPEED = 96;
+const DUNGEON_ZOOM = 3;
+
+/**
+ * Playable Phase 4 Action-Tactical Dungeon (`dungeon.scatter_crypt`, 4 Stages + Boss Clinical Bursts).
+ * Hosted at zoom=3 while `UIScene` (`mode: 'dungeon'`) renders crisp zoom=1 HUD, Hotbar & Burst Modals.
+ */
+export class DungeonScene extends Phaser.Scene {
+  private readonly bag = new SceneDisposalBag();
+  private readonly mapData = cryptMapJson as unknown as TiledMapData;
+  private walkGrid!: WalkGrid;
+  private dungeonDef!: DungeonDef;
+  private collisionLayer!: Phaser.Tilemaps.TilemapLayer;
+
+  private player!: Phaser.Physics.Arcade.Sprite;
+  private playerShadow!: Phaser.GameObjects.Ellipse;
+  private dollLayers: Array<{ layerKey: string; sprite: Phaser.GameObjects.Image }> = [];
+  private fellowSprites: Array<{ id: string; roleIndex: number; sprite: Phaser.GameObjects.Sprite }> = [];
+  private leadDomeSprite?: Phaser.GameObjects.Image;
+  private facing = 3; // start facing right down crypt corridor
+
+  private stageIndex = 0; // 0..3
+  private liveEnemies: LiveEnemy[] = [];
+  private hazards: TelegraphHazard[] = [];
+  private chestSprite?: Phaser.GameObjects.Image;
+
+  private shield = 100;
+  private maxShield = 100;
+  private hitsTaken = 0;
+  private burstSolvedCount = 0;
+  private triggeredBursts = new Set<string>();
+  private activeBurst: ClinicalBurstDef | null = null;
+  private burstPaused = false;
+  private cleared = false;
+
+  private startTimeMs = 0;
+  private lastPlayerShotMs = 0;
+  private lastAiShotMs = 0;
+  private lastHealAtMs = 0;
+  private leadShieldUntilMs = 0;
+  private hudSyncClockMs = 0;
+
+  constructor() {
+    super('DungeonScene');
+  }
+
+  init(data?: { dungeonId?: string }): void {
+    this.dungeonDef = dungeonSystem.getDungeon(data?.dungeonId ?? 'dungeon.scatter_crypt')!;
+  }
+
+  create(): void {
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.bag.disposeAll();
+      this.liveEnemies = [];
+      for (const h of this.hazards) h.graphic.destroy();
+      this.hazards = [];
+      this.fellowSprites = [];
+      this.dollLayers = [];
+      inputManager.setLocked(false);
+    });
+
+    this.stageIndex = 0;
+    this.hitsTaken = 0;
+    this.burstSolvedCount = 0;
+    this.triggeredBursts.clear();
+    this.activeBurst = null;
+    this.burstPaused = false;
+    this.cleared = false;
+    this.startTimeMs = this.time.now;
+
+    const eq = equipmentSystem.getSummary();
+    this.maxShield = 100 + eq.bonusStamina;
+    this.shield = this.maxShield;
+
+    this.walkGrid = buildWalkGrid(this.mapData);
+    const mapW = this.walkGrid.width * this.walkGrid.tileWidth;
+    const mapH = this.walkGrid.height * this.walkGrid.tileHeight;
+
+    this.physics.world.setBounds(0, 0, mapW, mapH);
+    this.cameras.main.setZoom(DUNGEON_ZOOM).setRoundPixels(true).setBounds(0, 0, mapW, mapH).fadeIn(180, 10, 19, 48);
+
+    this.buildTileLayers();
+    this.spawnPlayerAndFellows();
+    this.spawnStageEnemies(0);
+    this.bindEvents();
+    this.emitHudSnapshot();
+  }
+
+  update(time: number, delta: number): void {
+    if (this.cleared) return;
+
+    const body = this.player.body as Phaser.Physics.Arcade.Body;
+    if (this.burstPaused || inputManager.isLocked()) {
+      body.setVelocity(0, 0);
+      return;
+    }
+
+    const vec = inputManager.getMovementVector();
+    const speed = MOVE_SPEED * equipmentSystem.getSummary().moveSpeedMult;
+    body.setVelocity(vec.x * speed, vec.y * speed);
+
+    let frameIdx: number;
+    if (vec.x !== 0 || vec.y !== 0) {
+      this.facing = Math.abs(vec.x) > Math.abs(vec.y) ? (vec.x < 0 ? 2 : 3) : vec.y < 0 ? 1 : 0;
+      frameIdx = this.facing * 4 + (Math.floor(time / 130) % 4);
+    } else {
+      frameIdx = this.facing * 4;
+    }
+    this.player.setFrame(frameIdx).setDepth(this.player.y);
+    this.playerShadow.setPosition(this.player.x, this.player.y - 1).setDepth(this.player.y - 1);
+
+    const tex = this.textures.exists('paper-doll-layers') ? this.textures.get('paper-doll-layers') : null;
+    this.dollLayers.forEach((entry, idx) => {
+      entry.sprite.setPosition(this.player.x, this.player.y).setDepth(this.player.y + 0.01 * (idx + 1));
+      const fn = `${entry.layerKey}_${frameIdx}`;
+      if (tex?.has(fn)) entry.sprite.setFrame(fn);
+    });
+
+    if (this.leadDomeSprite) {
+      const hasDome = fellowSystem.getActiveFellows().some((f) => f.role === 'tank') || time < this.leadShieldUntilMs;
+      this.leadDomeSprite
+        .setVisible(hasDome)
+        .setPosition(this.player.x, this.player.y - 14)
+        .setAlpha(time < this.leadShieldUntilMs ? 0.55 : 0.25)
+        .setDepth(this.player.y + 2);
+    }
+
+    // Orbit AI Fellows smoothly in staggered trail formation
+    this.fellowSprites.forEach((f, idx) => {
+      const offsetX = -22 - idx * 14;
+      const offsetY = idx === 0 ? -10 : idx === 1 ? 12 : -2;
+      const targetX = Phaser.Math.Clamp(this.player.x + offsetX, 20, 900);
+      const targetY = Phaser.Math.Clamp(this.player.y + offsetY, 36, 260);
+      f.sprite.x += (targetX - f.sprite.x) * Math.min(1, delta * 0.008);
+      f.sprite.y += (targetY - f.sprite.y) * Math.min(1, delta * 0.008);
+      f.sprite.setFrame(f.roleIndex * 16 + this.facing * 4).setDepth(f.sprite.y);
+    });
+
+    this.updateStageAdvancement();
+    this.updateEnemiesAndHazards(time);
+
+    // Mali <65% auto-heal check
+    const heal = fellowSystem.shouldAutoHeal(this.shield, this.maxShield, this.lastHealAtMs, time);
+    if (heal > 0) {
+      this.lastHealAtMs = time;
+      this.shield = Math.min(this.maxShield, this.shield + heal);
+      this.spawnFloatingTag(this.player.x, this.player.y - 28, `+${heal} SHIELD`, '#6fe3c1');
+      eventBus.emit('audio:play', { cue: 'step_ok' });
+    }
+
+    this.hudSyncClockMs += delta;
+    if (this.hudSyncClockMs >= 160) {
+      this.hudSyncClockMs = 0;
+      this.emitHudSnapshot();
+    }
+  }
+
+  public getDungeonState(): {
+    dungeonId: string;
+    stage: number;
+    shield: number;
+    maxShield: number;
+    enemiesRemaining: number;
+    burstActive: boolean;
+    activeBurstId: string | null;
+    cleared: boolean;
+    hitsTaken: number;
+    playerX: number;
+  } {
+    return {
+      dungeonId: this.dungeonDef.id,
+      stage: this.stageIndex + 1,
+      shield: this.shield,
+      maxShield: this.maxShield,
+      enemiesRemaining: this.liveEnemies.filter((e) => e.hp > 0).length,
+      burstActive: Boolean(this.activeBurst),
+      activeBurstId: this.activeBurst?.id ?? null,
+      cleared: this.cleared,
+      hitsTaken: this.hitsTaken,
+      playerX: Math.round(this.player?.x ?? 0),
+    };
+  }
+
+  private buildTileLayers(): void {
+    const map = this.make.tilemap({
+      tileWidth: this.walkGrid.tileWidth,
+      tileHeight: this.walkGrid.tileHeight,
+      width: this.walkGrid.width,
+      height: this.walkGrid.height,
+    });
+    const tileset = map.addTilesetImage('hospital-tiles', 'hospital-tiles', 16, 16, 1, 2);
+    if (!tileset) return;
+
+    const groundData = this.mapData.layers.find((l) => l.name === 'Ground')?.data ?? [];
+    const colData = this.mapData.layers.find((l) => l.name === 'Collision')?.data ?? [];
+
+    const ground = map.createBlankLayer('Ground', tileset, 0, 0);
+    const col = map.createBlankLayer('Collision', tileset, 0, 0);
+    if (!ground || !col) return;
+    ground.setDepth(-10).setTint(0x6b7fa8);
+
+    for (let i = 0; i < groundData.length; i++) {
+      const tx = i % this.walkGrid.width;
+      const ty = Math.floor(i / this.walkGrid.width);
+      if (groundData[i] > 0) ground.putTileAt(groundData[i] - 1, tx, ty);
+      if (colData[i] > 0) col.putTileAt(0, tx, ty);
+    }
+    col.setCollisionBetween(0, 16).setVisible(false);
+    this.collisionLayer = col;
+
+    // Chamber Roman banners cleanly above doorways
+    this.dungeonDef.stages.forEach((st, idx) => {
+      const centerX = Math.round((st.arenaBounds.minX + st.arenaBounds.maxX) / 2);
+      createThaiText(this, centerX, 24, `Chamber ${idx + 1}`, {
+        preset: 'caption',
+        fontSize: '8px',
+        color: '#88c8ff',
+        stroke: '#101830',
+        strokeThickness: 2,
+      })
+        .setOrigin(0.5)
+        .setDepth(-4);
+    });
+  }
+
+  private spawnPlayerAndFellows(): void {
+    const startX = 72;
+    const startY = 152;
+    this.playerShadow = this.add.ellipse(startX, startY, 14, 5, 0x0b1228, 0.38).setDepth(startY - 1);
+    this.player = this.physics.add
+      .sprite(startX, startY, 'hospital-chars', 12)
+      .setOrigin(0.5, 1)
+      .setCollideWorldBounds(true)
+      .setSize(12, 8)
+      .setOffset(10, 38)
+      .setDepth(startY);
+
+    const activeLayers = equipmentSystem.getSummary().visibleLayers;
+    this.dollLayers = [];
+    if (this.textures.exists('paper-doll-layers')) {
+      for (const layerKey of [
+        'uniform-coat',
+        'footwear-white',
+        'apron-lead',
+        'dosimeter-osl',
+        'eyewear-glasses',
+        'tool-pointer',
+        'headwear-cap',
+        'badge-aura',
+      ]) {
+        const img = this.add
+          .image(startX, startY, 'paper-doll-layers', `${layerKey}_12`)
+          .setOrigin(0.5, 1)
+          .setVisible(activeLayers.includes(layerKey));
+        this.dollLayers.push({ layerKey, sprite: img });
+      }
+    }
+
+    if (this.textures.exists('dungeon-crypt')) {
+      this.leadDomeSprite = this.add
+        .image(startX, startY - 14, 'dungeon-crypt', 'fx-lead-dome')
+        .setDisplaySize(38, 38)
+        .setAlpha(0.25);
+    }
+
+    this.physics.add.collider(this.player, this.collisionLayer);
+    this.cameras.main.startFollow(this.player, true, 0.16, 0.16);
+
+    const team = fellowSystem.getActiveFellows();
+    this.fellowSprites = team.map((f, idx) => {
+      const spr = this.add
+        .sprite(startX - 18 - idx * 12, startY + (idx % 2 === 0 ? -8 : 10), 'hospital-chars', f.roleIndex * 16 + 12)
+        .setOrigin(0.5, 1)
+        .setAlpha(0.92);
+      return { id: f.id, roleIndex: f.roleIndex, sprite: spr };
+    });
+  }
+
+  private spawnStageEnemies(stageIdx: number): void {
+    for (const old of this.liveEnemies) {
+      old.sprite.destroy();
+      old.hpBg.destroy();
+      old.hpFill.destroy();
+    }
+    for (const h of this.hazards) h.graphic.destroy();
+    this.hazards = [];
+    this.liveEnemies = [];
+
+    const stage = this.dungeonDef.stages[stageIdx];
+    if (!stage) return;
+
+    const scaling = fellowSystem.getPartyScaling(1).enemyHpMultiplier;
+    const isEn = getLocale() === 'en';
+    const hasTex = this.textures.exists('dungeon-crypt');
+
+    for (const e of stage.enemies) {
+      const scaledHp = Math.round(e.maxHp * scaling);
+      const frame = hasTex ? `${e.sprite}-0` : undefined;
+      const spr = this.add
+        .image(e.x, e.y, hasTex ? 'dungeon-crypt' : 'ui-atlas', frame)
+        .setOrigin(0.5, 0.5)
+        .setDepth(e.y);
+      const barW = e.boss ? 44 : 28;
+      const hpBg = this.add
+        .rectangle(e.x, e.y - (e.boss ? 34 : 22), barW, 4, 0x0d152a)
+        .setStrokeStyle(1, 0x141a33)
+        .setDepth(900);
+      const hpFill = this.add
+        .rectangle(e.x - barW / 2, e.y - (e.boss ? 34 : 22), barW, 4, e.boss ? 0xef4d65 : 0x5fb5ff)
+        .setOrigin(0, 0.5)
+        .setDepth(901);
+
+      this.liveEnemies.push({
+        id: e.id,
+        name: isEn ? e.nameEn : e.nameTh,
+        hp: scaledHp,
+        maxHp: scaledHp,
+        boss: e.boss,
+        spriteKey: e.sprite,
+        sprite: spr,
+        hpBg,
+        hpFill,
+        scatterRateMs: e.scatterRateMs,
+        nextAttackAtMs: this.time.now + 1100,
+        stunUntilMs: 0,
+      });
+    }
+  }
+
+  private bindEvents(): void {
+    this.bag.trackCleanup(
+      eventBus.on('player:interact-trigger', () => {
+        if (!this.scene.isActive() || this.burstPaused || this.cleared) return;
+        this.firePlayerCollimatorRay();
+      }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('dungeon:combatAction', ({ action }) => {
+        if (!this.scene.isActive()) return;
+        if (action === 'shoot' && !this.burstPaused && !this.cleared) {
+          this.firePlayerCollimatorRay();
+        } else if (action === 'retreat') {
+          eventBus.emit('scene:navigate', {
+            target: 'HospitalWorldScene',
+            data: { zoneId: this.dungeonDef.returnZone ?? 'zone_garden', spawnName: 'from_crypt' },
+          });
+        } else if (action === 'replay') {
+          eventBus.emit('scene:navigate', {
+            target: 'DungeonScene',
+            data: { dungeonId: this.dungeonDef.id },
+          });
+        }
+      }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('hotbar:triggerSlot', ({ slotIndex }) => {
+        if (!this.scene.isActive() || this.burstPaused || this.cleared) return;
+        const res = hotbarSystem.triggerSlot(slotIndex, this.time.now, { x: this.player.x, y: this.player.y });
+        if (!res.fired || !res.skillId) return;
+        if (res.skillId.includes('calm') || res.skillId.includes('heart')) {
+          this.shield = Math.min(this.maxShield, this.shield + 28);
+          this.spawnFloatingTag(this.player.x, this.player.y - 28, '+28 SHIELD', '#6fe3c1');
+        } else if (res.skillId.includes('shield') || res.skillId.includes('alara')) {
+          this.leadShieldUntilMs = this.time.now + 4500;
+          this.spawnFloatingTag(this.player.x, this.player.y - 28, 'LEAD SHIELD!', '#88c8ff');
+        } else {
+          this.firePlayerCollimatorRay(true);
+        }
+      }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('dungeon:burstAnswer', ({ choiceIndex, timedOut }) => {
+        if (!this.scene.isActive() || !this.activeBurst) return;
+        const burst = this.activeBurst;
+        this.activeBurst = null;
+        this.burstPaused = false;
+        inputManager.setLocked(false);
+
+        const boss = this.liveEnemies.find((e) => e.boss && e.hp > 0);
+        if (!timedOut && choiceIndex === burst.correctIndex) {
+          this.burstSolvedCount += 1;
+          eventBus.emit('audio:play', { cue: 'level_up' });
+          if (boss) {
+            boss.stunUntilMs = this.time.now + 2400;
+            this.damageEnemy(boss, 55, '#ffd447');
+          }
+          eventBus.emit('toast:show', {
+            message: getLocale() === 'en' ? 'Clinical Barrier Shattered!' : 'ทำลายเกราะคลินิกสำเร็จ! บอสติด Stun!',
+            tone: 'success',
+          });
+        } else {
+          this.hitsTaken += 1;
+          this.shield = Math.max(5, this.shield - 28);
+          this.spawnFloatingTag(this.player.x, this.player.y - 26, 'REPEAT DOSE -28', '#ef4d65');
+          eventBus.emit('audio:play', { cue: 'error' });
+        }
+        this.emitHudSnapshot();
+      }),
+    );
+  }
+
+  private firePlayerCollimatorRay(empowered = false): void {
+    const now = this.time.now;
+    if (!empowered && now - this.lastPlayerShotMs < 240) return;
+    this.lastPlayerShotMs = now;
+
+    const target = this.findNearestLivingEnemy();
+    const dmg = (empowered ? 44 : 24) + equipmentSystem.getSummary().skillPotencyBonus;
+    eventBus.emit('audio:play', { cue: 'xray_expose' });
+
+    if (target) {
+      this.animateRayBolt(this.player.x, this.player.y - 14, target.sprite.x, target.sprite.y);
+      this.damageEnemy(target, dmg, empowered ? '#ffd447' : '#88c8ff');
+    } else {
+      const dx = this.facing === 2 ? -60 : this.facing === 3 ? 60 : 0;
+      const dy = this.facing === 1 ? -60 : this.facing === 0 ? 60 : 0;
+      this.animateRayBolt(this.player.x, this.player.y - 14, this.player.x + dx, this.player.y + dy);
+    }
+  }
+
+  private animateRayBolt(sx: number, sy: number, ex: number, ey: number): void {
+    const hasTex = this.textures.exists('dungeon-crypt');
+    if (hasTex) {
+      const bolt = this.add
+        .image(sx, sy, 'dungeon-crypt', 'fx-collimator-ray')
+        .setDisplaySize(28, 9)
+        .setRotation(Math.atan2(ey - sy, ex - sx))
+        .setDepth(920);
+      this.tweens.add({
+        targets: bolt,
+        x: ex,
+        y: ey,
+        alpha: 0.15,
+        duration: 150,
+        onComplete: () => bolt.destroy(),
+      });
+    }
+  }
+
+  private findNearestLivingEnemy(): LiveEnemy | null {
+    let best: LiveEnemy | null = null;
+    let bestD = 260;
+    for (const e of this.liveEnemies) {
+      if (e.hp <= 0) continue;
+      const d = Math.hypot(e.sprite.x - this.player.x, e.sprite.y - this.player.y);
+      if (d <= bestD) {
+        bestD = d;
+        best = e;
+      }
+    }
+    return best;
+  }
+
+  private damageEnemy(enemy: LiveEnemy, dmg: number, colorHex: string): void {
+    if (enemy.hp <= 0 || this.cleared) return;
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    const barW = enemy.boss ? 44 : 28;
+    enemy.hpFill.width = Math.max(0, Math.round((enemy.hp / enemy.maxHp) * barW));
+    this.spawnFloatingTag(enemy.sprite.x, enemy.sprite.y - 22, `-${dmg}`, colorHex);
+
+    // Check Boss Clinical Barrier triggers (70% & 30% HP in Stage 4)
+    if (enemy.boss && enemy.hp > 0) {
+      const pct = (enemy.hp / enemy.maxHp) * 100;
+      for (const burst of this.dungeonDef.clinicalBursts) {
+        if (!this.triggeredBursts.has(burst.id) && pct <= burst.triggerHpPct) {
+          this.triggerClinicalBurst(burst);
+          break;
+        }
+      }
+    }
+
+    if (enemy.hp === 0) {
+      enemy.sprite.setVisible(false);
+      enemy.hpBg.setVisible(false);
+      enemy.hpFill.setVisible(false);
+      if (this.liveEnemies.every((e) => e.hp <= 0)) {
+        this.onStageCleared();
+      }
+    }
+    this.emitHudSnapshot();
+  }
+
+  private triggerClinicalBurst(burst: ClinicalBurstDef): void {
+    this.triggeredBursts.add(burst.id);
+    this.activeBurst = burst;
+    this.burstPaused = true;
+    inputManager.setLocked(true);
+
+    for (const h of this.hazards) h.graphic.destroy();
+    this.hazards = [];
+
+    const isEn = getLocale() === 'en';
+    const sum = fellowSystem.getTeamSummary();
+    eventBus.emit('dungeon:burstPrompt', {
+      burstId: burst.id,
+      title: isEn ? burst.titleEn : burst.titleTh,
+      prompt: isEn ? burst.promptEn : burst.promptTh,
+      choices: isEn ? burst.choicesEn : burst.choicesTh,
+      hintText: sum.hasHintAi ? (isEn ? burst.hintByDrKengEn : burst.hintByDrKengTh) : null,
+      timerSec: fellowSystem.getPartyScaling(1).burstTimerSec,
+    });
+  }
+
+  private onStageCleared(): void {
+    if (this.stageIndex + 1 < this.dungeonDef.stages.length) {
+      this.stageIndex += 1;
+      const next = this.dungeonDef.stages[this.stageIndex];
+      this.spawnStageEnemies(this.stageIndex);
+      eventBus.emit('audio:play', { cue: 'step_ok' });
+      eventBus.emit('toast:show', {
+        message: `▶ ${getLocale() === 'en' ? next.titleEn : next.titleTh}`,
+        tone: 'info',
+      });
+      return;
+    }
+
+    // Main Boss defeated -> Spawn Treasure Chest & Complete Run!
+    this.cleared = true;
+    inputManager.setLocked(true);
+    for (const h of this.hazards) h.graphic.destroy();
+    this.hazards = [];
+
+    if (this.textures.exists('dungeon-crypt')) {
+      this.chestSprite = this.add.image(792, 148, 'dungeon-crypt', 'loot-chest-open').setDepth(148);
+      void this.chestSprite;
+    }
+
+    const elapsedSec = Math.max(5, Math.round((this.time.now - this.startTimeMs) / 1000));
+    const report = dungeonSystem.recordDungeonClear(this.dungeonDef.id, {
+      burstSolvedCount: this.burstSolvedCount,
+      burstTotal: this.dungeonDef.clinicalBursts.length,
+      hitsTaken: this.hitsTaken,
+      elapsedSec,
+    });
+    eventBus.emit('dungeon:debrief', report);
+  }
+
+  private updateStageAdvancement(): void {
+    // Also nudge AI DPS Fellow (Dr. Keng) auto-beam every 2.4s against nearest active enemy
+    const now = this.time.now;
+    const sum = fellowSystem.getTeamSummary();
+    if (sum.dpsBonus > 0 && now - this.lastAiShotMs >= 2400) {
+      const target = this.findNearestLivingEnemy();
+      if (target) {
+        this.lastAiShotMs = now;
+        const aiSrc = this.fellowSprites[this.fellowSprites.length - 1]?.sprite;
+        this.animateRayBolt(
+          aiSrc?.x ?? this.player.x,
+          (aiSrc?.y ?? this.player.y) - 12,
+          target.sprite.x,
+          target.sprite.y,
+        );
+        this.damageEnemy(target, sum.dpsBonus, '#7af5c8');
+      }
+    }
+  }
+
+  private updateEnemiesAndHazards(time: number): void {
+    const hasTex = this.textures.exists('dungeon-crypt');
+    const dungeonTex = hasTex ? this.textures.get('dungeon-crypt') : null;
+    const frameAlt = Math.floor(time / 340) % 2;
+
+    for (const enemy of this.liveEnemies) {
+      if (enemy.hp <= 0) continue;
+      if (dungeonTex && dungeonTex.has(`${enemy.spriteKey}-${frameAlt}`)) {
+        enemy.sprite.setFrame(`${enemy.spriteKey}-${frameAlt}`);
+      }
+      if (time < enemy.stunUntilMs) continue;
+
+      if (time >= enemy.nextAttackAtMs) {
+        enemy.nextAttackAtMs = time + enemy.scatterRateMs;
+        const hx = Math.round(this.player.x + Phaser.Math.Between(-16, 16));
+        const hy = Math.round(this.player.y - 6 + Phaser.Math.Between(-14, 14));
+        const tx = Math.floor(hx / 16);
+        const ty = Math.floor(hy / 16);
+        if (!isTileBlocked(this.walkGrid, tx, ty)) {
+          const g = this.add.graphics().setDepth(-3);
+          this.hazards.push({
+            x: hx,
+            y: hy,
+            radius: enemy.boss ? 26 : 19,
+            triggerAtMs: time + 1200,
+            graphic: g,
+          });
+        }
+      }
+    }
+
+    for (let i = this.hazards.length - 1; i >= 0; i--) {
+      const h = this.hazards[i];
+      const rem = h.triggerAtMs - time;
+      const pct = Phaser.Math.Clamp(1 - rem / 1200, 0, 1);
+      h.graphic.clear();
+      h.graphic.fillStyle(0xef4d65, 0.14 + pct * 0.22).fillCircle(h.x, h.y, h.radius);
+      h.graphic.lineStyle(1.5, 0xffd54f, 0.9).strokeCircle(h.x, h.y, h.radius * Math.max(0.25, 1 - pct * 0.55));
+      h.graphic.lineStyle(1.5, 0xef4d65, 0.95).strokeCircle(h.x, h.y, h.radius);
+
+      if (rem <= 0) {
+        const hitDist = Math.hypot(this.player.x - h.x, this.player.y - 8 - h.y);
+        if (hitDist <= h.radius) {
+          this.applyScatterDamage(h.radius > 20 ? 18 : 12);
+        }
+        h.graphic.destroy();
+        this.hazards.splice(i, 1);
+      }
+    }
+  }
+
+  private applyScatterDamage(rawDmg: number): void {
+    this.hitsTaken += 1;
+    const eqRes = equipmentSystem.getSummary().scatterResPct;
+    const aiRes = fellowSystem.getTeamSummary().scatterResPct;
+    const activeLead = this.time.now < this.leadShieldUntilMs ? 30 : 0;
+    const totalRes = Math.min(75, eqRes + aiRes + activeLead);
+    const dmg = Math.max(3, Math.round(rawDmg * (1 - totalRes / 100)));
+
+    this.shield = Math.max(0, this.shield - dmg);
+    this.spawnFloatingTag(this.player.x, this.player.y - 26, `-${dmg}`, '#ef4d65');
+    eventBus.emit('audio:play', { cue: 'error' });
+
+    if (this.shield <= 0) {
+      this.cleared = true;
+      inputManager.setLocked(false);
+      eventBus.emit('toast:show', {
+        message:
+          getLocale() === 'en'
+            ? 'Safety Shield depleted — Emergency Triage Warp back to Garden!'
+            : 'Safety Shield หมด! วาร์ปกลับจุดคัดกรองสวนเรินต์เกนโดยไม่เสียของ',
+        tone: 'warning',
+      });
+      eventBus.emit('scene:navigate', {
+        target: 'HospitalWorldScene',
+        data: { zoneId: this.dungeonDef.returnZone ?? 'zone_garden', spawnName: 'from_crypt' },
+      });
+    }
+  }
+
+  private spawnFloatingTag(x: number, y: number, label: string, color: string): void {
+    const txt = createThaiText(this, x, y, label, {
+      preset: 'badge',
+      fontSize: '8px',
+      color,
+      stroke: '#101830',
+      strokeThickness: 2,
+    })
+      .setOrigin(0.5)
+      .setDepth(950);
+    this.tweens.add({
+      targets: txt,
+      y: y - 16,
+      alpha: 0,
+      duration: 620,
+      onComplete: () => txt.destroy(),
+    });
+  }
+
+  private emitHudSnapshot(): void {
+    const st = this.dungeonDef.stages[this.stageIndex];
+    const target = this.findNearestLivingEnemy() ?? this.liveEnemies.find((e) => e.hp > 0) ?? null;
+    const isEn = getLocale() === 'en';
+    eventBus.emit('dungeon:hudUpdate', {
+      dungeonName: isEn ? this.dungeonDef.nameEn : this.dungeonDef.nameTh,
+      stage: this.stageIndex + 1,
+      totalStages: this.dungeonDef.stages.length,
+      stageTitle: st ? (isEn ? st.titleEn : st.titleTh) : '',
+      shield: this.shield,
+      maxShield: this.maxShield,
+      hitsTaken: this.hitsTaken,
+      targetName: target?.name ?? (isEn ? 'Chamber Cleared' : 'ผ่านห้องนี้แล้ว'),
+      targetHp: target?.hp ?? 0,
+      targetMaxHp: target?.maxHp ?? 1,
+      fellowNames: fellowSystem.getActiveFellows().map((f) => (isEn ? f.nameEn : f.nameTh)),
+      elapsedSec: Math.round((this.time.now - this.startTimeMs) / 1000),
+      enemiesRemaining: this.liveEnemies.filter((e) => e.hp > 0).length,
+    });
+  }
+}

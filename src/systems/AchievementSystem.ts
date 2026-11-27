@@ -1,6 +1,7 @@
 import { eventBus } from '../core/EventBus';
 import { gameStore } from '../core/GameStore';
 import { getLocale } from '../core/i18n';
+import { levelInfoForXp } from '../core/SaveManager';
 import achievementsData from '../data/achievements.json';
 
 export interface AchievementDef {
@@ -72,6 +73,19 @@ export class AchievementSystem {
       p.questStates['q3-debrief-skills'] === 'completed'
     ) {
       this.unlock('chapter-1-clear');
+    }
+    const allFiveIds = [
+      'dungeon.scatter_crypt',
+      'dungeon.helix_vortex',
+      'dungeon.tesla_quench',
+      'dungeon.bunker_isocenter',
+      'dungeon.isotope_vault',
+    ];
+    if (allFiveIds.every((id) => p.completedCases.includes(id) || (p.clearedDungeons[id]?.clears ?? 0) > 0)) {
+      this.unlock('all-5-dungeons-clear');
+    }
+    if (levelInfoForXp(p.xp).level >= 75 && p.secondarySpecId !== 'none') {
+      this.unlock('radiography-master-99');
     }
   }
 }

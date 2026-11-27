@@ -18,6 +18,8 @@ interface ManifestData {
 interface SkillNode {
   id: string;
   branch: string;
+  treeTab?: string;
+  mvpV1?: boolean;
   tier: number;
   cost: number;
   prereqs: string[];
@@ -28,12 +30,22 @@ interface QuestDef {
   id: string;
   prereqs: string[];
   targetMarkerId: string;
-  objectives: Array<{ id: string; type: string; targetId?: string; caseId?: string; itemId?: string; lessonId?: string }>;
+  objectives: Array<{
+    id: string;
+    type: string;
+    targetId?: string;
+    caseId?: string;
+    itemId?: string;
+    lessonId?: string;
+  }>;
   rewards: { items?: string[]; unlocksQuests?: string[] };
 }
 
 interface DialogueData {
-  nodes: Record<string, { speakerId: string; text: string; choices?: Array<{ id: string; nextNodeId: string | null; actions?: string[] }> }>;
+  nodes: Record<
+    string,
+    { speakerId: string; text: string; choices?: Array<{ id: string; nextNodeId: string | null; actions?: string[] }> }
+  >;
 }
 
 function readJson<T>(relPath: string): T {
@@ -92,6 +104,13 @@ function main(): void {
     if (skillMap.has(s.id)) errors.push(`Duplicate skill id: ${s.id}`);
     skillMap.set(s.id, s);
   }
+  const v1Skills = skills.filter((s) => s.mvpV1 !== false);
+  if (v1Skills.length !== 30) {
+    errors.push(`Expected exact 30 mvpV1 skills (6 Common + 4x6 Spec), found ${v1Skills.length}`);
+  }
+  if (skills.length !== 76) {
+    errors.push(`Expected exact 76 total Phase 6 skills (12 Common + 4x16 Spec), found ${skills.length}`);
+  }
   for (const s of skills) {
     for (const prereq of s.prereqs) {
       if (!skillMap.has(prereq)) errors.push(`Skill ${s.id} references unknown prereq: ${prereq}`);
@@ -118,9 +137,10 @@ function main(): void {
     }
   }
 
-  const lessons = readJson<Array<{ id: string; quiz: Array<{ answerIndex: number; choicesTh: string[]; choicesEn: string[] }> }>>(
-    'src/data/lessons.json',
-  );
+  const lessons =
+    readJson<Array<{ id: string; quiz: Array<{ answerIndex: number; choicesTh: string[]; choicesEn: string[] }> }>>(
+      'src/data/lessons.json',
+    );
   const lessonIds = new Set(lessons.map((l) => l.id));
   for (const l of lessons) {
     for (const q of l.quiz) {
@@ -133,8 +153,15 @@ function main(): void {
     }
   }
 
-  const chestCase = readJson<{ id: string }>('src/data/cases/chest-pa.json');
-  const caseIds = new Set([chestCase.id]);
+  const caseFiles = readdirSync(resolve('src/data/cases')).filter((f) => f.endsWith('.json'));
+  const caseIds = new Set<string>();
+  for (const cf of caseFiles) {
+    const cDef = readJson<{ id: string }>(`src/data/cases/${cf}`);
+    caseIds.add(cDef.id);
+  }
+  if (caseIds.size < 8) {
+    errors.push(`Expected >= 8 clinical cases (including Skull Caldwell & L-Spine AP), found ${caseIds.size}`);
+  }
 
   const map = readJson<TiledMapData>('src/data/maps/hospital.json');
   const mapObjectNames = new Set(
@@ -185,7 +212,10 @@ function main(): void {
         }
         for (const action of ch.actions ?? []) {
           const [kind, arg1] = action.split(':');
-          if ((kind === 'startQuest' || kind === 'turnInQuest' || kind === 'completeObjective') && !questIds.has(arg1)) {
+          if (
+            (kind === 'startQuest' || kind === 'turnInQuest' || kind === 'completeObjective') &&
+            !questIds.has(arg1)
+          ) {
             errors.push(`dialogue.${lang}.json ${nodeId} action "${action}" references unknown quest: ${arg1}`);
           }
           if (kind === 'giveItem' && !itemIds.has(arg1)) {
@@ -200,6 +230,84 @@ function main(): void {
   if (achievements.length < 8) {
     errors.push(`Expected >= 8 achievements, found ${achievements.length}`);
   }
+
+  // Validate Phase 3 Zone, Shop, Recipe & QA catalogs
+  const zones = readJson<Array<{ id: string; tier: string }>>('src/data/zones.json');
+  const zoneIds = new Set(zones.map((z) => z.id));
+  if (zones.filter((z) => z.tier === 'early').length < 9) {
+    errors.push(`Expected >= 9 early zones in zones.json`);
+  }
+
+  const shops =
+    readJson<Array<{ id: string; zoneId: string; stock: Array<{ itemId: string; price: number }> }>>(
+      'src/data/shops.json',
+    );
+  if (shops.length < 7) errors.push(`Expected 7 shops in shops.json, found ${shops.length}`);
+  for (const sh of shops) {
+    if (!zoneIds.has(sh.zoneId)) errors.push(`Shop ${sh.id} references unknown zoneId: ${sh.zoneId}`);
+    for (const st of sh.stock) {
+      if (!itemIds.has(st.itemId)) errors.push(`Shop ${sh.id} references unknown itemId: ${st.itemId}`);
+      if (st.price <= 0) errors.push(`Shop ${sh.id} item ${st.itemId} has non-positive price`);
+    }
+  }
+
+  const recipes =
+    readJson<Array<{ id: string; resultItemId: string; ingredients: Array<{ itemId: string; qty: number }> }>>(
+      'src/data/recipes.json',
+    );
+  for (const r of recipes) {
+    if (!itemIds.has(r.resultItemId)) errors.push(`Recipe ${r.id} unknown resultItemId: ${r.resultItemId}`);
+    for (const ing of r.ingredients) {
+      if (!itemIds.has(ing.itemId)) errors.push(`Recipe ${r.id} unknown ingredient: ${ing.itemId}`);
+    }
+  }
+
+  const qaCases = readJson<
+    Array<{
+      id: string;
+      correctIndex: number;
+      choicesTh: string[];
+      choicesEn: string[];
+      rewards: { items: string[] };
+    }>
+  >('src/data/qaCases.json');
+  for (const qa of qaCases) {
+    if (qa.correctIndex < 0 || qa.correctIndex >= qa.choicesTh.length || qa.choicesTh.length !== qa.choicesEn.length) {
+      errors.push(`QA case ${qa.id} has invalid bilingual choices or correctIndex`);
+    }
+    for (const rItem of qa.rewards.items) {
+      if (!itemIds.has(rItem)) errors.push(`QA case ${qa.id} unknown reward item: ${rItem}`);
+    }
+  }
+
+  // Validate Phase 4 Dungeons & AI Clinical Fellows
+  const dungeons = readJson<
+    Array<{
+      id: string;
+      stages: Array<{ stage: number; enemies: Array<{ id: string }> }>;
+      clinicalBursts: Array<{ id: string; correctIndex: number; choicesTh: string[]; choicesEn: string[] }>;
+      rewards: { rarePool: string[]; codexCardId?: string };
+    }>
+  >('src/data/dungeons.json');
+  if (dungeons.length !== 5)
+    errors.push(`Expected exact 5 endgame dungeons in dungeons.json, found ${dungeons.length}`);
+  for (const dg of dungeons) {
+    if (dg.stages.length < 4) errors.push(`Dungeon ${dg.id} expected 4 stages`);
+    for (const b of dg.clinicalBursts) {
+      if (b.correctIndex < 0 || b.correctIndex >= b.choicesTh.length || b.choicesTh.length !== b.choicesEn.length) {
+        errors.push(`Dungeon ${dg.id} burst ${b.id} has invalid choices`);
+      }
+    }
+    for (const rId of dg.rewards.rarePool) {
+      if (!itemIds.has(rId)) errors.push(`Dungeon ${dg.id} unknown rarePool item: ${rId}`);
+    }
+    if (dg.rewards.codexCardId && !itemIds.has(dg.rewards.codexCardId)) {
+      errors.push(`Dungeon ${dg.id} unknown codexCardId: ${dg.rewards.codexCardId}`);
+    }
+  }
+
+  const fellows = readJson<Array<{ id: string; role: string }>>('src/data/fellows.json');
+  if (fellows.length < 3) errors.push(`Expected >= 3 AI Clinical Fellows in fellows.json, found ${fellows.length}`);
 
   if (errors.length > 0) {
     console.error('Data validation failed:\n- ' + errors.join('\n- '));

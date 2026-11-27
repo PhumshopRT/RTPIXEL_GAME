@@ -2,14 +2,14 @@ import Phaser from 'phaser';
 import { eventBus } from '../core/EventBus';
 import { getLocale } from '../core/i18n';
 import { createThaiText } from '../core/ThaiText';
-import chestPaCase from '../data/cases/chest-pa.json';
 import { procedureSystem, type XRayStationId } from '../systems/ProcedureSystem';
 import { skillTreeSystem } from '../systems/SkillTreeSystem';
 import { createNineSlicePanel } from './Panel9Slice';
 
 /**
- * Clean floating workstation popover centered in the upper-mid X-Ray room clear space (256..988, 108..490).
- * Keeps HUD headers, checklist, Image Preview, Maya dialogue, and Console 100% unobstructed.
+ * Floating workstation drawer centered in upper-mid X-Ray clear space (256..988, 108..490).
+ * Keeps Chest PA button geometry pixel-identical while adapting dynamically across all 6 Core Projections
+ * (Chest PA, Chest Lateral, Hand PA, Wrist PA, Knee AP, C-Spine Lateral) with Mouse & Touch controls.
  */
 export class StationDrawer {
   private readonly scene: Phaser.Scene;
@@ -42,10 +42,21 @@ export class StationDrawer {
     }
   }
 
-  /** Lightweight per-frame updater for animated 2nd-inspiration breath bar without rebuilding container. */
+  /** Lightweight per-frame updater for respiratory / immobilization status bar. */
   updateBreathIndicator(): void {
     if (this.activeStation !== 'patient' || !this.breathBarFill || !this.breathStateText) return;
     const snap = procedureSystem.getSnapshot();
+    const activeCase = procedureSystem.getActiveCase();
+    if (!activeCase.pose.requiresBreathHold) {
+      this.breathBarFill.width = snap.breathHeld ? 236 : 110;
+      this.breathBarFill.setFillStyle(snap.breathHeld ? 0x4ce08a : 0xffb347);
+      this.breathStateText.setText(
+        snap.breathHeld ? 'ตรึงอวัยวะนิ่งสนิทแล้ว (Ready)' : 'กด [ตรึงนิ่ง!] ก่อนกด EXPOSE เพื่อกัน Motion Blur',
+      );
+      this.breathStateText.setColor(snap.breathHeld ? '#73ffad' : '#cfe3ff');
+      return;
+    }
+
     const ratio = snap.breathHeld ? snap.breathQuality : snap.breathPhase;
     this.breathBarFill.width = Math.round(236 * Math.max(0.05, Math.min(1, ratio)));
     const mods = skillTreeSystem.getModifiers();
@@ -54,11 +65,15 @@ export class StationDrawer {
     this.breathBarFill.setFillStyle(inGreen ? 0x4ce08a : 0xffb347);
     if (snap.breathHeld) {
       this.breathStateText.setText(
-        snap.breathQuality >= 0.72 ? 'กลั้นหายใจเต็มปอดแล้ว (10+ ribs)' : 'หายใจเข้ายังไม่ลึกพอ (ลองกดปล่อยแล้วจับใหม่)',
+        snap.breathQuality >= 0.72
+          ? activeCase.id === 'c-spine-lat'
+            ? 'กลั้นหายใจออกสุดแล้ว — ไหล่ลดต่ำลง'
+            : 'กลั้นหายใจเต็มปอดแล้ว (10+ ribs)'
+          : 'หายใจเข้ายังไม่ลึกพอ (ลองกดปล่อยแล้วจับใหม่)',
       );
       this.breathStateText.setColor(snap.breathQuality >= 0.72 ? '#73ffad' : '#ffb86c');
     } else {
-      this.breathStateText.setText(inGreen ? 'กำลังเข้าลึกเต็มที่ — กด [กลั้นหายใจ]!' : 'กำลังหายใจเข้า-ออก... รอแถบเขียว');
+      this.breathStateText.setText(inGreen ? 'กำลังถึงจังหวะเหมาะสม — กด [กลั้น!]' : 'กำลังหายใจเข้า-ออก... รอแถบเขียว');
       this.breathStateText.setColor(inGreen ? '#73ffad' : '#cfe3ff');
     }
   }
@@ -83,27 +98,28 @@ export class StationDrawer {
     }
     const items: Phaser.GameObjects.GameObject[] = [];
     const snap = procedureSystem.getSnapshot();
+    const activeCase = procedureSystem.getActiveCase();
     const mods = skillTreeSystem.getModifiers();
     const isEn = getLocale() === 'en';
+    const isChestPa = activeCase.id === 'chest-pa';
 
     const px = 256;
     const py = 108;
     const pw = 720;
     const ph = 376;
 
-    // Absorb drawer clicks so XRayRoom floor click-to-walk never fires behind the drawer
+    // Absorb drawer clicks so XRayRoom floor click-to-walk never fires behind drawer
     items.push(this.scene.add.rectangle(px, py, pw, ph, 0x000000, 0).setOrigin(0).setInteractive());
-    const frame = createNineSlicePanel(this.scene, px, py, pw, ph, 'navy');
-    items.push(frame);
+    items.push(createNineSlicePanel(this.scene, px, py, pw, ph, 'navy'));
 
     const headerTitle =
       station === 'patient'
         ? isEn
-          ? 'STATION 1 · VERIFY PATIENT & POSITIONING'
-          : 'สถานี 1 · ตรวจผู้ป่วยและจัดท่า Chest PA Erect'
+          ? `STATION 1 · VERIFY & POSE (${activeCase.short})`
+          : `สถานี 1 · ตรวจผู้ป่วยและจัดท่า ${isChestPa ? 'Chest PA Erect' : activeCase.short}`
         : isEn
-          ? 'STATION 2 · TUBE CENTERING, COLLIMATION & MARKER'
-          : 'สถานี 2 · เล็ง T7, บีบ Collimation และวาง Marker';
+          ? `STATION 2 · ${activeCase.pose.landmarkName} CENTERING, COLLIMATION & MARKER`
+          : `สถานี 2 · เล็ง ${activeCase.pose.landmarkName}, บีบ Collimation และวาง Marker`;
 
     items.push(
       createThaiText(this.scene, px + 22, py + 14, headerTitle, {
@@ -137,7 +153,7 @@ export class StationDrawer {
       onPress: () => void,
       highlight = false,
     ) => {
-      const btn = createNineSlicePanel(this.scene, bx, by, bw, bh, {
+      const btn = createNineSlicePanel(sceneOrThis(this.scene), bx, by, bw, bh, {
         variant: active ? 'gold' : 'navy',
         onClick: () => {
           eventBus.emit('audio:play', { cue: 'ui_click' });
@@ -158,9 +174,9 @@ export class StationDrawer {
     };
 
     if (station === 'patient') {
-      // Left Column: Patient Identification & Metal Removal
+      // Left Column: Patient Identification & Metal Removal (exact Chest PA coordinates preserved!)
       items.push(
-        createThaiText(this.scene, px + 22, py + 48, `ใบส่งตรวจ vs ป้ายข้อมือ (${chestPaCase.patient.hn})`, {
+        createThaiText(this.scene, px + 22, py + 48, `ใบส่งตรวจ vs ป้ายข้อมือ (${activeCase.patient.hn})`, {
           preset: 'hud',
           fontSize: '13px',
           color: '#7cd8ff',
@@ -171,7 +187,7 @@ export class StationDrawer {
           this.scene,
           px + 22,
           py + 70,
-          `${chestPaCase.patient.nameTh}\nวันเกิด: ${chestPaCase.patient.dob} · คำสั่ง: ${chestPaCase.patient.orderName}`,
+          `${activeCase.patient.nameTh}\nวันเกิด: ${activeCase.patient.dob} · คำสั่ง: ${activeCase.patient.orderName}`,
           {
             preset: 'body',
             fontSize: '12px',
@@ -186,7 +202,7 @@ export class StationDrawer {
         py + 118,
         326,
         34,
-        `${snap.idMatched ? '[✔]' : '[  ]'} ตรวจชื่อ + HN ตรงกัน (นายสมชาย ใจดี)`,
+        `${snap.idMatched ? '[✔]' : '[  ]'} ตรวจชื่อ + HN ตรงกัน (${activeCase.patient.hn})`,
         snap.idMatched,
         () => procedureSystem.toggleIdMatched(!snap.idMatched),
         mods.highlightMismatch,
@@ -196,7 +212,7 @@ export class StationDrawer {
         py + 158,
         326,
         34,
-        `${snap.dobMatched ? '[✔]' : '[  ]'} ตรวจวันเกิดตรงกัน (1996-04-12)`,
+        `${snap.dobMatched ? '[✔]' : '[  ]'} ตรวจวันเกิดตรงกัน (${activeCase.patient.dob})`,
         snap.dobMatched,
         () => procedureSystem.toggleDobMatched(!snap.dobMatched),
         mods.highlightMismatch,
@@ -214,7 +230,7 @@ export class StationDrawer {
         py + 222,
         158,
         36,
-        chestPaCase.patient.orderName,
+        activeCase.patient.orderName,
         snap.orderChoice === 'chest-pa-erect',
         () => procedureSystem.setOrderChoice('chest-pa-erect'),
         mods.highlightMismatch,
@@ -224,13 +240,13 @@ export class StationDrawer {
         py + 222,
         158,
         36,
-        chestPaCase.patient.distractorOrderName,
+        activeCase.patient.distractorOrderName,
         snap.orderChoice === 'chest-ap-supine',
         () => procedureSystem.setOrderChoice('chest-ap-supine'),
       );
       if (snap.orderChoice === 'chest-ap-supine') {
         items.push(
-          createThaiText(this.scene, px + 22, py + 259, '⚠️ ไม่ตรงกับใบส่งตรวจ Chest PA Erect!', {
+          createThaiText(this.scene, px + 22, py + 259, `⚠️ ไม่ตรงกับใบส่งตรวจ ${activeCase.patient.orderName}!`, {
             preset: 'caption',
             fontSize: '11px',
             color: '#ff8a96',
@@ -244,17 +260,17 @@ export class StationDrawer {
         326,
         38,
         snap.metalRemoved
-          ? '[✔] ถอดสร้อยคอโลหะ (Metallic Necklace) แล้ว'
-          : 'ถอดสิ่งแปลกปลอมโลหะที่คอ (พบสร้อยคอ!)',
+          ? `[✔] ถอด ${activeCase.patient.metalArtifact} แล้ว`
+          : `ถอดสิ่งแปลกปลอม (${activeCase.patient.metalArtifact})`,
         snap.metalRemoved,
         () => procedureSystem.removeMetalArtifact(),
         mods.highlightMetal && !snap.metalRemoved,
       );
 
-      // Right Column: Chest PA Positioning & 2nd Deep Breath Control
+      // Right Column: Posture, Rotation (or 2° Fine Snap), and Respiration / Immobilization
       const rx = px + 368;
       items.push(
-        createThaiText(this.scene, rx, py + 48, 'จัดท่า Chest PA Erect & การหายใจ', {
+        createThaiText(this.scene, rx, py + 48, `จัดท่า ${activeCase.short} & ควบคุมการเคลื่อนไหว`, {
           preset: 'hud',
           fontSize: '13px',
           color: '#7cd8ff',
@@ -266,7 +282,7 @@ export class StationDrawer {
         py + 74,
         326,
         36,
-        `${snap.erectPaSelected ? '[✔]' : '[  ]'} ยืนหันหน้าชิด Chest Bucky (PA Erect)`,
+        `${snap.erectPaSelected ? '[✔]' : '[  ]'} ${isEn ? activeCase.pose.postureLabelEn : activeCase.pose.postureLabelTh}`,
         snap.erectPaSelected,
         () => procedureSystem.setErectPa(!snap.erectPaSelected),
       );
@@ -275,53 +291,68 @@ export class StationDrawer {
         py + 116,
         326,
         36,
-        `${snap.shouldersForward ? '[✔]' : '[  ]'} วางหลังมือที่เอว + ห่อไหล่เปิด Scapula`,
+        `${snap.shouldersForward ? '[✔]' : '[  ]'} ${isEn ? activeCase.pose.aidLabelEn : activeCase.pose.aidLabelTh}`,
         snap.shouldersForward,
         () => procedureSystem.setShouldersForward(!snap.shouldersForward),
         mods.showScapulaCue && !snap.shouldersForward,
       );
 
-      // Axial Rotation Symmetry Adjuster
-      const rotColor = Math.abs(snap.rotationDeg) <= 2.5 ? '#73ffad' : '#ffb86c';
+      const targetRot = activeCase.pose.targetRotationDeg;
+      const rotErr = Math.abs(snap.rotationDeg - targetRot);
+      const rotColor = rotErr <= activeCase.pose.rotationToleranceDeg ? '#73ffad' : '#ffb86c';
+      const stepDeg = isChestPa ? 2.5 : mods.showRotationGauge ? 2 : 5;
+
       items.push(
         createThaiText(
           this.scene,
           rx,
           py + 162,
-          `ความสมมาตร (Rotation): ${snap.rotationDeg >= 0 ? '+' : ''}${snap.rotationDeg}°${mods.showRotationGauge ? ' · เป้าหมาย 0°' : ''}`,
+          `มุมหมุน/แกนตัว: ${snap.rotationDeg >= 0 ? '+' : ''}${snap.rotationDeg}°${mods.showRotationGauge ? ` · เป้า ${targetRot}°` : ''}`,
           { preset: 'body', fontSize: '12px', color: rotColor },
         ),
       );
-      makeToggleBtn(rx, py + 186, 98, 32, 'หมุนซ้าย -2.5°', false, () => procedureSystem.adjustRotationDeg(-2.5));
-      makeToggleBtn(rx + 106, py + 186, 114, 32, 'จัดตรง 0°', Math.abs(snap.rotationDeg) <= 1, () =>
-        procedureSystem.setRotationDeg(0),
+      makeToggleBtn(rx, py + 186, 98, 32, `หมุนซ้าย -${stepDeg}°`, false, () =>
+        procedureSystem.adjustRotationDeg(-stepDeg),
       );
-      makeToggleBtn(rx + 228, py + 186, 98, 32, 'หมุนขวา +2.5°', false, () => procedureSystem.adjustRotationDeg(2.5));
+      makeToggleBtn(
+        rx + 106,
+        py + 186,
+        114,
+        32,
+        targetRot === 0 ? 'จัดตรง 0°' : `จัดเป้า ${targetRot}°`,
+        rotErr <= 1,
+        () => procedureSystem.setRotationDeg(targetRot),
+      );
+      makeToggleBtn(rx + 228, py + 186, 98, 32, `หมุนขวา +${stepDeg}°`, false, () =>
+        procedureSystem.adjustRotationDeg(stepDeg),
+      );
 
-      // 2nd Deep Breath Bar & Hold Control
       items.push(
-        createThaiText(this.scene, rx, py + 230, 'การกลั้นหายใจ (2nd Full Inspiration ≥ 10 Ribs):', {
+        createThaiText(this.scene, rx, py + 230, isEn ? activeCase.pose.breathLabelEn : activeCase.pose.breathLabelTh, {
           preset: 'hud',
           fontSize: '12px',
           color: '#ffdb72',
+          wrapWidth: 326,
         }),
       );
-      const trackBg = this.scene.add.rectangle(rx, py + 260, 236, 16, 0x0b1736).setOrigin(0, 0.5).setStrokeStyle(1, 0x6ba7e6);
+      const trackBg = this.scene.add
+        .rectangle(rx, py + 260, 236, 16, 0x0b1736)
+        .setOrigin(0, 0.5)
+        .setStrokeStyle(1, 0x6ba7e6);
       this.breathBarFill = this.scene.add.rectangle(rx, py + 260, 80, 12, 0x4ce08a).setOrigin(0, 0.5);
       items.push(trackBg, this.breathBarFill);
 
-      makeToggleBtn(
-        rx + 244,
-        py + 244,
-        82,
-        34,
-        snap.breathHeld ? 'ปล่อย' : 'กลั้น!',
-        snap.breathHeld,
-        () => {
-          if (snap.breathHeld) procedureSystem.releaseBreath();
-          else procedureSystem.holdBreathAtCurrentOrFull(false);
-        },
-      );
+      const holdTxt = activeCase.pose.requiresBreathHold
+        ? snap.breathHeld
+          ? 'ปล่อย'
+          : 'กลั้น!'
+        : snap.breathHeld
+          ? 'ตรึงแล้ว'
+          : 'ตรึงนิ่ง!';
+      makeToggleBtn(rx + 244, py + 244, 82, 34, holdTxt, snap.breathHeld, () => {
+        if (snap.breathHeld) procedureSystem.releaseBreath();
+        else procedureSystem.holdBreathAtCurrentOrFull(false);
+      });
 
       this.breathStateText = createThaiText(this.scene, rx, py + 278, '', {
         preset: 'caption',
@@ -340,9 +371,9 @@ export class StationDrawer {
         () => eventBus.emit('xray:station-open', { station: 'tube' }),
       );
     } else {
-      // Station 2: Tube Centering (T7), Collimation Light Field & Anatomic Marker
+      // Station 2: Landmark Centering, CR Tube Angle (NEW!), Collimation & Marker
       items.push(
-        createThaiText(this.scene, px + 22, py + 48, '1) จุดศูนย์กลางลำแสง (CR) & ขอบเขต Collimation', {
+        createThaiText(this.scene, px + 22, py + 48, `1) จุดศูนย์กลาง (${activeCase.pose.landmarkName}) & Collimation`, {
           preset: 'hud',
           fontSize: '13px',
           color: '#7cd8ff',
@@ -353,7 +384,7 @@ export class StationDrawer {
         py + 76,
         326,
         38,
-        `${snap.t7Centered ? '[✔]' : '[  ]'} เล็ง Central Ray ที่ระดับ T7 (ตรง Chest Bucky)`,
+        `${snap.t7Centered ? '[✔]' : '[  ]'} เล็ง Central Ray ที่ระดับ ${activeCase.pose.landmarkName}`,
         snap.t7Centered,
         () => procedureSystem.setT7Centered(!snap.t7Centered),
         mods.showT7Guide && !snap.t7Centered,
@@ -374,7 +405,7 @@ export class StationDrawer {
         py + 154,
         326,
         38,
-        'ตั้งค่า Collimation พอดีปอด PA (Apex – Costophrenic)',
+        `ตั้งค่า Collimation พอดี (${activeCase.short})`,
         snap.collimateDone,
         () => procedureSystem.applyPresetTightCollimation(),
         mods.collimationSnap,
@@ -396,10 +427,28 @@ export class StationDrawer {
         }),
       );
 
-      // Right Column: R/L Lead Marker
+      // Interactive CR Tube Angle Stepper (key clinical mechanic on Knee AP +5° & Skull/C-Spine!)
+      const crTarget = activeCase.pose.crAngleTargetDeg;
+      const crOk = Math.abs(snap.crAngleDeg - crTarget) <= activeCase.pose.crAngleToleranceDeg;
+      items.push(
+        createThaiText(
+          this.scene,
+          px + 22,
+          py + 246,
+          `มุมหลอด CR Tube Angle: ${snap.crAngleDeg >= 0 ? '+' : ''}${snap.crAngleDeg}° (เป้า ${crTarget >= 0 ? '+' : ''}${crTarget}°)`,
+          { preset: 'body', fontSize: '12px', color: crOk ? '#73ffad' : '#ffb86c' },
+        ),
+      );
+      makeToggleBtn(px + 22, py + 270, 96, 34, 'Caudad -5°', false, () => procedureSystem.adjustCrAngleDeg(-5));
+      makeToggleBtn(px + 126, py + 270, 114, 34, `ตั้งตรง ${crTarget >= 0 ? '+' : ''}${crTarget}°`, crOk, () =>
+        procedureSystem.setCrAngleDeg(crTarget),
+      );
+      makeToggleBtn(px + 248, py + 270, 100, 34, 'Cephalad +5°', false, () => procedureSystem.adjustCrAngleDeg(5));
+
+      // Right Column: R/L Lead Marker (exact positions preserved at rx + 0/168, py + 80!)
       const rx = px + 368;
       items.push(
-        createThaiText(this.scene, rx, py + 48, '2) วาง R / L Lead Anatomic Marker (นอกเนื้อปอด)', {
+        createThaiText(this.scene, rx, py + 48, `2) วาง Lead Marker (${activeCase.pose.requiredMarker}) พ้นโครงสร้าง`, {
           preset: 'hud',
           fontSize: '13px',
           color: '#7cd8ff',
@@ -420,23 +469,21 @@ export class StationDrawer {
           this.scene,
           rx,
           py + 184,
-          'หมายเหตุ: ในการถ่าย PA Erect นิยมติด R หรือ L ที่มุมบนด้านข้างพ้นยอดปอดเพื่อให้ทราบฝั่งซ้าย-ขวาชัดเจน (SIM)',
+          `หมายเหตุ (${activeCase.short}): วาง Marker ฝั่ง ${activeCase.pose.requiredMarker} ให้ชัดนอกส่วนสำคัญของอวัยวะ (SIM)`,
           { preset: 'body', fontSize: '12px', color: '#cfe3ff', wrapWidth: 320 },
         ),
       );
 
-      makeToggleBtn(
-        px + pw - 246,
-        py + 324,
-        224,
-        36,
-        'ถัดไป: เดินไปคอนโซลตั้งค่า kVp/mAs →',
-        snap.collimateDone,
-        () => eventBus.emit('xray:station-open', { station: 'console' }),
+      makeToggleBtn(px + pw - 246, py + 324, 224, 36, 'ถัดไป: เดินไปคอนโซลตั้งค่า kVp/mAs →', snap.collimateDone, () =>
+        eventBus.emit('xray:station-open', { station: 'console' }),
       );
     }
 
-    this.root = this.scene.add.container(0, 0, items).setDepth(55);
+    this.root = this.scene.add.container(0, 0, items).setDepth(70);
     this.updateBreathIndicator();
   }
+}
+
+function sceneOrThis(s: Phaser.Scene): Phaser.Scene {
+  return s;
 }

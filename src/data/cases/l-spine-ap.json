@@ -1,0 +1,65 @@
+{
+  "id": "l-spine-ap",
+  "poseId": "pose.lspine_ap_supine",
+  "viewMode": "l_spine_ap",
+  "titleTh": "ถ่ายภาพรังสีกระดูกสันหลังเอว ท่า L-Spine AP",
+  "titleEn": "Lumbar Spine AP (CR @ L3–L4 / Iliac Crest)",
+  "short": "L-Spine AP",
+  "isTutorial": false,
+  "maxRetakes": 3,
+  "patient": {
+    "nameTh": "นางสุดา รักษ์ไทย (ผู้ป่วยจำลอง)",
+    "nameEn": "Mrs. Suda Rakthai (SIM Patient)",
+    "dob": "1974-11-08",
+    "hn": "HN-SIM-8205",
+    "sex": "F",
+    "age": 52,
+    "habitus": "average",
+    "habitusFactor": 1.0,
+    "pregnancyApplicable": true,
+    "orderName": "Lumbar Spine AP",
+    "distractorOrderName": "KUB Abdomen AP",
+    "metalArtifact": "หัวเข็มขัดโลหะและซิปกางเกง (Belt Buckle & Zipper)"
+  },
+  "pose": {
+    "targetRotationDeg": 0,
+    "rotationToleranceDeg": 3,
+    "postureLabelTh": "นอนหงาย AP ศูนย์กลางลำตัวตรงแนว Midline สม่ำเสมอ",
+    "postureLabelEn": "Supine AP aligned symmetrically to midline; no pelvic rotation",
+    "aidLabelTh": "งอเข่าเล็กน้อยลดแอ่นหลัง (Lumbar Lordosis) เพื่อให้หมอนรองเปิดกว้าง",
+    "aidLabelEn": "Flex knees gently to reduce lumbar lordotic curve and open disc spaces",
+    "landmarkName": "Iliac Crest (L4)",
+    "crAngleTargetDeg": 0,
+    "crAngleToleranceDeg": 3,
+    "requiredMarker": "R",
+    "requiresBreathHold": true,
+    "breathLabelTh": "หายใจออกสุดแล้วกลั้นไว้ (Suspended Expiration) กันบังภาพ",
+    "breathLabelEn": "Suspend respiration at end expiration for crisp bony detail",
+    "idealCollimation": { "left": 0.16, "right": 0.84, "top": 0.08, "bottom": 0.92 }
+  },
+  "steps": ["verify", "position", "collimate", "technique", "expose_review"],
+  "initialTechnique": {
+    "kvp": 64,
+    "mas": 8.0,
+    "sid": 115
+  },
+  "targetTechnique": {
+    "kvpMin": 75,
+    "kvpIdeal": 80,
+    "kvpMax": 88,
+    "masMin": 20.0,
+    "masIdeal": 28.0,
+    "masMax": 40.0,
+    "sidIdeal": 100,
+    "sidMin": 95
+  },
+  "weights": {
+    "verify": 20,
+    "position": 25,
+    "collimate": 15,
+    "exposure": 25,
+    "doseAlara": 10,
+    "marker": 5
+  },
+  "minPassingGrade": "C"
+}

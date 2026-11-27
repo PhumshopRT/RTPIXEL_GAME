@@ -98,5 +98,35 @@
     "targetCount": 1,
     "rewardXp": 120,
     "rewardCoins": 300
+  },
+  {
+    "id": "scatter-crypt-clear",
+    "titleTh": "ผู้พิชิต Scatter Phantom Crypt",
+    "titleEn": "Conqueror of Scatter Crypt",
+    "descTh": "ผ่านดันเจี้ยนคลังรังสีกระเจิง (dungeon.scatter_crypt) และโค่น Lord Scatter",
+    "descEn": "Defeat Lord Scattered Photon inside Scatter Phantom Crypt.",
+    "targetCount": 1,
+    "rewardXp": 160,
+    "rewardCoins": 350
+  },
+  {
+    "id": "all-5-dungeons-clear",
+    "titleTh": "พิชิต 5 ดันเจี้ยนครบทุกแผนก (5 Bosses & Codex)",
+    "titleEn": "Grand Modality Conqueror (5 Dungeons)",
+    "descTh": "พิชิตบอสทั้ง 5 แผนก (X-Ray, CT, MRI, RT, NucMed) และเก็บการ์ด Codex ครบ 5 ใบ",
+    "descEn": "Defeat all 5 hospital wing bosses and collect all 5 Codex cards.",
+    "targetCount": 5,
+    "rewardXp": 450,
+    "rewardCoins": 1000
+  },
+  {
+    "id": "radiography-master-99",
+    "titleTh": "ปรมาจารย์สายรอง Lv.75+ (Dual Spec Master)",
+    "titleEn": "Dual Specialization Master (Lv.75+)",
+    "descTh": "ก้าวสู่ระดับคลินิกอาวุโส Lv.75+ และเลือกความเชี่ยวชาญสายที่ 2 สำเร็จ",
+    "descEn": "Reach Lv.75+ and unlock your Secondary Clinical Specialization.",
+    "targetCount": 1,
+    "rewardXp": 600,
+    "rewardCoins": 1200
   }
 ]

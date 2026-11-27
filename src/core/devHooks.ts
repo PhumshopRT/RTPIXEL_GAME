@@ -20,12 +20,39 @@ export interface RTTestHooksApi {
     mission: ProcedureSnapshot;
   };
   goToScene: (scene: SceneId) => void;
+  goToZone?: (zoneId: string, spawnName?: string) => void;
   teleport: (x: number, y: number) => boolean;
+  getDungeonState?: () => {
+    dungeonId: string;
+    stage: number;
+    shield: number;
+    maxShield: number;
+    enemiesRemaining: number;
+    burstActive: boolean;
+    activeBurstId: string | null;
+    cleared: boolean;
+    hitsTaken: number;
+    playerX: number;
+  } | null;
   setQuestState: (questId: string, state: QuestLifecycle) => void;
   grantXp: (amount: number) => void;
   setTechnique: (kvp: number, mas: number, sid: number) => void;
   setKeyDown: (code: string, down: boolean) => void;
   triggerBlur: () => void;
+  selectCase?: (caseId: string) => void;
+  setRigPreviewMode?: (
+    mode:
+      | 'stand_ap'
+      | 'chest_pa'
+      | 'chest_lat'
+      | 'hand_pa'
+      | 'wrist_pa'
+      | 'knee_ap'
+      | 'cspine_lat'
+      | 'skull_caldwell'
+      | 'l_spine_ap'
+      | null,
+  ) => void;
 }
 
 declare global {
@@ -48,9 +75,7 @@ export function installTestHooks(game: Phaser.Game): void {
       };
       const activeScene = sceneRouter.getActiveScene();
       const playerPos =
-        activeScene === 'HospitalWorldScene' && worldScene?.getPlayerPosition
-          ? worldScene.getPlayerPosition()
-          : null;
+        activeScene === 'HospitalWorldScene' && worldScene?.getPlayerPosition ? worldScene.getPlayerPosition() : null;
       return {
         activeScene,
         sceneReady: game.scene.isActive(activeScene) && !game.scene.isActive('PreloadScene'),
@@ -66,6 +91,15 @@ export function installTestHooks(game: Phaser.Game): void {
     },
     goToScene: (scene: SceneId) => {
       eventBus.emit('scene:navigate', { target: scene });
+    },
+    goToZone: (zoneId: string, spawnName?: string) => {
+      eventBus.emit('scene:navigate', { target: 'HospitalWorldScene', data: { zoneId, spawnName } });
+    },
+    getDungeonState: () => {
+      const dg = game.scene.getScene('DungeonScene') as Phaser.Scene & {
+        getDungeonState?: () => ReturnType<NonNullable<RTTestHooksApi['getDungeonState']>>;
+      };
+      return dg?.scene.isActive() && dg.getDungeonState ? dg.getDungeonState() : null;
     },
     teleport: (x: number, y: number) => {
       const worldScene = game.scene.getScene('HospitalWorldScene') as Phaser.Scene & {
@@ -89,11 +123,22 @@ export function installTestHooks(game: Phaser.Game): void {
     setTechnique: (kvp: number, mas: number, sid: number) => {
       procedureSystem.setTechniqueDirect(kvp, mas, sid);
     },
+    selectCase: (caseId: string) => {
+      procedureSystem.selectCase(caseId);
+    },
     setKeyDown: (code: string, down: boolean) => {
       inputManager.setKeyForTest(code, down);
     },
     triggerBlur: () => {
       window.dispatchEvent(new Event('blur'));
+    },
+    setRigPreviewMode: (mode) => {
+      const xrayScene = game.scene.getScene('XRayRoomScene') as Phaser.Scene & {
+        setRigPreviewMode?: (m: typeof mode) => void;
+      };
+      if (xrayScene?.scene.isActive() && xrayScene.setRigPreviewMode) {
+        xrayScene.setRigPreviewMode(mode);
+      }
     },
   };
 }

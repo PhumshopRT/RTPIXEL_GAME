@@ -23,7 +23,8 @@ describe('Phase 4 Progression, Skill Tree DAG, Lessons & Achievements', () => {
 
   it('validates Skill Tree DAG integrity: no cycles and strict prereq/SP enforcement', () => {
     const skills = skillTreeSystem.getAllSkills();
-    expect(skills.length).toBe(16);
+    expect(skills.length).toBeGreaterThanOrEqual(30);
+    expect(skillTreeSystem.getV1Skills().length).toBe(30);
 
     // Tier 2 cannot be learned before Tier 1 prereq even with plenty of SP
     gameStore.mutateProfile('skill_change', (d) => {

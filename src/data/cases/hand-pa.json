@@ -1,0 +1,65 @@
+{
+  "id": "hand-pa",
+  "poseId": "pose.hand_pa_tabletop",
+  "viewMode": "hand_pa",
+  "titleTh": "ถ่ายภาพรังสีมือ ท่า Hand PA (Tabletop)",
+  "titleEn": "Hand PA (Tabletop Non-Grid)",
+  "short": "Hand PA",
+  "isTutorial": false,
+  "maxRetakes": 3,
+  "patient": {
+    "nameTh": "นายปกรณ์ ศรีทอง (ผู้ป่วยจำลอง)",
+    "nameEn": "Mr. Pakorn Srithong (SIM Patient)",
+    "dob": "1994-11-03",
+    "hn": "HN-SIM-3041",
+    "sex": "M",
+    "age": 32,
+    "habitus": "average",
+    "habitusFactor": 1.0,
+    "pregnancyApplicable": false,
+    "orderName": "Hand PA Left (Tabletop)",
+    "distractorOrderName": "Forearm Lateral",
+    "metalArtifact": "แหวนและนาฬิกาข้อมือ (Ring & Watch)"
+  },
+  "pose": {
+    "targetRotationDeg": 0,
+    "rotationToleranceDeg": 6,
+    "postureLabelTh": "วางฝ่ามือซ้ายคว่ำราบบนแผ่น IR (PA Pronated)",
+    "postureLabelEn": "Pronate left palm flat onto tabletop IR",
+    "aidLabelTh": "กางนิ้วมือเล็กน้อยแยกออกจากกัน ไม่ซ้อนทับ",
+    "aidLabelEn": "Spread fingers slightly without overlap",
+    "landmarkName": "3rd MCP",
+    "crAngleTargetDeg": 0,
+    "crAngleToleranceDeg": 4,
+    "requiredMarker": "L",
+    "requiresBreathHold": false,
+    "breathLabelTh": "สั่งผู้ป่วยนิ่งสนิท (Immobilize Hand)",
+    "breathLabelEn": "Keep hand stationary during tabletop capture",
+    "idealCollimation": { "left": 0.14, "right": 0.86, "top": 0.08, "bottom": 0.92 }
+  },
+  "steps": ["verify", "position", "collimate", "technique", "expose_review"],
+  "initialTechnique": {
+    "kvp": 80,
+    "mas": 10.0,
+    "sid": 180
+  },
+  "targetTechnique": {
+    "kvpMin": 48,
+    "kvpIdeal": 52,
+    "kvpMax": 58,
+    "masMin": 1.6,
+    "masIdeal": 2.5,
+    "masMax": 4.0,
+    "sidIdeal": 100,
+    "sidMin": 95
+  },
+  "weights": {
+    "verify": 20,
+    "position": 25,
+    "collimate": 15,
+    "exposure": 25,
+    "doseAlara": 10,
+    "marker": 5
+  },
+  "minPassingGrade": "C"
+}

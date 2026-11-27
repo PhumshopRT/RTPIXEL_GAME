@@ -76,7 +76,9 @@ describe('ExposureModel AAPM TG-116 Physics & Chest PA Evaluation', () => {
     expect(saturated.mandatoryRetake).toBe(true);
     expect(saturated.passed).toBe(false);
 
-    const clipped = evaluateChestPA(makeIdealInput({ collimation: { left: 0.24, right: 0.76, top: 0.2, bottom: 0.8 } }));
+    const clipped = evaluateChestPA(
+      makeIdealInput({ collimation: { left: 0.24, right: 0.76, top: 0.2, bottom: 0.8 } }),
+    );
     expect(clipped.mandatoryRetake).toBe(true);
     expect(clipped.passed).toBe(false);
   });

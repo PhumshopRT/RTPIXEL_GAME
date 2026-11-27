@@ -9,13 +9,33 @@ export const FONT_FAMILY_DISPLAY = '"Silkscreen", "Noto Sans Thai", monospace';
 
 export type ThaiTextPreset = 'heading' | 'body' | 'hud' | 'badge' | 'caption';
 
-const PRESET_MAP: Record<ThaiTextPreset, { fontFamily: string; fontSize: string; fontStyle?: string; color: string }> = {
-  heading: { fontFamily: FONT_FAMILY_DISPLAY, fontSize: '18px', fontStyle: 'bold', color: '#ffffff' },
-  body: { fontFamily: FONT_FAMILY_THAI, fontSize: '16px', color: '#f4f7ff' },
-  hud: { fontFamily: FONT_FAMILY_THAI, fontSize: '14px', fontStyle: 'bold', color: '#ffffff' },
-  badge: { fontFamily: FONT_FAMILY_DISPLAY, fontSize: '12px', fontStyle: 'bold', color: '#ffdf78' },
-  caption: { fontFamily: FONT_FAMILY_THAI, fontSize: '12px', color: '#cbe1ff' },
-};
+let activeFontScale: 'normal' | 'large' = 'normal';
+
+/** Updates the global UI font scale setting (`normal` = 1.0x, `large` = 1.15x). */
+export function setThaiFontScale(scale: 'normal' | 'large'): void {
+  activeFontScale = scale;
+}
+
+/** Returns numeric multiplier for current global font scale setting. */
+export function getThaiFontScaleFactor(): number {
+  return activeFontScale === 'large' ? 1.15 : 1;
+}
+
+/** Scales a CSS px font string while preserving tiny world-space badges cleanly. */
+export function resolveScaledFontSize(rawFontSize: string, factor = getThaiFontScaleFactor()): string {
+  const px = Number.parseFloat(rawFontSize);
+  if (!Number.isFinite(px) || px < 10 || factor === 1) return rawFontSize;
+  return `${Math.round(px * factor)}px`;
+}
+
+const PRESET_MAP: Record<ThaiTextPreset, { fontFamily: string; fontSize: string; fontStyle?: string; color: string }> =
+  {
+    heading: { fontFamily: FONT_FAMILY_DISPLAY, fontSize: '18px', fontStyle: 'bold', color: '#ffffff' },
+    body: { fontFamily: FONT_FAMILY_THAI, fontSize: '16px', color: '#f4f7ff' },
+    hud: { fontFamily: FONT_FAMILY_THAI, fontSize: '14px', fontStyle: 'bold', color: '#ffffff' },
+    badge: { fontFamily: FONT_FAMILY_DISPLAY, fontSize: '12px', fontStyle: 'bold', color: '#ffdf78' },
+    caption: { fontFamily: FONT_FAMILY_THAI, fontSize: '12px', color: '#cbe1ff' },
+  };
 
 /** Loads self-hosted OFL fonts into document.fonts before Phaser creates Thai text objects. */
 export async function ensureFontsLoaded(baseUrl = '/'): Promise<void> {
@@ -80,7 +100,7 @@ export function createThaiText(
 ): Phaser.GameObjects.Text {
   const presetStyle = PRESET_MAP[opts.preset ?? 'body'];
   const fontFamily = opts.fontFamily ?? presetStyle.fontFamily;
-  const fontSize = opts.fontSize ?? presetStyle.fontSize;
+  const fontSize = resolveScaledFontSize(opts.fontSize ?? presetStyle.fontSize);
   const fontStyle = opts.fontStyle ?? presetStyle.fontStyle;
   const color = opts.color ?? presetStyle.color;
 

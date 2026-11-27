@@ -46,10 +46,7 @@ export class DialogueBox {
     this.portraitHalo = scene.add.circle(874, 636, 48, 0x4cc9ff, 0.28);
     const portKey = scene.textures.exists('portraits-cast') ? 'portraits-cast' : 'portrait-student';
     const portFrame = scene.textures.exists('portraits-cast') ? 'nurse-smile' : undefined;
-    this.portraitImg = scene.add
-      .image(874, 634, portKey, portFrame)
-      .setDisplaySize(96, 96)
-      .setOrigin(0.5);
+    this.portraitImg = scene.add.image(874, 634, portKey, portFrame).setDisplaySize(96, 96).setOrigin(0.5);
 
     this.titleText = createThaiText(scene, 932, 598, t('hud.welcome_title'), {
       preset: 'hud',
@@ -80,14 +77,18 @@ export class DialogueBox {
     bag.trackTween(arrowTween);
 
     this.choiceGroup = scene.add.container(0, 0);
-    this.container.add([panel, this.portraitHalo, this.portraitImg, this.titleText, this.bodyText, this.nextArrow, this.choiceGroup]);
+    this.container.add([
+      panel,
+      this.portraitHalo,
+      this.portraitImg,
+      this.titleText,
+      this.bodyText,
+      this.nextArrow,
+      this.choiceGroup,
+    ]);
 
-    bag.trackCleanup(
-      eventBus.on('dialogue:open', (payload) => this.showPayload(payload)),
-    );
-    bag.trackCleanup(
-      eventBus.on('dialogue:close', () => this.showIdleGreeting()),
-    );
+    bag.trackCleanup(eventBus.on('dialogue:open', (payload) => this.showPayload(payload)));
+    bag.trackCleanup(eventBus.on('dialogue:close', () => this.showIdleGreeting()));
     bag.trackCleanup(
       eventBus.on('locale:changed', () => {
         if (!this.isModalDialogue) this.showIdleGreeting();

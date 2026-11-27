@@ -37,3 +37,30 @@
 - **P2 Check:** `42×26` campus extent, persistent cutaway lobby, Ch.1 side-quest timing, live radar minimap.
 - **P3 Check:** `640×360 @ zoom 2` XRayRoom, non-punitive ID fail debrief, `100` coin respec, PixelFX scanner reveal.
 - **P6 Check:** Kept legacy non-reference modules cleanly behind `featureFlags` while retaining full `schema 5 -> 6` `legacyState` preservation.
+
+## Expansion Approval & Owner Constraints (2026-11-27)
+- **Plan Approved:** Owner approved `docs/NEXT_ROADMAP.md` on `2026-11-27` with three binding constraints:
+  - **1B (`Single-Player + AI Fellows First`):** Build the full-depth single-player hospital & dungeon progression (`Phase 0–4` + offline-first AI companions) at `$0` hosting on GitHub Pages before any paid live multiplayer server work.
+  - **2 (`Zero Quality Degradation`):** Use `$0` local pixel-art scripts + `pixelfx` while strictly preserving 16-bit SNES/GBA silhouette, `#141A33` crisp 1px outlines, and `radtech.palette.json` (`52` colors).
+  - **3 (`PvP Deferred`):** Defer PvP Quiz Arena until after core expansion / Post-1.0.
+
+## Expansion Phase 2 Decisions (2026-11-28)
+- **Feature Flag Graduation (`cases2to5: true`, `ctMriWings: false`):** Enabled the `6` Core Projections (`Chest PA`, `Chest Lateral`, `Hand PA`, `Wrist PA`, `Knee AP`, `C-Spine Lateral`) cleanly inside `XRayRoomScene` with dedicated darkroom anatomy layers (`xray-proj-layers`) and `PoseEvaluator` grading, while isolating `CT/MRI` wings (`ctMriWings`), `noiseLab`, `noraShop`, and `crafting` cleanly behind `false` flags until Phases 3–6.
+- **`Lv.1–99` Curve Continuity & Save `v7`:** Extended `SaveManager` to schema `v7` (cleanly migrating `v5 -> v7` and `v6 -> v7`, adding `specId`, `equippedSlots[10]`, `hotbarSlots[6]`, `dutyTokens`, `mentorshipRep`) and adjusted Tier 2–4 thresholds (`2450` @ Lv.20, `18000` @ Lv.50, `58500` @ Lv.80) so EXP per level stays strictly monotonic across `Lv.1–99`.
+
+## Expansion Phase 3 Decisions (2026-11-28)
+- **Feature Flag Graduation (`noiseLab: true`, `noraShop: true`, `crafting: true`, `ctMriWings: false`):** Activated the Phase 3 Hub Economy & Defect Repair loop across `8` walkable hospital Tiled maps + `XRayRoomScene` (`9` early zones, `4` Phase 6 endgame wings kept safely behind `ctMriWings: false`), while keeping `relationships` and `collection` disabled behind flags until Phases 5–6.
+- **Porter Spatial Placement Safety:** Relocated `porter-plaza` in `hospital.json` from `(17, 13)` (`280, 216`) cleanly to courtyard walkway `(23, 15)` (`376, 248`) so the Ch.1 organic return walk from `door-xray` to Dr. Maya (`256, 180`) never accidentally triggers the Porter kiosk prompt.
+- **Live JEV Connection Note:** Phase 3 data contracts, `100%` deterministic crafting (`dec.05`), `40%` sellback, and multi-zone layout followed approved `docs/NEXT_WORLD_MAP.md` & `docs/NEXT_ECONOMY.md` directly without spawning redundant JEV queries.
+
+## Expansion Phase 4 Decisions (2026-11-28)
+- **Hybrid Dungeon Architecture (`DungeonScene zoom=3 + UIScene zoom=1 mode='dungeon'`):** Kept `DungeonScene` lightweight (`zoom=3` darkroom map, real-time Compton Scatter telegraphs, Paper-Doll + 3 AI Fellows) while rendering crisp Boss HP, Target Bar, 6-Slot Hotbar, 20s Tactical Clinical Bursts, and Grade `S/A/B/C` Debrief inside `UIScene` at `zoom=1`.
+- **Root-Cause Multiplier Fix (`1 + eq.extraCoinMult`):** Visual QA of `p4-dungeon-debrief-1280x720.png` caught `EquipmentSystem.extraCoinMult` / `extraXpMult` returning bonus fractions (`0.00` instead of `1.00`), so `DungeonSystem` applies `(1 + bonus)` identically to `ProcedureSystem`, ensuring full `+450 EXP` and `+207 Coins` (`ALARA Perfection +15%`) awards.
+
+## Expansion Phase 5 Decisions (2026-11-28)
+- **Offline-First Static Client + Isolated `server/` Package:** Preserved GitHub Pages `$0` zero-config playability via `OfflineSandboxTransport` (`SG-Ch1/2/Cohort`, `16` Quick-Chats, PDPA guard, Save `v8` sync snapshots) while placing the runnable `Colyseus + Express + Supabase PostgreSQL` room server in an isolated `server/` directory (`eslint`/`tsconfig` client gates stay deterministic without requiring paid cloud DB secrets at build time).
+- **Schema `v8` Forward Migration & PDPA (`ม.20 / ม.26`):** Upgraded `SaveManager` to schema `v8` cleanly migrating all legacy `v5/v6/v7` profiles, defaulting minor/unconsented profiles to `quickChatOnly: true` (`ม.20`), and filtering real 13-digit Thai National IDs, mobile phones, and raw hospital HNs (`ม.26`) on both client and authoritative server validator (`ServerValidator.ts`).
+
+## Expansion Phase 6 Decisions (2026-11-28)
+- **Full Feature Flag Graduation (`ctMriWings: true`, `collection: true`, `relationships: true`):** Promoted all 13 hospital zones (adding walkable CT Suite Lv.25, MRI 3.0T Zone IV Lv.35, LINAC RT Lv.55, and PET/CT NucMed Lv.62 wings + `$0` palette-locked props), 5 playable boss dungeons (`scatter_crypt`, `helix_vortex`, `tesla_quench`, `bunker_isocenter`, `isotope_vault`), `CollectionSystem` (5 Boss Codex Cards + 4 Department Mentors), and 8 clinical X-Ray projections (adding `skull-caldwell` CR -15° Caudad and `l-spine-ap` Iliac Crest L4).
+- **Acylcic 76-Node Endgame Tree & Backward-Compatible v1 Preserve:** Extended `src/data/skills.json` cleanly from 35 to exact `76` acyclic nodes (`12 Common + 4×16 Spec`) while retaining exact `30` `mvpV1: true` definitions (`getV1Skills() === 30`) and unlocking Lv.75+ Dual Specialization (`Secondary Spec`) without altering core radiography physics (`ExposureModel.ts`).

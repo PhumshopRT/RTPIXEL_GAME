@@ -1,0 +1,18 @@
+[
+  { "id": "qc-ready-case", "th": "พร้อมตรวจเคสแล้วครับ/ค่ะ!", "en": "Ready for the clinical case!" },
+  { "id": "qc-check-id", "th": "อย่าลืมเช็กชื่อ-HN-DOB ก่อนตรวจนะ", "en": "Don't forget 2-identifier Patient ID check!" },
+  { "id": "qc-rl-marker", "th": "เช็ก Marker R/L ด้วยนะ", "en": "Check anatomical R/L marker placement!" },
+  { "id": "qc-collimate", "th": "ช่วยบีบ Collimation แคบลงหน่อย!", "en": "Collimate tighter to reduce scatter!" },
+  { "id": "qc-15pct-rule", "th": "ใช้กฎ +15% kVp แล้วลด mAs ลงครึ่งหนึ่งเลย", "en": "Apply +15% kVp & halve the mAs!" },
+  { "id": "qc-breath-hold", "th": "เตรียมสั่งผู้ป่วยกลั้นหายใจ 2nd Inspiration", "en": "Coach full 2nd inspiration breath hold!" },
+  { "id": "qc-t7-landmark", "th": "ตั้งแนว CR ที่ระดับ T7 (Chest PA/Lat)", "en": "Center CR cleanly at T7!" },
+  { "id": "qc-cspine-180", "th": "อย่าลืมกดไหล่ลง + SID 180 cm สำหรับ C-Spine", "en": "Depress shoulders + 180 cm SID for C-Spine!" },
+  { "id": "qc-scatter-run", "th": "มาลงดันเจี้ยน Scatter Crypt กันเถอะ", "en": "Let's queue for Scatter Phantom Crypt!" },
+  { "id": "qc-alara-shield", "th": "สวม Lead Apron & ยืนหลังฉากกำบังด้วย!", "en": "ALARA! Equip Lead Apron & shield up!" },
+  { "id": "qc-need-heal", "th": "ต้องการฮีล Safety Shield ด่วน!", "en": "Need Calm Wave Safety Shield heal!" },
+  { "id": "qc-burst-ready", "th": "เกราะบอสกำลังเปิด เตรียมตอบ Clinical Burst!", "en": "Boss barrier up — prepare Clinical Burst!" },
+  { "id": "qc-qa-lab", "th": "ไปตรวจภาพที่ QA / Noise Lab กันไหม?", "en": "Want to practice artifacts in QA Lab?" },
+  { "id": "qc-craft-upgrade", "th": "แวะคราฟต์เกราะที่ Craft Bench กันก่อน", "en": "Let's upgrade gear at the Craft Bench!" },
+  { "id": "qc-grade-s", "th": "เยี่ยมมาก! ได้ Grade S ALARA Perfection!", "en": "Awesome work — Grade S ALARA Perfection!" },
+  { "id": "qc-good-shift", "th": "ขอบคุณสำหรับเวรนี้ พักดื่มชาเย็นกัน!", "en": "Great shift team — tea break at Supply Mall!" }
+]

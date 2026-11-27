@@ -6,7 +6,7 @@ import { inputManager } from '../core/InputManager';
 import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
 import {
-  computeExposurePhysics,
+  computeExposurePhysicsForTarget,
   computeFifteenPercentMas,
   type ChestPAEvaluation,
 } from '../systems/ExposureModel';
@@ -43,9 +43,12 @@ export class XRayHudView {
   private readonly tipBodyText: Phaser.GameObjects.Text;
   private readonly mayaBubbleText: Phaser.GameObjects.Text;
   private readonly mayaPortrait: Phaser.GameObjects.Image;
+  private readonly missionTitleText: Phaser.GameObjects.Text;
+  private readonly caseSwitchText?: Phaser.GameObjects.Text;
   private readonly exposeSparkle?: Phaser.GameObjects.Sprite;
 
   private reviewModal?: Phaser.GameObjects.Container;
+  private caseModal?: Phaser.GameObjects.Container;
   private repeatTimer?: Phaser.Time.TimerEvent;
   private repeatStartDelay?: Phaser.Time.TimerEvent;
 
@@ -56,7 +59,7 @@ export class XRayHudView {
 
     // 1. Top-center Mission 5-pip bar (435,11 - 851,96) matching REF-XRAY
     createNineSlicePanel(scene, 435, 11, 416, 85, 'navy');
-    createThaiText(scene, 643, 28, t('xray.mission_title'), {
+    this.missionTitleText = createThaiText(scene, 643, 28, t('xray.mission_title'), {
       preset: 'hud',
       fontSize: '15px',
       color: '#ffdb72',
@@ -83,7 +86,7 @@ export class XRayHudView {
         eventBus.emit('scene:navigate', { target: 'HospitalWorldScene' });
       },
     });
-    createThaiText(scene, 129, 278, '← กลับหน้าแผนกรังสีวิทยา', {
+    createThaiText(scene, 129, 278, t('xray.back_hospital'), {
       preset: 'caption',
       fontSize: '12px',
       color: '#d4e8ff',
@@ -92,9 +95,9 @@ export class XRayHudView {
 
     // Quick Station Tabs right above/beside checklist so mouse/keyboard both work smoothly
     const stationTabs: Array<{ id: XRayStationId; label: string }> = [
-      { id: 'patient', label: '1.ผู้ป่วย' },
-      { id: 'tube', label: '2.หลอด' },
-      { id: 'console', label: '3.คอนโซล' },
+      { id: 'patient', label: t('xray.tab_patient') },
+      { id: 'tube', label: t('xray.tab_tube') },
+      { id: 'console', label: t('xray.tab_console') },
     ];
     stationTabs.forEach((st, idx) => {
       const sb = createNineSlicePanel(scene, 21 + idx * 73, 304, 69, 30, {
@@ -111,6 +114,23 @@ export class XRayHudView {
       }).setOrigin(0.5);
       bag.trackCleanup(() => sb.destroy());
     });
+
+    const cases = procedureSystem.getAllCases();
+    if (cases.length > 1) {
+      const caseBtn = createNineSlicePanel(scene, 21, 342, 216, 30, {
+        variant: 'gold',
+        onClick: () => {
+          eventBus.emit('audio:play', { cue: 'ui_click' });
+          this.openCasePickerModal();
+        },
+      });
+      this.caseSwitchText = createThaiText(scene, 129, 357, `${t('xray.switch_case')}: Chest PA ▾`, {
+        preset: 'caption',
+        fontSize: '11px',
+        color: '#19223d',
+      }).setOrigin(0.5);
+      bag.trackCleanup(() => caseBtn.destroy());
+    }
 
     // 2. Upper-left Checklist Box (21,112 - 237,252)
     createNineSlicePanel(scene, 21, 112, 216, 138, 'navy');
@@ -173,10 +193,7 @@ export class XRayHudView {
     const mayaKey = scene.textures.exists('portraits-cast') ? 'portraits-cast' : 'portrait-student';
     const mayaFrame = scene.textures.exists('portraits-cast') ? 'maya-smile' : undefined;
     scene.add.circle(72, 628, 56, 0x204788, 0.65).setStrokeStyle(3, 0x8cc8ff).setDepth(32);
-    this.mayaPortrait = scene.add
-      .image(72, 622, mayaKey, mayaFrame)
-      .setDisplaySize(108, 108)
-      .setDepth(33);
+    this.mayaPortrait = scene.add.image(72, 622, mayaKey, mayaFrame).setDisplaySize(108, 108).setDepth(33);
 
     const bubbleG = scene.add.graphics().setDepth(34);
     bubbleG.fillStyle(0xfffdf4, 0.98).fillRoundedRect(138, 526, 246, 90, 12);
@@ -297,6 +314,7 @@ export class XRayHudView {
     bag.trackCleanup(() => {
       this.stopStepperHold();
       this.drawer.close();
+      this.closeCaseModal();
       this.closeReviewModal();
     });
 
@@ -314,10 +332,14 @@ export class XRayHudView {
   }
 
   hasBlockingReviewModal(): boolean {
-    return Boolean(this.reviewModal);
+    return Boolean(this.reviewModal || this.caseModal);
   }
 
   closeStationDrawerIfOpen(): boolean {
+    if (this.caseModal) {
+      this.closeCaseModal();
+      return true;
+    }
     const st = this.drawer.getOpenStation();
     if (st && st !== 'console') {
       this.drawer.close();
@@ -351,7 +373,9 @@ export class XRayHudView {
     const bindHoldBtn = (bx: number, by: number, sym: string, stepFn: () => void) => {
       const btn = createNineSlicePanel(this.scene, bx, by, 38, 48, 'navy');
       // 46x52 invisible hit area guarantees comfortable >=44px target on mobile & desktop
-      const hit = this.scene.add.rectangle(bx + 19, by + 24, 46, 52, 0x000000, 0).setInteractive({ useHandCursor: true });
+      const hit = this.scene.add
+        .rectangle(bx + 19, by + 24, 46, 52, 0x000000, 0)
+        .setInteractive({ useHandCursor: true });
       createThaiText(this.scene, bx + 19, by + 24, sym, {
         preset: 'hud',
         fontSize: '16px',
@@ -397,7 +421,12 @@ export class XRayHudView {
     this.drawer.close();
     const snapBefore = procedureSystem.getSnapshot();
     const mods = skillTreeSystem.getModifiers();
-    if (mods.markerReminder && snapBefore.markerSide === 'none' && !snapBefore.sessionComplete && !snapBefore.sessionFailedOut) {
+    if (
+      mods.markerReminder &&
+      snapBefore.markerSide === 'none' &&
+      !snapBefore.sessionComplete &&
+      !snapBefore.sessionFailedOut
+    ) {
       eventBus.emit('toast:show', {
         message: '⚠️ Marker Guard: คุณยังไม่ได้วาง R หรือ L Marker บนภาพ!',
         tone: 'warning',
@@ -443,11 +472,30 @@ export class XRayHudView {
     this.masValueText.setText(snap.mas.toFixed(snap.mas >= 10 || Number.isInteger(snap.mas) ? 1 : 2));
     this.sidValueText.setText(`${snap.sid} cm`);
 
-    // Live Physics Skill overlays on Tip panel (DI predictor / Dose monitor / Tech chart / 15% helper)
-    const phys = computeExposurePhysics(snap.kvp, snap.mas, snap.sid, 1.0, snap.breathQuality);
+    // Live Physics Skill overlays on Tip panel adapted to active clinical projection
+    const activeCase = procedureSystem.getActiveCase();
+    const isEn = getLocale() === 'en';
+    this.missionTitleText.setText(
+      activeCase.id === 'chest-pa'
+        ? t('xray.mission_title')
+        : isEn
+          ? `Mission : ${activeCase.titleEn}`
+          : `เคสตรวจ : ${activeCase.short}`,
+    );
+    this.caseSwitchText?.setText(`${t('xray.switch_case')}: ${activeCase.short} ▾`);
+
+    const phys = computeExposurePhysicsForTarget(
+      snap.kvp,
+      snap.mas,
+      snap.sid,
+      activeCase.targetTechnique,
+      activeCase.patient.habitusFactor,
+      snap.breathQuality,
+    );
+    const tt = activeCase.targetTechnique;
     const lines: string[] = [];
     if (mods.showTechniqueChart) {
-      lines.push('Chart: 110–120 kVp · ~2.5 mAs · 180 cm');
+      lines.push(`Chart: ${tt.kvpMin}–${tt.kvpMax} kVp · ~${tt.masIdeal} mAs · ${tt.sidIdeal} cm`);
     }
     if (mods.showDiPreview) {
       const sign = phys.deviationIndex >= 0 ? '+' : '';
@@ -456,22 +504,29 @@ export class XRayHudView {
     if (mods.showDoseProxy) {
       lines.push(`Dose Proxy: ${phys.relativeDoseProxy.toFixed(2)}×`);
     }
-    if (mods.show15PctHint && snap.kvp < 105) {
+    if (mods.show15PctHint && snap.kvp < tt.kvpMin) {
       const nextKvp = Math.min(130, Math.round(snap.kvp * 1.15));
       const nextMas = computeFifteenPercentMas(snap.kvp, snap.mas, nextKvp);
       lines.push(`15% Rule: ${nextKvp} kVp ≈ ${nextMas} mAs`);
     }
     this.skillReadoutText.setText(lines.join('  |  '));
 
-    this.tipBodyText.setText(procedureSystem.getActiveCoachingTip());
+    const showHints = gameStore.getProfile().settings.showHints;
+    this.tipBodyText.setText(showHints ? procedureSystem.getActiveCoachingTip() : t('xray.tip_hidden'));
     this.mayaBubbleText.setText(
       snap.lastEvaluation
         ? snap.lastEvaluation.passed
-          ? `เยี่ยมมาก! ได้เกรด ${snap.lastEvaluation.grade} (${snap.lastEvaluation.totalScore}/100) ♥`
-          : `ยังต้องปรับอีกนิด เหลือหัวใจอีก ${snap.heartsRemaining} ดวง ลองแก้ไขดูนะคะ!`
+          ? isEn
+            ? `Great work! Grade ${snap.lastEvaluation.grade} (${snap.lastEvaluation.totalScore}/100) ♥`
+            : `เยี่ยมมาก! ได้เกรด ${snap.lastEvaluation.grade} (${snap.lastEvaluation.totalScore}/100) ♥`
+          : isEn
+            ? `Almost there — ${snap.heartsRemaining} ALARA hearts left. Adjust and retry!`
+            : `ยังต้องปรับอีกนิด เหลือหัวใจอีก ${snap.heartsRemaining} ดวง ลองแก้ไขดูนะคะ!`
         : snap.verifyDone && snap.positionDone && snap.collimateDone
           ? t('xray.mentor_prompt')
-          : procedureSystem.getActiveCoachingTip(),
+          : showHints
+            ? procedureSystem.getActiveCoachingTip()
+            : t('xray.mentor_prompt'),
     );
 
     if (this.scene.textures.exists('portraits-cast')) {
@@ -481,7 +536,8 @@ export class XRayHudView {
       }
     }
 
-    const readyToExpose = snap.verifyDone && snap.positionDone && snap.collimateDone && !snap.sessionComplete && !snap.sessionFailedOut;
+    const readyToExpose =
+      snap.verifyDone && snap.positionDone && snap.collimateDone && !snap.sessionComplete && !snap.sessionFailedOut;
     if (this.exposeSparkle && this.scene.anims.exists('gold-sparkle-loop')) {
       this.exposeSparkle.setVisible(readyToExpose);
       if (readyToExpose && !this.exposeSparkle.anims.isPlaying) {
@@ -532,8 +588,11 @@ export class XRayHudView {
         this.scene,
         268,
         166,
-        `คะแนนย่อย: Verify ${b.verify}/20 · Position ${b.position}/25 · Collimate ${b.collimate}/15 · Exposure ${b.exposure}/25 · ALARA ${b.doseAlara}/10 · Marker ${b.marker}/5\n` +
-          `ค่าฟิสิกส์ (SIM): DI = ${p.deviationIndex >= 0 ? '+' : ''}${p.deviationIndex.toFixed(1)} (${p.diBand}) · E = ${p.relativeExposure.toFixed(2)} · Dose Proxy = ${p.relativeDoseProxy.toFixed(2)}× · Ribs = ${p.posteriorRibsShown}`,
+        isEn
+          ? `Sub-scores: Verify ${b.verify}/20 · Position ${b.position}/25 · Collimate ${b.collimate}/15 · Exposure ${b.exposure}/25 · ALARA ${b.doseAlara}/10 · Marker ${b.marker}/5\n` +
+              `Physics (SIM): DI = ${p.deviationIndex >= 0 ? '+' : ''}${p.deviationIndex.toFixed(1)} (${p.diBand}) · E = ${p.relativeExposure.toFixed(2)} · Dose Proxy = ${p.relativeDoseProxy.toFixed(2)}× · Ribs = ${p.posteriorRibsShown}`
+          : `คะแนนย่อย: Verify ${b.verify}/20 · Position ${b.position}/25 · Collimate ${b.collimate}/15 · Exposure ${b.exposure}/25 · ALARA ${b.doseAlara}/10 · Marker ${b.marker}/5\n` +
+              `ค่าฟิสิกส์ (SIM): DI = ${p.deviationIndex >= 0 ? '+' : ''}${p.deviationIndex.toFixed(1)} (${p.diBand}) · E = ${p.relativeExposure.toFixed(2)} · Dose Proxy = ${p.relativeDoseProxy.toFixed(2)}× · Ribs = ${p.posteriorRibsShown}`,
         { preset: 'body', fontSize: '12px', color: '#cfe7ff', wrapWidth: 684, lineSpacing: 5 },
       ),
     );
@@ -560,7 +619,9 @@ export class XRayHudView {
           this.scene,
           268,
           444,
-          `รางวัล: +XP (เลเวลปัจจุบัน Lv.${lv.level}, Skill Points = ${gameStore.getProfile().skillPoints}) · +Coins`,
+          isEn
+            ? `Rewards: +XP (Current Lv.${lv.level}, Skill Points = ${gameStore.getProfile().skillPoints}) · +Coins`
+            : `รางวัล: +XP (เลเวลปัจจุบัน Lv.${lv.level}, Skill Points = ${gameStore.getProfile().skillPoints}) · +Coins`,
           { preset: 'hud', fontSize: '13px', color: '#ffdf78' },
         ),
       );
@@ -572,11 +633,17 @@ export class XRayHudView {
           eventBus.emit('scene:navigate', { target: 'HospitalWorldScene' });
         },
       });
-      const doneLbl = createThaiText(this.scene, 610, 510, 'กลับแผนกรังสีวิทยา (ส่งผลอาจารย์มายา)', {
-        preset: 'hud',
-        fontSize: '14px',
-        color: '#19223d',
-      }).setOrigin(0.5);
+      const doneLbl = createThaiText(
+        this.scene,
+        610,
+        510,
+        isEn ? 'Return to Radiology (Report to Maya)' : 'กลับแผนกรังสีวิทยา (ส่งผลอาจารย์มายา)',
+        {
+          preset: 'hud',
+          fontSize: '14px',
+          color: '#19223d',
+        },
+      ).setOrigin(0.5);
       items.push(doneBtn, doneLbl);
     } else if (snap.sessionFailedOut) {
       const restartBtn = createNineSlicePanel(this.scene, 470, 488, 280, 44, {
@@ -589,11 +656,17 @@ export class XRayHudView {
           this.syncFromProcedure();
         },
       });
-      const restartLbl = createThaiText(this.scene, 610, 510, 'เริ่มฝึกเคส Chest PA ใหม่ (Reset 3 ❤)', {
-        preset: 'hud',
-        fontSize: '14px',
-        color: '#19223d',
-      }).setOrigin(0.5);
+      const restartLbl = createThaiText(
+        this.scene,
+        610,
+        510,
+        isEn ? 'Restart Chest PA Practice (Reset 3 ❤)' : 'เริ่มฝึกเคส Chest PA ใหม่ (Reset 3 ❤)',
+        {
+          preset: 'hud',
+          fontSize: '14px',
+          color: '#19223d',
+        },
+      ).setOrigin(0.5);
       items.push(restartBtn, restartLbl);
     } else {
       const retryBtn = createNineSlicePanel(this.scene, 470, 488, 280, 44, {
@@ -608,13 +681,143 @@ export class XRayHudView {
         this.scene,
         610,
         510,
-        `แก้ไขแล้วถ่ายซ้ำ (เหลือ ${snap.heartsRemaining} ❤)`,
+        isEn
+          ? `Adjust & Retry Exposure (${snap.heartsRemaining} ❤ left)`
+          : `แก้ไขแล้วถ่ายซ้ำ (เหลือ ${snap.heartsRemaining} ❤)`,
         { preset: 'hud', fontSize: '14px', color: '#19223d' },
       ).setOrigin(0.5);
       items.push(retryBtn, retryLbl);
     }
 
     this.reviewModal = this.scene.add.container(0, 0, items).setDepth(85);
+  }
+
+  private openCasePickerModal(page = 0): void {
+    this.drawer.close();
+    this.closeCaseModal();
+    inputManager.setLocked(true);
+    const isEn = getLocale() === 'en';
+    const cases = procedureSystem.getAllCases();
+    const PAGE_SIZE = 6;
+    const totalPages = Math.max(1, Math.ceil(cases.length / PAGE_SIZE));
+    const curPage = Math.max(0, Math.min(totalPages - 1, page));
+    const pageCases = cases.slice(curPage * PAGE_SIZE, curPage * PAGE_SIZE + PAGE_SIZE);
+    const profile = gameStore.getProfile();
+    const activeId = procedureSystem.getActiveCase().id;
+    const items: Phaser.GameObjects.GameObject[] = [];
+
+    const shade = this.scene.add.rectangle(640, 360, 1280, 720, 0x050a18, 0.72).setInteractive();
+    shade.on('pointerdown', () => this.closeCaseModal());
+    const px = 220;
+    const py = 112;
+    const pw = 840;
+    const ph = 468;
+    const shield = this.scene.add.rectangle(px, py, pw, ph, 0x000000, 0).setOrigin(0).setInteractive();
+    items.push(shade, shield, createNineSlicePanel(this.scene, px, py, pw, ph, 'navy'));
+
+    items.push(
+      createThaiText(
+        this.scene,
+        px + 28,
+        py + 18,
+        isEn ? `Select Projection (${cases.length} Clinical Cases)` : `เลือกเคสถ่ายภาพรังสีวินิจฉัย (${cases.length} ท่าคลินิก)`,
+        { preset: 'heading', fontSize: '17px', color: '#ffdb72' },
+      ),
+    );
+
+    if (totalPages > 1) {
+      for (let p = 0; p < totalPages; p++) {
+        const bx = px + 462 + p * 136;
+        const pBtn = createNineSlicePanel(this.scene, bx, py + 14, 128, 32, {
+          variant: p === curPage ? 'gold' : 'navy',
+          onClick: () => {
+            eventBus.emit('audio:play', { cue: 'ui_click' });
+            this.openCasePickerModal(p);
+          },
+        });
+        const pLbl = createThaiText(
+          this.scene,
+          bx + 64,
+          py + 30,
+          p === 0 ? (isEn ? 'Core 1–6' : 'หลัก 1–6') : isEn ? 'Endgame 7–8' : 'ขั้นสูง 7–8',
+          { preset: 'caption', fontSize: '11px', color: p === curPage ? '#19223d' : '#cfe3ff' },
+        ).setOrigin(0.5);
+        items.push(pBtn, pLbl);
+      }
+    }
+
+    const closeBtn = createNineSlicePanel(this.scene, px + pw - 96, py + 14, 76, 32, {
+      variant: 'gold',
+      onClick: () => {
+        eventBus.emit('audio:play', { cue: 'ui_click' });
+        this.closeCaseModal();
+      },
+    });
+    const closeLbl = createThaiText(this.scene, px + pw - 58, py + 30, t('common.close'), {
+      preset: 'caption',
+      fontSize: '12px',
+      color: '#19223d',
+    }).setOrigin(0.5);
+    items.push(closeBtn, closeLbl);
+
+    pageCases.forEach((c, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const cx = px + 26 + col * 400;
+      const cy = py + 74 + row * 122;
+      const best = profile.bestScores[c.id];
+      const passed = profile.completedCases.includes(c.id);
+      const selected = c.id === activeId;
+
+      const card = createNineSlicePanel(this.scene, cx, cy, 386, 108, {
+        variant: selected ? 'gold' : 'navy',
+        onClick: () => {
+          eventBus.emit('audio:play', { cue: 'ui_click' });
+          this.closeCaseModal();
+          const fresh = procedureSystem.selectCase(c.id);
+          this.preview.resetToScout(fresh);
+          this.syncFromProcedure();
+        },
+      });
+      items.push(card);
+
+      const globalIdx = curPage * PAGE_SIZE + idx + 1;
+      items.push(
+        createThaiText(this.scene, cx + 16, cy + 12, `${globalIdx}. ${isEn ? c.titleEn : c.titleTh}`, {
+          preset: 'hud',
+          fontSize: '13px',
+          color: selected ? '#19223d' : '#ffdb72',
+          wrapWidth: 354,
+        }),
+      );
+      const statusTxt = passed
+        ? isEn
+          ? `✔ Passed · Best: ${best ?? 0}/100`
+          : `✔ ผ่านแล้ว · สูงสุด: ${best ?? 0}/100`
+        : isEn
+          ? 'Ready to practice'
+          : 'พร้อมฝึกจัดท่า & ตั้งค่าเทคนิค';
+      items.push(
+        createThaiText(
+          this.scene,
+          cx + 16,
+          cy + 56,
+          `${c.targetTechnique.kvpIdeal} kVp · ${c.targetTechnique.masIdeal} mAs · ${c.targetTechnique.sidIdeal} cm (CR ${c.pose.crAngleTargetDeg >= 0 ? '+' : ''}${c.pose.crAngleTargetDeg}°)\n${statusTxt}`,
+          { preset: 'body', fontSize: '11px', color: selected ? '#243056' : '#d6e9ff', wrapWidth: 354, lineSpacing: 4 },
+        ),
+      );
+    });
+
+    this.caseModal = this.scene.add.container(0, 0, items).setDepth(86);
+  }
+
+  private closeCaseModal(): void {
+    if (this.caseModal) {
+      for (const ch of this.caseModal.list) ch.removeAllListeners();
+      this.caseModal.destroy(true);
+      this.caseModal = undefined;
+    }
+    inputManager.setLocked(Boolean(this.reviewModal));
   }
 
   private closeReviewModal(): void {

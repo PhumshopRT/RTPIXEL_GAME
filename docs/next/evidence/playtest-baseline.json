@@ -1,0 +1,185 @@
+{
+  "measuredAt": "2026-11-27T16:23:39.430Z",
+  "flows": {
+    "timeToReadyMs": 1140,
+    "navTiming": {
+      "domContentLoaded": 438,
+      "loadEventEnd": 451
+    },
+    "posStart": {
+      "x": 336,
+      "y": 204
+    },
+    "posLobby": {
+      "x": 258,
+      "y": 116
+    },
+    "q1Accepted": {
+      "q1-first-day": "completed",
+      "q2-chest-pa": "active",
+      "q3-debrief-skills": "locked",
+      "s1-garden-marker": "available",
+      "s2-safety-board": "available"
+    },
+    "xrayGrade": "S",
+    "xrayScore": 100,
+    "spAfterUnlock": {
+      "sp": 2,
+      "unlocked": [
+        "rp-alara-heart"
+      ]
+    },
+    "beforeReload": {
+      "xp": 470,
+      "coins": 1230,
+      "unlocked": [
+        "rp-alara-heart"
+      ],
+      "savedRaw": true
+    },
+    "afterReload": {
+      "xp": 470,
+      "coins": 1230,
+      "unlocked": [
+        "rp-alara-heart"
+      ]
+    },
+    "persistedCleanly": true,
+    "errs": [],
+    "badHttp": []
+  },
+  "viewports": {
+    "1920x1080": {
+      "rotateVisible": false,
+      "canvasRect": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080
+      },
+      "errs": [],
+      "badHttp": []
+    },
+    "1366x768": {
+      "rotateVisible": false,
+      "canvasRect": {
+        "x": 0.328125,
+        "y": 0,
+        "width": 1365.328125,
+        "height": 768
+      },
+      "errs": [],
+      "badHttp": []
+    },
+    "844x390-touch": {
+      "rotateVisible": false,
+      "canvasRect": {
+        "x": 112.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 390
+      },
+      "errs": [],
+      "badHttp": []
+    },
+    "390x844-portrait": {
+      "rotateVisible": true,
+      "canvasRect": {
+        "x": 0,
+        "y": 468.3125,
+        "width": 390,
+        "height": 219.375
+      },
+      "errs": [],
+      "badHttp": []
+    }
+  },
+  "liveDeployments": {
+    "phumshoprt": {
+      "url": "https://phumshoprt.github.io/RTPIXEL_GAME/",
+      "title": "RADTECH PIXEL — The X-Ray Chronicles",
+      "loadMs": 3545,
+      "hookType": "undefined",
+      "canvasBox": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "errs": [],
+      "badHttp": []
+    },
+    "masterphum07_web": {
+      "url": "https://masterphum07-web.github.io/RTPIXEL_GAME/",
+      "title": "RADTECH PIXEL — The X-Ray Chronicles",
+      "loadMs": 3037,
+      "hookType": "undefined",
+      "canvasBox": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "errs": [],
+      "badHttp": []
+    }
+  },
+  "soak5Min": {
+    "elapsedSec": 300,
+    "totalActions": 1311,
+    "avgFps": 60.5,
+    "minFps": 58,
+    "maxListeners": 23,
+    "timeline": [
+      {
+        "sec": 0,
+        "fps": 60,
+        "listeners": 23,
+        "heapUsedMB": 9.45,
+        "heapTotalMB": 14.57
+      },
+      {
+        "sec": 60,
+        "fps": 60,
+        "listeners": 23,
+        "heapUsedMB": 12.33,
+        "heapTotalMB": 21.57
+      },
+      {
+        "sec": 120,
+        "fps": 61,
+        "listeners": 23,
+        "heapUsedMB": 9.92,
+        "heapTotalMB": 26.32
+      },
+      {
+        "sec": 180,
+        "fps": 61,
+        "listeners": 23,
+        "heapUsedMB": 15.02,
+        "heapTotalMB": 26.57
+      },
+      {
+        "sec": 240,
+        "fps": 61,
+        "listeners": 23,
+        "heapUsedMB": 13.09,
+        "heapTotalMB": 26.57
+      },
+      {
+        "sec": 300,
+        "fps": 61,
+        "listeners": 23,
+        "heapUsedMB": 10.67,
+        "heapTotalMB": 28.57
+      }
+    ],
+    "errs": [],
+    "badHttp": []
+  },
+  "errors": {
+    "console": [],
+    "page": [],
+    "badHttp": []
+  }
+}

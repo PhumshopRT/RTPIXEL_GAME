@@ -1,0 +1,47 @@
+[
+  {
+    "id": "fellow.sompong",
+    "nameTh": "พี่สมพงษ์ (MRI Safety Tank)",
+    "nameEn": "Fellow Sompong (Tank)",
+    "role": "tank",
+    "roleIndex": 4,
+    "descTh": "กางโล่ Lead Dome ลดความเสียหายรังสีกระเจิง 25% และช่วยรับแรงปะทะแถวหน้า",
+    "descEn": "Projects Lead Dome reducing scatter damage by 25% and anchoring frontline.",
+    "skillNameTh": "โล่ตะกั่ว Lead Dome",
+    "skillNameEn": "Lead Shield Dome",
+    "bonusScatterResPct": 25,
+    "healPctOnLowShield": 0,
+    "dpsBonus": 4,
+    "unlockedByDefault": true
+  },
+  {
+    "id": "fellow.mali",
+    "nameTh": "พี่มะลิ (Calm Wave Medic)",
+    "nameEn": "Fellow Mali (Medic)",
+    "role": "healer",
+    "roleIndex": 2,
+    "descTh": "ฟื้น Safety Shield +22 หน่วยอัตโนมัติเมื่อผู้เล่นพลังต่ำกว่า 65%",
+    "descEn": "Auto-casts Calm Wave Heal (+22 Shield) whenever player drops below 65% Shield.",
+    "skillNameTh": "ฟื้นพลัง Calm Wave",
+    "skillNameEn": "Calm Wave Restore",
+    "bonusScatterResPct": 5,
+    "healPctOnLowShield": 22,
+    "dpsBonus": 3,
+    "unlockedByDefault": true
+  },
+  {
+    "id": "fellow.dr_keng",
+    "nameTh": "ดร.เก่ง AI (Collimator Sniper)",
+    "nameEn": "Dr. Keng AI (Physics DPS)",
+    "role": "dps_hint",
+    "roleIndex": 3,
+    "descTh": "ยิง Collimator Beam เสริม DPS และแสดงคำใบ้หลักฟิสิกส์ช่วง Boss Clinical Burst",
+    "descEn": "Fires Collimator Rays and provides ALARA/physics hints during Boss Bursts.",
+    "skillNameTh": "ลำแสง Collimator + คำใบ้",
+    "skillNameEn": "Collimator Bolt & Hint",
+    "bonusScatterResPct": 0,
+    "healPctOnLowShield": 0,
+    "dpsBonus": 8,
+    "unlockedByDefault": true
+  }
+]

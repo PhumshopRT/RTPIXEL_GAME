@@ -5,6 +5,7 @@ import { inputManager } from '../core/InputManager';
 import dialogueEn from '../data/dialogue.en.json';
 import dialogueTh from '../data/dialogue.th.json';
 import { achievementSystem } from './AchievementSystem';
+import { collectionSystem } from './CollectionSystem';
 import { questSystem } from './QuestSystem';
 
 interface DialogueChoice {
@@ -68,6 +69,14 @@ export class DialogueSystem {
 
   openNpcConversation(npcId: string): boolean {
     if (Date.now() - this.lastClosedAtMs < 120) return false;
+    if (
+      npcId === 'nurse-reception' ||
+      npcId === 'doctor-female' ||
+      npcId === 'doctor-male' ||
+      npcId === 'mentor-maya'
+    ) {
+      collectionSystem.addRep(npcId, 5);
+    }
     if (npcId === 'nurse-reception') {
       const q1 = questSystem.getState('q1-first-day');
       if (q1 === 'available' || q1 === 'active') {

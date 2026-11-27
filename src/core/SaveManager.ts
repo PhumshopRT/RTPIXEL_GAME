@@ -2,9 +2,40 @@ import type { Locale } from './i18n';
 
 export const SAVE_KEY = 'radtech-pixel-profile';
 export const BACKUP_KEY = 'radtech-pixel-profile.bak';
-export const SAVE_SCHEMA = 6;
+export const SAVE_SCHEMA = 8;
+export const MAX_LEVEL = 99;
 
 export type QuestLifecycle = 'locked' | 'available' | 'active' | 'ready_to_turn_in' | 'completed';
+export type SpecId = 'none' | 'xray' | 'ct' | 'mri' | 'rt';
+export type AgeGroupId = 'under10' | '10to20' | 'adult';
+
+export interface PdpaConsentState {
+  consented: boolean;
+  ageGroup: AgeGroupId;
+  quickChatOnly: boolean;
+  consentTimestamp: number;
+}
+
+export interface DungeonProgressEntry {
+  clears: number;
+  bestScore: number;
+  pityCounter: number;
+}
+
+export const EQUIP_SLOTS = [
+  'uniform',
+  'apron',
+  'dosimeter',
+  'markers',
+  'eyewear',
+  'footwear',
+  'tool_main',
+  'badge_aura',
+  'headwear',
+  'title',
+] as const;
+
+export type EquipSlotId = (typeof EQUIP_SLOTS)[number];
 
 export interface PlayerSettings {
   bgmVolume: number;
@@ -13,10 +44,11 @@ export interface PlayerSettings {
   textSpeed: 'normal' | 'fast' | 'instant';
   fontScale: 'normal' | 'large';
   showHints: boolean;
+  reducedMotion: boolean;
 }
 
-export interface ProfileV6 {
-  schema: 6;
+export interface ProfileV8 {
+  schema: 8;
   xp: number;
   coins: number;
   worldStamina: number;
@@ -27,17 +59,32 @@ export interface ProfileV6 {
   bestScores: Record<string, number>;
   skillPoints: number;
   unlockedSkills: string[];
+  specId: SpecId;
+  secondarySpecId: SpecId;
+  hotbarSlots: Array<string | null>;
   questStates: Record<string, QuestLifecycle>;
   questProgress: Record<string, number>;
   inventory: Record<string, number>;
   equipped: string[];
+  equippedSlots: Record<EquipSlotId, string | null>;
   achievements: string[];
   completedLessons: string[];
   lessonScores: Record<string, number>;
   hiddenFinds: string[];
   visitedZones: string[];
+  unlockedZones: string[];
+  unlockedPorters: string[];
+  dutyTokens: number;
+  mentorshipRep: Record<string, number>;
   currentZone: string;
   worldPositions: Record<string, { x: number; y: number }>;
+  pdpa: PdpaConsentState;
+  onlineHandle: string;
+  activeFellowIds: string[];
+  clearedDungeons: Record<string, DungeonProgressEntry>;
+  codexCards: string[];
+  mutedPlayers: string[];
+  cloudLastSyncAt: number;
   settings: PlayerSettings;
   legacyState: {
     relationships: Record<string, number>;
@@ -46,6 +93,17 @@ export interface ProfileV6 {
     dailyStartMissions: number;
   };
 }
+
+/** Backward-compatible type aliases for existing system signatures. */
+export type ProfileV7 = ProfileV8;
+export type ProfileV6 = ProfileV8;
+
+export const DEFAULT_PDPA_STATE: Readonly<PdpaConsentState> = {
+  consented: false,
+  ageGroup: '10to20',
+  quickChatOnly: true,
+  consentTimestamp: 0,
+};
 
 export const DEFAULT_WORLD_SPAWN = { x: 336, y: 204 };
 
@@ -56,10 +114,26 @@ export const DEFAULT_SETTINGS: Readonly<PlayerSettings> = {
   textSpeed: 'normal',
   fontScale: 'normal',
   showHints: true,
+  reducedMotion: false,
 };
 
-/** Returns a fresh, validated default schema-6 profile. */
-export function createDefaultProfile(): ProfileV6 {
+export function createDefaultEquippedSlots(): Record<EquipSlotId, string | null> {
+  return {
+    uniform: 'uniform-intern-scrubs',
+    apron: null,
+    dosimeter: null,
+    markers: null,
+    eyewear: null,
+    footwear: null,
+    tool_main: null,
+    badge_aura: null,
+    headwear: null,
+    title: 'title-junior-intern',
+  };
+}
+
+/** Returns a fresh, validated default schema-7 profile. */
+export function createDefaultProfile(): ProfileV7 {
   return {
     schema: SAVE_SCHEMA,
     xp: 0,
@@ -72,6 +146,9 @@ export function createDefaultProfile(): ProfileV6 {
     bestScores: {},
     skillPoints: 0,
     unlockedSkills: [],
+    specId: 'none',
+    secondarySpecId: 'none',
+    hotbarSlots: [null, null, null, null, null, null],
     questStates: {
       'q1-first-day': 'available',
       'q2-chest-pa': 'locked',
@@ -80,15 +157,31 @@ export function createDefaultProfile(): ProfileV6 {
       's2-safety-board': 'available',
     },
     questProgress: {},
-    inventory: { 'student-id': 1 },
-    equipped: [],
+    inventory: {
+      'student-id': 1,
+      'uniform-intern-scrubs': 1,
+      'title-junior-intern': 1,
+    },
+    equipped: ['uniform-intern-scrubs', 'title-junior-intern'],
+    equippedSlots: createDefaultEquippedSlots(),
     achievements: [],
     completedLessons: [],
     lessonScores: {},
     hiddenFinds: [],
     visitedZones: ['hospital'],
+    unlockedZones: ['hospital'],
+    unlockedPorters: [],
+    dutyTokens: 0,
+    mentorshipRep: {},
     currentZone: 'hospital',
     worldPositions: { hospital: { ...DEFAULT_WORLD_SPAWN } },
+    pdpa: { ...DEFAULT_PDPA_STATE },
+    onlineHandle: 'Trainee-SIM',
+    activeFellowIds: ['fellow.sompong', 'fellow.mali', 'fellow.dr_keng'],
+    clearedDungeons: {},
+    codexCards: [],
+    mutedPlayers: [],
+    cloudLastSyncAt: 0,
     settings: { ...DEFAULT_SETTINGS },
     legacyState: {
       relationships: {},
@@ -99,13 +192,21 @@ export function createDefaultProfile(): ProfileV6 {
   };
 }
 
-/** Brief 6.6 linear progression step curve: xpToNext = 100 + 50 * (Lv - 1). */
+/**
+ * Piecewise Lv.1-99 EXP threshold matching Chapter 1 baseline at Lv.1-3 (100, 150, 200)
+ * and smooth clinical year-tier quadratic progression through Lv.99.
+ */
 export function expToNextLevel(level: number): number {
   const safeLevel = Math.max(1, Math.floor(level));
-  return 100 + 50 * (safeLevel - 1);
+  if (safeLevel >= MAX_LEVEL) return 0;
+  if (safeLevel <= 3) return 100 + 50 * (safeLevel - 1);
+  if (safeLevel <= 19) return 100 + 40 * (safeLevel - 1) + 5 * (safeLevel - 1) * (safeLevel - 1);
+  if (safeLevel <= 49) return 2450 + 180 * (safeLevel - 20) + 12 * (safeLevel - 20) * (safeLevel - 20);
+  if (safeLevel <= 79) return 18000 + 550 * (safeLevel - 50) + 28 * (safeLevel - 50) * (safeLevel - 50);
+  return 58500 + 1600 * (safeLevel - 80) + 85 * (safeLevel - 80) * (safeLevel - 80);
 }
 
-/** Computes current level, remainder XP in current level, and threshold to next level. */
+/** Computes current level (1..99), remainder XP in current level, and threshold to next level. */
 export function levelInfoForXp(totalXp: number): {
   level: number;
   currentXp: number;
@@ -114,8 +215,10 @@ export function levelInfoForXp(totalXp: number): {
 } {
   let remaining = Math.max(0, Math.floor(totalXp));
   let level = 1;
-  while (remaining >= expToNextLevel(level)) {
-    remaining -= expToNextLevel(level);
+  while (level < MAX_LEVEL) {
+    const req = expToNextLevel(level);
+    if (req <= 0 || remaining < req) break;
+    remaining -= req;
     level++;
   }
   const nextLevelXp = expToNextLevel(level);
@@ -123,7 +226,7 @@ export function levelInfoForXp(totalXp: number): {
     level,
     currentXp: remaining,
     nextLevelXp,
-    ratio: nextLevelXp > 0 ? remaining / nextLevelXp : 0,
+    ratio: nextLevelXp > 0 ? remaining / nextLevelXp : 1,
   };
 }
 
@@ -140,6 +243,95 @@ function sanitizeStringArray(value: unknown): string[] | null {
   if (!Array.isArray(value)) return null;
   if (!value.every((entry) => typeof entry === 'string')) return null;
   return [...new Set(value)];
+}
+
+function sanitizeNumberRecord(value: unknown, min = -Infinity): Record<string, number> {
+  if (!isRecord(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, number] =>
+        typeof entry[1] === 'number' && Number.isFinite(entry[1]) && entry[1] >= min,
+    ),
+  );
+}
+
+function sanitizeSpecId(value: unknown): SpecId {
+  return value === 'xray' || value === 'ct' || value === 'mri' || value === 'rt' ? value : 'none';
+}
+
+function sanitizeHotbarSlots(value: unknown): Array<string | null> {
+  const out: Array<string | null> = [null, null, null, null, null, null];
+  if (!Array.isArray(value)) return out;
+  for (let i = 0; i < 6; i++) {
+    out[i] = typeof value[i] === 'string' && value[i] ? (value[i] as string) : null;
+  }
+  return out;
+}
+
+function mapLegacyEquipItemToSlot(itemId: string): EquipSlotId | null {
+  switch (itemId) {
+    case 'pixel-coat':
+    case 'uniform-intern-scrubs':
+    case 'uniform-white-coat':
+      return 'uniform';
+    case 'lead-apron':
+      return 'apron';
+    case 'dosimeter-badge':
+      return 'dosimeter';
+    case 'lead-markers-rl':
+      return 'markers';
+    case 'eyewear-leaded-goggles':
+      return 'eyewear';
+    case 'footwear-clogs':
+      return 'footwear';
+    case 'positioning-sponge':
+    case 'tool-collimator-pointer':
+      return 'tool_main';
+    case 'emblem-golden-ray':
+      return 'badge_aura';
+    case 'headwear-surgical-cap':
+      return 'headwear';
+    case 'title-junior-intern':
+    case 'title-xray-specialist':
+      return 'title';
+    default:
+      return null;
+  }
+}
+
+function sanitizeEquippedSlots(rawSlots: unknown, legacyEquipped: string[]): Record<EquipSlotId, string | null> {
+  const slots = createDefaultEquippedSlots();
+  if (isRecord(rawSlots)) {
+    for (const slot of EQUIP_SLOTS) {
+      if (rawSlots[slot] === null) {
+        slots[slot] = null;
+      } else if (typeof rawSlots[slot] === 'string' && rawSlots[slot]) {
+        slots[slot] = rawSlots[slot] as string;
+      }
+    }
+    return slots;
+  }
+  // Upgrade from v5/v6 legacy array cleanly
+  for (const itemId of legacyEquipped) {
+    const slot = mapLegacyEquipItemToSlot(itemId);
+    if (slot) slots[slot] = itemId;
+  }
+  return slots;
+}
+
+function sanitizeLegacyState(raw: unknown, fallback: ProfileV7['legacyState']): ProfileV7['legacyState'] {
+  if (!isRecord(raw))
+    return {
+      ...fallback,
+      relationships: { ...fallback.relationships },
+      defeatedMonsters: [...fallback.defeatedMonsters],
+    };
+  return {
+    relationships: sanitizeNumberRecord(raw.relationships),
+    defeatedMonsters: sanitizeStringArray(raw.defeatedMonsters) ?? [],
+    dailyClaimDate: typeof raw.dailyClaimDate === 'string' ? raw.dailyClaimDate : '',
+    dailyStartMissions: finiteNonNegative(raw.dailyStartMissions, 0),
+  };
 }
 
 function mapLegacyQuestStepToStates(step: number, completedQuests: string[]): Record<string, QuestLifecycle> {
@@ -168,13 +360,13 @@ function mapLegacyQuestStepToStates(step: number, completedQuests: string[]): Re
 }
 
 /**
- * Validates and migrates raw parsed JSON (schema 5 or schema 6) into a strict ProfileV6.
+ * Validates and migrates raw parsed JSON (schema 5, 6, 7, or 8) into a strict ProfileV8.
  * Returns null if structurally invalid/corrupt so loadProfile can back it up and reset safely.
  */
-export function migrateProfile(raw: unknown): ProfileV6 | null {
+export function migrateProfile(raw: unknown): ProfileV8 | null {
   if (!isRecord(raw)) return null;
   const schema = raw.schema;
-  if (schema !== 5 && schema !== 6) return null;
+  if (schema !== 5 && schema !== 6 && schema !== 7 && schema !== 8) return null;
 
   if (typeof raw.xp !== 'number' || !Number.isFinite(raw.xp) || raw.xp < 0) return null;
   if (typeof raw.coins !== 'number' || !Number.isFinite(raw.coins) || raw.coins < 0) return null;
@@ -192,13 +384,7 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
       return null;
     }
 
-    const bestScores: Record<string, number> = {};
-    if (isRecord(raw.bestScores)) {
-      for (const [k, v] of Object.entries(raw.bestScores)) {
-        if (typeof v === 'number' && Number.isFinite(v)) bestScores[k] = v;
-      }
-    }
-
+    const bestScores = sanitizeNumberRecord(raw.bestScores);
     const inventory: Record<string, number> = { ...base.inventory };
     if (isRecord(raw.inventory)) {
       for (const [k, v] of Object.entries(raw.inventory)) {
@@ -210,12 +396,9 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
 
     const refundedSkillPoints = finiteNonNegative(raw.skillPoints, 0) + oldSkills.length;
     const questStep = finiteNonNegative(raw.questStep, 0);
-
-    // Always restore safely onto hospital zone coordinates (old noise-lab zone gated in P6)
     const migratedZone = 'hospital';
-    const rawWorld = isRecord(raw.worldPositions) && isRecord(raw.worldPositions.academy)
-      ? raw.worldPositions.academy
-      : null;
+    const rawWorld =
+      isRecord(raw.worldPositions) && isRecord(raw.worldPositions.academy) ? raw.worldPositions.academy : null;
     const migratedPos =
       rawWorld && typeof rawWorld.x === 'number' && typeof rawWorld.y === 'number'
         ? { x: rawWorld.x, y: rawWorld.y }
@@ -236,25 +419,18 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
       questStates: mapLegacyQuestStepToStates(questStep, completedQuests),
       inventory,
       equipped,
+      equippedSlots: sanitizeEquippedSlots(undefined, equipped),
       achievements: completed.includes('chest-pa') ? ['first-exposure'] : [],
       hiddenFinds,
       visitedZones: [...new Set(visitedZones.map((z) => (z === 'academy' ? 'hospital' : z)))],
+      unlockedZones: ['hospital'],
       currentZone: migratedZone,
       worldPositions: { hospital: migratedPos },
-      legacyState: {
-        relationships: isRecord(raw.relationships)
-          ? Object.fromEntries(
-              Object.entries(raw.relationships).filter((entry): entry is [string, number] => typeof entry[1] === 'number'),
-            )
-          : {},
-        defeatedMonsters: sanitizeStringArray(raw.defeatedMonsters) ?? [],
-        dailyClaimDate: typeof raw.dailyClaimDate === 'string' ? raw.dailyClaimDate : '',
-        dailyStartMissions: finiteNonNegative(raw.dailyStartMissions, 0),
-      },
+      legacyState: sanitizeLegacyState(raw, base.legacyState),
     };
   }
 
-  // Schema 6 validation
+  // Schema 6 -> 7 and Schema 7 validation
   const completedCases = sanitizeStringArray(raw.completedCases);
   const unlockedSkills = sanitizeStringArray(raw.unlockedSkills);
   const equipped = sanitizeStringArray(raw.equipped);
@@ -287,59 +463,97 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
   const worldPositions: Record<string, { x: number; y: number }> = { hospital: { ...DEFAULT_WORLD_SPAWN } };
   if (isRecord(raw.worldPositions)) {
     for (const [zone, pos] of Object.entries(raw.worldPositions)) {
-      if (isRecord(pos) && typeof pos.x === 'number' && typeof pos.y === 'number' && Number.isFinite(pos.x) && Number.isFinite(pos.y)) {
+      if (
+        isRecord(pos) &&
+        typeof pos.x === 'number' &&
+        typeof pos.y === 'number' &&
+        Number.isFinite(pos.x) &&
+        Number.isFinite(pos.y)
+      ) {
         worldPositions[zone] = { x: pos.x, y: pos.y };
       }
     }
   }
 
+  const inv = isRecord(raw.inventory) ? sanitizeNumberRecord(raw.inventory, 0) : { ...base.inventory };
+  if ((inv['uniform-intern-scrubs'] ?? 0) === 0) inv['uniform-intern-scrubs'] = 1;
+  if ((inv['title-junior-intern'] ?? 0) === 0) inv['title-junior-intern'] = 1;
+
+  const equippedSlots = sanitizeEquippedSlots(raw.equippedSlots, equipped);
+  const unlockedZones = sanitizeStringArray(raw.unlockedZones) ?? ['hospital'];
+  const unlockedPorters = sanitizeStringArray(raw.unlockedPorters) ?? [];
+
   return {
     ...base,
     xp: Math.floor(raw.xp),
     coins: Math.floor(raw.coins),
-    worldStamina: Math.min(100, finiteNonNegative(raw.worldStamina, 100)),
+    worldStamina: Math.min(200, finiteNonNegative(raw.worldStamina, 100)),
     maxWorldStamina: finiteNonNegative(raw.maxWorldStamina, 100) || 100,
     chapter: Math.max(1, finiteNonNegative(raw.chapter, 1)),
     missions: finiteNonNegative(raw.missions, 0),
     completedCases,
-    bestScores: isRecord(raw.bestScores)
-      ? Object.fromEntries(
-          Object.entries(raw.bestScores).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1])),
-        )
-      : {},
+    bestScores: sanitizeNumberRecord(raw.bestScores),
     skillPoints: finiteNonNegative(raw.skillPoints, 0),
     unlockedSkills,
+    specId: sanitizeSpecId(raw.specId),
+    secondarySpecId: sanitizeSpecId(raw.secondarySpecId),
+    hotbarSlots: sanitizeHotbarSlots(raw.hotbarSlots),
     questStates,
-    questProgress: isRecord(raw.questProgress)
-      ? Object.fromEntries(
-          Object.entries(raw.questProgress).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1])),
-        )
-      : {},
-    inventory: isRecord(raw.inventory)
-      ? Object.fromEntries(
-          Object.entries(raw.inventory).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1]) && entry[1] >= 0),
-        )
-      : { ...base.inventory },
+    questProgress: sanitizeNumberRecord(raw.questProgress),
+    inventory: inv,
     equipped,
+    equippedSlots,
     achievements,
     completedLessons,
-    lessonScores: isRecord(raw.lessonScores)
-      ? Object.fromEntries(
-          Object.entries(raw.lessonScores).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1])),
-        )
-      : {},
+    lessonScores: sanitizeNumberRecord(raw.lessonScores),
     hiddenFinds,
     visitedZones: visitedZones.length > 0 ? visitedZones : ['hospital'],
+    unlockedZones: unlockedZones.length > 0 ? unlockedZones : ['hospital'],
+    unlockedPorters,
+    dutyTokens: Math.floor(finiteNonNegative(raw.dutyTokens, 0)),
+    mentorshipRep: sanitizeNumberRecord(raw.mentorshipRep, 0),
     currentZone: typeof raw.currentZone === 'string' && raw.currentZone ? raw.currentZone : 'hospital',
     worldPositions,
+    pdpa: isRecord(raw.pdpa)
+      ? {
+          consented: Boolean(raw.pdpa.consented),
+          ageGroup: raw.pdpa.ageGroup === 'under10' || raw.pdpa.ageGroup === 'adult' ? raw.pdpa.ageGroup : '10to20',
+          quickChatOnly:
+            raw.pdpa.ageGroup === 'under10'
+              ? true
+              : typeof raw.pdpa.quickChatOnly === 'boolean'
+                ? raw.pdpa.quickChatOnly
+                : true,
+          consentTimestamp: finiteNonNegative(raw.pdpa.consentTimestamp, 0),
+        }
+      : { ...DEFAULT_PDPA_STATE },
+    onlineHandle:
+      typeof raw.onlineHandle === 'string' && raw.onlineHandle.trim().length >= 2
+        ? raw.onlineHandle.trim().slice(0, 18)
+        : 'Trainee-SIM',
+    activeFellowIds: sanitizeStringArray(raw.activeFellowIds)?.length
+      ? sanitizeStringArray(raw.activeFellowIds)!
+      : ['fellow.sompong', 'fellow.mali', 'fellow.dr_keng'],
+    clearedDungeons: base.clearedDungeons,
+    codexCards: sanitizeStringArray(raw.codexCards) ?? [],
+    mutedPlayers: sanitizeStringArray(raw.mutedPlayers) ?? [],
+    cloudLastSyncAt: finiteNonNegative(raw.cloudLastSyncAt, 0),
     settings: {
-      bgmVolume: typeof settings.bgmVolume === 'number' ? Math.max(0, Math.min(1, settings.bgmVolume)) : DEFAULT_SETTINGS.bgmVolume,
-      sfxVolume: typeof settings.sfxVolume === 'number' ? Math.max(0, Math.min(1, settings.sfxVolume)) : DEFAULT_SETTINGS.sfxVolume,
+      bgmVolume:
+        typeof settings.bgmVolume === 'number'
+          ? Math.max(0, Math.min(1, settings.bgmVolume))
+          : DEFAULT_SETTINGS.bgmVolume,
+      sfxVolume:
+        typeof settings.sfxVolume === 'number'
+          ? Math.max(0, Math.min(1, settings.sfxVolume))
+          : DEFAULT_SETTINGS.sfxVolume,
       locale: settings.locale === 'en' ? 'en' : 'th',
       textSpeed: settings.textSpeed === 'fast' || settings.textSpeed === 'instant' ? settings.textSpeed : 'normal',
       fontScale: settings.fontScale === 'large' ? 'large' : 'normal',
       showHints: typeof settings.showHints === 'boolean' ? settings.showHints : true,
+      reducedMotion: typeof settings.reducedMotion === 'boolean' ? settings.reducedMotion : false,
     },
+    legacyState: sanitizeLegacyState(raw.legacyState, base.legacyState),
   };
 }
 
@@ -350,11 +564,11 @@ export interface StorageLike {
 }
 
 export interface LoadResult {
-  profile: ProfileV6;
+  profile: ProfileV8;
   status: 'fresh' | 'loaded' | 'migrated' | 'corrupt_recovered';
 }
 
-/** Loads, validates, and migrates saved profile data, backing up corrupt saves to `.bak`. */
+/** Loads, validates, and migrates saved profile data (v5/v6/v7->v8), backing up corrupt saves to `.bak`. */
 export function loadProfile(storage: StorageLike = window.localStorage): LoadResult {
   const rawString = storage.getItem(SAVE_KEY);
   if (!rawString) {
@@ -371,7 +585,7 @@ export function loadProfile(storage: StorageLike = window.localStorage): LoadRes
     return { profile: fresh, status: 'corrupt_recovered' };
   }
 
-  const wasLegacy = isRecord(parsed) && parsed.schema === 5;
+  const wasLegacy = isRecord(parsed) && (parsed.schema === 5 || parsed.schema === 6 || parsed.schema === 7);
   const migrated = migrateProfile(parsed);
   if (!migrated) {
     storage.setItem(BACKUP_KEY, rawString);
@@ -388,13 +602,13 @@ export function loadProfile(storage: StorageLike = window.localStorage): LoadRes
   return { profile: migrated, status: 'loaded' };
 }
 
-/** Persists schema-6 profile atomically into localStorage. */
-export function saveProfile(profile: ProfileV6, storage: StorageLike = window.localStorage): void {
+/** Persists schema-7 profile atomically into localStorage. */
+export function saveProfile(profile: ProfileV7, storage: StorageLike = window.localStorage): void {
   storage.setItem(SAVE_KEY, JSON.stringify(profile));
 }
 
-/** Clears active profile while optionally preserving or wiping backup depending on user action. */
-export function resetProfile(storage: StorageLike = window.localStorage): ProfileV6 {
+/** Clears active profile and creates a clean schema-7 starter profile. */
+export function resetProfile(storage: StorageLike = window.localStorage): ProfileV7 {
   storage.removeItem(SAVE_KEY);
   return createDefaultProfile();
 }

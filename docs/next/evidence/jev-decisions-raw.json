@@ -1,0 +1,288 @@
+{
+  "executedAt": "2026-11-27T16:26:34.395Z",
+  "endpoint": "https://api.typesafe.ai/v1/systemone",
+  "model": "jev-latest",
+  "results": [
+    {
+      "batchId": "batch-1-architecture-and-legacy",
+      "status": 200,
+      "ok": true,
+      "requestId": null,
+      "response": {
+        "model": "jev-1.14.0",
+        "answers": {
+          "dec_01_refactor_timing": {
+            "type": "choice",
+            "choice": "fix_critical_first",
+            "confidence": 1,
+            "probabilities": {
+              "fix_critical_first": 1,
+              "refactor_mid_stream": 0,
+              "big_bang_rewrite": 0
+            }
+          },
+          "dec_02_rig_approach": {
+            "type": "choice",
+            "choice": "modular_layered_pixel_rig",
+            "confidence": 0.37,
+            "probabilities": {
+              "modular_layered_pixel_rig": 0.58,
+              "spine_2d_skeletal": 0.02,
+              "static_baked_poses_only": 0.4
+            }
+          },
+          "dec_03_noise_lab": {
+            "type": "choice",
+            "choice": "qa_physics_minigame",
+            "confidence": 0.96,
+            "probabilities": {
+              "qa_physics_minigame": 0.97,
+              "core_title_pillar": 0.01,
+              "permanently_cut": 0.02
+            }
+          },
+          "dec_04_shop": {
+            "type": "choice",
+            "choice": "ro_style_multi_vendor",
+            "confidence": 1,
+            "probabilities": {
+              "ro_style_multi_vendor": 1,
+              "single_menu_tab": 0,
+              "remove_shop": 0
+            }
+          },
+          "dec_05_crafting": {
+            "type": "choice",
+            "choice": "protocol_and_gear_workbench",
+            "confidence": 0.98,
+            "probabilities": {
+              "protocol_and_gear_workbench": 0.99,
+              "gacha_enhance_break": 0,
+              "no_crafting": 0.01
+            }
+          },
+          "dec_06_relationships": {
+            "type": "choice",
+            "choice": "clinical_mentorship_rep",
+            "confidence": 0.98,
+            "probabilities": {
+              "clinical_mentorship_rep": 0.99,
+              "romance_dating_sim": 0,
+              "remove_relationships": 0.01
+            }
+          },
+          "dec_07_cases_2_5": {
+            "type": "choice",
+            "choice": "upgrade_and_expand",
+            "confidence": 0.76,
+            "probabilities": {
+              "upgrade_and_expand": 0.84,
+              "dungeon_trash_only": 0.09,
+              "delete_legacy_cases": 0.07
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 1462,
+          "output_tokens": 411
+        }
+      }
+    },
+    {
+      "batchId": "batch-2-mmorpg-progression-and-combat",
+      "status": 200,
+      "ok": true,
+      "requestId": null,
+      "response": {
+        "model": "jev-1.14.0",
+        "answers": {
+          "dec_08_dungeon_combat": {
+            "type": "choice",
+            "choice": "hybrid_realtime_plus_tactical_burst",
+            "confidence": 1,
+            "probabilities": {
+              "hybrid_realtime_plus_tactical_burst": 1,
+              "pure_static_quiz_menu": 0,
+              "pure_hack_and_slash_no_edu": 0
+            }
+          },
+          "dec_09_level_and_curve": {
+            "type": "choice",
+            "choice": "cap_99_tiered_years_plus_spec",
+            "confidence": 1,
+            "probabilities": {
+              "cap_99_tiered_years_plus_spec": 1,
+              "cap_20_linear": 0,
+              "infinite_leveling": 0
+            }
+          },
+          "dec_10_skill_scope": {
+            "type": "choice",
+            "choice": "v1_30_nodes_full_76_nodes",
+            "confidence": 1,
+            "probabilities": {
+              "v1_30_nodes_full_76_nodes": 1,
+              "ship_100_nodes_day1": 0,
+              "keep_16_nodes_no_spec": 0
+            }
+          },
+          "dec_11_solo_dungeon": {
+            "type": "choice",
+            "choice": "npc_party_fellows_or_dynamic_scale",
+            "confidence": 1,
+            "probabilities": {
+              "npc_party_fellows_or_dynamic_scale": 1,
+              "strict_4p_mandatory": 0,
+              "solo_only_no_coop": 0
+            }
+          },
+          "dec_12_skill_respec": {
+            "type": "choice",
+            "choice": "free_early_low_coin_later",
+            "confidence": 1,
+            "probabilities": {
+              "free_early_low_coin_later": 1,
+              "permanent_brick": 0,
+              "paid_cash_reset_only": 0
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 1117,
+          "output_tokens": 352
+        }
+      }
+    },
+    {
+      "batchId": "batch-3-multiplayer-roadmap-and-mvp",
+      "status": 200,
+      "ok": true,
+      "requestId": null,
+      "response": {
+        "model": "jev-1.14.0",
+        "answers": {
+          "dec_13_backend_choice": {
+            "type": "choice",
+            "choice": "colyseus_ts_sg_plus_supabase",
+            "confidence": 1,
+            "probabilities": {
+              "colyseus_ts_sg_plus_supabase": 1,
+              "cloudflare_do_only": 0,
+              "firebase_only": 0,
+              "no_backend_p2p": 0
+            }
+          },
+          "dec_14_world_topology": {
+            "type": "choice",
+            "choice": "sharded_hub_channels_plus_instanced_dungeons",
+            "confidence": 1,
+            "probabilities": {
+              "sharded_hub_channels_plus_instanced_dungeons": 1,
+              "single_global_1000p_room": 0,
+              "lobby_list_no_shared_hub": 0
+            }
+          },
+          "dec_15_chat_safety": {
+            "type": "choice",
+            "choice": "quick_chat_emotes_plus_moderated_party_chat",
+            "confidence": 1,
+            "probabilities": {
+              "quick_chat_emotes_plus_moderated_party_chat": 1,
+              "unmoderated_open_world_chat": 0,
+              "mute_all_social": 0
+            }
+          },
+          "dec_16_mvp_scope": {
+            "type": "choice",
+            "choice": "expanded_hub_rig_v1skills_1dungeon_presence",
+            "confidence": 0.98,
+            "probabilities": {
+              "expanded_hub_rig_v1skills_1dungeon_presence": 0.99,
+              "all_6_modalities_day1": 0,
+              "hub_walk_only": 0.01
+            }
+          },
+          "dec_17_phase_order": {
+            "type": "choice",
+            "choice": "foundation_artrig_skills_world_dungeon_mp",
+            "confidence": 1,
+            "probabilities": {
+              "foundation_artrig_skills_world_dungeon_mp": 1,
+              "multiplayer_before_core_cleanup": 0,
+              "cosmetics_before_rig": 0
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 1225,
+          "output_tokens": 366
+        }
+      }
+    },
+    {
+      "batchId": "batch-4-ux-and-ethics",
+      "status": 200,
+      "ok": true,
+      "requestId": null,
+      "response": {
+        "model": "jev-1.14.0",
+        "answers": {
+          "dec_18_learning_card_timing": {
+            "type": "choice",
+            "choice": "post_exposure_and_codex_plus_optional_hints",
+            "confidence": 1,
+            "probabilities": {
+              "post_exposure_and_codex_plus_optional_hints": 1,
+              "popup_every_step_unskippable": 0,
+              "no_explanations_score_only": 0
+            }
+          },
+          "dec_19_pose_rig_mvp_projections": {
+            "type": "choice",
+            "choice": "chest_pa_lat_extremity_skull_cspine_core6",
+            "confidence": 1,
+            "probabilities": {
+              "chest_pa_lat_extremity_skull_cspine_core6": 1,
+              "chest_pa_only_no_lat_or_extremity": 0,
+              "all_60_bontrager_projections_v1": 0
+            }
+          },
+          "dec_20_monetization_and_rewards": {
+            "type": "choice",
+            "choice": "zero_p2w_earnable_all_cosmetic_or_institutional",
+            "confidence": 1,
+            "probabilities": {
+              "zero_p2w_earnable_all_cosmetic_or_institutional": 1,
+              "sell_instant_grade_s_boosters": 0,
+              "lootbox_gacha_exclusives": 0
+            }
+          },
+          "dec_21_dungeon_loot_and_pity": {
+            "type": "choice",
+            "choice": "tier_drops_plus_deterministic_token_pity",
+            "confidence": 1,
+            "probabilities": {
+              "tier_drops_plus_deterministic_token_pity": 1,
+              "pure_01pct_rng_no_pity": 0,
+              "guaranteed_max_gear_run1": 0
+            }
+          },
+          "dec_22_minimap_and_navigation": {
+            "type": "choice",
+            "choice": "interactive_world_atlas_plus_porter_warp",
+            "confidence": 1,
+            "probabilities": {
+              "interactive_world_atlas_plus_porter_warp": 1,
+              "static_bullet_list_only": 0,
+              "disable_minimap": 0
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 1085,
+          "output_tokens": 401
+        }
+      }
+    }
+  ]
+}

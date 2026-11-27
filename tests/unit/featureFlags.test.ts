@@ -1,23 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_FEATURE_FLAGS, getFeatureFlags, resetFeatureFlags, setFeatureFlags } from '../../src/core/featureFlags';
+import {
+  DEFAULT_FEATURE_FLAGS,
+  getFeatureFlags,
+  resetFeatureFlags,
+  setFeatureFlags,
+} from '../../src/core/featureFlags';
 
-describe('Phase 6 Feature Flags Safety Gate', () => {
-  it('keeps non-reference legacy mechanics cleanly disabled per JEV P6 evaluation', () => {
+describe('Feature Flags Safety Gate', () => {
+  it('enables all graduated Phase 0-6 modules cleanly by default (ctMriWings, relationships, collection)', () => {
     resetFeatureFlags();
     const flags = getFeatureFlags();
     expect(flags).toEqual(DEFAULT_FEATURE_FLAGS);
-    expect(flags.noiseLab).toBe(false);
-    expect(flags.noraShop).toBe(false);
-    expect(flags.crafting).toBe(false);
-    expect(flags.relationships).toBe(false);
-    expect(flags.collection).toBe(false);
-    expect(flags.cases2to5).toBe(false);
+    expect(flags.noiseLab).toBe(true);
+    expect(flags.noraShop).toBe(true);
+    expect(flags.crafting).toBe(true);
+    expect(flags.relationships).toBe(true);
+    expect(flags.collection).toBe(true);
+    expect(flags.cases2to5).toBe(true);
+    expect(flags.ctMriWings).toBe(true);
   });
 
   it('allows isolated override toggling and clean reset for tests', () => {
-    const updated = setFeatureFlags({ cases2to5: true });
-    expect(updated.cases2to5).toBe(true);
+    const updated = setFeatureFlags({ ctMriWings: false });
+    expect(updated.ctMriWings).toBe(false);
     const reset = resetFeatureFlags();
-    expect(reset.cases2to5).toBe(false);
+    expect(reset.ctMriWings).toBe(true);
   });
 });

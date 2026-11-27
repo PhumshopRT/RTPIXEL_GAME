@@ -1,6 +1,6 @@
 /** Strongly-typed application event payloads separating systems, Phaser scenes, and UI. */
-export type MenuId = 'bag' | 'skills' | 'achievement' | 'learning' | 'quest' | 'map' | 'settings';
-export type SceneId = 'TitleScene' | 'HospitalWorldScene' | 'XRayRoomScene';
+export type MenuId = 'bag' | 'character' | 'skills' | 'achievement' | 'learning' | 'quest' | 'map' | 'settings';
+export type SceneId = 'TitleScene' | 'HospitalWorldScene' | 'XRayRoomScene' | 'DungeonScene';
 export type AudioCueId = 'ui_click' | 'dialogue_tick' | 'step_ok' | 'xray_expose' | 'level_up' | 'coin' | 'error';
 
 export interface DialoguePayload {
@@ -32,8 +32,64 @@ export interface AppEvents {
   'xray:step-updated': { stepIndex: number; completedSteps: string[] };
   'xray:exposed': { score: number; rank: string; passed: boolean };
   'xray:station-open': { station: 'patient' | 'tube' | 'console' | null };
+  'xray:case-changed': { caseId: string };
+  'pose:jointChanged': { jointId: string; angleDeg: number };
+  'skill:respecCompleted': { refundSp: number; coinCost: number };
+  'hotbar:triggerSlot': { slotIndex: number; skillId: string };
+  'zone:transferRequested': { targetZone: string; targetSpawn: string; viaPorter: boolean };
+  'shop:open': { shopId: string };
+  'craft:open': { workbenchId?: string };
+  'qa:open': { caseId?: string };
+  'economy:craftSuccess': { recipeId: string; resultItemId: string };
+  'dungeon:enter': { dungeonId: string };
+  'dungeon:hudUpdate': {
+    dungeonName: string;
+    stage: number;
+    totalStages: number;
+    stageTitle: string;
+    shield: number;
+    maxShield: number;
+    hitsTaken: number;
+    targetName: string;
+    targetHp: number;
+    targetMaxHp: number;
+    fellowNames: string[];
+    elapsedSec: number;
+    enemiesRemaining: number;
+  };
+  'dungeon:burstPrompt': {
+    burstId: string;
+    title: string;
+    prompt: string;
+    choices: string[];
+    hintText: string | null;
+    timerSec: number;
+  };
+  'dungeon:burstAnswer': { choiceIndex: number; timedOut?: boolean };
+  'dungeon:combatAction': { action: 'shoot' | 'retreat' | 'replay' };
+  'dungeon:debrief': {
+    runScore: number;
+    grade: 'S' | 'A' | 'B' | 'C';
+    alaraPerfection: boolean;
+    xpAwarded: number;
+    coinsAwarded: number;
+    tokensAwarded: number;
+    rareItemDropped: string | null;
+    codexCardDropped: string | null;
+    pityCounter: number;
+    totalClears: number;
+  };
+  'party:open': undefined;
   'input:escape': undefined;
   'debug:toggle-physics': { enabled: boolean };
+  'fx:play': {
+    fxId: string;
+    x: number;
+    y: number;
+    layer?: 'world_floor' | 'world_actor_over' | 'hud_below_modal';
+    critical?: boolean;
+    scale?: number;
+  };
 }
 
 type Listener<T> = (payload: T) => void;

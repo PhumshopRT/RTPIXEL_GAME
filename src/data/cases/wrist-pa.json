@@ -1,0 +1,65 @@
+{
+  "id": "wrist-pa",
+  "poseId": "pose.wrist_pa_tabletop",
+  "viewMode": "wrist_pa",
+  "titleTh": "ถ่ายภาพรังสีข้อมือ ท่า Wrist PA (Tabletop)",
+  "titleEn": "Wrist PA (Tabletop Modified Arch)",
+  "short": "Wrist PA",
+  "isTutorial": false,
+  "maxRetakes": 3,
+  "patient": {
+    "nameTh": "น.ส.ณิชา วัฒนา (ผู้ป่วยจำลอง)",
+    "nameEn": "Ms. Nicha Wattana (SIM Patient)",
+    "dob": "2001-02-19",
+    "hn": "HN-SIM-4088",
+    "sex": "F",
+    "age": 25,
+    "habitus": "average",
+    "habitusFactor": 1.0,
+    "pregnancyApplicable": false,
+    "orderName": "Wrist PA Right (Tabletop)",
+    "distractorOrderName": "Elbow AP Extended",
+    "metalArtifact": "กำไลข้อมือโลหะ (Metal Bracelet)"
+  },
+  "pose": {
+    "targetRotationDeg": 0,
+    "rotationToleranceDeg": 6,
+    "postureLabelTh": "วางแขนระดับไหล่ คว่ำข้อมือแนบ IR (Wrist PA)",
+    "postureLabelEn": "Align elbow & pronated right wrist flat on IR",
+    "aidLabelTh": "งอนิ้วเล็กน้อยให้ฝ่ามือ/กระดูกข้อมือแนบแผ่นรับภาพ",
+    "aidLabelEn": "Arch/flex fingers slightly to place carpals parallel to IR",
+    "landmarkName": "Mid-Carpal",
+    "crAngleTargetDeg": 0,
+    "crAngleToleranceDeg": 4,
+    "requiredMarker": "R",
+    "requiresBreathHold": false,
+    "breathLabelTh": "ตรึงข้อมือนิ่งสนิท (Immobilize Wrist)",
+    "breathLabelEn": "Hold wrist completely still",
+    "idealCollimation": { "left": 0.18, "right": 0.82, "top": 0.1, "bottom": 0.9 }
+  },
+  "steps": ["verify", "position", "collimate", "technique", "expose_review"],
+  "initialTechnique": {
+    "kvp": 85,
+    "mas": 8.0,
+    "sid": 160
+  },
+  "targetTechnique": {
+    "kvpMin": 50,
+    "kvpIdeal": 55,
+    "kvpMax": 62,
+    "masMin": 2.0,
+    "masIdeal": 3.2,
+    "masMax": 5.0,
+    "sidIdeal": 100,
+    "sidMin": 95
+  },
+  "weights": {
+    "verify": 20,
+    "position": 25,
+    "collimate": 15,
+    "exposure": 25,
+    "doseAlara": 10,
+    "marker": 5
+  },
+  "minPassingGrade": "C"
+}

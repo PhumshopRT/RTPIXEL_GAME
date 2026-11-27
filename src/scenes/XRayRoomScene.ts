@@ -1,10 +1,15 @@
 import Phaser from 'phaser';
 import { eventBus } from '../core/EventBus';
+import { gameStore } from '../core/GameStore';
 import { inputManager } from '../core/InputManager';
 import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
+import { PatientPoseRig } from '../game/rig/PatientPoseRig';
+import { FlashGovernor, resolveSafeFlashParams } from '../systems/FxSafety';
+import { type RigViewMode } from '../systems/PoseRigMath';
 import { procedureSystem, type XRayStationId } from '../systems/ProcedureSystem';
-import chestPaCase from '../data/cases/chest-pa.json';
+import { skillTreeSystem } from '../systems/SkillTreeSystem';
+import { FxManager } from '../ui/FxManager';
 
 interface StationTarget {
   id: XRayStationId;
@@ -22,8 +27,11 @@ interface StationTarget {
  */
 export class XRayRoomScene extends Phaser.Scene {
   private readonly bag = new SceneDisposalBag();
+  private readonly flashGovernor = new FlashGovernor(3, 1000);
+  private fxManager!: FxManager;
   private player!: Phaser.GameObjects.Sprite;
-  private patient!: Phaser.GameObjects.Sprite;
+  private patientRig!: PatientPoseRig;
+  private rigPreviewOverride: RigViewMode | null = null;
   private tubeCarriage!: Phaser.GameObjects.Image;
   private collimatorBeamG!: Phaser.GameObjects.Graphics;
   private flashOverlay!: Phaser.GameObjects.Rectangle;
@@ -47,6 +55,9 @@ export class XRayRoomScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.setZoom(2).setRoundPixels(true).centerOn(320, 180).fadeIn(180, 10, 19, 48);
     procedureSystem.resetCase();
+    this.flashGovernor.reset();
+    this.rigPreviewOverride = null;
+    this.fxManager = new FxManager(this, this.bag);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.walkTarget = null;
@@ -88,12 +99,16 @@ export class XRayRoomScene extends Phaser.Scene {
     this.collimatorBeamG = this.add.graphics().setDepth(215);
     this.t7LaserLine = this.add.graphics().setDepth(216);
 
-    // 3. Actors: Blue-Scrubs Radiography Student & Patient Mr. Somchai
-    this.patient = this.add.sprite(376, 208, 'xray-actors', 4).setOrigin(0.5, 1).setDepth(208);
+    // 3. Actors: Blue-Scrubs Radiography Student & Modular 14-Joint Patient Somchai Rig
+    this.patientRig = new PatientPoseRig(this, 376, 208).setDepth(208);
+    this.patientRig.setSize(38, 60);
+    // Container origin is foot center (0, 0), shift interactive hit area upward onto patient body
+    this.patientRig.setInteractive(new Phaser.Geom.Rectangle(-19, -58, 38, 60), Phaser.Geom.Rectangle.Contains);
+    if (this.patientRig.input) this.patientRig.input.cursor = 'pointer';
     this.player = this.add.sprite(170, 246, 'xray-actors', 0).setOrigin(0.5, 1).setDepth(246);
 
     // Clickable station hotspots in world so user can click Patient / Tube / Console directly
-    this.bindStationHotspot(this.patient, 'patient');
+    this.bindStationHotspot(this.patientRig, 'patient');
     this.bindStationHotspot(this.tubeCarriage, 'tube');
     this.bindStationHotspot(consoleProp, 'console');
 
@@ -138,49 +153,56 @@ export class XRayRoomScene extends Phaser.Scene {
     );
 
     this.bag.trackCleanup(
+      eventBus.on('xray:case-changed', () => {
+        if (this.scene.isActive()) {
+          const activeCase = procedureSystem.getActiveCase();
+          eventBus.emit('toast:show', {
+            message: `เลือกเคส: ${activeCase.titleTh} — กด 1.ผู้ป่วย เพื่อเริ่มตรวจ`,
+            tone: 'info',
+          });
+          this.syncVisualsFromProcedure();
+        }
+      }),
+    );
+
+    this.bag.trackCleanup(
       eventBus.on('xray:exposed', ({ passed }) => {
         if (!this.scene.isActive()) return;
-        this.flashOverlay.setAlpha(0.75);
-        const flashTween = this.tweens.add({
-          targets: this.flashOverlay,
-          alpha: 0,
-          duration: 340,
-        });
-        this.bag.trackTween(flashTween);
+        const reduced = gameStore.getProfile().settings.reducedMotion;
+        if (this.flashGovernor.tryAcquireFlash(this.time.now)) {
+          const safe = resolveSafeFlashParams(0.75, 340, reduced);
+          this.flashOverlay.setAlpha(safe.alpha);
+          const flashTween = this.tweens.add({
+            targets: this.flashOverlay,
+            alpha: 0,
+            duration: safe.durationMs,
+          });
+          this.bag.trackTween(flashTween);
+        }
 
-        if (!passed && this.textures.exists('fx-heart-lost')) {
-          if (!this.anims.exists('xray-heart-lost-anim')) {
-            const frames = this.textures
-              .get('fx-heart-lost')
-              .getFrameNames()
-              .filter((n) => n !== '__BASE');
-            if (frames.length > 0) {
-              this.anims.create({
-                key: 'xray-heart-lost-anim',
-                frames: frames.map((frame) => ({ key: 'fx-heart-lost', frame })),
-                frameRate: 24,
-                repeat: 0,
-              });
-            }
-          }
-          if (this.anims.exists('xray-heart-lost-anim')) {
-            const fx = this.add.sprite(376, 150, 'fx-heart-lost').setScale(0.55).setDepth(340);
-            fx.play('xray-heart-lost-anim');
-            fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => fx.destroy());
-          }
+        if (!passed) {
+          this.fxManager.playBurst('fx-heart-lost', 376, 150, {
+            layer: 'world_actor_over',
+            scale: 0.55,
+            critical: true,
+          });
         }
       }),
     );
 
     this.syncVisualsFromProcedure();
+    const initialCase = procedureSystem.getActiveCase();
     eventBus.emit('toast:show', {
-      message: `เคสที่ 1: ${chestPaCase.titleTh} — คลิกที่ผู้ป่วยหรือกด E เพื่อเริ่มตรวจ`,
+      message: `เคสที่ 1: ${initialCase.titleTh} — คลิกที่ผู้ป่วยหรือกด E เพื่อเริ่มตรวจ`,
       tone: 'info',
     });
   }
 
-  private bindStationHotspot(obj: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite, station: XRayStationId): void {
-    obj.setInteractive({ useHandCursor: true });
+  private bindStationHotspot(
+    obj: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite | Phaser.GameObjects.Container,
+    station: XRayStationId,
+  ): void {
+    if (!obj.input) obj.setInteractive({ useHandCursor: true });
     obj.on('pointerdown', () => {
       if (inputManager.isLocked()) return;
       const st = this.stations.find((s) => s.id === station);
@@ -190,16 +212,21 @@ export class XRayRoomScene extends Phaser.Scene {
     this.bag.trackCleanup(() => obj.removeAllListeners());
   }
 
+  public setRigPreviewMode(mode: RigViewMode | null): void {
+    this.rigPreviewOverride = mode;
+    this.syncVisualsFromProcedure();
+  }
+
   override update(_time: number, delta: number): void {
-    // 1. Oscillate respiratory wave for 2nd deep inspiration simulation
-    this.breathClock += delta * 0.0024;
+    // 1. Oscillate respiratory wave (~15 breaths/min resting cycle) for 2nd deep inspiration
+    this.breathClock += delta * 0.0016;
     const wave = 0.5 + 0.5 * Math.sin(this.breathClock);
     procedureSystem.setBreathWave(wave);
 
-    // Subtle vertical breathing rise on patient chest
+    // Subtle vertical breathing rise on articulated patient torso/head
     const snap = procedureSystem.getSnapshot();
     const bob = snap.breathHeld ? 0 : Math.round((wave - 0.5) * 1.5);
-    this.patient.setY(208 - bob);
+    this.patientRig.setBreathBob(bob);
 
     // 2. Player movement inside XRayRoom floor zone
     const vec = inputManager.getMovementVector();
@@ -257,34 +284,41 @@ export class XRayRoomScene extends Phaser.Scene {
 
   private syncVisualsFromProcedure(): void {
     const snap = procedureSystem.getSnapshot();
+    const mods = skillTreeSystem.getModifiers();
+    const viewMode: RigViewMode =
+      this.rigPreviewOverride ??
+      (snap.caseId === 'chest-pa' ? (snap.erectPaSelected ? 'chest_pa' : 'stand_ap') : snap.viewMode);
 
-    // Update Patient Somchai visual pose frame live!
-    if (snap.erectPaSelected && snap.shouldersForward) {
-      this.patient.setFrame(Math.abs(snap.rotationDeg) > 2.5 ? 7 : 6);
-    } else if (snap.metalRemoved) {
-      this.patient.setFrame(5);
-    } else {
-      this.patient.setFrame(4);
-    }
+    this.patientRig.updateFromProcedure(
+      {
+        viewMode,
+        rotationDeg: snap.rotationDeg,
+        shouldersForward: snap.shouldersForward,
+        metalRemoved: snap.metalRemoved,
+        fineSnap: mods.showRotationGauge,
+      },
+      mods.showT7Guide || snap.t7Centered,
+    );
 
-    // Slide X-Ray tube along ceiling rail proportionally to SID (100 cm..180 cm -> x=308..376)
+    // Slide X-Ray tube along ceiling rail (SID 100..180 cm -> x=308..376) and tilt visibly with CR Angle!
     const sidT = (snap.sid - 100) / 80;
     const tubeX = Math.round(308 + sidT * 68);
-    this.tubeCarriage.setX(tubeX);
+    this.tubeCarriage.setX(tubeX).setAngle(snap.crAngleDeg * 0.65);
 
-    // Draw Collimator light field cone onto Patient / Bucky zone
+    // Draw Collimator light field cone onto Patient / Bucky / Tabletop zone with CR tilt
     this.collimatorBeamG.clear();
     const bw = (snap.collimation.right - snap.collimation.left) * 56;
-    const bx0 = 376 - bw / 2;
-    const bx1 = 376 + bw / 2;
+    const crOffset = Math.round(snap.crAngleDeg * 0.8);
+    const bx0 = 376 + crOffset - bw / 2;
+    const bx1 = 376 + crOffset + bw / 2;
     this.collimatorBeamG.fillStyle(snap.t7Centered ? 0x8be2ff : 0xffdf78, 0.22);
     this.collimatorBeamG.fillTriangle(tubeX, 86, bx0, 212, bx1, 212);
 
     this.t7LaserLine.clear();
     if (snap.t7Centered) {
       this.t7LaserLine.lineStyle(1, 0x4ce08a, 0.85);
-      this.t7LaserLine.lineBetween(350, 178, 402, 178);
-      this.t7LaserLine.lineBetween(376, 152, 376, 204);
+      this.t7LaserLine.lineBetween(350 + crOffset, 178, 402 + crOffset, 178);
+      this.t7LaserLine.lineBetween(376 + crOffset, 152, 376 + crOffset, 204);
     }
   }
 }

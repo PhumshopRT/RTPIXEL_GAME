@@ -1,0 +1,290 @@
+{
+  "frames": {
+    "chest-lat-base": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "chest-lat-artifact": {
+      "frame": {
+        "x": 164,
+        "y": 2,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "hand-pa-base": {
+      "frame": {
+        "x": 326,
+        "y": 2,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "hand-pa-artifact": {
+      "frame": {
+        "x": 488,
+        "y": 2,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "wrist-pa-base": {
+      "frame": {
+        "x": 650,
+        "y": 2,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "wrist-pa-artifact": {
+      "frame": {
+        "x": 812,
+        "y": 2,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "knee-ap-base": {
+      "frame": {
+        "x": 2,
+        "y": 188,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "knee-ap-artifact": {
+      "frame": {
+        "x": 164,
+        "y": 188,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "cspine-lat-base": {
+      "frame": {
+        "x": 326,
+        "y": 188,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "cspine-lat-artifact": {
+      "frame": {
+        "x": 488,
+        "y": 188,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "skull-caldwell-base": {
+      "frame": {
+        "x": 650,
+        "y": 188,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "skull-caldwell-artifact": {
+      "frame": {
+        "x": 812,
+        "y": 188,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "lspine-ap-base": {
+      "frame": {
+        "x": 2,
+        "y": 374,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "lspine-ap-artifact": {
+      "frame": {
+        "x": 164,
+        "y": 374,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    }
+  },
+  "meta": {
+    "size": {
+      "w": 1024,
+      "h": 560
+    }
+  }
+}

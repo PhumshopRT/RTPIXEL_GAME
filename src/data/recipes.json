@@ -1,0 +1,72 @@
+[
+  {
+    "id": "recipe.alara_apron_plus",
+    "nameTh": "อัปเกรดเสื้อตะกั่ว ALARA Pro (100% สำเร็จ)",
+    "nameEn": "Craft ALARA Pro Lead Apron (100%)",
+    "descTh": "ผสาน Lead Apron เดิมกับแผ่นตะกั่วเป็นเกราะกันกระเจิง 22% (0% RNG แตก)",
+    "descEn": "Deterministic upgrade to 22% Scatter Resistance (0% break chance).",
+    "ingredients": [
+      { "itemId": "lead-apron", "qty": 1 },
+      { "itemId": "mat-lead-plate", "qty": 2 }
+    ],
+    "coinCost": 200,
+    "resultItemId": "apron-alara-plus",
+    "resultQty": 1
+  },
+  {
+    "id": "recipe.collimator_pointer",
+    "nameTh": "ประดิษฐ์ Alignment Laser Pointer",
+    "nameEn": "Craft Laser Alignment Tool",
+    "descTh": "ผสานฟองน้ำจัดท่ากับผลึกควอตซ์ เพิ่มพลัง Active Dungeon +25",
+    "descEn": "Combines Positioning Sponge + Optical Quartz into Alignment Tool (+25 Potency).",
+    "ingredients": [
+      { "itemId": "positioning-sponge", "qty": 1 },
+      { "itemId": "mat-quartz-lens", "qty": 2 }
+    ],
+    "coinCost": 180,
+    "resultItemId": "tool-collimator-pointer",
+    "resultQty": 1
+  },
+  {
+    "id": "recipe.leaded_goggles",
+    "nameTh": "ประกอบแว่นตาตะกั่ว 0.75mm Pb",
+    "nameEn": "Craft Leaded Protective Eyewear",
+    "descTh": "หลอมแผ่นตะกั่ว + เลนส์ควอตซ์ ลดเวลาพร่าจาก Flash 20%",
+    "descEn": "Combines Lead Plate + Quartz Lens for -20% Flash/Blind duration.",
+    "ingredients": [
+      { "itemId": "mat-lead-plate", "qty": 2 },
+      { "itemId": "mat-quartz-lens", "qty": 2 }
+    ],
+    "coinCost": 160,
+    "resultItemId": "eyewear-leaded-goggles",
+    "resultQty": 1
+  },
+  {
+    "id": "recipe.golden_ray_emblem",
+    "nameTh": "หล่อตรา Röntgen Golden Emblem",
+    "nameEn": "Forge Roentgen Golden Emblem",
+    "descTh": "ใช้ Dosimeter Badge + ทังสเตนฟอยล์ + QA Seal ปลดล็อก Aura เหนือศีรษะ",
+    "descEn": "Forges the overhead Pixel Halo aura (+5% Coins, +10 Skill Potency).",
+    "ingredients": [
+      { "itemId": "dosimeter-badge", "qty": 1 },
+      { "itemId": "mat-tungsten-foil", "qty": 2 },
+      { "itemId": "token-qa-seal", "qty": 1 }
+    ],
+    "coinCost": 240,
+    "resultItemId": "emblem-golden-ray",
+    "resultQty": 1
+  },
+  {
+    "id": "recipe.shift_coffee_kit",
+    "nameTh": "ชุดกาแฟเตรียมเวรดึก (Espresso ×2)",
+    "nameEn": "Brew Night-Shift Espresso Kit (×2)",
+    "descTh": "เตรียมเครื่องดื่มฟื้น Stamina 2 ชุดในราคาประหยัด",
+    "descEn": "Deterministic prep of 2× Night-Shift Espressos.",
+    "ingredients": [
+      { "itemId": "mat-phantom-wax", "qty": 1 }
+    ],
+    "coinCost": 100,
+    "resultItemId": "item-espresso",
+    "resultQty": 2
+  }
+]

@@ -3,6 +3,8 @@ import { eventBus } from '../core/EventBus';
 import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
 import { t } from '../core/i18n';
+import { gameStore } from '../core/GameStore';
+import { zoneSystem } from '../systems/ZoneSystem';
 import { createNineSlicePanel } from './Panel9Slice';
 
 const MAP_WORLD_W = 42 * 16;
@@ -67,10 +69,7 @@ export class MinimapWidget {
     g.fillStyle(0x8bb6df, 1).fillRect(sx(34 * 16), sy(10 * 16), sw(3 * 16), sh(12 * 16));
     g.lineStyle(2, 0x8bc6ff, 1).strokeRect(this.mapX, this.mapY, this.mapW, this.mapH);
 
-    this.targetPin = scene.add
-      .circle(sx(248), sy(104), 5, 0xffd54f)
-      .setStrokeStyle(2, 0x141a33)
-      .setDepth(21);
+    this.targetPin = scene.add.circle(sx(248), sy(104), 5, 0xffd54f).setStrokeStyle(2, 0x141a33).setDepth(21);
     const pinTween = scene.tweens.add({
       targets: this.targetPin,
       scale: { from: 0.85, to: 1.3 },
@@ -87,11 +86,17 @@ export class MinimapWidget {
       .setStrokeStyle(1.5, 0xffffff)
       .setDepth(23);
 
-    this.coordsText = createThaiText(scene, this.boxX + this.boxW / 2, this.mapY + this.mapH + 4, 'RADIOLOGY · คลิกขยาย', {
-      preset: 'caption',
-      fontSize: '10px',
-      color: '#bfe3ff',
-    }).setOrigin(0.5, 0);
+    this.coordsText = createThaiText(
+      scene,
+      this.boxX + this.boxW / 2,
+      this.mapY + this.mapH + 4,
+      'RADIOLOGY · คลิกขยาย',
+      {
+        preset: 'caption',
+        fontSize: '10px',
+        color: '#bfe3ff',
+      },
+    ).setOrigin(0.5, 0);
   }
 
   updatePositions(playerX: number, playerY: number, targetPos: { x: number; y: number } | null): void {
@@ -108,7 +113,13 @@ export class MinimapWidget {
       this.targetPin.setVisible(false);
     }
 
-    const insideLobby = playerY < 146 && playerX >= 176 && playerX <= 496;
-    this.coordsText.setText(insideLobby ? 'Lobby ภายใน · คลิกแผนที่' : 'ลานหน้าแผนก · คลิกแผนที่');
+    const curZone = gameStore.getProfile().currentZone || 'hospital';
+    if (curZone === 'hospital') {
+      const insideLobby = playerY < 146 && playerX >= 176 && playerX <= 496;
+      this.coordsText.setText(insideLobby ? 'Lobby ภายใน · คลิกแผนที่' : 'ลานหน้าแผนก · คลิกแผนที่');
+    } else {
+      const z = zoneSystem.getZone(curZone);
+      this.coordsText.setText(`${z?.short ?? curZone} · คลิก M แผนที่`);
+    }
   }
 }

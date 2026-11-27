@@ -19,6 +19,18 @@
       "atlasJson": "assets/hospital-campus.json"
     },
     {
+      "key": "zone-props",
+      "type": "atlas",
+      "path": "assets/zone-props.png",
+      "atlasJson": "assets/zone-props.json"
+    },
+    {
+      "key": "dungeon-crypt",
+      "type": "atlas",
+      "path": "assets/dungeon-crypt.png",
+      "atlasJson": "assets/dungeon-crypt.json"
+    },
+    {
       "key": "hospital-chars",
       "type": "spritesheet",
       "path": "assets/hospital-chars.png",
@@ -57,6 +69,7 @@
     {
       "key": "fx-exclamation",
       "type": "atlas",
+      "preload": false,
       "path": "assets/pixelfx-exclamation.png",
       "atlasJson": "assets/pixelfx-exclamation.json"
     },
@@ -81,6 +94,7 @@
     {
       "key": "fx-quest-complete",
       "type": "atlas",
+      "preload": false,
       "path": "assets/pixelfx-quest-complete.png",
       "atlasJson": "assets/pixelfx-quest-complete.json"
     },
@@ -93,6 +107,7 @@
     {
       "key": "fx-confetti",
       "type": "spritesheet",
+      "preload": false,
       "path": "assets/pixelfx-confetti.png",
       "frameWidth": 200,
       "frameHeight": 140
@@ -100,6 +115,7 @@
     {
       "key": "fx-acquisition",
       "type": "atlas",
+      "preload": false,
       "path": "assets/pixelfx-xray-acquisition.png",
       "atlasJson": "assets/pixelfx-xray-acquisition.json"
     },
@@ -121,6 +137,24 @@
       "frameWidth": 48,
       "frameHeight": 64,
       "pivot": { "x": 0.5, "y": 1 }
+    },
+    {
+      "key": "patient-rig-parts",
+      "type": "atlas",
+      "path": "assets/patient-rig-parts.png",
+      "atlasJson": "assets/patient-rig-parts.json"
+    },
+    {
+      "key": "paper-doll-layers",
+      "type": "atlas",
+      "path": "assets/paper-doll-layers.png",
+      "atlasJson": "assets/paper-doll-layers.json"
+    },
+    {
+      "key": "xray-proj-layers",
+      "type": "atlas",
+      "path": "assets/xray-proj-layers.png",
+      "atlasJson": "assets/xray-proj-layers.json"
     },
     {
       "key": "xray-chest-layers",
