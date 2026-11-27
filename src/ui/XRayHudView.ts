@@ -289,6 +289,11 @@ export class XRayHudView {
         if (this.scene.scene.isActive()) this.syncFromProcedure();
       }),
     );
+    bag.trackCleanup(
+      eventBus.on('locale:changed', () => {
+        if (this.scene.scene.isActive()) this.syncFromProcedure();
+      }),
+    );
     bag.trackCleanup(() => {
       this.stopStepperHold();
       this.drawer.close();
@@ -306,6 +311,20 @@ export class XRayHudView {
     bag.trackTimer(tick);
 
     this.syncFromProcedure();
+  }
+
+  hasBlockingReviewModal(): boolean {
+    return Boolean(this.reviewModal);
+  }
+
+  closeStationDrawerIfOpen(): boolean {
+    const st = this.drawer.getOpenStation();
+    if (st && st !== 'console') {
+      this.drawer.close();
+      procedureSystem.setStation('console');
+      return true;
+    }
+    return false;
   }
 
   private buildTechniqueStepper(

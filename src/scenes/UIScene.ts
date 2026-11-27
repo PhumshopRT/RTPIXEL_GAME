@@ -38,6 +38,7 @@ export class UIScene extends Phaser.Scene {
   private toastText!: Phaser.GameObjects.Text;
   private toastBg!: Phaser.GameObjects.Container;
   private modalRenderer?: MenuModalRenderer;
+  private xrayHud?: XRayHudView;
   private mainMissionLabel?: Phaser.GameObjects.Text;
   private dockLabels: Phaser.GameObjects.Text[] = [];
   private lastKnownLevel = 1;
@@ -63,7 +64,7 @@ export class UIScene extends Phaser.Scene {
       new TouchControls(this, this.bag);
       new DialogueBox(this, this.bag);
     } else {
-      new XRayHudView(this, this.bag);
+      this.xrayHud = new XRayHudView(this, this.bag);
     }
     this.buildFooterNotice();
     this.buildToastOverlay();
@@ -125,6 +126,10 @@ export class UIScene extends Phaser.Scene {
         if (!this.scene.isActive()) return;
         if (gameStore.getActiveMenu() !== null) {
           this.closeModalOverlay();
+        } else if (this.xrayHud?.closeStationDrawerIfOpen()) {
+          return;
+        } else if (this.xrayHud?.hasBlockingReviewModal()) {
+          return;
         } else if (gameStore.isDialogueOpen()) {
           gameStore.setDialogueOpen(false);
           inputManager.setLocked(false);
@@ -348,7 +353,7 @@ export class UIScene extends Phaser.Scene {
     this.modalRenderer?.destroy();
     this.modalRenderer = undefined;
     gameStore.setActiveMenu(null);
-    inputManager.setLocked(gameStore.isDialogueOpen());
+    inputManager.setLocked(gameStore.isDialogueOpen() || Boolean(this.xrayHud?.hasBlockingReviewModal()));
   }
 
   private refreshFromStore(): void {

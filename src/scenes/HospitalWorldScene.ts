@@ -139,12 +139,26 @@ export class HospitalWorldScene extends Phaser.Scene {
     });
     this.bag.trackTween(ptrTween);
 
-    // Click / tap ground for A* pathfinding using validate-maps grid
+    // Click / tap ground for A* pathfinding using validate-maps grid (with nearest open-tile fallback when clicking NPC/door/prop)
     const onPointerDown = (pointer: Phaser.Input.Pointer) => {
       if (inputManager.isLocked()) return;
       const worldPt = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
-      const goalTile = worldToTile(this.walkGrid, worldPt.x, worldPt.y);
-      if (isTileBlocked(this.walkGrid, goalTile.tx, goalTile.ty)) return;
+      let goalTile = worldToTile(this.walkGrid, worldPt.x, worldPt.y);
+      if (isTileBlocked(this.walkGrid, goalTile.tx, goalTile.ty)) {
+        let nearest: { tx: number; ty: number; d: number } | null = null;
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            const cx = goalTile.tx + dx;
+            const cy = goalTile.ty + dy;
+            if (!isTileBlocked(this.walkGrid, cx, cy)) {
+              const d = dx * dx + dy * dy;
+              if (!nearest || d < nearest.d) nearest = { tx: cx, ty: cy, d };
+            }
+          }
+        }
+        if (!nearest) return;
+        goalTile = { tx: nearest.tx, ty: nearest.ty };
+      }
       this.clickPath = findGridPath(
         this.walkGrid,
         { x: this.player.x, y: this.player.y },
@@ -572,7 +586,8 @@ export class HospitalWorldScene extends Phaser.Scene {
     for (const pt of this.interactPoints) {
       if (pt.id === 'garden-marker-drop' && !this.droppedMarkerSprite?.visible) continue;
       const dist = Math.hypot(pt.x - this.player.x, pt.y - this.player.y);
-      if (dist <= 30 && dist < bestDist) {
+      const maxRange = pt.kind === 'warp' ? 40 : 32;
+      if (dist <= maxRange && dist < bestDist) {
         best = pt;
         bestDist = dist;
       }
@@ -629,6 +644,9 @@ export class HospitalWorldScene extends Phaser.Scene {
         });
         return;
       }
+      gameStore.mutateProfile('zone_change', (draft) => {
+        draft.worldPositions.hospital = { x: Math.round(this.player.x), y: Math.round(this.player.y) };
+      });
       eventBus.emit('scene:navigate', { target: 'XRayRoomScene' });
       return;
     }

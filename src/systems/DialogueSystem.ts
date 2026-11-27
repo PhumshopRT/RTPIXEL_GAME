@@ -39,6 +39,7 @@ const PORTRAIT_MAP: Record<string, string> = {
 /** Orchestrates localized NPC conversations, dialogue choices, and quest/item side-effects. */
 export class DialogueSystem {
   private currentNodeId: string | null = null;
+  private lastClosedAtMs = 0;
 
   private getBundle(): DialogueBundle {
     return (getLocale() === 'en' ? dialogueEn : dialogueTh) as DialogueBundle;
@@ -66,6 +67,7 @@ export class DialogueSystem {
   }
 
   openNpcConversation(npcId: string): boolean {
+    if (Date.now() - this.lastClosedAtMs < 120) return false;
     if (npcId === 'nurse-reception') {
       const q1 = questSystem.getState('q1-first-day');
       if (q1 === 'available' || q1 === 'active') {
@@ -137,6 +139,7 @@ export class DialogueSystem {
 
   close(): void {
     this.currentNodeId = null;
+    this.lastClosedAtMs = Date.now();
     gameStore.setDialogueOpen(false);
     inputManager.setLocked(gameStore.getActiveMenu() !== null);
     eventBus.emit('dialogue:close');

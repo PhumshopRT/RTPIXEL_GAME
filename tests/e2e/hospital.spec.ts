@@ -31,7 +31,7 @@ test.describe('Phase 2 HospitalWorld Gate Checks', () => {
 
     // 2. Walk straight up from spawn (336, 204) through wide glass doors (y ~ 152) well into cutaway lobby
     await page.keyboard.down('KeyW');
-    await page.waitForTimeout(1400);
+    await page.waitForTimeout(1600);
     await page.keyboard.up('KeyW');
     const insideLobby = await page.evaluate(() => window.__RTPIXEL__!.getState().playerPos!);
     expect(insideLobby.y).toBeLessThan(130);

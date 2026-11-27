@@ -352,10 +352,13 @@ export function evaluateChestPA(
     strengthsEn.push(`Placed ${input.markerSide} anatomic marker clear of lung anatomy.`);
   }
 
-  if (physics.diBand === 'severe_under' || physics.relativeExposure > 4.0) {
-    // Severe DI bounds force clinical retake
+  const unverifiedPatient = !input.idMatched || !input.dobMatched || !input.orderCorrect;
+  if (unverifiedPatient) {
+    retakeReasonsTh.push('ยังไม่ยืนยันตัวตนผู้ป่วย 2 ตัวบ่งชี้หรือเลือกใบส่งตรวจไม่ตรง (Patient Safety Block)');
+    retakeReasonsEn.push('Patient safety block: confirm 2 identifiers (Name/HN + DOB) and Chest PA Erect order.');
   }
-  const mandatoryRetake = physics.diBand === 'severe_under' || physics.relativeExposure > 4.0 || clipsLung;
+  const mandatoryRetake =
+    unverifiedPatient || physics.diBand === 'severe_under' || physics.relativeExposure > 4.0 || clipsLung;
   const totalScore = Math.max(0, Math.min(100, verifyScore + positionScore + collimateScore + exposureScore + doseScore + markerScore));
 
   let grade: ChestPAEvaluation['grade'] = 'F';

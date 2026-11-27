@@ -9,6 +9,7 @@ import { procedureSystem, type ProcedureSnapshot } from '../systems/ProcedureSys
 export interface RTTestHooksApi {
   getState: () => {
     activeScene: SceneId;
+    sceneReady: boolean;
     profile: ReturnType<typeof gameStore.getProfile>;
     levelInfo: ReturnType<typeof gameStore.getLevelInfo>;
     activeMenu: ReturnType<typeof gameStore.getActiveMenu>;
@@ -45,12 +46,14 @@ export function installTestHooks(game: Phaser.Game): void {
       const worldScene = game.scene.getScene('HospitalWorldScene') as Phaser.Scene & {
         getPlayerPosition?: () => { x: number; y: number } | null;
       };
+      const activeScene = sceneRouter.getActiveScene();
       const playerPos =
-        sceneRouter.getActiveScene() === 'HospitalWorldScene' && worldScene?.getPlayerPosition
+        activeScene === 'HospitalWorldScene' && worldScene?.getPlayerPosition
           ? worldScene.getPlayerPosition()
           : null;
       return {
-        activeScene: sceneRouter.getActiveScene(),
+        activeScene,
+        sceneReady: game.scene.isActive(activeScene) && !game.scene.isActive('PreloadScene'),
         profile: gameStore.getProfile(),
         levelInfo: gameStore.getLevelInfo(),
         activeMenu: gameStore.getActiveMenu(),

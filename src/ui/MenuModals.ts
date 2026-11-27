@@ -73,6 +73,9 @@ export class MenuModalRenderer {
     const my = 74;
     const mw = 1000;
     const mh = 576;
+    // Absorb pointer clicks inside the modal body so clicking empty panel space never triggers outer shade close
+    const surfaceShield = this.scene.add.rectangle(mx, my, mw, mh, 0x000000, 0).setOrigin(0).setInteractive();
+    items.push(surfaceShield);
     const frame = createNineSlicePanel(this.scene, mx, my, mw, mh, 'navy');
     items.push(frame);
 
@@ -553,20 +556,26 @@ export class MenuModalRenderer {
       );
     } else if (this.quizResult) {
       const r = this.quizResult;
+      const explainLines = lesson.quiz
+        .map((qItem, qIdx) => {
+          const ok = this.quizAnswers[qIdx] === qItem.answerIndex;
+          return `${ok ? '✅' : '❌'} ข้อ ${qIdx + 1}: ${qItem.explainTh}`;
+        })
+        .join('\n');
       items.push(
         createThaiText(
           this.scene,
           rx + 20,
-          ry + 80,
-          `${r.passed ? '🎉 ผ่านแบบทดสอบ!' : '⚠️ ยังไม่ผ่านเกณฑ์ (66%)'}\nทำถูก ${r.correctCount} / ${r.totalQuestions} ข้อ (${r.percent}%)${
-            r.xpAwarded > 0 ? `\nได้รับโบนัส +${r.xpAwarded} EXP และ +${r.coinsAwarded} เหรียญ!` : ''
-          }`,
+          ry + 68,
+          `${r.passed ? '🎉 ผ่านแบบทดสอบ!' : '⚠️ ยังไม่ผ่านเกณฑ์ (66%)'}  —  ถูก ${r.correctCount} / ${r.totalQuestions} ข้อ (${r.percent}%)${
+            r.xpAwarded > 0 ? `  (+${r.xpAwarded} EXP, +${r.coinsAwarded} เหรียญ)` : ''
+          }\n\n${explainLines}`,
           {
-            preset: 'heading',
-            fontSize: '16px',
-            color: r.passed ? '#52eb94' : '#ff96a3',
+            preset: 'body',
+            fontSize: '13px',
+            color: r.passed ? '#8ef8b2' : '#ffd0d6',
             wrapWidth: rw - 40,
-            lineSpacing: 10,
+            lineSpacing: 6,
           },
         ),
       );
@@ -769,8 +778,9 @@ export class MenuModalRenderer {
         } else {
           this.resetConfirmStep = 0;
           gameStore.resetSave();
-          eventBus.emit('toast:show', { message: isEn ? 'Save reset to fresh game.' : 'รีเซ็ตข้อมูลเซฟเรียบร้อยแล้ว' });
           this.onCloseCallback();
+          eventBus.emit('scene:navigate', { target: 'TitleScene' });
+          eventBus.emit('toast:show', { message: isEn ? 'Save reset to fresh game.' : 'รีเซ็ตข้อมูลเซฟเรียบร้อยแล้ว' });
         }
       },
       this.resetConfirmStep === 1 ? '#19223d' : '#ff8e9b',

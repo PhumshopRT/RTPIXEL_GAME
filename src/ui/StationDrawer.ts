@@ -91,6 +91,8 @@ export class StationDrawer {
     const pw = 720;
     const ph = 376;
 
+    // Absorb drawer clicks so XRayRoom floor click-to-walk never fires behind the drawer
+    items.push(this.scene.add.rectangle(px, py, pw, ph, 0x000000, 0).setOrigin(0).setInteractive());
     const frame = createNineSlicePanel(this.scene, px, py, pw, ph, 'navy');
     items.push(frame);
 
@@ -226,6 +228,15 @@ export class StationDrawer {
         snap.orderChoice === 'chest-ap-supine',
         () => procedureSystem.setOrderChoice('chest-ap-supine'),
       );
+      if (snap.orderChoice === 'chest-ap-supine') {
+        items.push(
+          createThaiText(this.scene, px + 22, py + 259, '⚠️ ไม่ตรงกับใบส่งตรวจ Chest PA Erect!', {
+            preset: 'caption',
+            fontSize: '11px',
+            color: '#ff8a96',
+          }),
+        );
+      }
 
       makeToggleBtn(
         px + 22,

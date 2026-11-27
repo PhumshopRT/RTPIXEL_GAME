@@ -23,8 +23,8 @@ test.describe('Phase 1 Foundation & Boot Checks', () => {
 
     const canvas = page.locator('#game-world canvas');
     await expect(canvas).toBeVisible();
-    await page.waitForFunction(() => Boolean(window.__RTPIXEL__));
-    await page.waitForTimeout(300);
+    await page.waitForFunction(() => Boolean(window.__RTPIXEL__?.getState().sceneReady));
+    await page.waitForTimeout(250);
 
     await page.screenshot({ path: 'docs/screenshots/p1-title.png' });
     const titleState = await page.evaluate(() => window.__RTPIXEL__!.getState());

@@ -27,6 +27,7 @@ export class DialogueBox {
   private charIndex = 0;
   private isTyping = false;
   private isModalDialogue = false;
+  private lastOpenedAtMs = 0;
   private typeTimer: Phaser.Time.TimerEvent | null = null;
   private choices: Array<{ id: string; label: string }> = [];
 
@@ -94,7 +95,7 @@ export class DialogueBox {
     );
     bag.trackCleanup(
       eventBus.on('player:interact-trigger', () => {
-        if (this.isModalDialogue) this.onAdvancePressed();
+        if (this.isModalDialogue && !gameStore.getActiveMenu()) this.onAdvancePressed();
       }),
     );
   }
@@ -111,6 +112,7 @@ export class DialogueBox {
 
   private showPayload(payload: DialoguePayload): void {
     this.isModalDialogue = true;
+    this.lastOpenedAtMs = Date.now();
     this.clearTyping();
     this.clearChoices();
     this.setPortrait(payload.portraitKey, payload.expression);
@@ -154,6 +156,7 @@ export class DialogueBox {
 
   onAdvancePressed(): void {
     if (!this.isModalDialogue) return;
+    if (Date.now() - this.lastOpenedAtMs < 80) return;
     if (this.isTyping) {
       this.clearTyping();
       this.isTyping = false;

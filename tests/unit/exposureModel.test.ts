@@ -81,6 +81,17 @@ describe('ExposureModel AAPM TG-116 Physics & Chest PA Evaluation', () => {
     expect(clipped.passed).toBe(false);
   });
 
+  it('enforces Patient Safety retake block when 2 identifiers or order are unverified/wrong', () => {
+    const wrongOrder = evaluateChestPA(makeIdealInput({ orderCorrect: false }));
+    expect(wrongOrder.mandatoryRetake).toBe(true);
+    expect(wrongOrder.passed).toBe(false);
+    expect(wrongOrder.grade).toBe('F');
+
+    const missingId = evaluateChestPA(makeIdealInput({ idMatched: false, dobMatched: false }));
+    expect(missingId.mandatoryRetake).toBe(true);
+    expect(missingId.passed).toBe(false);
+  });
+
   it('penalizes metallic artifact, missing marker, unrolled scapulae, and shallow breath correctly', () => {
     const imperfect = evaluateChestPA(
       makeIdealInput({

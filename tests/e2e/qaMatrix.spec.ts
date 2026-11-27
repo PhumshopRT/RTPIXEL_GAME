@@ -29,7 +29,7 @@ test.describe('Phase 5 QA Matrix, Leak Checks, Accessibility & Touch Targets', (
       const errors = await attachErrorCollectors(page);
 
       await page.goto('/', { waitUntil: 'networkidle' });
-      await page.waitForFunction(() => window.__RTPIXEL__?.getState().activeScene === 'TitleScene');
+      await page.waitForFunction(() => Boolean(window.__RTPIXEL__?.getState().sceneReady));
       await page.waitForTimeout(200);
 
       // Verify landscape fit on canvas without scrollbars & rotate prompt hidden
