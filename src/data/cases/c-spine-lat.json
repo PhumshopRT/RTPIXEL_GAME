@@ -1,0 +1,65 @@
+{
+  "id": "c-spine-lat",
+  "poseId": "pose.cspine_lateral_erect",
+  "viewMode": "cspine_lat",
+  "titleTh": "ถ่ายภาพรังสีกระดูกคอ ท่า C-Spine Lateral",
+  "titleEn": "C-Spine Lateral Erect (SID 180 cm)",
+  "short": "C-Spine Lat",
+  "isTutorial": false,
+  "maxRetakes": 3,
+  "patient": {
+    "nameTh": "นายอนุชา มั่นคง (ผู้ป่วยจำลอง)",
+    "nameEn": "Mr. Anucha Mankong (SIM Patient)",
+    "dob": "1985-09-14",
+    "hn": "HN-SIM-6075",
+    "sex": "M",
+    "age": 41,
+    "habitus": "average",
+    "habitusFactor": 1.0,
+    "pregnancyApplicable": false,
+    "orderName": "C-Spine Lateral Erect",
+    "distractorOrderName": "Skull Caldwell 15°",
+    "metalArtifact": "ต่างหูและกิ๊บโลหะ (Earrings & Hairpin)"
+  },
+  "pose": {
+    "targetRotationDeg": 90,
+    "rotationToleranceDeg": 6,
+    "postureLabelTh": "ยืนหันข้างตรง True 90° และเงยคางเล็กน้อย",
+    "postureLabelEn": "True 90° upright lateral; slightly elevate chin",
+    "aidLabelTh": "กดไหล่ทั้ง 2 ข้างลงต่ำสุด เพื่อเปิดเห็นข้อ C7–T1",
+    "aidLabelEn": "Depress both shoulders symmetrically to reveal C7–T1",
+    "landmarkName": "C4",
+    "crAngleTargetDeg": 0,
+    "crAngleToleranceDeg": 4,
+    "requiredMarker": "L",
+    "requiresBreathHold": true,
+    "breathLabelTh": "หายใจออกสุดแล้วกลั้นไว้ (Suspended Expiration) เพื่อลดไหล่",
+    "breathLabelEn": "Hold full expiration so shoulders relax downward",
+    "idealCollimation": { "left": 0.16, "right": 0.84, "top": 0.08, "bottom": 0.92 }
+  },
+  "steps": ["verify", "position", "collimate", "technique", "expose_review"],
+  "initialTechnique": {
+    "kvp": 110,
+    "mas": 2.5,
+    "sid": 100
+  },
+  "targetTechnique": {
+    "kvpMin": 70,
+    "kvpIdeal": 75,
+    "kvpMax": 85,
+    "masMin": 10.0,
+    "masIdeal": 16.0,
+    "masMax": 22.0,
+    "sidIdeal": 180,
+    "sidMin": 160
+  },
+  "weights": {
+    "verify": 20,
+    "position": 25,
+    "collimate": 15,
+    "exposure": 25,
+    "doseAlara": 10,
+    "marker": 5
+  },
+  "minPassingGrade": "C"
+}

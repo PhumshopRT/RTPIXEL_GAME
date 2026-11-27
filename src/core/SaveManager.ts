@@ -2,9 +2,26 @@ import type { Locale } from './i18n';
 
 export const SAVE_KEY = 'radtech-pixel-profile';
 export const BACKUP_KEY = 'radtech-pixel-profile.bak';
-export const SAVE_SCHEMA = 6;
+export const SAVE_SCHEMA = 7;
+export const MAX_LEVEL = 99;
 
 export type QuestLifecycle = 'locked' | 'available' | 'active' | 'ready_to_turn_in' | 'completed';
+export type SpecId = 'none' | 'xray' | 'ct' | 'mri' | 'rt';
+
+export const EQUIP_SLOTS = [
+  'uniform',
+  'apron',
+  'dosimeter',
+  'markers',
+  'eyewear',
+  'footwear',
+  'tool_main',
+  'badge_aura',
+  'headwear',
+  'title',
+] as const;
+
+export type EquipSlotId = (typeof EQUIP_SLOTS)[number];
 
 export interface PlayerSettings {
   bgmVolume: number;
@@ -16,8 +33,8 @@ export interface PlayerSettings {
   reducedMotion: boolean;
 }
 
-export interface ProfileV6 {
-  schema: 6;
+export interface ProfileV7 {
+  schema: 7;
   xp: number;
   coins: number;
   worldStamina: number;
@@ -28,15 +45,23 @@ export interface ProfileV6 {
   bestScores: Record<string, number>;
   skillPoints: number;
   unlockedSkills: string[];
+  specId: SpecId;
+  secondarySpecId: SpecId;
+  hotbarSlots: Array<string | null>;
   questStates: Record<string, QuestLifecycle>;
   questProgress: Record<string, number>;
   inventory: Record<string, number>;
   equipped: string[];
+  equippedSlots: Record<EquipSlotId, string | null>;
   achievements: string[];
   completedLessons: string[];
   lessonScores: Record<string, number>;
   hiddenFinds: string[];
   visitedZones: string[];
+  unlockedZones: string[];
+  unlockedPorters: string[];
+  dutyTokens: number;
+  mentorshipRep: Record<string, number>;
   currentZone: string;
   worldPositions: Record<string, { x: number; y: number }>;
   settings: PlayerSettings;
@@ -47,6 +72,9 @@ export interface ProfileV6 {
     dailyStartMissions: number;
   };
 }
+
+/** Backward-compatible type alias for existing system signatures. */
+export type ProfileV6 = ProfileV7;
 
 export const DEFAULT_WORLD_SPAWN = { x: 336, y: 204 };
 
@@ -60,8 +88,23 @@ export const DEFAULT_SETTINGS: Readonly<PlayerSettings> = {
   reducedMotion: false,
 };
 
-/** Returns a fresh, validated default schema-6 profile. */
-export function createDefaultProfile(): ProfileV6 {
+export function createDefaultEquippedSlots(): Record<EquipSlotId, string | null> {
+  return {
+    uniform: 'uniform-intern-scrubs',
+    apron: null,
+    dosimeter: null,
+    markers: null,
+    eyewear: null,
+    footwear: null,
+    tool_main: null,
+    badge_aura: null,
+    headwear: null,
+    title: 'title-junior-intern',
+  };
+}
+
+/** Returns a fresh, validated default schema-7 profile. */
+export function createDefaultProfile(): ProfileV7 {
   return {
     schema: SAVE_SCHEMA,
     xp: 0,
@@ -74,6 +117,9 @@ export function createDefaultProfile(): ProfileV6 {
     bestScores: {},
     skillPoints: 0,
     unlockedSkills: [],
+    specId: 'none',
+    secondarySpecId: 'none',
+    hotbarSlots: [null, null, null, null, null, null],
     questStates: {
       'q1-first-day': 'available',
       'q2-chest-pa': 'locked',
@@ -82,13 +128,22 @@ export function createDefaultProfile(): ProfileV6 {
       's2-safety-board': 'available',
     },
     questProgress: {},
-    inventory: { 'student-id': 1 },
-    equipped: [],
+    inventory: {
+      'student-id': 1,
+      'uniform-intern-scrubs': 1,
+      'title-junior-intern': 1,
+    },
+    equipped: ['uniform-intern-scrubs', 'title-junior-intern'],
+    equippedSlots: createDefaultEquippedSlots(),
     achievements: [],
     completedLessons: [],
     lessonScores: {},
     hiddenFinds: [],
     visitedZones: ['hospital'],
+    unlockedZones: ['hospital'],
+    unlockedPorters: [],
+    dutyTokens: 0,
+    mentorshipRep: {},
     currentZone: 'hospital',
     worldPositions: { hospital: { ...DEFAULT_WORLD_SPAWN } },
     settings: { ...DEFAULT_SETTINGS },
@@ -101,13 +156,21 @@ export function createDefaultProfile(): ProfileV6 {
   };
 }
 
-/** Brief 6.6 linear progression step curve: xpToNext = 100 + 50 * (Lv - 1). */
+/**
+ * Piecewise Lv.1-99 EXP threshold matching Chapter 1 baseline at Lv.1-3 (100, 150, 200)
+ * and smooth clinical year-tier quadratic progression through Lv.99.
+ */
 export function expToNextLevel(level: number): number {
   const safeLevel = Math.max(1, Math.floor(level));
-  return 100 + 50 * (safeLevel - 1);
+  if (safeLevel >= MAX_LEVEL) return 0;
+  if (safeLevel <= 3) return 100 + 50 * (safeLevel - 1);
+  if (safeLevel <= 19) return 100 + 40 * (safeLevel - 1) + 5 * (safeLevel - 1) * (safeLevel - 1);
+  if (safeLevel <= 49) return 2450 + 180 * (safeLevel - 20) + 12 * (safeLevel - 20) * (safeLevel - 20);
+  if (safeLevel <= 79) return 18000 + 550 * (safeLevel - 50) + 28 * (safeLevel - 50) * (safeLevel - 50);
+  return 58500 + 1600 * (safeLevel - 80) + 85 * (safeLevel - 80) * (safeLevel - 80);
 }
 
-/** Computes current level, remainder XP in current level, and threshold to next level. */
+/** Computes current level (1..99), remainder XP in current level, and threshold to next level. */
 export function levelInfoForXp(totalXp: number): {
   level: number;
   currentXp: number;
@@ -116,8 +179,10 @@ export function levelInfoForXp(totalXp: number): {
 } {
   let remaining = Math.max(0, Math.floor(totalXp));
   let level = 1;
-  while (remaining >= expToNextLevel(level)) {
-    remaining -= expToNextLevel(level);
+  while (level < MAX_LEVEL) {
+    const req = expToNextLevel(level);
+    if (req <= 0 || remaining < req) break;
+    remaining -= req;
     level++;
   }
   const nextLevelXp = expToNextLevel(level);
@@ -125,7 +190,7 @@ export function levelInfoForXp(totalXp: number): {
     level,
     currentXp: remaining,
     nextLevelXp,
-    ratio: nextLevelXp > 0 ? remaining / nextLevelXp : 0,
+    ratio: nextLevelXp > 0 ? remaining / nextLevelXp : 1,
   };
 }
 
@@ -154,7 +219,71 @@ function sanitizeNumberRecord(value: unknown, min = -Infinity): Record<string, n
   );
 }
 
-function sanitizeLegacyState(raw: unknown, fallback: ProfileV6['legacyState']): ProfileV6['legacyState'] {
+function sanitizeSpecId(value: unknown): SpecId {
+  return value === 'xray' || value === 'ct' || value === 'mri' || value === 'rt' ? value : 'none';
+}
+
+function sanitizeHotbarSlots(value: unknown): Array<string | null> {
+  const out: Array<string | null> = [null, null, null, null, null, null];
+  if (!Array.isArray(value)) return out;
+  for (let i = 0; i < 6; i++) {
+    out[i] = typeof value[i] === 'string' && value[i] ? (value[i] as string) : null;
+  }
+  return out;
+}
+
+function mapLegacyEquipItemToSlot(itemId: string): EquipSlotId | null {
+  switch (itemId) {
+    case 'pixel-coat':
+    case 'uniform-intern-scrubs':
+    case 'uniform-white-coat':
+      return 'uniform';
+    case 'lead-apron':
+      return 'apron';
+    case 'dosimeter-badge':
+      return 'dosimeter';
+    case 'lead-markers-rl':
+      return 'markers';
+    case 'eyewear-leaded-goggles':
+      return 'eyewear';
+    case 'footwear-clogs':
+      return 'footwear';
+    case 'positioning-sponge':
+    case 'tool-collimator-pointer':
+      return 'tool_main';
+    case 'emblem-golden-ray':
+      return 'badge_aura';
+    case 'headwear-surgical-cap':
+      return 'headwear';
+    case 'title-junior-intern':
+    case 'title-xray-specialist':
+      return 'title';
+    default:
+      return null;
+  }
+}
+
+function sanitizeEquippedSlots(rawSlots: unknown, legacyEquipped: string[]): Record<EquipSlotId, string | null> {
+  const slots = createDefaultEquippedSlots();
+  if (isRecord(rawSlots)) {
+    for (const slot of EQUIP_SLOTS) {
+      if (rawSlots[slot] === null) {
+        slots[slot] = null;
+      } else if (typeof rawSlots[slot] === 'string' && rawSlots[slot]) {
+        slots[slot] = rawSlots[slot] as string;
+      }
+    }
+    return slots;
+  }
+  // Upgrade from v5/v6 legacy array cleanly
+  for (const itemId of legacyEquipped) {
+    const slot = mapLegacyEquipItemToSlot(itemId);
+    if (slot) slots[slot] = itemId;
+  }
+  return slots;
+}
+
+function sanitizeLegacyState(raw: unknown, fallback: ProfileV7['legacyState']): ProfileV7['legacyState'] {
   if (!isRecord(raw))
     return {
       ...fallback,
@@ -195,13 +324,13 @@ function mapLegacyQuestStepToStates(step: number, completedQuests: string[]): Re
 }
 
 /**
- * Validates and migrates raw parsed JSON (schema 5 or schema 6) into a strict ProfileV6.
+ * Validates and migrates raw parsed JSON (schema 5, 6, or 7) into a strict ProfileV7.
  * Returns null if structurally invalid/corrupt so loadProfile can back it up and reset safely.
  */
-export function migrateProfile(raw: unknown): ProfileV6 | null {
+export function migrateProfile(raw: unknown): ProfileV7 | null {
   if (!isRecord(raw)) return null;
   const schema = raw.schema;
-  if (schema !== 5 && schema !== 6) return null;
+  if (schema !== 5 && schema !== 6 && schema !== 7) return null;
 
   if (typeof raw.xp !== 'number' || !Number.isFinite(raw.xp) || raw.xp < 0) return null;
   if (typeof raw.coins !== 'number' || !Number.isFinite(raw.coins) || raw.coins < 0) return null;
@@ -220,7 +349,6 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
     }
 
     const bestScores = sanitizeNumberRecord(raw.bestScores);
-
     const inventory: Record<string, number> = { ...base.inventory };
     if (isRecord(raw.inventory)) {
       for (const [k, v] of Object.entries(raw.inventory)) {
@@ -232,8 +360,6 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
 
     const refundedSkillPoints = finiteNonNegative(raw.skillPoints, 0) + oldSkills.length;
     const questStep = finiteNonNegative(raw.questStep, 0);
-
-    // Always restore safely onto hospital zone coordinates (old noise-lab zone gated in P6)
     const migratedZone = 'hospital';
     const rawWorld =
       isRecord(raw.worldPositions) && isRecord(raw.worldPositions.academy) ? raw.worldPositions.academy : null;
@@ -257,16 +383,18 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
       questStates: mapLegacyQuestStepToStates(questStep, completedQuests),
       inventory,
       equipped,
+      equippedSlots: sanitizeEquippedSlots(undefined, equipped),
       achievements: completed.includes('chest-pa') ? ['first-exposure'] : [],
       hiddenFinds,
       visitedZones: [...new Set(visitedZones.map((z) => (z === 'academy' ? 'hospital' : z)))],
+      unlockedZones: ['hospital'],
       currentZone: migratedZone,
       worldPositions: { hospital: migratedPos },
       legacyState: sanitizeLegacyState(raw, base.legacyState),
     };
   }
 
-  // Schema 6 validation
+  // Schema 6 -> 7 and Schema 7 validation
   const completedCases = sanitizeStringArray(raw.completedCases);
   const unlockedSkills = sanitizeStringArray(raw.unlockedSkills);
   const equipped = sanitizeStringArray(raw.equipped);
@@ -311,11 +439,19 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
     }
   }
 
+  const inv = isRecord(raw.inventory) ? sanitizeNumberRecord(raw.inventory, 0) : { ...base.inventory };
+  if ((inv['uniform-intern-scrubs'] ?? 0) === 0) inv['uniform-intern-scrubs'] = 1;
+  if ((inv['title-junior-intern'] ?? 0) === 0) inv['title-junior-intern'] = 1;
+
+  const equippedSlots = sanitizeEquippedSlots(raw.equippedSlots, equipped);
+  const unlockedZones = sanitizeStringArray(raw.unlockedZones) ?? ['hospital'];
+  const unlockedPorters = sanitizeStringArray(raw.unlockedPorters) ?? [];
+
   return {
     ...base,
     xp: Math.floor(raw.xp),
     coins: Math.floor(raw.coins),
-    worldStamina: Math.min(100, finiteNonNegative(raw.worldStamina, 100)),
+    worldStamina: Math.min(200, finiteNonNegative(raw.worldStamina, 100)),
     maxWorldStamina: finiteNonNegative(raw.maxWorldStamina, 100) || 100,
     chapter: Math.max(1, finiteNonNegative(raw.chapter, 1)),
     missions: finiteNonNegative(raw.missions, 0),
@@ -323,15 +459,23 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
     bestScores: sanitizeNumberRecord(raw.bestScores),
     skillPoints: finiteNonNegative(raw.skillPoints, 0),
     unlockedSkills,
+    specId: sanitizeSpecId(raw.specId),
+    secondarySpecId: sanitizeSpecId(raw.secondarySpecId),
+    hotbarSlots: sanitizeHotbarSlots(raw.hotbarSlots),
     questStates,
     questProgress: sanitizeNumberRecord(raw.questProgress),
-    inventory: isRecord(raw.inventory) ? sanitizeNumberRecord(raw.inventory, 0) : { ...base.inventory },
+    inventory: inv,
     equipped,
+    equippedSlots,
     achievements,
     completedLessons,
     lessonScores: sanitizeNumberRecord(raw.lessonScores),
     hiddenFinds,
     visitedZones: visitedZones.length > 0 ? visitedZones : ['hospital'],
+    unlockedZones: unlockedZones.length > 0 ? unlockedZones : ['hospital'],
+    unlockedPorters,
+    dutyTokens: Math.floor(finiteNonNegative(raw.dutyTokens, 0)),
+    mentorshipRep: sanitizeNumberRecord(raw.mentorshipRep, 0),
     currentZone: typeof raw.currentZone === 'string' && raw.currentZone ? raw.currentZone : 'hospital',
     worldPositions,
     settings: {
@@ -360,11 +504,11 @@ export interface StorageLike {
 }
 
 export interface LoadResult {
-  profile: ProfileV6;
+  profile: ProfileV7;
   status: 'fresh' | 'loaded' | 'migrated' | 'corrupt_recovered';
 }
 
-/** Loads, validates, and migrates saved profile data, backing up corrupt saves to `.bak`. */
+/** Loads, validates, and migrates saved profile data (v5/v6->v7), backing up corrupt saves to `.bak`. */
 export function loadProfile(storage: StorageLike = window.localStorage): LoadResult {
   const rawString = storage.getItem(SAVE_KEY);
   if (!rawString) {
@@ -381,7 +525,7 @@ export function loadProfile(storage: StorageLike = window.localStorage): LoadRes
     return { profile: fresh, status: 'corrupt_recovered' };
   }
 
-  const wasLegacy = isRecord(parsed) && parsed.schema === 5;
+  const wasLegacy = isRecord(parsed) && (parsed.schema === 5 || parsed.schema === 6);
   const migrated = migrateProfile(parsed);
   if (!migrated) {
     storage.setItem(BACKUP_KEY, rawString);
@@ -398,13 +542,13 @@ export function loadProfile(storage: StorageLike = window.localStorage): LoadRes
   return { profile: migrated, status: 'loaded' };
 }
 
-/** Persists schema-6 profile atomically into localStorage. */
-export function saveProfile(profile: ProfileV6, storage: StorageLike = window.localStorage): void {
+/** Persists schema-7 profile atomically into localStorage. */
+export function saveProfile(profile: ProfileV7, storage: StorageLike = window.localStorage): void {
   storage.setItem(SAVE_KEY, JSON.stringify(profile));
 }
 
-/** Clears active profile while optionally preserving or wiping backup depending on user action. */
-export function resetProfile(storage: StorageLike = window.localStorage): ProfileV6 {
+/** Clears active profile and creates a clean schema-7 starter profile. */
+export function resetProfile(storage: StorageLike = window.localStorage): ProfileV7 {
   storage.removeItem(SAVE_KEY);
   return createDefaultProfile();
 }

@@ -9,11 +9,21 @@ export interface MovementVector {
 
 const SHORTCUT_MAP: Record<string, MenuId> = {
   KeyB: 'bag',
+  KeyC: 'character',
   KeyK: 'skills',
   KeyU: 'achievement',
   KeyL: 'learning',
   KeyM: 'map',
   KeyJ: 'quest',
+};
+
+const HOTBAR_DIGIT_MAP: Record<string, number> = {
+  Digit1: 0,
+  Digit2: 1,
+  Digit3: 2,
+  Digit4: 3,
+  Digit5: 4,
+  Digit6: 5,
 };
 
 /**
@@ -60,6 +70,11 @@ export class InputManager {
     const menuShortcut = SHORTCUT_MAP[code];
     if (menuShortcut) {
       eventBus.emit('menu:open', { menu: menuShortcut });
+      return;
+    }
+
+    if (code in HOTBAR_DIGIT_MAP) {
+      eventBus.emit('hotbar:triggerSlot', { slotIndex: HOTBAR_DIGIT_MAP[code], skillId: '' });
       return;
     }
 

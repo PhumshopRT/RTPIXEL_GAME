@@ -11,6 +11,7 @@ import {
   renderSkillTreeContent,
   type CatalogModalState,
 } from './modals/CatalogModalsView';
+import { renderCharacterGearContent, type CharacterModalState } from './modals/CharacterGearModalView';
 import { makeModalButton, type ModalRenderContext } from './modals/ModalShared';
 import { renderSettingsContent, type SettingsModalState } from './modals/SettingsModalView';
 import {
@@ -30,6 +31,10 @@ export class MenuModalRenderer {
   private readonly catalogState: CatalogModalState = {
     selectedSkillId: 'exp-tech-chart',
     selectedItemId: 'student-id',
+    activeSkillTab: 'overview',
+  };
+  private readonly characterState: CharacterModalState = {
+    previewDir: 0,
   };
   private readonly learningState: LearningModalState = {
     selectedLessonId: 'lesson-patient-id',
@@ -76,9 +81,10 @@ export class MenuModalRenderer {
     const unlockedAch = gameStore.getProfile().achievements.length;
     const titleMap: Record<MenuId, string> = {
       bag: isEn ? 'Bag & Equipment Inventory' : 'กระเป๋าและอุปกรณ์ฝึกปฏิบัติ (Bag)',
+      character: isEn ? 'Character Sheet · 10 Gear Slots & Paper-Doll' : 'ข้อมูลตัวละครและอุปกรณ์สวมใส่ 10 ช่อง (Key C)',
       skills: isEn
-        ? `Skill Tree · Available SP: ${gameStore.getProfile().skillPoints}`
-        : `ผังทักษะนักรังสีเทคนิค (Skill Tree) · แต้มคงเหลือ: ${gameStore.getProfile().skillPoints} SP`,
+        ? `Skill Tree (v1 · 30 Nodes) · Available SP: ${gameStore.getProfile().skillPoints}`
+        : `ผังทักษะนักรังสีเทคนิค (30 สกิล) · แต้มคงเหลือ: ${gameStore.getProfile().skillPoints} SP`,
       achievement: isEn ? `Achievements (${unlockedAch} / ${totalAch})` : `ความสำเร็จ (${unlockedAch} / ${totalAch})`,
       learning: isEn ? 'Radiography Study & Quizzes' : 'คลังความรู้และแบบทดสอบรังสีเทคนิค (Learning)',
       quest: isEn ? 'Mission & Side Quest Log' : 'รายการภารกิจหลักและภารกิจเสริม (Quests)',
@@ -123,6 +129,7 @@ export class MenuModalRenderer {
 
     if (menu === 'skills') renderSkillTreeContent(ctx, this.catalogState);
     else if (menu === 'bag') renderBagContent(ctx, this.catalogState);
+    else if (menu === 'character') renderCharacterGearContent(ctx, this.characterState);
     else if (menu === 'achievement') renderAchievementContent(ctx);
     else if (menu === 'learning') renderLearningContent(ctx, this.learningState);
     else if (menu === 'quest') renderQuestContent(ctx);

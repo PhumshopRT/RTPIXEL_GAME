@@ -5,7 +5,11 @@ import { getLocale, t } from '../core/i18n';
 import { inputManager } from '../core/InputManager';
 import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
-import { computeExposurePhysics, computeFifteenPercentMas, type ChestPAEvaluation } from '../systems/ExposureModel';
+import {
+  computeExposurePhysicsForTarget,
+  computeFifteenPercentMas,
+  type ChestPAEvaluation,
+} from '../systems/ExposureModel';
 import { procedureSystem, type XRayStationId } from '../systems/ProcedureSystem';
 import { skillTreeSystem } from '../systems/SkillTreeSystem';
 import { ChestXrayPreview } from './ChestXrayPreview';
@@ -39,9 +43,12 @@ export class XRayHudView {
   private readonly tipBodyText: Phaser.GameObjects.Text;
   private readonly mayaBubbleText: Phaser.GameObjects.Text;
   private readonly mayaPortrait: Phaser.GameObjects.Image;
+  private readonly missionTitleText: Phaser.GameObjects.Text;
+  private readonly caseSwitchText?: Phaser.GameObjects.Text;
   private readonly exposeSparkle?: Phaser.GameObjects.Sprite;
 
   private reviewModal?: Phaser.GameObjects.Container;
+  private caseModal?: Phaser.GameObjects.Container;
   private repeatTimer?: Phaser.Time.TimerEvent;
   private repeatStartDelay?: Phaser.Time.TimerEvent;
 
@@ -52,7 +59,7 @@ export class XRayHudView {
 
     // 1. Top-center Mission 5-pip bar (435,11 - 851,96) matching REF-XRAY
     createNineSlicePanel(scene, 435, 11, 416, 85, 'navy');
-    createThaiText(scene, 643, 28, t('xray.mission_title'), {
+    this.missionTitleText = createThaiText(scene, 643, 28, t('xray.mission_title'), {
       preset: 'hud',
       fontSize: '15px',
       color: '#ffdb72',
@@ -107,6 +114,23 @@ export class XRayHudView {
       }).setOrigin(0.5);
       bag.trackCleanup(() => sb.destroy());
     });
+
+    const cases = procedureSystem.getAllCases();
+    if (cases.length > 1) {
+      const caseBtn = createNineSlicePanel(scene, 21, 342, 216, 30, {
+        variant: 'gold',
+        onClick: () => {
+          eventBus.emit('audio:play', { cue: 'ui_click' });
+          this.openCasePickerModal();
+        },
+      });
+      this.caseSwitchText = createThaiText(scene, 129, 357, `${t('xray.switch_case')}: Chest PA ▾`, {
+        preset: 'caption',
+        fontSize: '11px',
+        color: '#19223d',
+      }).setOrigin(0.5);
+      bag.trackCleanup(() => caseBtn.destroy());
+    }
 
     // 2. Upper-left Checklist Box (21,112 - 237,252)
     createNineSlicePanel(scene, 21, 112, 216, 138, 'navy');
@@ -290,6 +314,7 @@ export class XRayHudView {
     bag.trackCleanup(() => {
       this.stopStepperHold();
       this.drawer.close();
+      this.closeCaseModal();
       this.closeReviewModal();
     });
 
@@ -307,10 +332,14 @@ export class XRayHudView {
   }
 
   hasBlockingReviewModal(): boolean {
-    return Boolean(this.reviewModal);
+    return Boolean(this.reviewModal || this.caseModal);
   }
 
   closeStationDrawerIfOpen(): boolean {
+    if (this.caseModal) {
+      this.closeCaseModal();
+      return true;
+    }
     const st = this.drawer.getOpenStation();
     if (st && st !== 'console') {
       this.drawer.close();
@@ -443,11 +472,30 @@ export class XRayHudView {
     this.masValueText.setText(snap.mas.toFixed(snap.mas >= 10 || Number.isInteger(snap.mas) ? 1 : 2));
     this.sidValueText.setText(`${snap.sid} cm`);
 
-    // Live Physics Skill overlays on Tip panel (DI predictor / Dose monitor / Tech chart / 15% helper)
-    const phys = computeExposurePhysics(snap.kvp, snap.mas, snap.sid, 1.0, snap.breathQuality);
+    // Live Physics Skill overlays on Tip panel adapted to active clinical projection
+    const activeCase = procedureSystem.getActiveCase();
+    const isEn = getLocale() === 'en';
+    this.missionTitleText.setText(
+      activeCase.id === 'chest-pa'
+        ? t('xray.mission_title')
+        : isEn
+          ? `Mission : ${activeCase.titleEn}`
+          : `เคสตรวจ : ${activeCase.short}`,
+    );
+    this.caseSwitchText?.setText(`${t('xray.switch_case')}: ${activeCase.short} ▾`);
+
+    const phys = computeExposurePhysicsForTarget(
+      snap.kvp,
+      snap.mas,
+      snap.sid,
+      activeCase.targetTechnique,
+      activeCase.patient.habitusFactor,
+      snap.breathQuality,
+    );
+    const tt = activeCase.targetTechnique;
     const lines: string[] = [];
     if (mods.showTechniqueChart) {
-      lines.push('Chart: 110–120 kVp · ~2.5 mAs · 180 cm');
+      lines.push(`Chart: ${tt.kvpMin}–${tt.kvpMax} kVp · ~${tt.masIdeal} mAs · ${tt.sidIdeal} cm`);
     }
     if (mods.showDiPreview) {
       const sign = phys.deviationIndex >= 0 ? '+' : '';
@@ -456,7 +504,7 @@ export class XRayHudView {
     if (mods.showDoseProxy) {
       lines.push(`Dose Proxy: ${phys.relativeDoseProxy.toFixed(2)}×`);
     }
-    if (mods.show15PctHint && snap.kvp < 105) {
+    if (mods.show15PctHint && snap.kvp < tt.kvpMin) {
       const nextKvp = Math.min(130, Math.round(snap.kvp * 1.15));
       const nextMas = computeFifteenPercentMas(snap.kvp, snap.mas, nextKvp);
       lines.push(`15% Rule: ${nextKvp} kVp ≈ ${nextMas} mAs`);
@@ -465,7 +513,6 @@ export class XRayHudView {
 
     const showHints = gameStore.getProfile().settings.showHints;
     this.tipBodyText.setText(showHints ? procedureSystem.getActiveCoachingTip() : t('xray.tip_hidden'));
-    const isEn = getLocale() === 'en';
     this.mayaBubbleText.setText(
       snap.lastEvaluation
         ? snap.lastEvaluation.passed
@@ -643,6 +690,110 @@ export class XRayHudView {
     }
 
     this.reviewModal = this.scene.add.container(0, 0, items).setDepth(85);
+  }
+
+  private openCasePickerModal(): void {
+    this.drawer.close();
+    this.closeCaseModal();
+    inputManager.setLocked(true);
+    const isEn = getLocale() === 'en';
+    const cases = procedureSystem.getAllCases();
+    const profile = gameStore.getProfile();
+    const activeId = procedureSystem.getActiveCase().id;
+    const items: Phaser.GameObjects.GameObject[] = [];
+
+    const shade = this.scene.add.rectangle(640, 360, 1280, 720, 0x050a18, 0.72).setInteractive();
+    shade.on('pointerdown', () => this.closeCaseModal());
+    const px = 220;
+    const py = 112;
+    const pw = 840;
+    const ph = 468;
+    const shield = this.scene.add.rectangle(px, py, pw, ph, 0x000000, 0).setOrigin(0).setInteractive();
+    items.push(shade, shield, createNineSlicePanel(this.scene, px, py, pw, ph, 'navy'));
+
+    items.push(
+      createThaiText(
+        this.scene,
+        px + 28,
+        py + 18,
+        isEn
+          ? 'Select Radiographic Projection (6 Core Projections · Phase 2)'
+          : 'เลือกเคสถ่ายภาพรังสีวินิจฉัย (6 ท่ามาตรฐาน · Phase 2)',
+        { preset: 'heading', fontSize: '17px', color: '#ffdb72' },
+      ),
+    );
+
+    const closeBtn = createNineSlicePanel(this.scene, px + pw - 96, py + 14, 76, 32, {
+      variant: 'gold',
+      onClick: () => {
+        eventBus.emit('audio:play', { cue: 'ui_click' });
+        this.closeCaseModal();
+      },
+    });
+    const closeLbl = createThaiText(this.scene, px + pw - 58, py + 30, t('common.close'), {
+      preset: 'caption',
+      fontSize: '12px',
+      color: '#19223d',
+    }).setOrigin(0.5);
+    items.push(closeBtn, closeLbl);
+
+    cases.forEach((c, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const cx = px + 26 + col * 400;
+      const cy = py + 74 + row * 122;
+      const best = profile.bestScores[c.id];
+      const passed = profile.completedCases.includes(c.id);
+      const selected = c.id === activeId;
+
+      const card = createNineSlicePanel(this.scene, cx, cy, 386, 108, {
+        variant: selected ? 'gold' : 'navy',
+        onClick: () => {
+          eventBus.emit('audio:play', { cue: 'ui_click' });
+          this.closeCaseModal();
+          const fresh = procedureSystem.selectCase(c.id);
+          this.preview.resetToScout(fresh);
+          this.syncFromProcedure();
+        },
+      });
+      items.push(card);
+
+      items.push(
+        createThaiText(this.scene, cx + 16, cy + 14, `${idx + 1}. ${isEn ? c.titleEn : c.titleTh}`, {
+          preset: 'hud',
+          fontSize: '13px',
+          color: selected ? '#19223d' : '#ffdb72',
+          wrapWidth: 354,
+        }),
+      );
+      const statusTxt = passed
+        ? isEn
+          ? `✔ Passed · Best: ${best ?? 0}/100`
+          : `✔ ผ่านแล้ว · สูงสุด: ${best ?? 0}/100`
+        : isEn
+          ? 'Ready to practice'
+          : 'พร้อมฝึกจัดท่า & ตั้งค่าเทคนิค';
+      items.push(
+        createThaiText(
+          this.scene,
+          cx + 16,
+          cy + 46,
+          `${c.targetTechnique.kvpIdeal} kVp · ${c.targetTechnique.masIdeal} mAs · ${c.targetTechnique.sidIdeal} cm (CR ${c.pose.crAngleTargetDeg >= 0 ? '+' : ''}${c.pose.crAngleTargetDeg}°)\n${statusTxt}`,
+          { preset: 'body', fontSize: '11px', color: selected ? '#243056' : '#d6e9ff', wrapWidth: 354, lineSpacing: 4 },
+        ),
+      );
+    });
+
+    this.caseModal = this.scene.add.container(0, 0, items).setDepth(86);
+  }
+
+  private closeCaseModal(): void {
+    if (this.caseModal) {
+      for (const ch of this.caseModal.list) ch.removeAllListeners();
+      this.caseModal.destroy(true);
+      this.caseModal = undefined;
+    }
+    inputManager.setLocked(Boolean(this.reviewModal));
   }
 
   private closeReviewModal(): void {

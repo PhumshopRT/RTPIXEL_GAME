@@ -1,5 +1,5 @@
 /** Strongly-typed application event payloads separating systems, Phaser scenes, and UI. */
-export type MenuId = 'bag' | 'skills' | 'achievement' | 'learning' | 'quest' | 'map' | 'settings';
+export type MenuId = 'bag' | 'character' | 'skills' | 'achievement' | 'learning' | 'quest' | 'map' | 'settings';
 export type SceneId = 'TitleScene' | 'HospitalWorldScene' | 'XRayRoomScene';
 export type AudioCueId = 'ui_click' | 'dialogue_tick' | 'step_ok' | 'xray_expose' | 'level_up' | 'coin' | 'error';
 
@@ -32,6 +32,10 @@ export interface AppEvents {
   'xray:step-updated': { stepIndex: number; completedSteps: string[] };
   'xray:exposed': { score: number; rank: string; passed: boolean };
   'xray:station-open': { station: 'patient' | 'tube' | 'console' | null };
+  'xray:case-changed': { caseId: string };
+  'pose:jointChanged': { jointId: string; angleDeg: number };
+  'skill:respecCompleted': { refundSp: number; coinCost: number };
+  'hotbar:triggerSlot': { slotIndex: number; skillId: string };
   'input:escape': undefined;
   'debug:toggle-physics': { enabled: boolean };
   'fx:play': {

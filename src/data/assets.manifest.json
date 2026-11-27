@@ -133,6 +133,18 @@
       "atlasJson": "assets/patient-rig-parts.json"
     },
     {
+      "key": "paper-doll-layers",
+      "type": "atlas",
+      "path": "assets/paper-doll-layers.png",
+      "atlasJson": "assets/paper-doll-layers.json"
+    },
+    {
+      "key": "xray-proj-layers",
+      "type": "atlas",
+      "path": "assets/xray-proj-layers.png",
+      "atlasJson": "assets/xray-proj-layers.json"
+    },
+    {
       "key": "xray-chest-layers",
       "type": "atlas",
       "path": "assets/xray-chest-layers.png",

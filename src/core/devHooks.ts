@@ -26,7 +26,19 @@ export interface RTTestHooksApi {
   setTechnique: (kvp: number, mas: number, sid: number) => void;
   setKeyDown: (code: string, down: boolean) => void;
   triggerBlur: () => void;
-  setRigPreviewMode?: (mode: 'stand_ap' | 'chest_pa' | 'chest_lat' | 'cspine_lat' | 'skull_caldwell' | null) => void;
+  selectCase?: (caseId: string) => void;
+  setRigPreviewMode?: (
+    mode:
+      | 'stand_ap'
+      | 'chest_pa'
+      | 'chest_lat'
+      | 'hand_pa'
+      | 'wrist_pa'
+      | 'knee_ap'
+      | 'cspine_lat'
+      | 'skull_caldwell'
+      | null,
+  ) => void;
 }
 
 declare global {
@@ -87,6 +99,9 @@ export function installTestHooks(game: Phaser.Game): void {
     },
     setTechnique: (kvp: number, mas: number, sid: number) => {
       procedureSystem.setTechniqueDirect(kvp, mas, sid);
+    },
+    selectCase: (caseId: string) => {
+      procedureSystem.selectCase(caseId);
     },
     setKeyDown: (code: string, down: boolean) => {
       inputManager.setKeyForTest(code, down);

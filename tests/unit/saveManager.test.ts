@@ -66,7 +66,7 @@ describe('SaveManager', () => {
 
     expect(loaded.status).toBe('corrupt_recovered');
     expect(storage.store[BACKUP_KEY]).toBe(corrupt);
-    expect(loaded.profile.schema).toBe(6);
+    expect(loaded.profile.schema).toBe(SAVE_SCHEMA);
     expect(loaded.profile.xp).toBe(0);
     expect(loaded.profile.coins).toBe(500);
   });

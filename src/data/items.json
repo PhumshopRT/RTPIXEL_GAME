@@ -22,35 +22,151 @@
     "nameTh": "เครื่องหมายตะกั่ว R / L",
     "nameEn": "Lead R / L Markers",
     "category": "equipment",
+    "slot": "markers",
     "descriptionTh": "เครื่องหมายระบุข้างซ้าย-ขวาบนภาพรังสี ได้จากการช่วยคุณหมอหาของในสวน",
     "descriptionEn": "Radiopaque R/L side markers recovered from the hospital courtyard.",
-    "iconKey": "icon-markers"
+    "iconKey": "icon-markers",
+    "stats": { "extraXpPct": 3 }
   },
   {
     "id": "dosimeter-badge",
     "nameTh": "เครื่องวัดปริมาณรังสีส่วนบุคคล (OSL/TLD)",
     "nameEn": "Personal Dosimeter Badge",
     "category": "equipment",
+    "slot": "dosimeter",
+    "paperDollLayer": "dosimeter-osl",
     "descriptionTh": "อุปกรณ์ติดตามปริมาณรังสีสะสมของผู้ปฏิบัติงานตามหลัก ALARA (SIM)",
     "descriptionEn": "Simulated occupational radiation monitor worn during training.",
-    "iconKey": "icon-dosimeter"
+    "iconKey": "icon-dosimeter",
+    "stats": { "extraCoinPct": 8, "extraXpPct": 5 }
   },
   {
     "id": "lead-apron",
-    "nameTh": "เสื้อกันรังสีตะกั่ว (Lead Apron)",
-    "nameEn": "Lead Protective Apron",
+    "nameTh": "เสื้อกันรังสีตะกั่ว (0.5mm Pb eq)",
+    "nameEn": "Lead Protective Apron (0.5mm Pb)",
     "category": "equipment",
-    "descriptionTh": "ชุดป้องกันรังสีกระเจิงสำหรับผู้ช่วยและส่วนที่ไม่ได้ตรวจ",
-    "descriptionEn": "Simulated protective shielding garment for ALARA optimization.",
-    "iconKey": "icon-apron"
+    "slot": "apron",
+    "paperDollLayer": "apron-lead",
+    "descriptionTh": "ชุดป้องกันรังสีกระเจิงสำหรับห้องตรวจและดันเจี้ยนรังสี (ไม่เปลี่ยนเกณฑ์ฟิสิกส์คลินิก)",
+    "descriptionEn": "Scatter-shielding apron protecting against stray exposure in raids (non-clinical-truth UX/combat only).",
+    "iconKey": "icon-apron",
+    "stats": { "scatterResPct": 15, "bonusStamina": 15 }
   },
   {
     "id": "positioning-sponge",
     "nameTh": "ฟองน้ำช่วยจัดท่า (Positioning Sponge)",
     "nameEn": "Radiolucent Positioning Sponge",
     "category": "tool",
-    "descriptionTh": "หมอนฟองน้ำรังสีทะลุผ่านได้ ช่วยประคองผู้ป่วยให้ตั้งตรงไม่หมุนตัว",
-    "descriptionEn": "Radiolucent foam aid helping minimize patient body rotation.",
-    "iconKey": "icon-sponge"
+    "slot": "tool_main",
+    "paperDollLayer": "tool-pointer",
+    "descriptionTh": "หมอนฟองน้ำรังสีทะลุผ่านได้ ช่วยประคองแขน/เข่าผู้ป่วยให้นิ่ง",
+    "descriptionEn": "Radiolucent foam positioning block stabilizing limbs gently during alignment.",
+    "iconKey": "icon-sponge",
+    "stats": { "skillPotency": 15 }
+  },
+  {
+    "id": "uniform-intern-scrubs",
+    "nameTh": "ชุดฝึกงานรังสีเทคนิค (Blue Scrubs)",
+    "nameEn": "Radiography Trainee Scrubs",
+    "category": "equipment",
+    "slot": "uniform",
+    "descriptionTh": "ชุดมาตรฐานนักศึกษารังสีเทคนิค คล่องตัวพร้อมฝึกทุกห้องตรวจ",
+    "descriptionEn": "Standard clinical training scrubs offering clean mobility across departments.",
+    "iconKey": "icon-id-card",
+    "stats": { "bonusStamina": 10 }
+  },
+  {
+    "id": "uniform-white-coat",
+    "nameTh": "เสื้อกาวน์คลินิกอาวุโส (Clinical Lab Coat)",
+    "nameEn": "Senior Clinical Lab Coat",
+    "category": "equipment",
+    "slot": "uniform",
+    "paperDollLayer": "uniform-coat",
+    "descriptionTh": "เสื้อกาวน์สีขาวสะอาดทรงเดียวกับอาจารย์ประจำแผนก เพิ่มพลังสมาธิ +25 Stamina",
+    "descriptionEn": "Crisp white radiology coat worn by senior clerks, adding +25 Safety Stamina and +4% speed.",
+    "iconKey": "icon-id-card",
+    "stats": { "bonusStamina": 25, "moveSpeedPct": 4 }
+  },
+  {
+    "id": "eyewear-leaded-goggles",
+    "nameTh": "แว่นตาตะกั่วป้องกันเลนส์ตา (0.75mm Pb)",
+    "nameEn": "Leaded Protective Eyewear",
+    "category": "equipment",
+    "slot": "eyewear",
+    "paperDollLayer": "eyewear-glasses",
+    "descriptionTh": "ลดระยะเวลาตาพร่าจาก Flash/Blind ในดันเจี้ยนลง 20%",
+    "descriptionEn": "Reduces optical scatter flash/blind duration in raids by 20%.",
+    "iconKey": "icon-skills",
+    "stats": { "flashResistPct": 20 }
+  },
+  {
+    "id": "footwear-clogs",
+    "nameTh": "รองเท้าเดินตรวจคลินิก (Clinical Clogs)",
+    "nameEn": "Ergonomic Clinical Clogs",
+    "category": "equipment",
+    "slot": "footwear",
+    "paperDollLayer": "footwear-white",
+    "descriptionTh": "เพิ่มความเร็วเดินสำรวจแผนก +8%",
+    "descriptionEn": "Boosts department walking speed by +8%.",
+    "iconKey": "icon-bag",
+    "stats": { "moveSpeedPct": 8 }
+  },
+  {
+    "id": "tool-collimator-pointer",
+    "nameTh": "พอยน์เตอร์เลเซอร์จัดแนว (Alignment Pointer)",
+    "nameEn": "Laser Alignment Tool",
+    "category": "tool",
+    "slot": "tool_main",
+    "paperDollLayer": "tool-pointer",
+    "descriptionTh": "อุปกรณ์ช่วยชี้แนว T7/C4 เพิ่มพลังสกิล Shield/Heal ในดันเจี้ยน +25",
+    "descriptionEn": "Tactical pocket alignment pointer adding +25 active dungeon potency.",
+    "iconKey": "icon-achievement",
+    "stats": { "skillPotency": 25 }
+  },
+  {
+    "id": "emblem-golden-ray",
+    "nameTh": "ตรา Röntgen Golden Emblem",
+    "nameEn": "Roentgen Golden Emblem",
+    "category": "equipment",
+    "slot": "badge_aura",
+    "paperDollLayer": "badge-aura",
+    "descriptionTh": "ตราสัญลักษณ์เกียรติยศของสายเฉพาะทาง เพิ่ม Synergy ปาร์ตี้/สหาย AI +5%",
+    "descriptionEn": "Specialization honor emblem adding +5% party/AI fellow synergy aura.",
+    "iconKey": "icon-achievement",
+    "stats": { "extraCoinPct": 5, "skillPotency": 10 }
+  },
+  {
+    "id": "headwear-surgical-cap",
+    "nameTh": "หมวกคลุมผ่าตัด / ห้องสะอาด (Surgical Cap)",
+    "nameEn": "Radiology Procedure Cap",
+    "category": "equipment",
+    "slot": "headwear",
+    "paperDollLayer": "headwear-cap",
+    "descriptionTh": "หมวกสีฟ้าเข้าชุด Scrubs ช่วยความเรียบร้อยปลอดเชื้อ (+3% เหรียญรางวัล)",
+    "descriptionEn": "Crisp procedure cap matching scrubs (+3% bonus Coins).",
+    "iconKey": "icon-id-card",
+    "stats": { "extraCoinPct": 3 }
+  },
+  {
+    "id": "title-junior-intern",
+    "nameTh": "ฉายา: นักศึกษาฝึกปฏิบัติ (Trainee)",
+    "nameEn": "Title: Radiography Trainee",
+    "category": "title",
+    "slot": "title",
+    "descriptionTh": "ป้ายฉายาพื้นฐานประจำตัวนักศึกษารังสีเทคนิคปี 1–2",
+    "descriptionEn": "Foundational rank title for freshman/sophomore trainees.",
+    "iconKey": "icon-id-card",
+    "stats": {}
+  },
+  {
+    "id": "title-xray-specialist",
+    "nameTh": "ฉายา: ผู้เชี่ยวชาญสายเฉพาะทาง (Spec Trial)",
+    "nameEn": "Title: Specialization Candidate",
+    "category": "title",
+    "slot": "title",
+    "descriptionTh": "ฉายาเกียรติยศเมื่อผ่านเกณฑ์เลือกสายเฉพาะทาง Lv.25",
+    "descriptionEn": "Honor rank plate earned upon unlocking a Lv.25 Specialization.",
+    "iconKey": "icon-achievement",
+    "stats": { "extraXpPct": 5 }
   }
 ]

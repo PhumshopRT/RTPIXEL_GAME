@@ -72,7 +72,11 @@ Master blueprints live in [NEXT_INDEX.md](file:///c:/Users/phumshop/Desktop/เ�
 - [x] `[Exp-P1]` Fixed `#bug.ux.03` mobile joystick HUD overlap on `844×390` (`TouchControls` moved to `(88, 344, r=48)`)
 - [x] `[Exp-P1]` Built 2-Day `PatientPoseRig` 14-joint pixel spike (`tools/art/build_patient_rig.py`, `src/systems/PoseRigMath.ts`, `src/game/rig/PatientPoseRig.ts`, `public/assets/patient-rig-parts.{png,json}`) matching `#141A33` outline + 52-color Art Bible (`29/29` unit, `19/19` E2E, `1280×720` PA/Lat visuals verified)
 
-### Expansion Phase 2–4 — Multi-Pose Clinical, v1 Skills, 9+ Zones, 7 Shops & Dungeon #1 MVP (NEXT)
-- [ ] `[Exp-P2]` 6 Core Projections (`PoseEvaluator`) + `Cases 2–5` + v1 Skill Tree (`30` nodes) + Paper-Doll `10` slots
+### Expansion Phase 2 — Multi-Pose Clinical (`6` ท่า), v1 Skills (`30` โหนด) & `10`-Slot Paper-Doll (DONE)
+- [x] `[Exp-P2]` Built `PoseEvaluator.ts` + generalized `ExposureModel.ts` + unlocked `Cases 2–5` & `C-Spine Lat` (`chest-lateral`, `hand-pa`, `wrist-pa`, `knee-ap`, `c-spine-lat`) with bespoke `xray-proj-layers` pixel radiographs & CR Tube tilt (`-20°..+20°`)
+- [x] `[Exp-P2]` Upgraded `SaveManager` to schema `v7`, piecewise `Lv.1–99` EXP curve (preserving Lv.1–3 baseline & monotonic continuity), `SpecId` (`Lv.25`), `hotbarSlots[6]`, `Free Respec <= Lv.25`, and expanded `skills.json` to `30` v1 nodes (`6 Common + 4×6 Spec`) + `HotbarSystem` (`Key 1–6`)
+- [x] `[Exp-P2]` Implemented `EquipmentSystem` (`10` slots), `CharacterGearModalView` (`Key C`), and `$0` pixel `paper-doll-layers` synced live onto `HospitalWorldScene` player sprite (`34/34` unit, `21/21` E2E, `1280×720` visuals verified)
+
+### Expansion Phase 3–4 — Expanded Hospital World, 7 Shops, QA Lab & Dungeon #1 MVP (NEXT)
 - [ ] `[Exp-P3]` Expanded Hospital Zones (`ward_qa` Noise Lab, `supply_mall` 7 shops, Craft Bench, Interactive Map & Porter)
 - [ ] `[Exp-P4]` `dungeon.scatter_crypt` + AI Clinical Fellows + Token Pity MVP Gate (`Avg FPS >= 55`, `0` console/HTTP/leak errors)

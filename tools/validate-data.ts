@@ -18,6 +18,8 @@ interface ManifestData {
 interface SkillNode {
   id: string;
   branch: string;
+  treeTab?: string;
+  mvpV1?: boolean;
   tier: number;
   cost: number;
   prereqs: string[];
@@ -102,6 +104,10 @@ function main(): void {
     if (skillMap.has(s.id)) errors.push(`Duplicate skill id: ${s.id}`);
     skillMap.set(s.id, s);
   }
+  const v1Skills = skills.filter((s) => s.mvpV1 !== false);
+  if (v1Skills.length !== 30) {
+    errors.push(`Expected exact 30 mvpV1 skills (6 Common + 4x6 Spec), found ${v1Skills.length}`);
+  }
   for (const s of skills) {
     for (const prereq of s.prereqs) {
       if (!skillMap.has(prereq)) errors.push(`Skill ${s.id} references unknown prereq: ${prereq}`);
@@ -144,8 +150,15 @@ function main(): void {
     }
   }
 
-  const chestCase = readJson<{ id: string }>('src/data/cases/chest-pa.json');
-  const caseIds = new Set([chestCase.id]);
+  const caseFiles = readdirSync(resolve('src/data/cases')).filter((f) => f.endsWith('.json'));
+  const caseIds = new Set<string>();
+  for (const cf of caseFiles) {
+    const cDef = readJson<{ id: string }>(`src/data/cases/${cf}`);
+    caseIds.add(cDef.id);
+  }
+  if (caseIds.size < 6) {
+    errors.push(`Expected >= 6 clinical cases (6 Core Projections), found ${caseIds.size}`);
+  }
 
   const map = readJson<TiledMapData>('src/data/maps/hospital.json');
   const mapObjectNames = new Set(

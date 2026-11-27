@@ -1,0 +1,65 @@
+{
+  "id": "chest-lateral",
+  "poseId": "pose.chest_lateral_l",
+  "viewMode": "chest_lat",
+  "titleTh": "ถ่ายภาพรังสีทรวงอก ท่า Lateral (ซ้ายชิดแผ่น)",
+  "titleEn": "Chest X-Ray (Left Lateral Erect)",
+  "short": "Chest Lat",
+  "isTutorial": false,
+  "maxRetakes": 3,
+  "patient": {
+    "nameTh": "นางวิไล สุขใจ (ผู้ป่วยจำลอง)",
+    "nameEn": "Mrs. Wilai Sukjai (SIM Patient)",
+    "dob": "1989-08-22",
+    "hn": "HN-SIM-2019",
+    "sex": "F",
+    "age": 37,
+    "habitus": "average",
+    "habitusFactor": 1.0,
+    "pregnancyApplicable": false,
+    "orderName": "Chest Left Lateral Erect",
+    "distractorOrderName": "Chest AP Supine",
+    "metalArtifact": "เข็มกลัดเสื้อโลหะ (Metal Pin)"
+  },
+  "pose": {
+    "targetRotationDeg": 90,
+    "rotationToleranceDeg": 6,
+    "postureLabelTh": "ยืนด้านซ้ายชิด Bucky (True 90° Lat)",
+    "postureLabelEn": "Left side against IR (True 90° Lat)",
+    "aidLabelTh": "ยกแขนทั้งสองไปด้านหน้าพ้นทรวงอก",
+    "aidLabelEn": "Elevate both arms forward clear of lung fields",
+    "landmarkName": "T7",
+    "crAngleTargetDeg": 0,
+    "crAngleToleranceDeg": 4,
+    "requiredMarker": "L",
+    "requiresBreathHold": true,
+    "breathLabelTh": "กลั้นหายใจเข้าเต็มที่ครั้งที่ 2 (2nd Full Inspiration)",
+    "breathLabelEn": "Hold 2nd full inspiration",
+    "idealCollimation": { "left": 0.16, "right": 0.84, "top": 0.08, "bottom": 0.92 }
+  },
+  "steps": ["verify", "position", "collimate", "technique", "expose_review"],
+  "initialTechnique": {
+    "kvp": 85,
+    "mas": 2.5,
+    "sid": 100
+  },
+  "targetTechnique": {
+    "kvpMin": 110,
+    "kvpIdeal": 120,
+    "kvpMax": 130,
+    "masMin": 4.0,
+    "masIdeal": 5.0,
+    "masMax": 8.0,
+    "sidIdeal": 180,
+    "sidMin": 150
+  },
+  "weights": {
+    "verify": 20,
+    "position": 25,
+    "collimate": 15,
+    "exposure": 25,
+    "doseAlara": 10,
+    "marker": 5
+  },
+  "minPassingGrade": "C"
+}

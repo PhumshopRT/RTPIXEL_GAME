@@ -1,0 +1,65 @@
+{
+  "id": "knee-ap",
+  "poseId": "pose.knee_ap_supine",
+  "viewMode": "knee_ap",
+  "titleTh": "ถ่ายภาพรังสีเข่า ท่า Knee AP Supine",
+  "titleEn": "Knee AP (Supine · CR +5° Cephalad)",
+  "short": "Knee AP",
+  "isTutorial": false,
+  "maxRetakes": 3,
+  "patient": {
+    "nameTh": "นายธีรศักดิ์ ดวงดี (ผู้ป่วยจำลอง)",
+    "nameEn": "Mr. Teerasak Duangdee (SIM Patient)",
+    "dob": "1978-06-30",
+    "hn": "HN-SIM-5112",
+    "sex": "M",
+    "age": 48,
+    "habitus": "average",
+    "habitusFactor": 1.0,
+    "pregnancyApplicable": false,
+    "orderName": "Knee AP Supine (Right)",
+    "distractorOrderName": "Ankle Mortise 15°",
+    "metalArtifact": "กระดุมกางเกงโลหะ (Metal Zipper)"
+  },
+  "pose": {
+    "targetRotationDeg": 3,
+    "rotationToleranceDeg": 5,
+    "postureLabelTh": "นอนหงายเหยียดเข่าขวาตรงบน Bucky (Supine AP)",
+    "postureLabelEn": "Supine with right knee fully extended",
+    "aidLabelTh": "หมุนขาเข้าด้านใน 3°–5° ให้ Condyles ขนาน IR",
+    "aidLabelEn": "Rotate leg internally 3°–5° (epicondyles parallel IR)",
+    "landmarkName": "Patella Apex",
+    "crAngleTargetDeg": 5,
+    "crAngleToleranceDeg": 5,
+    "requiredMarker": "R",
+    "requiresBreathHold": false,
+    "breathLabelTh": "ประคองขานิ่งด้วยฟองน้ำ (Immobilize Leg)",
+    "breathLabelEn": "Stabilize lower extremity without rotation",
+    "idealCollimation": { "left": 0.16, "right": 0.84, "top": 0.08, "bottom": 0.92 }
+  },
+  "steps": ["verify", "position", "collimate", "technique", "expose_review"],
+  "initialTechnique": {
+    "kvp": 95,
+    "mas": 2.0,
+    "sid": 180
+  },
+  "targetTechnique": {
+    "kvpMin": 60,
+    "kvpIdeal": 65,
+    "kvpMax": 72,
+    "masMin": 4.0,
+    "masIdeal": 6.3,
+    "masMax": 10.0,
+    "sidIdeal": 100,
+    "sidMin": 95
+  },
+  "weights": {
+    "verify": 20,
+    "position": 25,
+    "collimate": 15,
+    "exposure": 25,
+    "doseAlara": 10,
+    "marker": 5
+  },
+  "minPassingGrade": "C"
+}

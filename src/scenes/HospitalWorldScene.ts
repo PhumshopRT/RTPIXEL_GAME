@@ -18,6 +18,7 @@ import { createThaiText } from '../core/ThaiText';
 import hospitalMapJson from '../data/maps/hospital.json';
 import { achievementSystem } from '../systems/AchievementSystem';
 import { dialogueSystem } from '../systems/DialogueSystem';
+import { equipmentSystem } from '../systems/EquipmentSystem';
 import { questSystem } from '../systems/QuestSystem';
 import { buildHospitalWorldProps } from './hospital/HospitalWorldProps';
 
@@ -53,6 +54,7 @@ export class HospitalWorldScene extends Phaser.Scene {
   private readonly mapData = hospitalMapJson as unknown as TiledMapData;
   private walkGrid!: WalkGrid;
   private player!: Phaser.Physics.Arcade.Sprite;
+  private dollLayers: Array<{ layerKey: string; sprite: Phaser.GameObjects.Image }> = [];
   private playerShadow!: Phaser.GameObjects.Ellipse;
   private collisionLayer!: Phaser.Tilemaps.TilemapLayer;
   private facing = 0; // 0 down, 1 up, 2 left, 3 right
@@ -79,6 +81,7 @@ export class HospitalWorldScene extends Phaser.Scene {
       this.clickPath = [];
       this.npcs = [];
       this.interactPoints = [];
+      this.dollLayers = [];
     });
 
     this.walkGrid = buildWalkGrid(this.mapData);
@@ -101,6 +104,25 @@ export class HospitalWorldScene extends Phaser.Scene {
       .setSize(12, 8)
       .setOffset(10, 38);
     this.player.setDepth(this.player.y);
+
+    // Live 10-slot Paper-Doll pixel overlays synced pixel-for-pixel onto student frames
+    this.dollLayers = [];
+    if (this.textures.exists('paper-doll-layers')) {
+      for (const layerKey of [
+        'uniform-coat',
+        'footwear-white',
+        'apron-lead',
+        'dosimeter-osl',
+        'eyewear-glasses',
+        'tool-pointer',
+        'headwear-cap',
+        'badge-aura',
+      ]) {
+        const img = this.add.image(spawnPos.x, spawnPos.y, 'paper-doll-layers', `${layerKey}_0`).setOrigin(0.5, 1);
+        this.dollLayers.push({ layerKey, sprite: img });
+      }
+      this.syncPaperDollVisibility();
+    }
 
     this.physics.add.collider(this.player, this.collisionLayer);
     for (const npc of this.npcs) {
@@ -177,7 +199,12 @@ export class HospitalWorldScene extends Phaser.Scene {
     );
 
     this.bag.trackCleanup(eventBus.on('quest:updated', () => this.refreshWorldIndicators()));
-    this.bag.trackCleanup(eventBus.on('store:changed', () => this.refreshWorldIndicators()));
+    this.bag.trackCleanup(
+      eventBus.on('store:changed', () => {
+        this.refreshWorldIndicators();
+        this.syncPaperDollVisibility();
+      }),
+    );
 
     if (import.meta.env.VITE_TEST_HOOKS === '1') {
       this.bag.trackCleanup(
@@ -216,18 +243,30 @@ export class HospitalWorldScene extends Phaser.Scene {
       }
     }
 
-    body.setVelocity(vec.x * MOVE_SPEED, vec.y * MOVE_SPEED);
+    const effectiveSpeed = MOVE_SPEED * equipmentSystem.getSummary().moveSpeedMult;
+    body.setVelocity(vec.x * effectiveSpeed, vec.y * effectiveSpeed);
     this.applyCornerSlideNudge(vec.x, vec.y, body);
 
+    let frameIdx: number;
     if (vec.x !== 0 || vec.y !== 0) {
       this.facing = Math.abs(vec.x) > Math.abs(vec.y) ? (vec.x < 0 ? 2 : 3) : vec.y < 0 ? 1 : 0;
       const step = Math.floor(time / 135) % 4;
-      this.player.setFrame(this.facing * 4 + step);
+      frameIdx = this.facing * 4 + step;
+      this.player.setFrame(frameIdx);
     } else {
-      this.player.setFrame(this.facing * 4);
+      frameIdx = this.facing * 4;
+      this.player.setFrame(frameIdx);
     }
 
     this.player.setDepth(this.player.y);
+    const tex = this.textures.exists('paper-doll-layers') ? this.textures.get('paper-doll-layers') : null;
+    this.dollLayers.forEach((entry, idx) => {
+      entry.sprite.setPosition(this.player.x, this.player.y).setDepth(this.player.y + 0.01 * (idx + 1));
+      const fName = `${entry.layerKey}_${frameIdx}`;
+      if (tex?.has(fName)) {
+        entry.sprite.setFrame(fName);
+      }
+    });
     this.playerShadow.setPosition(this.player.x, this.player.y - 1).setDepth(this.player.y - 1);
     this.updateInteractTarget();
 
@@ -407,6 +446,14 @@ export class HospitalWorldScene extends Phaser.Scene {
     }
   }
 
+  private syncPaperDollVisibility(): void {
+    if (this.dollLayers.length === 0) return;
+    const active = equipmentSystem.getSummary().visibleLayers;
+    for (const entry of this.dollLayers) {
+      entry.sprite.setVisible(active.includes(entry.layerKey));
+    }
+  }
+
   private refreshWorldIndicators(): void {
     for (const npc of this.npcs) {
       const ind = questSystem.getNpcIndicator(npc.id);
@@ -520,7 +567,7 @@ export class HospitalWorldScene extends Phaser.Scene {
       return;
     }
 
-    if ((pt.id === 'door-ct' || pt.id === 'door-mri') && !getFeatureFlags().cases2to5) {
+    if ((pt.id === 'door-ct' || pt.id === 'door-mri') && !getFeatureFlags().ctMriWings) {
       eventBus.emit('audio:play', { cue: 'error' });
       eventBus.emit('toast:show', { message: t('sign.locked_department'), tone: 'info' });
       dialogueSystem.openNpcConversation(pt.id);

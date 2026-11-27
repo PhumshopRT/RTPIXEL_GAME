@@ -15,7 +15,8 @@ export type JointId =
   | 'hip_knee_r'
   | 'ankle_foot_r';
 
-export type RigViewMode = 'stand_ap' | 'chest_pa' | 'chest_lat' | 'cspine_lat' | 'skull_caldwell';
+export type RigViewMode =
+  'stand_ap' | 'chest_pa' | 'chest_lat' | 'hand_pa' | 'wrist_pa' | 'knee_ap' | 'cspine_lat' | 'skull_caldwell';
 
 export interface JointConstraint {
   id: JointId;
@@ -139,7 +140,11 @@ export function resolvePatientPose(input: PoseInput): ResolvedPatientPose {
   const clampedHead = quantizeDeg(clampJointDeg('head_skull', input.headTiltDeg ?? 0), step);
 
   const isLat = input.viewMode === 'chest_lat' || input.viewMode === 'cspine_lat';
-  const facing: ResolvedPatientPose['facing'] = isLat ? 'lat_l' : input.viewMode === 'stand_ap' ? 'front' : 'back';
+  const facing: ResolvedPatientPose['facing'] = isLat
+    ? 'lat_l'
+    : input.viewMode === 'stand_ap' || input.viewMode === 'knee_ap'
+      ? 'front'
+      : 'back';
 
   // Local torso space: origin (0,0) = feet ground center, chest top at y=-29, shoulders at (+-8, -28)
   const shoulderOriginL = facing === 'lat_l' ? { x: -1, y: -27 } : { x: -8, y: -27 };
@@ -156,6 +161,10 @@ export function resolvePatientPose(input: PoseInput): ResolvedPatientPose {
     // Arms extended forward clear of cheek/chin and lateral lung field
     leftArmTarget = { x: -15, y: -30 };
     rightArmTarget = { x: -12, y: -31 };
+  } else if (input.viewMode === 'hand_pa' || input.viewMode === 'wrist_pa') {
+    // One hand/wrist resting cleanly extended forward onto tabletop receptor
+    leftArmTarget = { x: -12, y: -18 };
+    rightArmTarget = { x: 10, y: -14 };
   } else if (input.viewMode === 'cspine_lat') {
     // Shoulders depressed symmetrically downward so C7-T1 clears shoulder contour
     leftArmTarget = { x: 1, y: -11 };

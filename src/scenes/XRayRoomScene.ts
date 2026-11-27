@@ -10,7 +10,6 @@ import { type RigViewMode } from '../systems/PoseRigMath';
 import { procedureSystem, type XRayStationId } from '../systems/ProcedureSystem';
 import { skillTreeSystem } from '../systems/SkillTreeSystem';
 import { FxManager } from '../ui/FxManager';
-import chestPaCase from '../data/cases/chest-pa.json';
 
 interface StationTarget {
   id: XRayStationId;
@@ -154,6 +153,19 @@ export class XRayRoomScene extends Phaser.Scene {
     );
 
     this.bag.trackCleanup(
+      eventBus.on('xray:case-changed', () => {
+        if (this.scene.isActive()) {
+          const activeCase = procedureSystem.getActiveCase();
+          eventBus.emit('toast:show', {
+            message: `เลือกเคส: ${activeCase.titleTh} — กด 1.ผู้ป่วย เพื่อเริ่มตรวจ`,
+            tone: 'info',
+          });
+          this.syncVisualsFromProcedure();
+        }
+      }),
+    );
+
+    this.bag.trackCleanup(
       eventBus.on('xray:exposed', ({ passed }) => {
         if (!this.scene.isActive()) return;
         const reduced = gameStore.getProfile().settings.reducedMotion;
@@ -179,8 +191,9 @@ export class XRayRoomScene extends Phaser.Scene {
     );
 
     this.syncVisualsFromProcedure();
+    const initialCase = procedureSystem.getActiveCase();
     eventBus.emit('toast:show', {
-      message: `เคสที่ 1: ${chestPaCase.titleTh} — คลิกที่ผู้ป่วยหรือกด E เพื่อเริ่มตรวจ`,
+      message: `เคสที่ 1: ${initialCase.titleTh} — คลิกที่ผู้ป่วยหรือกด E เพื่อเริ่มตรวจ`,
       tone: 'info',
     });
   }
@@ -272,7 +285,9 @@ export class XRayRoomScene extends Phaser.Scene {
   private syncVisualsFromProcedure(): void {
     const snap = procedureSystem.getSnapshot();
     const mods = skillTreeSystem.getModifiers();
-    const viewMode: RigViewMode = this.rigPreviewOverride ?? (snap.erectPaSelected ? 'chest_pa' : 'stand_ap');
+    const viewMode: RigViewMode =
+      this.rigPreviewOverride ??
+      (snap.caseId === 'chest-pa' ? (snap.erectPaSelected ? 'chest_pa' : 'stand_ap') : snap.viewMode);
 
     this.patientRig.updateFromProcedure(
       {
@@ -285,24 +300,25 @@ export class XRayRoomScene extends Phaser.Scene {
       mods.showT7Guide || snap.t7Centered,
     );
 
-    // Slide X-Ray tube along ceiling rail proportionally to SID (100 cm..180 cm -> x=308..376)
+    // Slide X-Ray tube along ceiling rail (SID 100..180 cm -> x=308..376) and tilt visibly with CR Angle!
     const sidT = (snap.sid - 100) / 80;
     const tubeX = Math.round(308 + sidT * 68);
-    this.tubeCarriage.setX(tubeX);
+    this.tubeCarriage.setX(tubeX).setAngle(snap.crAngleDeg * 0.65);
 
-    // Draw Collimator light field cone onto Patient / Bucky zone
+    // Draw Collimator light field cone onto Patient / Bucky / Tabletop zone with CR tilt
     this.collimatorBeamG.clear();
     const bw = (snap.collimation.right - snap.collimation.left) * 56;
-    const bx0 = 376 - bw / 2;
-    const bx1 = 376 + bw / 2;
+    const crOffset = Math.round(snap.crAngleDeg * 0.8);
+    const bx0 = 376 + crOffset - bw / 2;
+    const bx1 = 376 + crOffset + bw / 2;
     this.collimatorBeamG.fillStyle(snap.t7Centered ? 0x8be2ff : 0xffdf78, 0.22);
     this.collimatorBeamG.fillTriangle(tubeX, 86, bx0, 212, bx1, 212);
 
     this.t7LaserLine.clear();
     if (snap.t7Centered) {
       this.t7LaserLine.lineStyle(1, 0x4ce08a, 0.85);
-      this.t7LaserLine.lineBetween(350, 178, 402, 178);
-      this.t7LaserLine.lineBetween(376, 152, 376, 204);
+      this.t7LaserLine.lineBetween(350 + crOffset, 178, 402 + crOffset, 178);
+      this.t7LaserLine.lineBetween(376 + crOffset, 152, 376 + crOffset, 204);
     }
   }
 }

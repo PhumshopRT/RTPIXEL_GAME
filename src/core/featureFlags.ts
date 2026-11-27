@@ -1,4 +1,4 @@
-/** Feature gates keeping non-reference legacy mechanics cleanly isolated until Phase 6 review. */
+/** Feature gates separating Phase 2 general cases from Phase 3/6 clinical wings and economy hubs. */
 export interface FeatureFlags {
   noiseLab: boolean;
   noraShop: boolean;
@@ -6,6 +6,7 @@ export interface FeatureFlags {
   relationships: boolean;
   collection: boolean;
   cases2to5: boolean;
+  ctMriWings: boolean;
 }
 
 export const DEFAULT_FEATURE_FLAGS: Readonly<FeatureFlags> = {
@@ -14,7 +15,8 @@ export const DEFAULT_FEATURE_FLAGS: Readonly<FeatureFlags> = {
   crafting: false,
   relationships: false,
   collection: false,
-  cases2to5: false,
+  cases2to5: true,
+  ctMriWings: false,
 };
 
 let currentFlags: FeatureFlags = { ...DEFAULT_FEATURE_FLAGS };

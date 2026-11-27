@@ -1,13 +1,21 @@
 import { eventBus } from '../core/EventBus';
 import { gameStore } from '../core/GameStore';
-import type { ProfileV6 } from '../core/SaveManager';
+import { levelInfoForXp, type ProfileV7, type SpecId } from '../core/SaveManager';
 import skillsData from '../data/skills.json';
 import { achievementSystem } from './AchievementSystem';
 import { questSystem } from './QuestSystem';
 
+export type TreeTabId = 'common' | 'xray' | 'ct' | 'mri' | 'rt';
+
 export interface SkillNodeDef {
   id: string;
   branch: 'patient_care' | 'positioning' | 'exposure_physics' | 'radiation_protection';
+  treeTab?: TreeTabId;
+  specRequired?: SpecId;
+  mvpV1?: boolean;
+  kind?: 'passive_ux' | 'active_dungeon';
+  cooldownMs?: number;
+  fxId?: string;
   tier: number;
   cost: number;
   prereqs: string[];
@@ -36,7 +44,13 @@ export interface ComputedSkillModifiers {
   showDoseProxy: boolean;
   markerReminder: boolean;
   lowDoseCoinBonus: number;
+  ctRenalCue: boolean;
+  mriFerroCue: boolean;
+  rtLaserCue: boolean;
 }
+
+export const SPEC_UNLOCK_LEVEL = 25;
+export const SECONDARY_SPEC_LEVEL = 75;
 
 const SKILLS = skillsData as SkillNodeDef[];
 
@@ -45,18 +59,77 @@ export class SkillTreeSystem {
     return SKILLS;
   }
 
+  /** Returns the canonical 30 MVP v1 nodes (6 Common + 4x6 Specialty). */
+  getV1Skills(): SkillNodeDef[] {
+    return SKILLS.filter((s) => s.mvpV1 !== false);
+  }
+
+  getSkillsByTree(tab: TreeTabId): SkillNodeDef[] {
+    return SKILLS.filter((s) => s.mvpV1 !== false && (s.treeTab ?? 'common') === tab);
+  }
+
+  getActiveSkills(profile: ProfileV7 = gameStore.getProfile()): SkillNodeDef[] {
+    return SKILLS.filter((s) => s.kind === 'active_dungeon' && profile.unlockedSkills.includes(s.id));
+  }
+
   getSkill(id: string): SkillNodeDef | undefined {
     return SKILLS.find((s) => s.id === id);
   }
 
-  hasSkill(id: string, profile: ProfileV6 = gameStore.getProfile()): boolean {
+  hasSkill(id: string, profile: ProfileV7 = gameStore.getProfile()): boolean {
     return profile.unlockedSkills.includes(id);
   }
 
-  canLearn(id: string, profile: ProfileV6 = gameStore.getProfile()): { ok: boolean; reason?: string } {
+  getRespecCost(level = levelInfoForXp(gameStore.getProfile().xp).level): number {
+    return level <= SPEC_UNLOCK_LEVEL ? 0 : 200 + 25 * level;
+  }
+
+  canChooseSpecialization(
+    spec: Exclude<SpecId, 'none'>,
+    profile: ProfileV7 = gameStore.getProfile(),
+  ): { ok: boolean; slot: 'primary' | 'secondary'; reason?: string } {
+    const level = levelInfoForXp(profile.xp).level;
+    if (profile.specId === 'none') {
+      if (level < SPEC_UNLOCK_LEVEL) return { ok: false, slot: 'primary', reason: 'below_lv25' };
+      return { ok: true, slot: 'primary' };
+    }
+    if (profile.specId === spec || profile.secondarySpecId === spec) {
+      return { ok: false, slot: 'secondary', reason: 'already_selected' };
+    }
+    if (profile.secondarySpecId === 'none') {
+      if (level < SECONDARY_SPEC_LEVEL) return { ok: false, slot: 'secondary', reason: 'below_lv75' };
+      return { ok: true, slot: 'secondary' };
+    }
+    return { ok: false, slot: 'secondary', reason: 'slots_full' };
+  }
+
+  chooseSpecialization(spec: Exclude<SpecId, 'none'>): boolean {
+    const check = this.canChooseSpecialization(spec);
+    if (!check.ok) return false;
+    gameStore.mutateProfile('skill_change', (draft) => {
+      if (check.slot === 'primary') {
+        draft.specId = spec;
+      } else {
+        draft.secondarySpecId = spec;
+      }
+      if ((draft.inventory['title-xray-specialist'] ?? 0) === 0) {
+        draft.inventory['title-xray-specialist'] = 1;
+      }
+    });
+    eventBus.emit('audio:play', { cue: 'level_up' });
+    return true;
+  }
+
+  canLearn(id: string, profile: ProfileV7 = gameStore.getProfile()): { ok: boolean; reason?: string } {
     const skill = this.getSkill(id);
     if (!skill) return { ok: false, reason: 'unknown_skill' };
     if (profile.unlockedSkills.includes(id)) return { ok: false, reason: 'already_unlocked' };
+
+    const reqSpec = skill.specRequired ?? 'none';
+    if (reqSpec !== 'none' && profile.specId !== reqSpec && profile.secondarySpecId !== reqSpec) {
+      return { ok: false, reason: `requires_spec_${reqSpec}` };
+    }
+
     for (const prereq of skill.prereqs) {
       if (!profile.unlockedSkills.includes(prereq)) {
         return { ok: false, reason: 'missing_prereq' };
@@ -76,6 +149,10 @@ export class SkillTreeSystem {
       if (draft.skillPoints >= skill.cost && !draft.unlockedSkills.includes(id)) {
         draft.skillPoints -= skill.cost;
         draft.unlockedSkills.push(id);
+        if (skill.kind === 'active_dungeon' && !draft.hotbarSlots.includes(id)) {
+          const emptyIdx = draft.hotbarSlots.findIndex((s) => s === null);
+          if (emptyIdx !== -1) draft.hotbarSlots[emptyIdx] = id;
+        }
       }
     });
     if (
@@ -89,8 +166,10 @@ export class SkillTreeSystem {
     return true;
   }
 
-  respecSkills(costCoins = 100): boolean {
+  respecSkills(explicitCost?: number): boolean {
     const profile = gameStore.getProfile();
+    const level = levelInfoForXp(profile.xp).level;
+    const costCoins = explicitCost ?? this.getRespecCost(level);
     if (profile.unlockedSkills.length === 0 || profile.coins < costCoins) return false;
 
     const refunded = profile.unlockedSkills.reduce((acc, sid) => acc + (this.getSkill(sid)?.cost ?? 1), 0);
@@ -98,13 +177,18 @@ export class SkillTreeSystem {
       draft.coins = Math.max(0, draft.coins - costCoins);
       draft.skillPoints += refunded;
       draft.unlockedSkills = [];
+      draft.hotbarSlots = [null, null, null, null, null, null];
+      if (level <= SPEC_UNLOCK_LEVEL) {
+        draft.specId = 'none';
+      }
     });
+    eventBus.emit('skill:respecCompleted', { refundSp: refunded, coinCost: costCoins });
     eventBus.emit('audio:play', { cue: 'ui_click' });
     return true;
   }
 
-  /** Computes all active clinical UX/feedback/reward modifiers cleanly via a single deterministic pass. */
-  getModifiers(profile: ProfileV6 = gameStore.getProfile()): ComputedSkillModifiers {
+  /** Computes active UX/telemetry/aid modifiers cleanly without ever bending clinical physics. */
+  getModifiers(profile: ProfileV7 = gameStore.getProfile()): ComputedSkillModifiers {
     const mods: ComputedSkillModifiers = {
       highlightMismatch: false,
       highlightMetal: false,
@@ -122,6 +206,9 @@ export class SkillTreeSystem {
       showDoseProxy: false,
       markerReminder: false,
       lowDoseCoinBonus: 0,
+      ctRenalCue: false,
+      mriFerroCue: false,
+      rtLaserCue: false,
     };
 
     for (const id of profile.unlockedSkills) {
@@ -175,6 +262,15 @@ export class SkillTreeSystem {
           break;
         case 'low_dose_coin_bonus':
           mods.lowDoseCoinBonus += skill.effect.value;
+          break;
+        case 'ct_renal_cue':
+          mods.ctRenalCue = true;
+          break;
+        case 'mri_ferro_cue':
+          mods.mriFerroCue = true;
+          break;
+        case 'rt_laser_cue':
+          mods.rtLaserCue = true;
           break;
       }
     }

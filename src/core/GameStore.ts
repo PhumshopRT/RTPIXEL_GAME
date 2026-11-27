@@ -11,7 +11,15 @@ import {
   type StorageLike,
 } from './SaveManager';
 
-export type SaveReason = 'zone_change' | 'quest_step' | 'case_complete' | 'settings' | 'skill_change' | 'manual';
+export type SaveReason =
+  | 'zone_change'
+  | 'quest_step'
+  | 'case_complete'
+  | 'settings'
+  | 'skill_change'
+  | 'equipment_change'
+  | 'hotbar_change'
+  | 'manual';
 
 export interface ActiveMissionState {
   caseId: string;

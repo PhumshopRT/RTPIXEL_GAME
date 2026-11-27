@@ -43,3 +43,7 @@
   - **1B (`Single-Player + AI Fellows First`):** Build the full-depth single-player hospital & dungeon progression (`Phase 0–4` + offline-first AI companions) at `$0` hosting on GitHub Pages before any paid live multiplayer server work.
   - **2 (`Zero Quality Degradation`):** Use `$0` local pixel-art scripts + `pixelfx` while strictly preserving 16-bit SNES/GBA silhouette, `#141A33` crisp 1px outlines, and `radtech.palette.json` (`52` colors).
   - **3 (`PvP Deferred`):** Defer PvP Quiz Arena until after core expansion / Post-1.0.
+
+## Expansion Phase 2 Decisions (2026-11-28)
+- **Feature Flag Graduation (`cases2to5: true`, `ctMriWings: false`):** Enabled the `6` Core Projections (`Chest PA`, `Chest Lateral`, `Hand PA`, `Wrist PA`, `Knee AP`, `C-Spine Lateral`) cleanly inside `XRayRoomScene` with dedicated darkroom anatomy layers (`xray-proj-layers`) and `PoseEvaluator` grading, while isolating `CT/MRI` wings (`ctMriWings`), `noiseLab`, `noraShop`, and `crafting` cleanly behind `false` flags until Phases 3–6.
+- **`Lv.1–99` Curve Continuity & Save `v7`:** Extended `SaveManager` to schema `v7` (cleanly migrating `v5 -> v7` and `v6 -> v7`, adding `specId`, `equippedSlots[10]`, `hotbarSlots[6]`, `dutyTokens`, `mentorshipRep`) and adjusted Tier 2–4 thresholds (`2450` @ Lv.20, `18000` @ Lv.50, `58500` @ Lv.80) so EXP per level stays strictly monotonic across `Lv.1–99`.

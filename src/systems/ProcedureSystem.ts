@@ -1,25 +1,114 @@
 import { eventBus } from '../core/EventBus';
+import { getFeatureFlags } from '../core/featureFlags';
 import { gameStore } from '../core/GameStore';
 import { getLocale } from '../core/i18n';
+import cSpineLatCase from '../data/cases/c-spine-lat.json';
+import chestLatCase from '../data/cases/chest-lateral.json';
 import chestPaCase from '../data/cases/chest-pa.json';
+import handPaCase from '../data/cases/hand-pa.json';
+import kneeApCase from '../data/cases/knee-ap.json';
+import wristPaCase from '../data/cases/wrist-pa.json';
+import { achievementSystem } from './AchievementSystem';
+import { equipmentSystem } from './EquipmentSystem';
 import {
   clampKvp,
   clampSid,
   evaluateChestPA,
+  evaluateClinicalCase,
   stepMasRenard,
   type ChestPAEvaluation,
   type ChestPAInput,
+  type ChestPAWeights,
+  type ClinicalTechniqueTarget,
   type CollimationBounds,
   type MarkerPlacement,
 } from './ExposureModel';
+import { evaluatePoseSpec } from './PoseEvaluator';
+import type { RigViewMode } from './PoseRigMath';
 import { questSystem } from './QuestSystem';
 import { skillTreeSystem } from './SkillTreeSystem';
-import { achievementSystem } from './AchievementSystem';
 
 export type XRayStationId = 'patient' | 'tube' | 'console';
 
+export interface ClinicalCaseRecord {
+  id: string;
+  poseId: string;
+  viewMode: RigViewMode;
+  titleTh: string;
+  titleEn: string;
+  short: string;
+  isTutorial: boolean;
+  maxRetakes: number;
+  patient: {
+    nameTh: string;
+    nameEn: string;
+    dob: string;
+    hn: string;
+    sex: string;
+    age: number;
+    habitus: string;
+    habitusFactor: number;
+    pregnancyApplicable: boolean;
+    orderName: string;
+    distractorOrderName: string;
+    metalArtifact: string;
+  };
+  pose: {
+    targetRotationDeg: number;
+    rotationToleranceDeg: number;
+    postureLabelTh: string;
+    postureLabelEn: string;
+    aidLabelTh: string;
+    aidLabelEn: string;
+    landmarkName: string;
+    crAngleTargetDeg: number;
+    crAngleToleranceDeg: number;
+    requiredMarker: 'R' | 'L';
+    requiresBreathHold: boolean;
+    breathLabelTh: string;
+    breathLabelEn: string;
+    idealCollimation: CollimationBounds;
+  };
+  initialTechnique: { kvp: number; mas: number; sid: number };
+  targetTechnique: ClinicalTechniqueTarget;
+  weights: ChestPAWeights;
+  minPassingGrade: string;
+}
+
+const CHEST_PA_COMPAT: ClinicalCaseRecord = {
+  ...chestPaCase,
+  poseId: 'pose.chest_pa_erect',
+  viewMode: 'chest_pa',
+  pose: {
+    targetRotationDeg: 0,
+    rotationToleranceDeg: 2.5,
+    postureLabelTh: 'ยืนหันหน้าชิด Chest Bucky (PA Erect)',
+    postureLabelEn: 'Stand facing Chest Bucky (PA Erect)',
+    aidLabelTh: 'วางหลังมือที่เอว + ห่อไหล่เปิด Scapula',
+    aidLabelEn: 'Hands on hips + roll shoulders forward',
+    landmarkName: 'T7',
+    crAngleTargetDeg: 0,
+    crAngleToleranceDeg: 4,
+    requiredMarker: 'L',
+    requiresBreathHold: true,
+    breathLabelTh: 'กลั้นหายใจเข้าเต็มที่ครั้งที่ 2 (2nd Full Inspiration)',
+    breathLabelEn: 'Hold 2nd full inspiration (10+ posterior ribs)',
+    idealCollimation: { left: 0.11, right: 0.89, top: 0.08, bottom: 0.92 },
+  },
+};
+
+export const CLINICAL_CASES: readonly ClinicalCaseRecord[] = [
+  CHEST_PA_COMPAT,
+  chestLatCase as ClinicalCaseRecord,
+  handPaCase as ClinicalCaseRecord,
+  wristPaCase as ClinicalCaseRecord,
+  kneeApCase as ClinicalCaseRecord,
+  cSpineLatCase as ClinicalCaseRecord,
+];
+
 export interface ProcedureSnapshot {
   caseId: string;
+  viewMode: RigViewMode;
   activeStation: XRayStationId;
   maxHearts: number;
   heartsRemaining: number;
@@ -31,6 +120,7 @@ export interface ProcedureSnapshot {
   erectPaSelected: boolean;
   shouldersForward: boolean;
   rotationDeg: number;
+  crAngleDeg: number;
   breathPhase: number;
   breathHeld: boolean;
   breathQuality: number;
@@ -50,15 +140,39 @@ export interface ProcedureSnapshot {
   sessionFailedOut: boolean;
 }
 
-/** Coordinates interactive Chest PA simulation state across XRayRoomScene and UIScene HUD. */
+/** Coordinates interactive 6-projection radiography simulation state across XRayRoomScene and UIScene HUD. */
 export class ProcedureSystem {
-  private state: ProcedureSnapshot = this.createInitialState();
+  private activeCase: ClinicalCaseRecord = CHEST_PA_COMPAT;
+  private state: ProcedureSnapshot = this.createInitialState(CHEST_PA_COMPAT);
 
-  createInitialState(): ProcedureSnapshot {
+  getAllCases(): readonly ClinicalCaseRecord[] {
+    if (!getFeatureFlags().cases2to5) {
+      return [CHEST_PA_COMPAT];
+    }
+    return CLINICAL_CASES;
+  }
+
+  getActiveCase(): ClinicalCaseRecord {
+    return this.activeCase;
+  }
+
+  selectCase(caseId: string): ProcedureSnapshot {
+    const found = this.getAllCases().find((c) => c.id === caseId) ?? CHEST_PA_COMPAT;
+    this.activeCase = found;
+    this.state = this.createInitialState(found);
+    this.emitStepUpdate();
+    eventBus.emit('xray:case-changed', { caseId: found.id });
+    return this.getSnapshot();
+  }
+
+  createInitialState(caseRec: ClinicalCaseRecord = this.activeCase): ProcedureSnapshot {
     const mods = skillTreeSystem.getModifiers();
-    const maxHearts = chestPaCase.maxRetakes + mods.extraRetakeHearts;
+    const maxHearts = caseRec.maxRetakes + mods.extraRetakeHearts;
+    const initRot = caseRec.id === 'chest-pa' ? 5 : caseRec.pose.targetRotationDeg >= 80 ? 75 : 8;
+    const initCr = caseRec.pose.crAngleTargetDeg !== 0 ? 0 : 0;
     return {
-      caseId: chestPaCase.id,
+      caseId: caseRec.id,
+      viewMode: caseRec.viewMode,
       activeStation: 'patient',
       maxHearts,
       heartsRemaining: maxHearts,
@@ -69,16 +183,17 @@ export class ProcedureSystem {
       metalRemoved: false,
       erectPaSelected: false,
       shouldersForward: false,
-      rotationDeg: 5,
+      rotationDeg: initRot,
+      crAngleDeg: initCr,
       breathPhase: 0.3,
       breathHeld: false,
       breathQuality: 0.35,
       t7Centered: false,
       collimation: { left: 0.04, right: 0.96, top: 0.03, bottom: 0.97 },
       markerSide: 'none',
-      kvp: chestPaCase.initialTechnique.kvp,
-      mas: chestPaCase.initialTechnique.mas,
-      sid: chestPaCase.initialTechnique.sid,
+      kvp: caseRec.initialTechnique.kvp,
+      mas: caseRec.initialTechnique.mas,
+      sid: caseRec.initialTechnique.sid,
       verifyDone: false,
       positionDone: false,
       collimateDone: false,
@@ -90,8 +205,11 @@ export class ProcedureSystem {
     };
   }
 
-  resetCase(): ProcedureSnapshot {
-    this.state = this.createInitialState();
+  resetCase(caseId?: string): ProcedureSnapshot {
+    if (caseId) {
+      return this.selectCase(caseId);
+    }
+    this.state = this.createInitialState(this.activeCase);
     this.emitStepUpdate();
     return this.getSnapshot();
   }
@@ -139,12 +257,30 @@ export class ProcedureSystem {
   }
 
   adjustRotationDeg(delta: number): void {
-    this.state.rotationDeg = Math.max(-8, Math.min(8, Math.round((this.state.rotationDeg + delta) * 2) / 2));
+    const minRot = this.activeCase.id === 'chest-pa' ? -8 : -15;
+    const maxRot = this.activeCase.id === 'chest-pa' ? 8 : 105;
+    this.state.rotationDeg = Math.max(minRot, Math.min(maxRot, Math.round((this.state.rotationDeg + delta) * 2) / 2));
+    eventBus.emit('pose:jointChanged', { jointId: 'spine_thoracic', angleDeg: this.state.rotationDeg });
     this.recomputeProgress();
   }
 
   setRotationDeg(val: number): void {
-    this.state.rotationDeg = Math.max(-8, Math.min(8, val));
+    const minRot = this.activeCase.id === 'chest-pa' ? -8 : -15;
+    const maxRot = this.activeCase.id === 'chest-pa' ? 8 : 105;
+    this.state.rotationDeg = Math.max(minRot, Math.min(maxRot, val));
+    eventBus.emit('pose:jointChanged', { jointId: 'spine_thoracic', angleDeg: this.state.rotationDeg });
+    this.recomputeProgress();
+  }
+
+  adjustCrAngleDeg(delta: number): void {
+    this.state.crAngleDeg = Math.max(-20, Math.min(20, Math.round(this.state.crAngleDeg + delta)));
+    eventBus.emit('pose:jointChanged', { jointId: 'tube_cr', angleDeg: this.state.crAngleDeg });
+    this.recomputeProgress();
+  }
+
+  setCrAngleDeg(val: number): void {
+    this.state.crAngleDeg = Math.max(-20, Math.min(20, Math.round(val)));
+    eventBus.emit('pose:jointChanged', { jointId: 'tube_cr', angleDeg: this.state.crAngleDeg });
     this.recomputeProgress();
   }
 
@@ -154,8 +290,15 @@ export class ProcedureSystem {
     this.state.breathPhase = Math.max(0, Math.min(1, phase));
   }
 
-  /** Commands patient to hold breath; skill pc-calm-breath enlarges full-inspiration timing window cleanly. */
+  /** Commands patient to hold breath / stabilize limb cleanly. */
   holdBreathAtCurrentOrFull(forceFull = false): void {
+    if (!this.activeCase.pose.requiresBreathHold) {
+      this.state.breathPhase = 0.96;
+      this.state.breathQuality = 0.96;
+      this.state.breathHeld = true;
+      this.recomputeProgress();
+      return;
+    }
     const mods = skillTreeSystem.getModifiers();
     const threshold = Math.max(0.4, 0.65 - mods.breathWindowBonus);
     if (forceFull) {
@@ -181,16 +324,16 @@ export class ProcedureSystem {
 
   setCollimation(bounds: Partial<CollimationBounds>): void {
     const next = { ...this.state.collimation, ...bounds };
-    // Enforce sane ordering
     next.left = Math.max(0.02, Math.min(0.4, next.left));
     next.right = Math.max(0.6, Math.min(0.98, next.right));
     next.top = Math.max(0.02, Math.min(0.35, next.top));
     next.bottom = Math.max(0.65, Math.min(0.98, next.bottom));
+    const ideal = this.activeCase.pose.idealCollimation;
     if (skillTreeSystem.getModifiers().collimationSnap) {
-      if (Math.abs(next.left - 0.11) < 0.04) next.left = 0.11;
-      if (Math.abs(next.right - 0.89) < 0.04) next.right = 0.89;
-      if (Math.abs(next.top - 0.08) < 0.04) next.top = 0.08;
-      if (Math.abs(next.bottom - 0.92) < 0.04) next.bottom = 0.92;
+      if (Math.abs(next.left - ideal.left) < 0.04) next.left = ideal.left;
+      if (Math.abs(next.right - ideal.right) < 0.04) next.right = ideal.right;
+      if (Math.abs(next.top - ideal.top) < 0.04) next.top = ideal.top;
+      if (Math.abs(next.bottom - ideal.bottom) < 0.04) next.bottom = ideal.bottom;
     }
     this.state.collimation = next;
     this.recomputeProgress();
@@ -198,7 +341,7 @@ export class ProcedureSystem {
 
   applyPresetTightCollimation(): void {
     this.state.t7Centered = true;
-    this.state.collimation = { left: 0.11, right: 0.89, top: 0.08, bottom: 0.92 };
+    this.state.collimation = { ...this.activeCase.pose.idealCollimation };
     this.recomputeProgress();
   }
 
@@ -245,17 +388,72 @@ export class ProcedureSystem {
       kvp: this.state.kvp,
       mas: this.state.mas,
       sid: this.state.sid,
-      habitusFactor: chestPaCase.patient.habitusFactor,
+      habitusFactor: this.activeCase.patient.habitusFactor,
     };
+  }
+
+  private runEvaluation(): ChestPAEvaluation {
+    if (this.activeCase.id === 'chest-pa') {
+      return evaluateChestPA(this.getInputForEval(), this.activeCase.weights);
+    }
+
+    const poseRes = evaluatePoseSpec(
+      this.activeCase.pose,
+      {
+        postureSelected: this.state.erectPaSelected,
+        aidApplied: this.state.shouldersForward,
+        rotationDeg: this.state.rotationDeg,
+        crAngleDeg: this.state.crAngleDeg,
+        breathHeld: this.state.breathHeld,
+        breathQuality: this.state.breathHeld ? this.state.breathQuality : 0.45,
+        centered: this.state.t7Centered,
+        collimation: this.state.collimation,
+        markerSide: this.state.markerSide,
+      },
+      {
+        position: this.activeCase.weights.position,
+        collimate: this.activeCase.weights.collimate,
+        marker: this.activeCase.weights.marker,
+      },
+    );
+
+    return evaluateClinicalCase(this.activeCase, {
+      idMatched: this.state.idMatched,
+      dobMatched: this.state.dobMatched,
+      orderCorrect: this.state.orderChoice === 'chest-pa-erect',
+      metalRemoved: this.state.metalRemoved,
+      postureSelected: this.state.erectPaSelected,
+      aidApplied: this.state.shouldersForward,
+      rotationDeg: this.state.rotationDeg,
+      crAngleDeg: this.state.crAngleDeg,
+      breathHeld: this.state.breathHeld,
+      breathQuality: this.state.breathHeld ? this.state.breathQuality : 0.45,
+      centered: this.state.t7Centered,
+      collimation: this.state.collimation,
+      markerSide: this.state.markerSide,
+      kvp: this.state.kvp,
+      mas: this.state.mas,
+      sid: this.state.sid,
+      poseScore: poseRes.positionScore,
+      collimateScore: poseRes.collimateScore,
+      markerScore: poseRes.markerScore,
+      anatomyClipped: poseRes.anatomyClipped,
+      tooWide: poseRes.tooWide,
+      scatterFogBonus: poseRes.scatterFogBonus,
+      poseStrengthsTh: poseRes.strengthsTh,
+      poseStrengthsEn: poseRes.strengthsEn,
+      poseImprovementsTh: poseRes.improvementsTh,
+      poseImprovementsEn: poseRes.improvementsEn,
+    });
   }
 
   /** Fires clinical X-ray exposure, scores procedure, manages ALARA retake quota & XP/Quest rewards. */
   expose(): ChestPAEvaluation {
     if (this.state.sessionComplete || this.state.sessionFailedOut) {
-      return this.state.lastEvaluation ?? evaluateChestPA(this.getInputForEval(), chestPaCase.weights);
+      return this.state.lastEvaluation ?? this.runEvaluation();
     }
 
-    const evaluation = evaluateChestPA(this.getInputForEval(), chestPaCase.weights);
+    const evaluation = this.runEvaluation();
     this.state.lastEvaluation = evaluation;
     eventBus.emit('audio:play', { cue: 'xray_expose' });
 
@@ -264,25 +462,31 @@ export class ProcedureSystem {
       this.state.stepIndex = 4;
 
       const mods = skillTreeSystem.getModifiers();
-      const verifyMult = this.state.verifyDone ? 1 + mods.verifyXpMult : 1;
+      const equip = equipmentSystem.getSummary();
+      const verifyMult = this.state.verifyDone ? 1 + mods.verifyXpMult + equip.extraXpMult : 1 + equip.extraXpMult;
       const baseXp = Math.round((80 + evaluation.totalScore) * verifyMult);
       const lowDoseBonus =
         this.state.retakesUsed === 0 && Math.abs(evaluation.physics.deviationIndex) <= 1
-          ? 1 + mods.lowDoseCoinBonus
-          : 1;
+          ? 1 + mods.lowDoseCoinBonus + equip.extraCoinMult
+          : 1 + equip.extraCoinMult;
       const baseCoins = Math.round((60 + evaluation.totalScore) * lowDoseBonus);
 
       gameStore.mutateProfile('case_complete', (draft) => {
         draft.xp += baseXp;
         draft.coins += baseCoins;
         draft.missions += 1;
-        if (!draft.completedCases.includes(chestPaCase.id)) {
-          draft.completedCases.push(chestPaCase.id);
+        if (!draft.completedCases.includes(this.activeCase.id)) {
+          draft.completedCases.push(this.activeCase.id);
         }
-        draft.bestScores[chestPaCase.id] = Math.max(draft.bestScores[chestPaCase.id] ?? 0, evaluation.totalScore);
+        draft.bestScores[this.activeCase.id] = Math.max(
+          draft.bestScores[this.activeCase.id] ?? 0,
+          evaluation.totalScore,
+        );
       });
 
-      questSystem.completeObjective('q2-chest-pa', 'obj-chest-pa');
+      if (this.activeCase.id === 'chest-pa') {
+        questSystem.completeObjective('q2-chest-pa', 'obj-chest-pa');
+      }
       achievementSystem.syncAllFromProfile();
       if (this.state.retakesUsed === 0) {
         achievementSystem.unlock('no-retake');
@@ -301,7 +505,10 @@ export class ProcedureSystem {
       if (this.state.heartsRemaining === 0) {
         this.state.sessionFailedOut = true;
         gameStore.mutateProfile('case_complete', (draft) => {
-          draft.bestScores[chestPaCase.id] = Math.max(draft.bestScores[chestPaCase.id] ?? 0, evaluation.totalScore);
+          draft.bestScores[this.activeCase.id] = Math.max(
+            draft.bestScores[this.activeCase.id] ?? 0,
+            evaluation.totalScore,
+          );
         });
       }
     }
@@ -318,58 +525,65 @@ export class ProcedureSystem {
   getActiveCoachingTip(): string {
     const locale = getLocale();
     const s = this.state;
+    const c = this.activeCase;
     const mods = skillTreeSystem.getModifiers();
     if (!s.verifyDone) {
       return locale === 'en'
-        ? '1) Click Patient: check Name+HN+DOB, confirm Chest PA Erect & remove necklace.'
-        : '1) กดตรวจผู้ป่วย: ยืนยัน HN+วันเกิด เลือก Chest PA Erect และถอดสร้อยโลหะ';
+        ? `1) Click Patient: verify ${c.patient.hn}, DOB, order (${c.patient.orderName}) & remove metal.`
+        : `1) กดตรวจผู้ป่วย: ยืนยัน ${c.patient.hn}+วันเกิด เลือก ${c.patient.orderName} และถอดโลหะ`;
     }
     if (!s.positionDone) {
       return locale === 'en'
-        ? '2) Position PA Erect, roll shoulders forward (scapulae clear), center spine & hold 2nd deep breath.'
-        : '2) จัดท่า PA Erect, ห่อไหล่เปิด Scapula, จัดแกนตรง และกลั้นหายใจเข้าครั้งที่ 2';
+        ? `2) Set ${c.pose.postureLabelEn}, rot ${c.pose.targetRotationDeg}° (CR ${c.pose.crAngleTargetDeg}°) & hold.`
+        : `2) จัดท่า ${c.short}, มุมตัว ${c.pose.targetRotationDeg}° (CR ${c.pose.crAngleTargetDeg}°) และกลั้น/ตรึง`;
     }
     if (!s.collimateDone) {
       return locale === 'en'
-        ? '3) Move to Tube/Bucky: center T7, collimate lung borders cleanly & place R/L Marker.'
-        : '3) ไปที่หลอดเอกซเรย์: เล็ง T7, บีบ Collimation พอดีปอด และวาง R/L Marker';
+        ? `3) Tube/Bucky: center ${c.pose.landmarkName}, collimate cleanly & place ${c.pose.requiredMarker} Marker.`
+        : `3) สถานีหลอด: เล็ง ${c.pose.landmarkName}, บีบ Collimation และวาง Marker ${c.pose.requiredMarker}`;
     }
-    if (mods.show15PctHint && s.kvp >= 95) {
+    if (mods.show15PctHint && s.kvp < c.targetTechnique.kvpMin) {
       return locale === 'en'
-        ? 'Tip! +15% kVp halves mAs. High-kVp (110–125) + 2.5 mAs + 180 cm SID fits Chest PA!'
-        : 'Tip! กฎ 15%: เพิ่ม kVp 15% ช่วยลด mAs ลงครึ่งหนึ่ง แนะนำ 110–120 kVp, 2.5 mAs, 180 cm!';
+        ? `Tip! Target ${c.short}: ${c.targetTechnique.kvpIdeal} kVp, ~${c.targetTechnique.masIdeal} mAs, ${c.targetTechnique.sidIdeal} cm!`
+        : `Tip! กฎ 15%: สำหรับ ${c.short} แนะนำ ${c.targetTechnique.kvpIdeal} kVp, ${c.targetTechnique.masIdeal} mAs, SID ${c.targetTechnique.sidIdeal} cm`;
     }
     return locale === 'en'
-      ? 'Adjust kVp (110–125), mAs (2.5), SID (180 cm) and press EXPOSE!'
-      : 'ตั้งค่า 110–120 kVp, 2.5 mAs, 180 cm แล้วกด EXPOSE เพื่อตรวจภาพรังสี!';
+      ? `Set ${c.targetTechnique.kvpMin}–${c.targetTechnique.kvpMax} kVp, ${c.targetTechnique.masIdeal} mAs, ${c.targetTechnique.sidIdeal} cm and EXPOSE!`
+      : `ตั้งค่า ${c.targetTechnique.kvpMin}–${c.targetTechnique.kvpMax} kVp, ${c.targetTechnique.masIdeal} mAs, ${c.targetTechnique.sidIdeal} cm แล้วกด EXPOSE!`;
   }
 
   private recomputeProgress(): void {
     const s = this.state;
+    const c = this.activeCase;
     const prevV = s.verifyDone;
     const prevP = s.positionDone;
     const prevC = s.collimateDone;
 
     s.verifyDone = s.idMatched && s.dobMatched && s.orderChoice === 'chest-pa-erect' && s.metalRemoved;
-    s.positionDone =
-      s.erectPaSelected &&
-      s.shouldersForward &&
-      Math.abs(s.rotationDeg) <= 2.5 &&
-      s.breathHeld &&
-      s.breathQuality >= 0.72;
+
+    const rotOk = Math.abs(s.rotationDeg - c.pose.targetRotationDeg) <= c.pose.rotationToleranceDeg;
+    const crOk = Math.abs(s.crAngleDeg - c.pose.crAngleTargetDeg) <= c.pose.crAngleToleranceDeg;
+    const breathOk = !c.pose.requiresBreathHold ? s.breathHeld : s.breathHeld && s.breathQuality >= 0.72;
+    s.positionDone = s.erectPaSelected && s.shouldersForward && rotOk && crOk && breathOk;
+
     const col = s.collimation;
+    const ideal = c.pose.idealCollimation;
     s.collimateDone =
       s.t7Centered &&
-      col.left >= 0.08 &&
-      col.left <= 0.14 &&
-      col.right >= 0.86 &&
-      col.right <= 0.92 &&
-      col.top >= 0.05 &&
-      col.top <= 0.12 &&
-      col.bottom >= 0.89 &&
-      col.bottom <= 0.95 &&
+      col.left >= ideal.left - 0.06 &&
+      col.left <= ideal.left + 0.06 &&
+      col.right >= ideal.right - 0.06 &&
+      col.right <= ideal.right + 0.06 &&
+      col.top >= ideal.top - 0.06 &&
+      col.top <= ideal.top + 0.06 &&
+      col.bottom >= ideal.bottom - 0.06 &&
+      col.bottom <= ideal.bottom + 0.06 &&
       s.markerSide !== 'none';
-    s.techniqueReady = s.kvp >= 100 && s.sid >= 150;
+
+    s.techniqueReady =
+      s.kvp >= c.targetTechnique.kvpMin - 5 &&
+      s.kvp <= c.targetTechnique.kvpMax + 10 &&
+      Math.abs(s.sid - c.targetTechnique.sidIdeal) <= 30;
 
     if ((!prevV && s.verifyDone) || (!prevP && s.positionDone) || (!prevC && s.collimateDone)) {
       eventBus.emit('audio:play', { cue: 'step_ok' });

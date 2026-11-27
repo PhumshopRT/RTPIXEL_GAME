@@ -401,3 +401,248 @@ export function evaluateChestPA(
     physics,
   };
 }
+
+export interface ClinicalTechniqueTarget {
+  kvpMin: number;
+  kvpIdeal: number;
+  kvpMax: number;
+  masMin: number;
+  masIdeal: number;
+  masMax: number;
+  sidIdeal: number;
+  sidMin: number;
+}
+
+export interface ClinicalCaseSpec {
+  id: string;
+  weights: ChestPAWeights;
+  patient: { habitusFactor: number };
+  pose: {
+    targetRotationDeg: number;
+    rotationToleranceDeg: number;
+    crAngleTargetDeg: number;
+    crAngleToleranceDeg: number;
+    landmarkName: string;
+    requiredMarker: 'R' | 'L';
+    requiresBreathHold: boolean;
+    idealCollimation: CollimationBounds;
+  };
+  targetTechnique: ClinicalTechniqueTarget;
+}
+
+export interface GeneralizedCaseInput {
+  idMatched: boolean;
+  dobMatched: boolean;
+  orderCorrect: boolean;
+  metalRemoved: boolean;
+  postureSelected: boolean;
+  aidApplied: boolean;
+  rotationDeg: number;
+  crAngleDeg: number;
+  breathHeld: boolean;
+  breathQuality: number;
+  centered: boolean;
+  collimation: CollimationBounds;
+  markerSide: MarkerPlacement;
+  kvp: number;
+  mas: number;
+  sid: number;
+  poseScore: number;
+  collimateScore: number;
+  markerScore: number;
+  anatomyClipped: boolean;
+  tooWide: boolean;
+  scatterFogBonus?: number;
+  poseStrengthsTh: string[];
+  poseStrengthsEn: string[];
+  poseImprovementsTh: string[];
+  poseImprovementsEn: string[];
+}
+
+/** Parameterized AAPM TG-116 physics model generalized cleanly for any projection's target kVp/mAs/SID. */
+export function computeExposurePhysicsForTarget(
+  kvpRaw: number,
+  masRaw: number,
+  sidRaw: number,
+  target: ClinicalTechniqueTarget,
+  habitusFactor = 1.0,
+  breathQuality = 1.0,
+  scatterFogBonus = 0,
+): ExposurePhysicsResult {
+  const kvp = clampKvp(kvpRaw);
+  const mas = Math.max(0.25, masRaw);
+  const sid = clampSid(sidRaw);
+  const h = Math.max(0.5, habitusFactor);
+
+  const relativeExposure =
+    ((mas / target.masIdeal) * Math.pow(kvp / target.kvpIdeal, 5) * Math.pow(target.sidIdeal / sid, 2)) / h;
+  const deviationIndex = 10 * Math.log10(Math.max(relativeExposure, 1e-6));
+
+  let diBand: DiBand;
+  if (deviationIndex < -3.0) diBand = 'severe_under';
+  else if (deviationIndex < -1.0) diBand = 'noisy_under';
+  else if (deviationIndex <= 0.5 && deviationIndex >= -0.5) diBand = 'optimal';
+  else if (deviationIndex <= 1.0) diBand = 'acceptable';
+  else if (deviationIndex <= 3.0) diBand = 'over_exposed';
+  else diBand = 'saturated_over';
+
+  const relativeDoseProxy =
+    (mas / target.masIdeal) * Math.pow(kvp / target.kvpIdeal, 2) * Math.pow(target.sidIdeal / sid, 2) + scatterFogBonus;
+  const penetrationOk = kvp >= target.kvpMin - 5 && kvp <= target.kvpMax + 10;
+  const magnificationRatio = 1 + Math.max(0, target.sidIdeal - sid) * 0.0025;
+  const quantumMottleAlpha = deviationIndex < 0 ? Math.min(0.88, Math.abs(deviationIndex) * 0.16) : 0.04;
+  const lungBrightness = Math.max(0.25, Math.min(1.65, 1.0 + deviationIndex * 0.09));
+  const contrastGain = kvp < target.kvpMin ? 1.28 : kvp > target.kvpMax ? 0.85 : 1.0;
+  const saturationClip = relativeExposure > 3.2 ? Math.min(0.85, (relativeExposure - 3.2) * 0.25) : 0;
+  const posteriorRibsShown = Math.round(7 + Math.max(0, Math.min(1, breathQuality)) * 4);
+
+  return {
+    relativeExposure,
+    deviationIndex,
+    diBand,
+    relativeDoseProxy,
+    penetrationOk,
+    magnificationRatio,
+    quantumMottleAlpha,
+    lungBrightness,
+    contrastGain,
+    saturationClip,
+    posteriorRibsShown,
+  };
+}
+
+/** Evaluates multi-projection X-ray procedures (Cases 2-5 + C-Spine Lat) using unified clinical weights. */
+export function evaluateClinicalCase(spec: ClinicalCaseSpec, input: GeneralizedCaseInput): ChestPAEvaluation {
+  const physics = computeExposurePhysicsForTarget(
+    input.kvp,
+    input.mas,
+    input.sid,
+    spec.targetTechnique,
+    spec.patient.habitusFactor,
+    input.breathQuality,
+    input.scatterFogBonus ?? 0,
+  );
+
+  const strengthsTh = [...input.poseStrengthsTh];
+  const strengthsEn = [...input.poseStrengthsEn];
+  const improvementsTh = [...input.poseImprovementsTh];
+  const improvementsEn = [...input.poseImprovementsEn];
+  const retakeReasonsTh: string[] = [];
+  const retakeReasonsEn: string[] = [];
+
+  let verifyRatio = 0;
+  if (input.idMatched) verifyRatio += 0.25;
+  if (input.dobMatched) verifyRatio += 0.25;
+  if (input.orderCorrect) verifyRatio += 0.25;
+  if (input.metalRemoved) verifyRatio += 0.25;
+  const verifyScore = Math.round(spec.weights.verify * verifyRatio);
+  if (verifyRatio === 1) {
+    strengthsTh.unshift('ยืนยันตัวตน 2 ตัวบ่งชี้ (HN + วันเกิด), Order และถอดโลหะครบถ้วน');
+    strengthsEn.unshift('Verified 2 patient identifiers, order, and removed metallic artifact.');
+  } else {
+    if (!input.idMatched || !input.dobMatched || !input.orderCorrect) {
+      improvementsTh.unshift('ยืนยันตัวตน HN + วันเกิด และคำสั่งตรวจให้ถูกต้อง');
+      improvementsEn.unshift('Confirm 2 patient identifiers and exact procedure order.');
+    }
+    if (!input.metalRemoved) {
+      improvementsTh.push('ถอดวัตถุโลหะออกจากบริเวณที่ถ่ายภาพก่อนกดฉายรังสี');
+      improvementsEn.push('Remove metallic artifact from the examination field.');
+    }
+  }
+
+  if (input.anatomyClipped) {
+    retakeReasonsTh.push('ขอบเขตภาพตัดส่วนสำคัญของกายวิภาค (Anatomy Clipped)');
+    retakeReasonsEn.push('Essential anatomy clipped by tight collimation');
+  }
+
+  const kvp = clampKvp(input.kvp);
+  const sid = clampSid(input.sid);
+  const absDi = Math.abs(physics.deviationIndex);
+  const tTech = spec.targetTechnique;
+  let expRatio = 0;
+  if (absDi <= 0.5) expRatio += 0.5;
+  else if (absDi <= 1.0) expRatio += 0.42;
+  else if (absDi <= 2.0) expRatio += 0.28;
+  else if (absDi <= 3.0) expRatio += 0.15;
+
+  if (kvp >= tTech.kvpMin && kvp <= tTech.kvpMax) expRatio += 0.3;
+  else if (kvp >= tTech.kvpMin - 8 && kvp <= tTech.kvpMax + 10) expRatio += 0.2;
+  else expRatio += 0.05;
+
+  if (Math.abs(sid - tTech.sidIdeal) <= 5) expRatio += 0.2;
+  else if (sid >= tTech.sidMin) expRatio += 0.12;
+  const exposureScore = Math.round(spec.weights.exposure * Math.min(1, expRatio));
+
+  if (absDi <= 1.0 && kvp >= tTech.kvpMin && kvp <= tTech.kvpMax && Math.abs(sid - tTech.sidIdeal) <= 10) {
+    strengthsTh.push(
+      `ตั้งค่าเทคนิคเหมาะสม (${kvp} kVp, ${input.mas} mAs, SID ${sid} cm, DI ${physics.deviationIndex.toFixed(1)})`,
+    );
+    strengthsEn.push(
+      `Optimal technique (${kvp} kVp, ${input.mas} mAs, SID ${sid} cm, DI ${physics.deviationIndex.toFixed(1)}).`,
+    );
+  } else {
+    if (physics.diBand === 'severe_under') {
+      retakeReasonsTh.push(`ภาพมืด/สัญญาณรบกวนสูงเกินเกณฑ์ (DI = ${physics.deviationIndex.toFixed(1)} < -3.0)`);
+      retakeReasonsEn.push(`Severe underexposure (DI = ${physics.deviationIndex.toFixed(1)})`);
+    } else if (physics.relativeExposure > 4.0) {
+      retakeReasonsTh.push(`ได้รับรังสีสูงจนภาพอิ่มตัว (DI = +${physics.deviationIndex.toFixed(1)})`);
+      retakeReasonsEn.push(`Detector saturation from overexposure (DI = +${physics.deviationIndex.toFixed(1)})`);
+    }
+    if (kvp < tTech.kvpMin || kvp > tTech.kvpMax) {
+      improvementsTh.push(`ปรับ kVp ให้อยู่ในช่วงมาตรฐาน ${tTech.kvpMin}–${tTech.kvpMax} kVp (ปัจจุบัน ${kvp})`);
+      improvementsEn.push(`Target ${tTech.kvpMin}–${tTech.kvpMax} kVp for this projection (current ${kvp}).`);
+    }
+    if (Math.abs(sid - tTech.sidIdeal) > 10) {
+      improvementsTh.push(`ปรับ SID ใกล้ค่ามาตรฐาน ${tTech.sidIdeal} cm`);
+      improvementsEn.push(`Set SID cleanly to ${tTech.sidIdeal} cm.`);
+    }
+  }
+
+  let doseRatio = 0;
+  if (physics.relativeDoseProxy <= 1.25 && kvp >= tTech.kvpMin && !input.tooWide) doseRatio = 1.0;
+  else if (physics.relativeDoseProxy <= 1.75) doseRatio = 0.65;
+  else if (physics.relativeDoseProxy <= 2.4) doseRatio = 0.35;
+  const doseScore = Math.round(spec.weights.doseAlara * doseRatio);
+
+  const unverifiedPatient = !input.idMatched || !input.dobMatched || !input.orderCorrect;
+  if (unverifiedPatient) {
+    retakeReasonsTh.push('ยังไม่ยืนยันตัวตนผู้ป่วย 2 ตัวบ่งชี้หรือใบส่งตรวจไม่ตรง (Patient Safety Block)');
+    retakeReasonsEn.push('Patient safety block: verify 2 identifiers and matching projection order.');
+  }
+  const mandatoryRetake =
+    unverifiedPatient || physics.diBand === 'severe_under' || physics.relativeExposure > 4.0 || input.anatomyClipped;
+  const totalScore = Math.max(
+    0,
+    Math.min(100, verifyScore + input.poseScore + input.collimateScore + exposureScore + doseScore + input.markerScore),
+  );
+
+  let grade: ChestPAEvaluation['grade'] = 'F';
+  if (!mandatoryRetake) {
+    if (totalScore >= 92) grade = 'S';
+    else if (totalScore >= 82) grade = 'A';
+    else if (totalScore >= 70) grade = 'B';
+    else if (totalScore >= 58) grade = 'C';
+  }
+
+  return {
+    totalScore,
+    grade,
+    passed: !mandatoryRetake && grade !== 'F',
+    mandatoryRetake,
+    retakeReasonsTh,
+    retakeReasonsEn,
+    strengthsTh,
+    improvementsTh,
+    strengthsEn,
+    improvementsEn,
+    breakdown: {
+      verify: verifyScore,
+      position: input.poseScore,
+      collimate: input.collimateScore,
+      exposure: exposureScore,
+      doseAlara: doseScore,
+      marker: input.markerScore,
+    },
+    physics,
+  };
+}
