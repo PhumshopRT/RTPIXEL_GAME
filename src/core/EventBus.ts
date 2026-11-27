@@ -27,6 +27,8 @@ export interface AppEvents {
   'save:corrupt-recovered': { backupKey: string };
   'player:interact-target': { targetId: string | null; label?: string };
   'player:interact-trigger': undefined;
+  'world:player-moved': { x: number; y: number; targetMarkerPos: { x: number; y: number } | null };
+  'quest:updated': undefined;
   'xray:step-updated': { stepIndex: number; completedSteps: string[] };
   'xray:exposed': { score: number; rank: string; passed: boolean };
   'debug:toggle-physics': { enabled: boolean };

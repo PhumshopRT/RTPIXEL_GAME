@@ -55,10 +55,10 @@ describe('InputManager, SceneDisposalBag & Shared GridPathfinder', () => {
     const map = JSON.parse(readFileSync(resolve('src/data/maps/hospital.json'), 'utf8')) as TiledMapData;
     const grid = buildWalkGrid(map);
 
-    const pathToLobby = findGridPath(grid, { x: 288, y: 192 }, { x: 200, y: 88 });
+    const pathToLobby = findGridPath(grid, { x: 320, y: 240 }, { x: 248, y: 104 });
     expect(pathToLobby.length).toBeGreaterThan(3);
 
-    const pathToXray = findGridPath(grid, { x: 200, y: 88 }, { x: 496, y: 176 });
+    const pathToXray = findGridPath(grid, { x: 248, y: 104 }, { x: 576, y: 192 });
     expect(pathToXray.length).toBeGreaterThan(5);
   });
 });

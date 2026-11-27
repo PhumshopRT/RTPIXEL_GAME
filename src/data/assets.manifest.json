@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "maxTotalBytes": 20971520,
   "fonts": [
     { "key": "noto-sans-thai-400", "path": "assets/fonts/noto-sans-thai-thai-400.woff2", "family": "Noto Sans Thai" },
@@ -8,37 +8,100 @@
   ],
   "assets": [
     {
-      "key": "hospital-world-bg",
+      "key": "hospital-tiles",
       "type": "image",
-      "path": "assets/hospital-world.png",
-      "placeholder": true
+      "path": "assets/hospital-tiles.png"
     },
     {
-      "key": "hospital-props",
-      "type": "image",
-      "path": "assets/hospital-props.png",
-      "placeholder": true
+      "key": "hospital-campus",
+      "type": "atlas",
+      "path": "assets/hospital-campus.png",
+      "atlasJson": "assets/hospital-campus.json"
     },
     {
-      "key": "hospital-people",
+      "key": "hospital-chars",
       "type": "spritesheet",
-      "path": "assets/hospital-people.png",
-      "frameWidth": 128,
-      "frameHeight": 192,
-      "pivot": { "x": 0.5, "y": 1 },
-      "placeholder": true
+      "path": "assets/hospital-chars.png",
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "pivot": { "x": 0.5, "y": 1 }
+    },
+    {
+      "key": "portraits-cast",
+      "type": "atlas",
+      "path": "assets/portraits-cast.png",
+      "atlasJson": "assets/portraits-cast.json"
     },
     {
       "key": "portrait-student",
       "type": "image",
-      "path": "assets/student-portrait.png",
-      "placeholder": true
+      "path": "assets/portrait-student.png"
     },
     {
-      "key": "portrait-mentor",
+      "key": "portrait-student-coat",
       "type": "image",
-      "path": "assets/mentor-portrait.png",
-      "placeholder": true
+      "path": "assets/portrait-student-coat.png"
+    },
+    {
+      "key": "ui-atlas",
+      "type": "atlas",
+      "path": "assets/ui-atlas.png",
+      "atlasJson": "assets/ui-atlas.json"
+    },
+    {
+      "key": "fx-fountain",
+      "type": "atlas",
+      "path": "assets/pixelfx-fountain.png",
+      "atlasJson": "assets/pixelfx-fountain.json"
+    },
+    {
+      "key": "fx-exclamation",
+      "type": "atlas",
+      "path": "assets/pixelfx-exclamation.png",
+      "atlasJson": "assets/pixelfx-exclamation.json"
+    },
+    {
+      "key": "fx-gold-sparkle",
+      "type": "atlas",
+      "path": "assets/pixelfx-gold-sparkle.png",
+      "atlasJson": "assets/pixelfx-gold-sparkle.json"
+    },
+    {
+      "key": "fx-heart-lost",
+      "type": "atlas",
+      "path": "assets/pixelfx-heart-lost.png",
+      "atlasJson": "assets/pixelfx-heart-lost.json"
+    },
+    {
+      "key": "fx-level-up",
+      "type": "atlas",
+      "path": "assets/pixelfx-level-up.png",
+      "atlasJson": "assets/pixelfx-level-up.json"
+    },
+    {
+      "key": "fx-quest-complete",
+      "type": "atlas",
+      "path": "assets/pixelfx-quest-complete.png",
+      "atlasJson": "assets/pixelfx-quest-complete.json"
+    },
+    {
+      "key": "fx-scanner",
+      "type": "atlas",
+      "path": "assets/pixelfx-scanner.png",
+      "atlasJson": "assets/pixelfx-scanner.json"
+    },
+    {
+      "key": "fx-confetti",
+      "type": "spritesheet",
+      "path": "assets/pixelfx-confetti.png",
+      "frameWidth": 200,
+      "frameHeight": 140
+    },
+    {
+      "key": "fx-acquisition",
+      "type": "atlas",
+      "path": "assets/pixelfx-xray-acquisition.png",
+      "atlasJson": "assets/pixelfx-xray-acquisition.json"
     },
     {
       "key": "xray-room-walls",
@@ -60,19 +123,6 @@
       "frameHeight": 112,
       "pivot": { "x": 0.5, "y": 1 },
       "placeholder": true
-    },
-    {
-      "key": "fx-confetti",
-      "type": "spritesheet",
-      "path": "assets/pixelfx-confetti.png",
-      "frameWidth": 200,
-      "frameHeight": 140
-    },
-    {
-      "key": "fx-acquisition",
-      "type": "atlas",
-      "path": "assets/pixelfx-xray-acquisition.png",
-      "atlasJson": "assets/pixelfx-xray-acquisition.json"
     }
   ]
 }

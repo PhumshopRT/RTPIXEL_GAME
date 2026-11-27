@@ -10,30 +10,58 @@ import {
   type TiledMapData,
   type WalkGrid,
 } from '../core/GridPathfinder';
+import { t } from '../core/i18n';
 import { inputManager } from '../core/InputManager';
 import { SceneDisposalBag } from '../core/SceneRouter';
+import { createThaiText } from '../core/ThaiText';
 import hospitalMapJson from '../data/maps/hospital.json';
+import { dialogueSystem } from '../systems/DialogueSystem';
+import { questSystem } from '../systems/QuestSystem';
 
-const MOVE_SPEED = 78;
+const MOVE_SPEED = 84;
 const CORNER_SLIDE_MAX_PX = 6;
 const WORLD_ZOOM = 3;
 
+interface NpcEntity {
+  id: string;
+  roleIndex: number;
+  sprite: Phaser.Physics.Arcade.Sprite;
+  homeFacing: number;
+  badgeText?: Phaser.GameObjects.Text;
+  fxExclamation?: Phaser.GameObjects.Sprite;
+}
+
+interface InteractablePoint {
+  id: string;
+  kind: string;
+  x: number;
+  y: number;
+  label: string;
+  targetScene?: string;
+}
+
 /**
- * Top-down hospital campus world using Tiled JSON collision & integer zoom 3 on 1280x720.
- * Phase 1 renders the verified walkable courtyard + cutaway lobby layout scaffold;
- * Phase 2 upgrades all tiles, sprites, animated fountain/ambulance, NPCs, and portraits.
+ * Top-down 3/4 HospitalWorld campus built from 16px extruded Tiled layers, cutaway indoor
+ * RADIOLOGY lobby, PixelFX water fountain, ambulance siren, tree canopy Above layers,
+ * animated chibi NPCs, and shared-grid A* + keyboard/touch movement.
  */
 export class HospitalWorldScene extends Phaser.Scene {
   private readonly bag = new SceneDisposalBag();
-  private mapData = hospitalMapJson as unknown as TiledMapData;
+  private readonly mapData = hospitalMapJson as unknown as TiledMapData;
   private walkGrid!: WalkGrid;
   private player!: Phaser.Physics.Arcade.Sprite;
+  private playerShadow!: Phaser.GameObjects.Ellipse;
   private collisionLayer!: Phaser.Tilemaps.TilemapLayer;
   private facing = 0; // 0 down, 1 up, 2 left, 3 right
   private clickPath: Array<{ x: number; y: number }> = [];
-  private interactZones: Array<{ id: string; kind: string; x: number; y: number; targetScene?: string }> = [];
+  private interactPoints: InteractablePoint[] = [];
+  private npcs: NpcEntity[] = [];
+  private droppedMarkerSprite?: Phaser.GameObjects.Image;
+  private questPointer!: Phaser.GameObjects.Text;
+  private worldPromptText!: Phaser.GameObjects.Text;
   private activeTargetId: string | null = null;
   private saveClockMs = 0;
+  private minimapClockMs = 0;
   private debugGraphic: Phaser.GameObjects.Graphics | null = null;
 
   constructor() {
@@ -46,28 +74,71 @@ export class HospitalWorldScene extends Phaser.Scene {
       this.debugGraphic?.destroy();
       this.debugGraphic = null;
       this.clickPath = [];
+      this.npcs = [];
+      this.interactPoints = [];
     });
 
     this.walkGrid = buildWalkGrid(this.mapData);
-    const mapPixelW = this.walkGrid.width * this.walkGrid.tileWidth;
-    const mapPixelH = this.walkGrid.height * this.walkGrid.tileHeight;
+    const mapW = this.walkGrid.width * this.walkGrid.tileWidth;
+    const mapH = this.walkGrid.height * this.walkGrid.tileHeight;
 
-    this.physics.world.setBounds(0, 0, mapPixelW, mapPixelH);
-    this.cameras.main.setZoom(WORLD_ZOOM).setRoundPixels(true).setBounds(0, 0, mapPixelW, mapPixelH);
+    this.physics.world.setBounds(0, 0, mapW, mapH);
+    this.cameras.main.setZoom(WORLD_ZOOM).setRoundPixels(true).setBounds(0, 0, mapW, mapH);
 
-    this.createPlaceholderTileTextures();
-    this.buildTilemapLayers();
+    this.buildTileLayers();
+    this.placeArchitecturalAndCourtyardProps();
+    this.spawnNpcsAndDroppedItems();
+    this.setupAnimations();
 
     const spawnPos = this.resolveSafeSpawnPosition();
-    this.player = this.physics.add.sprite(spawnPos.x, spawnPos.y, 'hospital-people', 32);
-    // Compact foot hitbox (~60% visual width, bottom ~35% height) so doorways & corners stay snag-free
-    this.player.setScale(0.15).setCollideWorldBounds(true).setSize(64, 52).setOffset(32, 132);
+    this.playerShadow = this.add.ellipse(spawnPos.x, spawnPos.y, 14, 5, 0x0b1228, 0.35).setDepth(spawnPos.y - 1);
+    this.player = this.physics.add
+      .sprite(spawnPos.x, spawnPos.y, 'hospital-chars', 0)
+      .setOrigin(0.5, 1)
+      .setCollideWorldBounds(true)
+      .setSize(12, 8)
+      .setOffset(10, 38);
     this.player.setDepth(this.player.y);
 
     this.physics.add.collider(this.player, this.collisionLayer);
+    for (const npc of this.npcs) {
+      this.physics.add.collider(this.player, npc.sprite);
+    }
+
     this.cameras.main.startFollow(this.player, true, 0.16, 0.16);
 
-    // Click/tap ground A* pathfinding using the shared validate-maps grid
+    // Floating in-world interaction label ("E · TALK" / "E · ENTER") anchored near active target
+    this.worldPromptText = createThaiText(this, 0, 0, 'E', {
+      preset: 'caption',
+      fontSize: '8px',
+      color: '#ffffff',
+      stroke: '#0d1b3e',
+      strokeThickness: 3,
+    })
+      .setOrigin(0.5, 1)
+      .setDepth(995)
+      .setVisible(false);
+
+    // Bouncing golden objective pointer ▼ over active Quest target
+    this.questPointer = createThaiText(this, 0, 0, '▼', {
+      preset: 'badge',
+      fontSize: '9px',
+      color: '#ffd54f',
+      stroke: '#141a33',
+      strokeThickness: 3,
+    })
+      .setOrigin(0.5, 1)
+      .setDepth(996);
+    const ptrTween = this.tweens.add({
+      targets: this.questPointer,
+      y: '-=4',
+      duration: 420,
+      yoyo: true,
+      repeat: -1,
+    });
+    this.bag.trackTween(ptrTween);
+
+    // Click / tap ground for A* pathfinding using validate-maps grid
     const onPointerDown = (pointer: Phaser.Input.Pointer) => {
       if (inputManager.isLocked()) return;
       const worldPt = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
@@ -84,9 +155,16 @@ export class HospitalWorldScene extends Phaser.Scene {
 
     this.bag.trackCleanup(
       eventBus.on('player:interact-trigger', () => {
-        if (!this.scene.isActive() || inputManager.isLocked()) return;
-        this.handleInteract();
+        if (!this.scene.isActive() || gameStore.getActiveMenu() || gameStore.isDialogueOpen()) return;
+        this.triggerInteraction();
       }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('quest:updated', () => this.refreshWorldIndicators()),
+    );
+    this.bag.trackCleanup(
+      eventBus.on('store:changed', () => this.refreshWorldIndicators()),
     );
 
     if (import.meta.env.VITE_TEST_HOOKS === '1') {
@@ -103,6 +181,9 @@ export class HospitalWorldScene extends Phaser.Scene {
         }),
       );
     }
+
+    this.refreshWorldIndicators();
+    this.emitMovedEvent();
   }
 
   update(time: number, delta: number): void {
@@ -110,7 +191,6 @@ export class HospitalWorldScene extends Phaser.Scene {
     let vec = inputManager.getMovementVector();
 
     if (vec.x !== 0 || vec.y !== 0) {
-      // Manual movement cancels any pending click-to-walk path
       this.clickPath = [];
     } else if (this.clickPath.length > 0 && !inputManager.isLocked()) {
       const next = this.clickPath[0];
@@ -129,17 +209,24 @@ export class HospitalWorldScene extends Phaser.Scene {
 
     if (vec.x !== 0 || vec.y !== 0) {
       this.facing = Math.abs(vec.x) > Math.abs(vec.y) ? (vec.x < 0 ? 2 : 3) : vec.y < 0 ? 1 : 0;
-      const frameIdx = Math.floor(time / 130) % 4;
-      this.player.setFrame(32 + this.facing * 4 + frameIdx);
+      const step = Math.floor(time / 135) % 4;
+      this.player.setFrame(this.facing * 4 + step);
     } else {
-      this.player.setFrame(32 + this.facing * 4);
+      this.player.setFrame(this.facing * 4);
     }
 
     this.player.setDepth(this.player.y);
+    this.playerShadow.setPosition(this.player.x, this.player.y - 1).setDepth(this.player.y - 1);
     this.updateInteractTarget();
 
+    this.minimapClockMs += delta;
+    if (this.minimapClockMs >= 100) {
+      this.minimapClockMs = 0;
+      this.emitMovedEvent();
+    }
+
     this.saveClockMs += delta;
-    if (this.saveClockMs >= 1500) {
+    if (this.saveClockMs >= 1600) {
       this.saveClockMs = 0;
       const rx = Math.round(this.player.x);
       const ry = Math.round(this.player.y);
@@ -161,38 +248,419 @@ export class HospitalWorldScene extends Phaser.Scene {
     const safe = this.validateWorldPosition(x, y);
     this.player.setPosition(safe.x, safe.y);
     this.clickPath = [];
+    this.emitMovedEvent();
     return true;
+  }
+
+  private emitMovedEvent(): void {
+    const targetId = questSystem.getPrimaryTargetMarkerId();
+    const targetPt = targetId ? this.interactPoints.find((p) => p.id === targetId) ?? null : null;
+    eventBus.emit('world:player-moved', {
+      x: this.player.x,
+      y: this.player.y,
+      targetMarkerPos: targetPt ? { x: targetPt.x, y: targetPt.y } : null,
+    });
+  }
+
+  private buildTileLayers(): void {
+    const map = this.make.tilemap({
+      tileWidth: this.walkGrid.tileWidth,
+      tileHeight: this.walkGrid.tileHeight,
+      width: this.walkGrid.width,
+      height: this.walkGrid.height,
+    });
+    const tileset = map.addTilesetImage('hospital-tiles', 'hospital-tiles', 16, 16, 1, 2);
+    if (!tileset) return;
+
+    const groundData = this.mapData.layers.find((l) => l.name === 'Ground')?.data ?? [];
+    const decorData = this.mapData.layers.find((l) => l.name === 'Decor')?.data ?? [];
+    const colData = this.mapData.layers.find((l) => l.name === 'Collision')?.data ?? [];
+
+    const ground = map.createBlankLayer('Ground', tileset, 0, 0);
+    const decor = map.createBlankLayer('Decor', tileset, 0, 0);
+    const collision = map.createBlankLayer('Collision', tileset, 0, 0);
+    if (!ground || !decor || !collision) return;
+
+    ground.setDepth(-10);
+    decor.setDepth(-5);
+
+    for (let i = 0; i < groundData.length; i++) {
+      const tx = i % this.walkGrid.width;
+      const ty = Math.floor(i / this.walkGrid.width);
+      if (groundData[i] > 0) ground.putTileAt(groundData[i] - 1, tx, ty);
+      if (decorData[i] > 0) decor.putTileAt(decorData[i] - 1, tx, ty);
+      if (colData[i] > 0) collision.putTileAt(0, tx, ty);
+    }
+    collision.setCollisionBetween(0, 16);
+    collision.setVisible(false);
+    this.collisionLayer = collision;
+  }
+
+  private placeArchitecturalAndCourtyardProps(): void {
+    const atlas = 'hospital-campus';
+
+    // Top-center RADIOLOGY building facade (spans x=11..31 -> x_center=336, y=160 front glass edge!)
+    this.add.image(336, 160, atlas, 'radiology-facade').setOrigin(0.5, 1).setDepth(50);
+    // Crisp marquee title centered inside royal-blue RADIOLOGY banner
+    createThaiText(this, 344, 114, t('sign.radiology'), {
+      preset: 'heading',
+      fontSize: '11px',
+      color: '#ffffff',
+      stroke: '#0c1f4a',
+      strokeThickness: 2,
+    })
+      .setOrigin(0.5)
+      .setDepth(55);
+
+    // Cutaway indoor lobby props (y=64..144)
+    this.add.image(252, 86, atlas, 'lobby-desk').setOrigin(0.5, 1).setDepth(76);
+    this.add.image(424, 80, atlas, 'lobby-lightbox').setOrigin(0.5, 1).setDepth(60);
+    this.add.image(356, 86, atlas, 'waiting-seats').setOrigin(0.5, 1).setDepth(74);
+    this.add.image(194, 88, atlas, 'potted-plant').setOrigin(0.5, 1).setDepth(88);
+    this.add.image(474, 88, atlas, 'potted-plant').setOrigin(0.5, 1).setDepth(88);
+
+    // Left lane ambulance (x=1..4, y=5..9 -> center 40, 148) + flashing siren beacons
+    this.add.image(40, 150, atlas, 'ambulance').setOrigin(0.5, 1).setDepth(150);
+    const sirenBlue = this.add.circle(34, 118, 5, 0x3ec8ff, 0.85).setDepth(155);
+    const sirenRed = this.add.circle(46, 118, 5, 0xff4c65, 0.15).setDepth(155);
+    const sirenTimer = this.time.addEvent({
+      delay: 380,
+      loop: true,
+      callback: () => {
+        if (!sirenBlue.active || !sirenRed.active) return;
+        const flip = sirenBlue.alpha > 0.5;
+        sirenBlue.setAlpha(flip ? 0.15 : 0.9);
+        sirenRed.setAlpha(flip ? 0.9 : 0.15);
+      },
+    });
+    this.bag.trackTimer(sirenTimer);
+
+    // Bus shelter beside road sidewalk
+    this.add.image(102, 162, atlas, 'bus-stop').setOrigin(0.5, 1).setDepth(162);
+
+    // Central courtyard circular stone fountain + PixelFX water/fountain animation!
+    this.add.image(336, 326, atlas, 'fountain-basin').setOrigin(0.5, 1).setDepth(306);
+    if (this.textures.exists('fx-fountain')) {
+      if (!this.anims.exists('fountain-loop')) {
+        this.anims.create({
+          key: 'fountain-loop',
+          frames: this.anims.generateFrameNames('fx-fountain', { prefix: 'fountain ', start: 0, end: 59 }),
+          frameRate: 24,
+          repeat: -1,
+        });
+      }
+      this.add.sprite(336, 316, 'fx-fountain').setOrigin(0.5, 1).setScale(0.52).setDepth(316).play('fountain-loop');
+    }
+
+    // Oak trees: trunks Y-sorted at ground contact; lush canopies placed on Above layer (depth 900)
+    const treeTiles: Array<[number, number]> = [
+      [9, 13],
+      [9, 20],
+      [30, 13],
+      [30, 20],
+      [14, 23],
+      [27, 23],
+    ];
+    for (const [tx, ty] of treeTiles) {
+      const cx = (tx + 0.5) * 16;
+      const by = (ty + 1) * 16;
+      this.add.image(cx, by, atlas, 'tree-trunk').setOrigin(0.5, 1).setDepth(by - 2);
+      this.add.image(cx, by - 12, atlas, 'tree-canopy').setOrigin(0.5, 1).setDepth(900);
+    }
+
+    // Courtyard lamps, benches, flowerbeds, boards
+    for (const [lx, ly] of [
+      [240, 212],
+      [432, 212],
+      [252, 344],
+      [420, 344],
+    ]) {
+      this.add.image(lx, ly, atlas, 'streetlamp').setOrigin(0.5, 1).setDepth(ly);
+    }
+    this.add.image(216, 224, atlas, 'bench').setOrigin(0.5, 1).setDepth(224);
+    this.add.image(456, 224, atlas, 'bench').setOrigin(0.5, 1).setDepth(224);
+    for (const [fx, fy] of [
+      [136, 250],
+      [254, 248],
+      [440, 254],
+      [172, 360],
+      [428, 360],
+    ]) {
+      this.add.image(fx, fy, atlas, 'flowerbed').setOrigin(0.5, 1).setDepth(fy - 10);
+    }
+
+    this.add.image(168, 176, atlas, 'safety-board').setOrigin(0.5, 1).setDepth(176);
+    this.add.image(456, 176, atlas, 'safety-board').setOrigin(0.5, 1).setDepth(176);
+
+    // Bottom-left courtyard 3-blade wayfinding signpost -> crisp readable Silkscreen + arrow labels!
+    this.add.image(190, 286, atlas, 'signpost-3way').setOrigin(0.5, 1).setDepth(286);
+    for (const [labelText, dy] of [
+      ['X-Ray Room >', -45],
+      ['CT Room >', -30],
+      ['MRI Room >', -15],
+    ] as const) {
+      createThaiText(this, 190, 286 + dy, labelText, {
+        preset: 'hud',
+        fontSize: '7px',
+        color: '#ffffff',
+        stroke: '#0d224f',
+        strokeThickness: 2,
+      })
+        .setOrigin(0.5)
+        .setDepth(288);
+    }
+
+    // Right-wing Ward doors along x=596
+    this.add.image(600, 208, atlas, 'ward-door-open').setOrigin(0.5, 1).setDepth(208);
+    createThaiText(this, 600, 170, 'X-Ray Room', {
+      preset: 'caption',
+      fontSize: '7px',
+      color: '#ffd86b',
+      stroke: '#0e1d44',
+      strokeThickness: 2,
+    })
+      .setOrigin(0.5)
+      .setDepth(212);
+
+    this.add.image(600, 272, atlas, 'ward-door-locked').setOrigin(0.5, 1).setDepth(272);
+    createThaiText(this, 600, 234, 'CT Room', {
+      preset: 'caption',
+      fontSize: '7px',
+      color: '#b4cce8',
+      stroke: '#0e1d44',
+      strokeThickness: 2,
+    })
+      .setOrigin(0.5)
+      .setDepth(274);
+
+    this.add.image(600, 336, atlas, 'ward-door-locked').setOrigin(0.5, 1).setDepth(336);
+    createThaiText(this, 600, 298, 'MRI Room', {
+      preset: 'caption',
+      fontSize: '7px',
+      color: '#b4cce8',
+      stroke: '#0e1d44',
+      strokeThickness: 2,
+    })
+      .setOrigin(0.5)
+      .setDepth(338);
+  }
+
+  private spawnNpcsAndDroppedItems(): void {
+    const npcConfigs: Array<{ id: string; roleIndex: number; x: number; y: number; homeFacing: number; label: string }> = [
+      { id: 'nurse-reception', roleIndex: 2, x: 256, y: 92, homeFacing: 0, label: 'E · คุย' },
+      { id: 'doctor-female', roleIndex: 3, x: 256, y: 180, homeFacing: 0, label: 'E · คุย' },
+      { id: 'doctor-male', roleIndex: 4, x: 432, y: 180, homeFacing: 0, label: 'E · คุย' },
+    ];
+
+    for (const cfg of npcConfigs) {
+      this.add.ellipse(cfg.x, cfg.y, 14, 5, 0x0b1228, 0.3).setDepth(cfg.y - 2);
+      const spr = this.physics.add
+        .sprite(cfg.x, cfg.y, 'hospital-chars', cfg.roleIndex * 16 + cfg.homeFacing * 4)
+        .setOrigin(0.5, 1)
+        .setImmovable(true)
+        .setSize(12, 8)
+        .setOffset(10, 38)
+        .setDepth(cfg.y);
+
+      const badge = createThaiText(this, cfg.x, cfg.y - 46, '!', {
+        preset: 'badge',
+        fontSize: '10px',
+        color: '#ffdf5e',
+        stroke: '#141a33',
+        strokeThickness: 3,
+      })
+        .setOrigin(0.5, 1)
+        .setDepth(992)
+        .setVisible(false);
+
+      this.npcs.push({ id: cfg.id, roleIndex: cfg.roleIndex, sprite: spr, homeFacing: cfg.homeFacing, badgeText: badge });
+    }
+
+    // Gentle non-blocking sidewalk stroll for Patient Somchai along outer yard
+    const patient = this.add.sprite(152, 344, 'hospital-chars', 6 * 16).setOrigin(0.5, 1).setDepth(344);
+    const patTween = this.tweens.add({
+      targets: patient,
+      x: 204,
+      duration: 2800,
+      yoyo: true,
+      repeat: -1,
+      onUpdate: () => {
+        patient.setDepth(patient.y);
+      },
+    });
+    this.bag.trackTween(patTween);
+
+    // Lost R/L Marker item on lawn for Side Quest S1
+    this.droppedMarkerSprite = this.add
+      .image(264, 328, 'hospital-campus', 'dropped-markers')
+      .setOrigin(0.5, 1)
+      .setDepth(326);
+    const sparkleTween = this.tweens.add({
+      targets: this.droppedMarkerSprite,
+      y: 325,
+      duration: 500,
+      yoyo: true,
+      repeat: -1,
+    });
+    this.bag.trackTween(sparkleTween);
+
+    // Build interactable zone triggers from Tiled Objects
+    const objects = this.mapData.layers.find((l) => l.name === 'Objects')?.objects ?? [];
+    for (const obj of objects) {
+      if (obj.type === 'npc' || obj.type === 'warp' || obj.type === 'interact' || obj.type === 'quest_target') {
+        const cx = obj.x + obj.width / 2;
+        const cy = obj.y + obj.height / 2;
+        const npcIdProp = obj.properties?.find((p) => p.name === 'npcId')?.value;
+        const targetScene = obj.properties?.find((p) => p.name === 'targetScene')?.value;
+        const resolvedId = typeof npcIdProp === 'string' ? npcIdProp : obj.name;
+
+        this.interactPoints.push({
+          id: resolvedId,
+          kind: obj.type,
+          x: cx,
+          y: cy,
+          label: obj.type === 'warp' ? 'E · เข้า' : obj.type === 'quest_target' ? 'E · เก็บ' : 'E · คุย',
+          targetScene: typeof targetScene === 'string' ? targetScene : undefined,
+        });
+      }
+    }
+  }
+
+  private setupAnimations(): void {
+    if (this.textures.exists('fx-exclamation') && !this.anims.exists('fx-bang-loop')) {
+      this.anims.create({
+        key: 'fx-bang-loop',
+        frames: this.anims.generateFrameNames('fx-exclamation', { prefix: 'exclamation ', start: 0, end: 42 }),
+        frameRate: 24,
+        repeat: -1,
+      });
+    }
+  }
+
+  private refreshWorldIndicators(): void {
+    for (const npc of this.npcs) {
+      const ind = questSystem.getNpcIndicator(npc.id);
+      npc.badgeText?.setText(ind ?? '').setVisible(Boolean(ind));
+    }
+
+    const s1State = questSystem.getState('s1-garden-marker');
+    const alreadyPicked = (gameStore.getProfile().inventory['lead-markers-rl'] ?? 0) > 0;
+    this.droppedMarkerSprite?.setVisible(!alreadyPicked && s1State !== 'completed');
+
+    const trackedId = questSystem.getPrimaryTargetMarkerId();
+    const pt = trackedId ? this.interactPoints.find((p) => p.id === trackedId || this.matchesQuestTarget(p.id, trackedId)) : null;
+    if (pt) {
+      this.questPointer.setPosition(pt.x, pt.y - 36).setVisible(true);
+    } else {
+      this.questPointer.setVisible(false);
+    }
+  }
+
+  private matchesQuestTarget(interactId: string, markerId: string): boolean {
+    if (markerId === 'npc-reception') return interactId === 'nurse-reception';
+    if (markerId === 'npc-doctor-f') return interactId === 'doctor-female';
+    if (markerId === 'npc-doctor-m') return interactId === 'doctor-male';
+    return interactId === markerId;
+  }
+
+  private updateInteractTarget(): void {
+    let best: InteractablePoint | null = null;
+    let bestDist = Infinity;
+    for (const pt of this.interactPoints) {
+      if (pt.id === 'garden-marker-drop' && !this.droppedMarkerSprite?.visible) continue;
+      const dist = Math.hypot(pt.x - this.player.x, pt.y - this.player.y);
+      if (dist <= 30 && dist < bestDist) {
+        best = pt;
+        bestDist = dist;
+      }
+    }
+
+    const nextId = best?.id ?? null;
+    if (nextId !== this.activeTargetId) {
+      this.activeTargetId = nextId;
+      eventBus.emit('player:interact-target', { targetId: nextId, label: best?.label });
+    }
+
+    if (best) {
+      this.worldPromptText.setText(best.label).setPosition(best.x, best.y - 46).setVisible(true);
+    } else {
+      this.worldPromptText.setVisible(false);
+    }
+  }
+
+  private triggerInteraction(): void {
+    const pt = this.interactPoints.find((p) => p.id === this.activeTargetId);
+    if (!pt) return;
+
+    eventBus.emit('audio:play', { cue: 'ui_click' });
+
+    // Face NPC cleanly toward player before conversing
+    const npc = this.npcs.find((n) => n.id === pt.id);
+    if (npc) {
+      const dx = this.player.x - npc.sprite.x;
+      const dy = this.player.y - npc.sprite.y;
+      const faceTo = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : dy < 0 ? 1 : 0;
+      npc.sprite.setFrame(npc.roleIndex * 16 + faceTo * 4);
+      dialogueSystem.openNpcConversation(npc.id);
+      return;
+    }
+
+    if (pt.id === 'garden-marker-drop') {
+      gameStore.mutateProfile('quest_step', (draft) => {
+        draft.inventory['lead-markers-rl'] = (draft.inventory['lead-markers-rl'] ?? 0) + 1;
+      });
+      questSystem.completeObjective('s1-garden-marker', 'obj-collect-markers');
+      eventBus.emit('audio:play', { cue: 'coin' });
+      eventBus.emit('toast:show', { message: 'เก็บเครื่องหมายตะกั่ว R/L แล้ว! นำไปส่งคืนคุณหมอหญิง', tone: 'success' });
+      this.refreshWorldIndicators();
+      return;
+    }
+
+    if (pt.id === 'door-xray') {
+      const q1Done = questSystem.getState('q1-first-day') === 'completed';
+      if (!q1Done) {
+        eventBus.emit('audio:play', { cue: 'error' });
+        eventBus.emit('toast:show', {
+          message: 'กรุณาเข้าไปรับใบส่งตรวจ CXR PA ที่เคาน์เตอร์ใน RADIOLOGY ก่อนเข้าห้องตรวจ',
+          tone: 'warning',
+        });
+        return;
+      }
+      eventBus.emit('scene:navigate', { target: 'XRayRoomScene' });
+      return;
+    }
+
+    if (pt.id === 'chest-lightbox') {
+      eventBus.emit('toast:show', {
+        message: 'Lightbox: ภาพ Chest PA มาตรฐาน — เห็น posterior ribs >= 10 ซี่และ scapula พ้นปอด (SIM)',
+        tone: 'info',
+      });
+      return;
+    }
+
+    dialogueSystem.openNpcConversation(pt.id);
   }
 
   private resolveSafeSpawnPosition(): { x: number; y: number } {
     const saved = gameStore.getProfile().worldPositions.hospital;
-    if (saved) {
-      return this.validateWorldPosition(saved.x, saved.y);
-    }
+    if (saved) return this.validateWorldPosition(saved.x, saved.y);
     const objects = this.mapData.layers.find((l) => l.name === 'Objects')?.objects ?? [];
     const spawn = objects.find((o) => o.type === 'spawn');
-    if (spawn) {
-      return { x: spawn.x + spawn.width / 2, y: spawn.y + spawn.height / 2 };
-    }
-    return { x: 288, y: 192 };
+    return spawn ? { x: spawn.x + spawn.width / 2, y: spawn.y + spawn.height / 2 } : { x: 320, y: 240 };
   }
 
-  /** Snaps out-of-bounds or collider-overlapping positions safely to the authored spawn tile. */
   private validateWorldPosition(x: number, y: number): { x: number; y: number } {
     const maxW = this.walkGrid.width * this.walkGrid.tileWidth;
     const maxH = this.walkGrid.height * this.walkGrid.tileHeight;
-    if (Number.isFinite(x) && Number.isFinite(y) && x >= 8 && y >= 8 && x < maxW - 8 && y < maxH - 8) {
+    if (Number.isFinite(x) && Number.isFinite(y) && x >= 16 && y >= 16 && x < maxW - 16 && y < maxH - 16) {
       const tile = worldToTile(this.walkGrid, x, y);
-      if (!isTileBlocked(this.walkGrid, tile.tx, tile.ty)) {
-        return { x, y };
-      }
+      if (!isTileBlocked(this.walkGrid, tile.tx, tile.ty)) return { x, y };
     }
     const objects = this.mapData.layers.find((l) => l.name === 'Objects')?.objects ?? [];
     const spawn = objects.find((o) => o.type === 'spawn');
-    return spawn ? { x: spawn.x + spawn.width / 2, y: spawn.y + spawn.height / 2 } : { x: 288, y: 192 };
+    return spawn ? { x: spawn.x + spawn.width / 2, y: spawn.y + spawn.height / 2 } : { x: 320, y: 240 };
   }
 
-  /** Helps players glide smoothly past <= 6px tile corners on orthogonal walls. */
   private applyCornerSlideNudge(vx: number, vy: number, body: Phaser.Physics.Arcade.Body): void {
     const tw = this.walkGrid.tileWidth;
     if (Math.abs(vx) > 0.25 && Math.abs(vy) < 0.1 && (body.blocked.left || body.blocked.right)) {
@@ -217,115 +685,6 @@ export class HospitalWorldScene extends Phaser.Scene {
           this.player.x += 1;
         }
       }
-    }
-  }
-
-  private createPlaceholderTileTextures(): void {
-    if (this.textures.exists('hospital-p1-tiles')) return;
-    // 1 px extruded tiles (stride 18 for 16px tiles) prevent seam bleeding under camera zoom
-    const tw = 16;
-    const margin = 1;
-    const spacing = 2;
-    const tileCount = 12;
-    const canvasTex = this.textures.createCanvas('hospital-p1-tiles', tileCount * (tw + spacing), tw + spacing);
-    if (!canvasTex) return;
-    const ctx = canvasTex.getContext();
-    const palette: Record<number, string> = {
-      0: '#428755', // grass
-      1: '#49915d', // lawn
-      2: '#d5c4b0', // courtyard stone
-      3: '#3c4962', // road asphalt
-      4: '#31446c', // collision block / building wall
-      5: '#4697c8', // cutaway lobby floor / glass
-      6: '#7c93b6',
-      7: '#d9c69f', // lobby light floor
-      8: '#dce2ec', // interior lobby floor
-      9: '#65b6e5',
-    };
-
-    for (let id = 0; id < tileCount; id++) {
-      const x0 = margin + id * (tw + spacing);
-      const y0 = margin;
-      ctx.fillStyle = palette[id] ?? '#3b4e78';
-      ctx.fillRect(x0 - 1, y0 - 1, tw + 2, tw + 2);
-      ctx.fillStyle = id === 0 ? '#509a64' : id === 2 ? '#e0d1bf' : id === 8 ? '#e6ecf6' : palette[id] ?? '#4c6191';
-      ctx.fillRect(x0 + 2, y0 + 2, tw - 4, tw - 4);
-    }
-    canvasTex.refresh();
-  }
-
-  private buildTilemapLayers(): void {
-    const map = this.make.tilemap({
-      tileWidth: this.walkGrid.tileWidth,
-      tileHeight: this.walkGrid.tileHeight,
-      width: this.walkGrid.width,
-      height: this.walkGrid.height,
-    });
-    const tileset = map.addTilesetImage('hospital-tiles', 'hospital-p1-tiles', 16, 16, 1, 2);
-    if (!tileset) return;
-
-    const groundLayerData = this.mapData.layers.find((l) => l.name === 'Ground')?.data ?? [];
-    const colLayerData = this.mapData.layers.find((l) => l.name === 'Collision')?.data ?? [];
-
-    const ground = map.createBlankLayer('Ground', tileset, 0, 0);
-    const collision = map.createBlankLayer('Collision', tileset, 0, 0);
-    if (!ground || !collision) return;
-
-    for (let i = 0; i < groundLayerData.length; i++) {
-      const tx = i % this.walkGrid.width;
-      const ty = Math.floor(i / this.walkGrid.width);
-      const gTile = Math.max(0, (groundLayerData[i] || 1) - 1);
-      ground.putTileAt(gTile, tx, ty);
-      const cVal = colLayerData[i] || 0;
-      if (cVal > 0) {
-        collision.putTileAt(Math.max(0, cVal - 1), tx, ty);
-      }
-    }
-    collision.setCollisionBetween(1, 16);
-    collision.setAlpha(0.75);
-    this.collisionLayer = collision;
-
-    // Register interactive zones cleanly from map Objects
-    this.interactZones = [];
-    const objects = this.mapData.layers.find((l) => l.name === 'Objects')?.objects ?? [];
-    for (const obj of objects) {
-      if (obj.type === 'npc' || obj.type === 'warp' || obj.type === 'interact' || obj.type === 'quest_target') {
-        const cx = obj.x + obj.width / 2;
-        const cy = obj.y + obj.height / 2;
-        const targetScene = obj.properties?.find((p) => p.name === 'targetScene')?.value;
-        this.interactZones.push({
-          id: obj.name,
-          kind: obj.type,
-          x: cx,
-          y: cy,
-          targetScene: typeof targetScene === 'string' ? targetScene : undefined,
-        });
-        const markerColor = obj.type === 'warp' ? 0xffcf56 : obj.type === 'npc' ? 0x67d8ff : 0x8ef5a7;
-        this.add.circle(cx, cy, 4, markerColor).setDepth(cy - 1);
-      }
-    }
-  }
-
-  private updateInteractTarget(): void {
-    let best: { id: string; dist: number } | null = null;
-    for (const z of this.interactZones) {
-      const dist = Math.hypot(z.x - this.player.x, z.y - this.player.y);
-      if (dist <= 26 && (!best || dist < best.dist)) {
-        best = { id: z.id, dist };
-      }
-    }
-    const nextId = best?.id ?? null;
-    if (nextId !== this.activeTargetId) {
-      this.activeTargetId = nextId;
-      eventBus.emit('player:interact-target', { targetId: nextId });
-    }
-  }
-
-  private handleInteract(): void {
-    const zone = this.interactZones.find((z) => z.id === this.activeTargetId);
-    if (!zone) return;
-    if (zone.kind === 'warp' && zone.targetScene === 'XRayRoomScene') {
-      eventBus.emit('scene:navigate', { target: 'XRayRoomScene' });
     }
   }
 }

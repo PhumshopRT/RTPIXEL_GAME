@@ -1,0 +1,56 @@
+{
+  "phase": 2,
+  "scene": "HospitalWorldScene",
+  "targetCanvas": [1280, 720],
+  "worldCameraZoom": 3,
+  "uiCameraZoom": 1,
+  "grid": {
+    "tileWidth": 16,
+    "tileHeight": 16,
+    "extrudePx": 1,
+    "stride": 18
+  },
+  "assets": [
+    {
+      "id": "hospital-tiles-extruded",
+      "type": "tileset",
+      "tileSize": [16, 16],
+      "extrude": 1,
+      "route": "codeart2d+astra-pixel-art"
+    },
+    {
+      "id": "hospital-campus-facade-props",
+      "type": "atlas",
+      "frames": ["radiology-sign", "building-facade", "cutaway-lobby", "reception-desk", "lightbox", "fountain-base", "ambulance", "bus-stop", "lamp", "bench", "flowerbed", "tree-trunk", "tree-canopy", "notice-board", "signpost-3way", "ward-doors"],
+      "route": "astra-pixel-art"
+    },
+    {
+      "id": "hospital-chars",
+      "type": "spritesheet",
+      "cellSize": [32, 48],
+      "pivot": [0.5, 1.0],
+      "roles": ["player-coat", "nurse-reception", "doctor-female", "doctor-male", "player-scrubs", "mentor-maya", "patient-somchai"],
+      "route": "image-generator-pilot+astra-pixel-art"
+    },
+    {
+      "id": "portraits-cast",
+      "type": "atlas",
+      "cellSize": [96, 96],
+      "roles": ["student", "nurse", "doctor-f", "doctor-m", "maya"],
+      "expressions": ["neutral", "smile", "talk", "concern"],
+      "route": "image-generator-pilot+astra-pixel-art"
+    },
+    {
+      "id": "ui-9slice-icons",
+      "type": "atlas",
+      "frames": ["panel-navy", "panel-gold", "btn-blue", "btn-gold", "icon-bag", "icon-skills", "icon-achievement", "icon-learning", "icon-heart", "icon-coin", "icon-gear", "icon-clipboard", "icon-target", "icon-check", "icon-bulb", "icon-trefoil", "icon-arrow-up", "icon-arrow-down", "icon-bang", "icon-question"],
+      "route": "astra-pixel-art+codeart2d"
+    },
+    {
+      "id": "pixelfx-hospital",
+      "type": "atlas",
+      "effects": ["fountain-splash", "siren-blue", "siren-red", "quest-bang", "pointer-arrow", "sparkle-burst"],
+      "route": "pixelfx"
+    }
+  ]
+}

@@ -47,7 +47,7 @@ export interface ProfileV6 {
   };
 }
 
-export const DEFAULT_WORLD_SPAWN = { x: 256, y: 184 };
+export const DEFAULT_WORLD_SPAWN = { x: 336, y: 204 };
 
 export const DEFAULT_SETTINGS: Readonly<PlayerSettings> = {
   bgmVolume: 0.35,

@@ -1,0 +1,154 @@
+{
+  "frames": {
+    "radiology-facade": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 320,
+        "h": 80
+      }
+    },
+    "ambulance": {
+      "frame": {
+        "x": 324,
+        "y": 2,
+        "w": 54,
+        "h": 72
+      }
+    },
+    "signpost-3way": {
+      "frame": {
+        "x": 380,
+        "y": 2,
+        "w": 82,
+        "h": 54
+      }
+    },
+    "fountain-basin": {
+      "frame": {
+        "x": 2,
+        "y": 84,
+        "w": 64,
+        "h": 48
+      }
+    },
+    "tree-canopy": {
+      "frame": {
+        "x": 68,
+        "y": 84,
+        "w": 46,
+        "h": 46
+      }
+    },
+    "streetlamp": {
+      "frame": {
+        "x": 116,
+        "y": 84,
+        "w": 20,
+        "h": 44
+      }
+    },
+    "bus-stop": {
+      "frame": {
+        "x": 138,
+        "y": 84,
+        "w": 42,
+        "h": 42
+      }
+    },
+    "ward-door-open": {
+      "frame": {
+        "x": 182,
+        "y": 84,
+        "w": 32,
+        "h": 36
+      }
+    },
+    "ward-door-locked": {
+      "frame": {
+        "x": 216,
+        "y": 84,
+        "w": 32,
+        "h": 36
+      }
+    },
+    "safety-board": {
+      "frame": {
+        "x": 250,
+        "y": 84,
+        "w": 34,
+        "h": 34
+      }
+    },
+    "lobby-desk": {
+      "frame": {
+        "x": 286,
+        "y": 84,
+        "w": 68,
+        "h": 30
+      }
+    },
+    "lobby-lightbox": {
+      "frame": {
+        "x": 356,
+        "y": 84,
+        "w": 32,
+        "h": 26
+      }
+    },
+    "potted-plant": {
+      "frame": {
+        "x": 390,
+        "y": 84,
+        "w": 20,
+        "h": 26
+      }
+    },
+    "tree-trunk": {
+      "frame": {
+        "x": 412,
+        "y": 84,
+        "w": 28,
+        "h": 22
+      }
+    },
+    "bench": {
+      "frame": {
+        "x": 442,
+        "y": 84,
+        "w": 34,
+        "h": 22
+      }
+    },
+    "flowerbed": {
+      "frame": {
+        "x": 2,
+        "y": 134,
+        "w": 42,
+        "h": 20
+      }
+    },
+    "waiting-seats": {
+      "frame": {
+        "x": 46,
+        "y": 134,
+        "w": 36,
+        "h": 18
+      }
+    },
+    "dropped-markers": {
+      "frame": {
+        "x": 84,
+        "y": 134,
+        "w": 18,
+        "h": 16
+      }
+    }
+  },
+  "meta": {
+    "size": {
+      "w": 512,
+      "h": 158
+    }
+  }
+}
