@@ -6,10 +6,12 @@ import { inputManager } from '../core/InputManager';
 import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
 import { questSystem } from '../systems/QuestSystem';
+import { procedureSystem } from '../systems/ProcedureSystem';
 import { DialogueBox } from '../ui/DialogueBox';
 import { MinimapWidget } from '../ui/MinimapWidget';
 import { createNineSlicePanel } from '../ui/Panel9Slice';
 import { TouchControls } from '../ui/TouchControls';
+import { XRayHudView } from '../ui/XRayHudView';
 
 interface UIData {
   mode?: 'hospital' | 'xray';
@@ -56,7 +58,7 @@ export class UIScene extends Phaser.Scene {
       new TouchControls(this, this.bag);
       new DialogueBox(this, this.bag);
     } else {
-      this.buildXRayHudStub();
+      new XRayHudView(this, this.bag);
     }
     this.buildFooterNotice();
     this.buildToastOverlay();
@@ -73,6 +75,12 @@ export class UIScene extends Phaser.Scene {
 
     this.bag.trackCleanup(
       eventBus.on('quest:updated', () => {
+        if (this.scene.isActive()) this.refreshFromStore();
+      }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('xray:step-updated', () => {
         if (this.scene.isActive()) this.refreshFromStore();
       }),
     );
@@ -222,15 +230,6 @@ export class UIScene extends Phaser.Scene {
     });
   }
 
-  private buildXRayHudStub(): void {
-    createNineSlicePanel(this, 435, 11, 416, 85, 'navy');
-    createThaiText(this, 643, 36, t('xray.mission_title'), {
-      preset: 'hud',
-      fontSize: '16px',
-      color: '#ffffff',
-    }).setOrigin(0.5);
-  }
-
   private buildFooterNotice(): void {
     createThaiText(this, 640, 712, t('app.safety_notice'), {
       preset: 'caption',
@@ -374,7 +373,7 @@ export class UIScene extends Phaser.Scene {
     this.levelText.setText(`Lv.${lv.level}  ${t('hud.student_title')}`);
     this.expText.setText(`${lv.currentXp} / ${lv.nextLevelXp}`);
     this.expFill.width = Math.round(266 * Math.min(1, lv.ratio));
-    this.heartText.setText(String(this.mode === 'xray' ? 3 : profile.worldStamina));
+    this.heartText.setText(String(this.mode === 'xray' ? procedureSystem.getSnapshot().heartsRemaining : profile.worldStamina));
     this.coinText.setText(profile.coins.toLocaleString('en-US'));
 
     if (this.missionText) {

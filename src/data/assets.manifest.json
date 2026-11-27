@@ -106,23 +106,27 @@
     {
       "key": "xray-room-walls",
       "type": "image",
-      "path": "assets/xray-room-walls.png",
-      "placeholder": true
+      "path": "assets/xray-room-walls.png"
     },
     {
       "key": "xray-equipment",
-      "type": "image",
+      "type": "atlas",
       "path": "assets/xray-equipment.png",
-      "placeholder": true
+      "atlasJson": "assets/xray-equipment.json"
     },
     {
       "key": "xray-actors",
       "type": "spritesheet",
       "path": "assets/xray-actors-strip.png",
-      "frameWidth": 88,
-      "frameHeight": 112,
-      "pivot": { "x": 0.5, "y": 1 },
-      "placeholder": true
+      "frameWidth": 48,
+      "frameHeight": 64,
+      "pivot": { "x": 0.5, "y": 1 }
+    },
+    {
+      "key": "xray-chest-layers",
+      "type": "atlas",
+      "path": "assets/xray-chest-layers.png",
+      "atlasJson": "assets/xray-chest-layers.json"
     }
   ]
 }

@@ -1,0 +1,150 @@
+{
+  "frames": {
+    "tube-carriage": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 48,
+        "h": 78
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 78
+      }
+    },
+    "chest-bucky": {
+      "frame": {
+        "x": 52,
+        "y": 2,
+        "w": 74,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 74,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 74,
+        "h": 118
+      }
+    },
+    "exam-platform": {
+      "frame": {
+        "x": 128,
+        "y": 2,
+        "w": 176,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 48
+      }
+    },
+    "control-console": {
+      "frame": {
+        "x": 306,
+        "y": 2,
+        "w": 62,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 62,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 74
+      }
+    },
+    "hazard-cart": {
+      "frame": {
+        "x": 370,
+        "y": 2,
+        "w": 50,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 50,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 50,
+        "h": 50
+      }
+    },
+    "potted-plant": {
+      "frame": {
+        "x": 422,
+        "y": 2,
+        "w": 38,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 38,
+        "h": 54
+      }
+    },
+    "shelf-right": {
+      "frame": {
+        "x": 2,
+        "y": 122,
+        "w": 56,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 76
+      }
+    }
+  },
+  "meta": {
+    "size": {
+      "w": 512,
+      "h": 200
+    }
+  }
+}
