@@ -180,6 +180,59 @@ def build_all_layers() -> dict[str, Image.Image]:
     csad.ellipse([44, 34, 52, 42], outline=METAL, width=2)  # Earring metal
     layers["cspine-lat-artifact"] = cs_art
 
+    # --- 6. Skull Caldwell PA Axial (-15 deg Caudad) ---
+    sc_base = blank()
+    sd = ImageDraw.Draw(sc_base)
+    sd.ellipse([28, 18, 132, 166], fill=TISSUE, outline=BONE_SOFT, width=2)  # Outer scalp & soft tissue
+    sd.ellipse([34, 24, 126, 152], fill=BONE_MID, outline=BONE_HI, width=4)  # Calvarium cortical table
+    sd.ellipse([40, 32, 120, 136], fill=(54, 70, 96, 185))  # Endocranial cavity
+    # Frontal sinuses + Crista galli + Ethmoids
+    sd.pieslice([62, 50, 98, 76], start=180, end=360, fill=AIR, outline=BONE_HI)
+    sd.line([(80, 58), (80, 82)], fill=BONE_HI, width=2)  # Crista galli / nasal septum
+    # Bilaterally symmetric orbits with petrous ridges cleanly projected into lower 1/3 (-15 deg Caudad!)
+    sd.ellipse([46, 68, 74, 96], fill=(20, 32, 52, 235), outline=BONE_HI, width=2)
+    sd.ellipse([86, 68, 114, 96], fill=(20, 32, 52, 235), outline=BONE_HI, width=2)
+    sd.polygon([(46, 88), (74, 88), (74, 98), (46, 98)], fill=BONE_HI)  # Petrous ridge lower 1/3 L
+    sd.polygon([(86, 88), (114, 88), (114, 98), (86, 98)], fill=BONE_HI)  # Petrous ridge lower 1/3 R
+    # Maxilla & mandible lower arch
+    sd.arc([48, 98, 112, 154], start=0, end=180, fill=BONE_HI, width=5)
+    layers["skull-caldwell-base"] = sc_base
+
+    sc_art = blank()
+    sad = ImageDraw.Draw(sc_art)
+    # Petrous ridges riding too high inside orbits (0 deg instead of -15 deg) + twin earrings
+    sad.rectangle([47, 73, 73, 87], fill=(224, 235, 250, 210))
+    sad.rectangle([87, 73, 113, 87], fill=(224, 235, 250, 210))
+    sad.ellipse([30, 108, 39, 118], outline=METAL, width=2)
+    sad.ellipse([121, 108, 130, 118], outline=METAL, width=2)
+    layers["skull-caldwell-artifact"] = sc_art
+
+    # --- 7. L-Spine AP Supine (CR @ Iliac Crest L4-L5) ---
+    ls_base = blank()
+    ld = ImageDraw.Draw(ls_base)
+    ld.polygon([(34, 14), (126, 14), (132, 174), (28, 174)], fill=TISSUE)
+    # Bilateral iliac wings + sacral ala cleanly framing L4-L5 crest line
+    ld.pieslice([18, 110, 74, 178], start=210, end=360, fill=BONE_SOFT, outline=BONE_HI)
+    ld.pieslice([86, 110, 142, 178], start=180, end=330, fill=BONE_SOFT, outline=BONE_HI)
+    ld.polygon([(62, 138), (98, 138), (88, 172), (72, 172)], fill=BONE_MID, outline=BONE_HI)  # Sacrum
+    # L1..L5 Lumbar Vertebral Bodies, symmetric pedicles & midline spinous processes
+    for idx in range(5):
+        vy = 20 + idx * 23
+        ld.rounded_rectangle([62, vy, 98, vy + 18], radius=3, fill=BONE_HI, outline=BONE_MID)
+        ld.ellipse([66, vy + 4, 72, vy + 11], fill=(120, 140, 172, 220), outline=BONE_HI)  # Pedicle R
+        ld.ellipse([88, vy + 4, 94, vy + 11], fill=(120, 140, 172, 220), outline=BONE_HI)  # Pedicle L
+        ld.rectangle([78, vy + 5, 82, vy + 14], fill=METAL)  # Midline spinous process
+        ld.rectangle([48, vy + 6, 62, vy + 11], fill=BONE_SOFT)  # Transverse R
+        ld.rectangle([98, vy + 6, 112, vy + 11], fill=BONE_SOFT)  # Transverse L
+    layers["lspine-ap-base"] = ls_base
+
+    ls_art = blank()
+    lad = ImageDraw.Draw(ls_art)
+    # Unremoved metallic belt buckle artifact across L4-L5!
+    lad.rounded_rectangle([54, 110, 106, 132], radius=4, outline=METAL, width=4)
+    lad.line([(80, 110), (80, 132)], fill=METAL, width=3)
+    layers["lspine-ap-artifact"] = ls_art
+
     return layers
 
 
@@ -189,8 +242,16 @@ def main() -> None:
     sheet.save(OUT_PUB / "xray-proj-layers.png", optimize=True)
     (OUT_PUB / "xray-proj-layers.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
-    # Build review sheet showing all 5 new clean radiographs side by side
-    keys = ("chest-lat-base", "hand-pa-base", "wrist-pa-base", "knee-ap-base", "cspine-lat-base")
+    # Build review sheet showing all 7 multi-projection clean radiographs side by side
+    keys = (
+        "chest-lat-base",
+        "hand-pa-base",
+        "wrist-pa-base",
+        "knee-ap-base",
+        "cspine-lat-base",
+        "skull-caldwell-base",
+        "lspine-ap-base",
+    )
     review = Image.new("RGBA", (len(keys) * (W + 12) + 12, H + 24), (8, 12, 20, 255))
     for idx, k in enumerate(keys):
         bg = Image.new("RGBA", (W, H), (8, 12, 20, 255))

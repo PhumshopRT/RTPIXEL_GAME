@@ -16,7 +16,15 @@ export type JointId =
   | 'ankle_foot_r';
 
 export type RigViewMode =
-  'stand_ap' | 'chest_pa' | 'chest_lat' | 'hand_pa' | 'wrist_pa' | 'knee_ap' | 'cspine_lat' | 'skull_caldwell';
+  | 'stand_ap'
+  | 'chest_pa'
+  | 'chest_lat'
+  | 'hand_pa'
+  | 'wrist_pa'
+  | 'knee_ap'
+  | 'cspine_lat'
+  | 'skull_caldwell'
+  | 'l_spine_ap';
 
 export interface JointConstraint {
   id: JointId;
@@ -142,7 +150,7 @@ export function resolvePatientPose(input: PoseInput): ResolvedPatientPose {
   const isLat = input.viewMode === 'chest_lat' || input.viewMode === 'cspine_lat';
   const facing: ResolvedPatientPose['facing'] = isLat
     ? 'lat_l'
-    : input.viewMode === 'stand_ap' || input.viewMode === 'knee_ap'
+    : input.viewMode === 'stand_ap' || input.viewMode === 'knee_ap' || input.viewMode === 'l_spine_ap'
       ? 'front'
       : 'back';
 
@@ -169,6 +177,10 @@ export function resolvePatientPose(input: PoseInput): ResolvedPatientPose {
     // Shoulders depressed symmetrically downward so C7-T1 clears shoulder contour
     leftArmTarget = { x: 1, y: -11 };
     rightArmTarget = { x: 3, y: -11 };
+  } else if (input.viewMode === 'l_spine_ap') {
+    // Hands resting away from lumbar ROI on supine tabletop
+    leftArmTarget = { x: -13, y: -22 };
+    rightArmTarget = { x: 13, y: -22 };
   }
 
   const armIKLeft = solveTwoBoneIk(shoulderOriginL, leftArmTarget, 7, 7, facing === 'lat_l' ? 1 : 1);

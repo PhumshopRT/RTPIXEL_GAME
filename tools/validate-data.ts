@@ -108,6 +108,9 @@ function main(): void {
   if (v1Skills.length !== 30) {
     errors.push(`Expected exact 30 mvpV1 skills (6 Common + 4x6 Spec), found ${v1Skills.length}`);
   }
+  if (skills.length !== 76) {
+    errors.push(`Expected exact 76 total Phase 6 skills (12 Common + 4x16 Spec), found ${skills.length}`);
+  }
   for (const s of skills) {
     for (const prereq of s.prereqs) {
       if (!skillMap.has(prereq)) errors.push(`Skill ${s.id} references unknown prereq: ${prereq}`);
@@ -156,8 +159,8 @@ function main(): void {
     const cDef = readJson<{ id: string }>(`src/data/cases/${cf}`);
     caseIds.add(cDef.id);
   }
-  if (caseIds.size < 6) {
-    errors.push(`Expected >= 6 clinical cases (6 Core Projections), found ${caseIds.size}`);
+  if (caseIds.size < 8) {
+    errors.push(`Expected >= 8 clinical cases (including Skull Caldwell & L-Spine AP), found ${caseIds.size}`);
   }
 
   const map = readJson<TiledMapData>('src/data/maps/hospital.json');
@@ -286,7 +289,8 @@ function main(): void {
       rewards: { rarePool: string[]; codexCardId?: string };
     }>
   >('src/data/dungeons.json');
-  if (dungeons.length < 1) errors.push('Expected >= 1 dungeon in dungeons.json');
+  if (dungeons.length !== 5)
+    errors.push(`Expected exact 5 endgame dungeons in dungeons.json, found ${dungeons.length}`);
   for (const dg of dungeons) {
     if (dg.stages.length < 4) errors.push(`Dungeon ${dg.id} expected 4 stages`);
     for (const b of dg.clinicalBursts) {

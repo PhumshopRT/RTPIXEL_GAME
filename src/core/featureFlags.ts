@@ -13,10 +13,10 @@ export const DEFAULT_FEATURE_FLAGS: Readonly<FeatureFlags> = {
   noiseLab: true,
   noraShop: true,
   crafting: true,
-  relationships: false,
-  collection: false,
+  relationships: true,
+  collection: true,
   cases2to5: true,
-  ctMriWings: false,
+  ctMriWings: true,
 };
 
 let currentFlags: FeatureFlags = { ...DEFAULT_FEATURE_FLAGS };

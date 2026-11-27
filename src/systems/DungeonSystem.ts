@@ -42,6 +42,7 @@ export interface ClinicalBurstDef {
 
 export interface DungeonDef {
   id: string;
+  returnZone?: string;
   nameTh: string;
   nameEn: string;
   minLevel: number;
@@ -150,23 +151,35 @@ export class DungeonSystem {
       }
 
       if (dg.rewards.codexCardId && (evalRes.grade === 'S' || evalRes.grade === 'A' || finalClears >= 3)) {
-        if ((draft.inventory[dg.rewards.codexCardId] ?? 0) === 0) {
-          cardDropped = dg.rewards.codexCardId;
+        cardDropped = dg.rewards.codexCardId;
+        if ((draft.inventory[cardDropped] ?? 0) === 0) {
           draft.inventory[cardDropped] = 1;
+        }
+        if (!draft.codexCards.includes(cardDropped)) {
+          draft.codexCards.push(cardDropped);
         }
       }
 
       draft.questProgress[clearKey] = finalClears;
       draft.questProgress[pityKey] = nextPity;
+      draft.clearedDungeons[dg.id] = {
+        clears: finalClears,
+        bestScore: Math.max(draft.clearedDungeons[dg.id]?.bestScore ?? 0, evalRes.runScore),
+        pityCounter: nextPity,
+      };
       draft.xp += xpAwarded;
       draft.coins += rawCoins;
       draft.dutyTokens += tokensAwarded;
       draft.missions += 1;
       draft.bestScores[dg.id] = Math.max(draft.bestScores[dg.id] ?? 0, evalRes.runScore);
       if (!draft.completedCases.includes(dg.id)) draft.completedCases.push(dg.id);
-      if (!draft.legacyState.defeatedMonsters.includes('boss.lord_scatter')) {
-        draft.legacyState.defeatedMonsters.push('boss.lord_scatter');
+      const bossId = dg.stages[dg.stages.length - 1]?.enemies[0]?.kind ?? 'boss.lord_scatter';
+      if (!draft.legacyState.defeatedMonsters.includes(bossId)) {
+        draft.legacyState.defeatedMonsters.push(bossId);
       }
+      const nextMayaRep = Math.min(100, (draft.mentorshipRep['mentor-maya'] ?? 0) + 10);
+      draft.mentorshipRep['mentor-maya'] = nextMayaRep;
+      draft.legacyState.relationships['mentor-maya'] = nextMayaRep;
     });
 
     achievementSystem.unlock('scatter-crypt-clear');

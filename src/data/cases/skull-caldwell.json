@@ -1,0 +1,65 @@
+{
+  "id": "skull-caldwell",
+  "poseId": "pose.skull_caldwell_pa_axial",
+  "viewMode": "skull_caldwell",
+  "titleTh": "ถ่ายภาพรังสี Skull Caldwell (-15°)",
+  "titleEn": "Skull PA Axial · Caldwell Method (CR -15° Caudad)",
+  "short": "Skull Caldwell",
+  "isTutorial": false,
+  "maxRetakes": 3,
+  "patient": {
+    "nameTh": "นายสุรชัย แสงใส (ผู้ป่วยจำลอง)",
+    "nameEn": "Mr. Surachai Saengsai (SIM Patient)",
+    "dob": "1979-03-22",
+    "hn": "HN-SIM-7102",
+    "sex": "M",
+    "age": 47,
+    "habitus": "average",
+    "habitusFactor": 1.0,
+    "pregnancyApplicable": false,
+    "orderName": "Skull PA Axial Caldwell",
+    "distractorOrderName": "Waters Sinus 37°",
+    "metalArtifact": "ต่างหูโลหะและแว่นตา (Earrings & Eyeglasses)"
+  },
+  "pose": {
+    "targetRotationDeg": 0,
+    "rotationToleranceDeg": 3,
+    "postureLabelTh": "หน้าผากและจมูกชิด Bucky จัดให้แนว OML ตั้งฉากแผ่นรับภาพ (PA)",
+    "postureLabelEn": "Forehead & nose on Bucky; align OML perpendicular to IR (PA)",
+    "aidLabelTh": "กดศีรษะให้ OML ตั้งฉาก พร้อมเอียงลำแสง -15° Caudad สู่ Nasion",
+    "aidLabelEn": "Align OML perpendicular and angle CR -15° caudad exiting Nasion",
+    "landmarkName": "Nasion",
+    "crAngleTargetDeg": -15,
+    "crAngleToleranceDeg": 3,
+    "requiredMarker": "R",
+    "requiresBreathHold": true,
+    "breathLabelTh": "กลั้นหายใจนิ่งสนิทขณะฉาย (Suspend Respiration)",
+    "breathLabelEn": "Suspend respiration cleanly for cranial sharpness",
+    "idealCollimation": { "left": 0.14, "right": 0.86, "top": 0.08, "bottom": 0.90 }
+  },
+  "steps": ["verify", "position", "collimate", "technique", "expose_review"],
+  "initialTechnique": {
+    "kvp": 62,
+    "mas": 6.4,
+    "sid": 115
+  },
+  "targetTechnique": {
+    "kvpMin": 72,
+    "kvpIdeal": 77,
+    "kvpMax": 85,
+    "masMin": 16.0,
+    "masIdeal": 20.0,
+    "masMax": 28.0,
+    "sidIdeal": 100,
+    "sidMin": 95
+  },
+  "weights": {
+    "verify": 20,
+    "position": 25,
+    "collimate": 15,
+    "exposure": 25,
+    "doseAlara": 10,
+    "marker": 5
+  },
+  "minPassingGrade": "C"
+}

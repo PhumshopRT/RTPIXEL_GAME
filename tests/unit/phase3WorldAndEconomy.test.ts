@@ -19,12 +19,12 @@ describe('Phase 3 Multi-Zone World, Economy, Crafting & QA Lab', () => {
     resetFeatureFlags();
   });
 
-  it('exposes 13 canonical zones (9 early unlocked + 4 Phase 6 gated) and unlocks Porter waypoints on visit', () => {
+  it('exposes 13 canonical zones (9 early unlocked + 4 Phase 6 Lv-gated) and unlocks Porter waypoints on visit', () => {
     expect(zoneSystem.getAllZones()).toHaveLength(13);
     expect(zoneSystem.getEarlyZones()).toHaveLength(9);
 
     expect(zoneSystem.canEnterZone('zone_ward_qa').ok).toBe(true);
-    expect(zoneSystem.canEnterZone('zone_ward_ct')).toEqual({ ok: false, reason: 'future_wing' });
+    expect(zoneSystem.canEnterZone('zone_ward_ct')).toEqual({ ok: false, reason: 'level_too_low' });
 
     expect(zoneSystem.isPorterUnlocked('zone_supply_mall')).toBe(false);
     zoneSystem.visitZone('zone_supply_mall');
@@ -33,8 +33,11 @@ describe('Phase 3 Multi-Zone World, Economy, Crafting & QA Lab', () => {
     expect(gameStore.getProfile().visitedZones).toContain('zone_supply_mall');
   });
 
-  it('prevents entering future P6 wings until ctMriWings flag & level requirements are met', () => {
-    setFeatureFlags({ ctMriWings: true });
+  it('prevents entering P6 wings when ctMriWings flag is disabled or level requirements are unmet', () => {
+    setFeatureFlags({ ctMriWings: false });
+    expect(zoneSystem.canEnterZone('zone_ward_ct')).toEqual({ ok: false, reason: 'future_wing' });
+
+    resetFeatureFlags();
     expect(zoneSystem.canEnterZone('zone_ward_ct')).toEqual({ ok: false, reason: 'level_too_low' });
 
     gameStore.mutateProfile('case_complete', (draft) => {

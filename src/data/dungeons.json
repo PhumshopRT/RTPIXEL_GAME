@@ -96,5 +96,401 @@
       "rarePool": ["apron-alara-plus", "tool-collimator-pointer"],
       "codexCardId": "card-scattered-photon"
     }
+  },
+  {
+    "id": "dungeon.helix_vortex",
+    "returnZone": "zone_ward_ct",
+    "nameTh": "วงแหวนสแกนเกลียว (Helix Vortex · CT)",
+    "nameEn": "Helix Vortex (CT Dungeon #2)",
+    "minLevel": 25,
+    "advisoryOnly": true,
+    "stages": [
+      {
+        "stage": 1,
+        "titleTh": "ห้องคัดกรองค่าไต eGFR Entry",
+        "titleEn": "Stage 1 · Renal eGFR Checkpoint",
+        "arenaBounds": { "minX": 32, "maxX": 224 },
+        "enemies": [
+          { "id": "ct-slime-1a", "kind": "enemy.mottle_slime", "nameTh": "Streak Artifact Slime", "nameEn": "Streak Slime", "sprite": "enemy-mottle-slime", "maxHp": 95, "x": 144, "y": 128, "scatterRateMs": 2000, "boss": false },
+          { "id": "ct-mimic-1b", "kind": "enemy.artifact_mimic", "nameTh": "Contrast Bolus Mimic", "nameEn": "Bolus Mimic", "sprite": "enemy-artifact-mimic", "maxHp": 110, "x": 184, "y": 176, "scatterRateMs": 2200, "boss": false }
+        ]
+      },
+      {
+        "stage": 2,
+        "titleTh": "อุโมงค์ Helical Pitch & DLP",
+        "titleEn": "Stage 2 · Pitch & DRL Corridor",
+        "arenaBounds": { "minX": 240, "maxX": 448 },
+        "enemies": [
+          { "id": "ct-bat-2a", "kind": "enemy.scatter_bat", "nameTh": "Fan-Beam Bat A", "nameEn": "Fan-Beam Bat", "sprite": "enemy-scatter-bat", "maxHp": 115, "x": 336, "y": 112, "scatterRateMs": 1800, "boss": false },
+          { "id": "ct-bat-2b", "kind": "enemy.scatter_bat", "nameTh": "Fan-Beam Bat B", "nameEn": "Fan-Beam Bat", "sprite": "enemy-scatter-bat", "maxHp": 115, "x": 384, "y": 184, "scatterRateMs": 1850, "boss": false }
+        ]
+      },
+      {
+        "stage": 3,
+        "titleTh": "มินิบอส: Ring Artifact Wraith",
+        "titleEn": "Stage 3 · Mini-Boss Ring Wraith",
+        "arenaBounds": { "minX": 464, "maxX": 672 },
+        "enemies": [
+          { "id": "ct-mini-wraith", "kind": "boss.fog_wraith", "nameTh": "Ring Artifact Wraith", "nameEn": "Ring Artifact Wraith", "sprite": "boss-fog-wraith", "maxHp": 210, "x": 576, "y": 148, "scatterRateMs": 1550, "boss": true }
+        ]
+      },
+      {
+        "stage": 4,
+        "titleTh": "บอสใหญ่ CT: Dr. Dose-Creep",
+        "titleEn": "Stage 4 · Boss Dr. Dose-Creep",
+        "arenaBounds": { "minX": 688, "maxX": 880 },
+        "enemies": [
+          { "id": "boss-dr-dose-creep", "kind": "boss.dr_dose_creep", "nameTh": "Dr. Dose-Creep (CT Boss)", "nameEn": "Dr. Dose-Creep", "sprite": "boss-dr-dose-creep", "maxHp": 360, "x": 792, "y": 148, "scatterRateMs": 1400, "boss": true }
+        ]
+      }
+    ],
+    "clinicalBursts": [
+      {
+        "id": "ct-burst-egfr",
+        "triggerHpPct": 70,
+        "titleTh": "CT Clinical Burst #1 · คัดกรองสารทึบรังสี eGFR",
+        "titleEn": "CT Burst #1 (70% HP) · Renal Contrast & eGFR",
+        "promptTh": "Dr. Dose-Creep เตรียมฉีดสารทึบรังสี! ผู้ป่วยมี eGFR = 24 mL/min/1.73m² ควรดำเนินการอย่างไร (SIM)?",
+        "promptEn": "Patient has eGFR 24 mL/min before IV CT contrast! What is the safest clinical protocol?",
+        "choicesTh": [
+          "ชะลอและปรึกษารังสีแพทย์/แพทย์เจ้าของไข้ ทบทวนทางเลือก Non-contrast ตามแนวทางไต",
+          "เพิ่มปริมาณสารทึบรังสีเป็นสองเท่าและสแกนทันทีโดยไม่ต้องแจ้งแพทย์",
+          "ตั้ง Pitch = 0.2 และสแกนซ้ำ 4 เฟสโดยไม่ดู DRL"
+        ],
+        "choicesEn": [
+          "Pause IV iodinated contrast & consult radiologist / ordering physician per renal protocol",
+          "Double contrast dose and scan multiple phases immediately",
+          "Ignore kidney function and lower pitch to 0.2"
+        ],
+        "correctIndex": 0,
+        "hintByDrKengTh": "Dr. Keng AI: eGFR < 30 mL/min มีความเสี่ยงสูงต่อสารทึบรังสี ควรแจ้งแพทย์ทบทวนทันที!",
+        "hintByDrKengEn": "Dr. Keng AI: eGFR <30 warrants pausing IV iodinated contrast & physician review!"
+      },
+      {
+        "id": "ct-burst-drl",
+        "triggerHpPct": 30,
+        "titleTh": "CT Clinical Burst #2 · ICRP 135 & Dose Modulation",
+        "titleEn": "CT Burst #2 (30% HP) · ICRP 135 DRL Control",
+        "promptTh": "ค่า CTDIvol/DLP พุ่งทะลุ DRL! มาตรการใดช่วยลดปริมาณรังสีใน CT โดยไม่ลดคุณภาพการวินิจฉัย?",
+        "promptEn": "Projected DLP spikes past ICRP 135 DRL! Which CT optimization safely minimizes dose?",
+        "choicesTh": [
+          "ตรวจ Scout & เปิดระบบปรับกระแสหลอดอัตโนมัติ (ATCM) + จำกัด Scan Range เท่าที่จำเป็น",
+          "ขยาย Scan Length คลุมตั้งแต่ศีรษะจรดปลายเท้าทุกเคส",
+          "ปิด Auto-mA แล้วตั้ง 500 mAs คงที่ทุกสไลซ์"
+        ],
+        "choicesEn": [
+          "Enable ATCM (tube current modulation), center patient at isocenter, and limit scan length",
+          "Extend scan range across whole body regardless of order",
+          "Disable ATCM and lock manual 500 mAs"
+        ],
+        "correctIndex": 0,
+        "hintByDrKengTh": "Dr. Keng AI: จัดศูนยกลาง Isocenter + เปิด ATCM + จำกัดช่วงสแกนพอดีรอยโรค!",
+        "hintByDrKengEn": "Dr. Keng AI: Center patient at gantry isocenter + enable ATCM + tighten scan length!"
+      }
+    ],
+    "rewards": {
+      "baseCoins": 240,
+      "baseXp": 650,
+      "guaranteedDutyTokens": 3,
+      "rarePool": ["apron-alara-plus", "emblem-golden-ray"],
+      "codexCardId": "card-dose-creep"
+    }
+  },
+  {
+    "id": "dungeon.tesla_quench",
+    "returnZone": "zone_ward_mri",
+    "nameTh": "อุโมงค์แม่เหล็ก 3.0T (Tesla Quench · MRI)",
+    "nameEn": "Tesla Quench Chamber (MRI Dungeon #3)",
+    "minLevel": 35,
+    "advisoryOnly": true,
+    "stages": [
+      {
+        "stage": 1,
+        "titleTh": "ประตูกั้น Zone II–III (Metal Check)",
+        "titleEn": "Stage 1 · ACR Zone II–III Screening",
+        "arenaBounds": { "minX": 32, "maxX": 224 },
+        "enemies": [
+          { "id": "mri-imp-1a", "kind": "enemy.ferro_imp", "nameTh": "Ferromagnetic Imp A", "nameEn": "Ferro Imp", "sprite": "enemy-ferro-imp", "maxHp": 120, "x": 144, "y": 128, "scatterRateMs": 1950, "boss": false },
+          { "id": "mri-imp-1b", "kind": "enemy.ferro_imp", "nameTh": "Ferromagnetic Imp B", "nameEn": "Ferro Imp", "sprite": "enemy-ferro-imp", "maxHp": 120, "x": 184, "y": 176, "scatterRateMs": 2050, "boss": false }
+        ]
+      },
+      {
+        "stage": 2,
+        "titleTh": "เขาวงกต RF Cage & SAR",
+        "titleEn": "Stage 2 · RF Faraday & SAR Maze",
+        "arenaBounds": { "minX": 240, "maxX": 448 },
+        "enemies": [
+          { "id": "mri-bat-2a", "kind": "enemy.scatter_bat", "nameTh": "Zipper Artifact Bat", "nameEn": "Zipper Bat", "sprite": "enemy-scatter-bat", "maxHp": 135, "x": 336, "y": 112, "scatterRateMs": 1750, "boss": false },
+          { "id": "mri-mimic-2b", "kind": "enemy.artifact_mimic", "nameTh": "Shrapnel Hazard Mimic", "nameEn": "Metal Hazard Mimic", "sprite": "enemy-artifact-mimic", "maxHp": 145, "x": 384, "y": 184, "scatterRateMs": 1800, "boss": false }
+        ]
+      },
+      {
+        "stage": 3,
+        "titleTh": "มินิบอส: 5-Gauss Sentinel",
+        "titleEn": "Stage 3 · Mini-Boss 5-Gauss Sentinel",
+        "arenaBounds": { "minX": 464, "maxX": 672 },
+        "enemies": [
+          { "id": "mri-mini-wraith", "kind": "boss.fog_wraith", "nameTh": "5-Gauss Field Wraith", "nameEn": "5-Gauss Wraith", "sprite": "boss-fog-wraith", "maxHp": 240, "x": 576, "y": 148, "scatterRateMs": 1500, "boss": true }
+        ]
+      },
+      {
+        "stage": 4,
+        "titleTh": "บอสใหญ่ MRI: Tesla Poltergeist",
+        "titleEn": "Stage 4 · Boss Tesla Poltergeist",
+        "arenaBounds": { "minX": 688, "maxX": 880 },
+        "enemies": [
+          { "id": "boss-tesla-poltergeist", "kind": "boss.tesla_poltergeist", "nameTh": "Tesla Poltergeist (3.0T)", "nameEn": "Tesla Poltergeist", "sprite": "boss-tesla-poltergeist", "maxHp": 420, "x": 792, "y": 148, "scatterRateMs": 1350, "boss": true }
+        ]
+      }
+    ],
+    "clinicalBursts": [
+      {
+        "id": "mri-burst-zone4",
+        "triggerHpPct": 70,
+        "titleTh": "MRI Clinical Burst #1 · Projectile Risk Zone IV",
+        "titleEn": "MRI Burst #1 (70% HP) · ACR Zone IV Projectile Risk",
+        "promptTh": "แม่เหล็ก 3.0 Tesla เปิดสนามตลอดเวลา! หากทีมฉุกเฉินกำลังเข็นถังออกซิเจนเหล็กเข้า Zone IV ต้องทำอย่างไร?",
+        "promptEn": "A team rushes toward 3.0T MRI Zone IV with a steel O2 cylinder! What is required immediately?",
+        "choicesTh": [
+          "สั่งหยุดทันทีหน้าประตู Zone III ย้ายผู้ป่วยออกมาทำหัตถการนอกห้องแม่เหล็ก (Zone II)",
+          "ปล่อยให้เข็นถังเหล็กเข้าไปข้างอุโมงค์ MRI เพื่อให้ทันเวลา",
+          "กดปุ่ม Magnet Quench ตั้งแต่ผู้ป่วยยังไม่เข้าไป"
+        ],
+        "choicesEn": [
+          "Halt entry at Zone III gate immediately; move patient out to Zone II & use only MR-Safe carts",
+          "Allow steel tank inside Zone IV if carried carefully",
+          "Trigger emergency helium quench unnecessarily"
+        ],
+        "correctIndex": 0,
+        "hintByDrKengTh": "Dr. Keng AI: แม่เหล็กแรงสูงติดตลอด 24 ชม.! ห้ามนำวัตถุ Ferromagnetic เข้า Zone IV เด็ดขาด!",
+        "hintByDrKengEn": "Dr. Keng AI: Magnet is ALWAYS on! Never pass Zone III->IV with ferrous oxygen tanks!"
+      },
+      {
+        "id": "mri-burst-quench",
+        "triggerHpPct": 30,
+        "titleTh": "MRI Clinical Burst #2 · Thermal SAR & Emergency Quench",
+        "titleEn": "MRI Burst #2 (30% HP) · Quench & SAR Safety",
+        "promptTh": "เมื่อใดจึงอนุญาตให้กดปุ่ม Magnet Quench ฉุกเฉิน และเหตุใดต้องเปิดท่อระบายฮีเลียมเสมอ?",
+        "promptEn": "When is pushing the MRI Quench button justified, and what hazard follows a failure of cryogen venting?",
+        "choicesTh": [
+          "เฉพาะเหตุฉุกเฉินชีวิต เช่น มีผู้ติดแน่นกับแม่เหล็ก — และต้องระวังขาดออกซิเจน/ไอเย็นจัดในห้อง",
+          "กดทุกครั้งหลังจบเคสสุดท้ายของวันเพื่อประหยัดไฟ",
+          "ใช้ปุ่ม Quench เพื่อล้าง Zipper Artifact จากประตู RF"
+        ],
+        "choicesEn": [
+          "Only for life-threatening ferromagnetic entrapment — gas expansion risks O2 displacement & frostbite",
+          "Press daily at shift end to power off superconductivity",
+          "Use quench to remove RF Zipper artifacts"
+        ],
+        "correctIndex": 0,
+        "hintByDrKengTh": "Dr. Keng AI: กด Quench เฉพาะช่วยชีวิตเมื่อคนติดเครื่อง และระวังก๊าซฮีเลียมแทนที่ออกซิเจน!",
+        "hintByDrKengEn": "Dr. Keng AI: Quench is last-resort life safety only; watch helium O2 displacement!"
+      }
+    ],
+    "rewards": {
+      "baseCoins": 300,
+      "baseXp": 850,
+      "guaranteedDutyTokens": 4,
+      "rarePool": ["headwear-surgical-cap", "eyewear-leaded-goggles"],
+      "codexCardId": "card-tesla-poltergeist"
+    }
+  },
+  {
+    "id": "dungeon.bunker_isocenter",
+    "returnZone": "zone_ward_rt",
+    "nameTh": "บังเกอร์ศูนย์เลเซอร์ (Bunker Isocenter · RT)",
+    "nameEn": "Bunker Isocenter (LINAC Dungeon #4)",
+    "minLevel": 55,
+    "advisoryOnly": true,
+    "stages": [
+      {
+        "stage": 1,
+        "titleTh": "แนวห้องเลเซอร์ ±2 mm Check",
+        "titleEn": "Stage 1 · Daily Room Laser QA",
+        "arenaBounds": { "minX": 32, "maxX": 224 },
+        "enemies": [
+          { "id": "rt-slime-1a", "kind": "enemy.mottle_slime", "nameTh": "Setup Offset Slime", "nameEn": "Offset Slime", "sprite": "enemy-mottle-slime", "maxHp": 145, "x": 144, "y": 128, "scatterRateMs": 1850, "boss": false },
+          { "id": "rt-imp-1b", "kind": "enemy.ferro_imp", "nameTh": "MLC Leaf Jam Imp", "nameEn": "MLC Leaf Imp", "sprite": "enemy-ferro-imp", "maxHp": 150, "x": 184, "y": 176, "scatterRateMs": 1900, "boss": false }
+        ]
+      },
+      {
+        "stage": 2,
+        "titleTh": "ห้องจำลอง IMRT & OAR Protection",
+        "titleEn": "Stage 2 · IMRT / OAR Corridor",
+        "arenaBounds": { "minX": 240, "maxX": 448 },
+        "enemies": [
+          { "id": "rt-bat-2a", "kind": "enemy.scatter_bat", "nameTh": "6MV Penumbra Bat", "nameEn": "Penumbra Bat", "sprite": "enemy-scatter-bat", "maxHp": 160, "x": 336, "y": 112, "scatterRateMs": 1650, "boss": false },
+          { "id": "rt-mimic-2b", "kind": "enemy.artifact_mimic", "nameTh": "Shift Error Mimic", "nameEn": "Shift Error Mimic", "sprite": "enemy-artifact-mimic", "maxHp": 170, "x": 384, "y": 184, "scatterRateMs": 1700, "boss": false }
+        ]
+      },
+      {
+        "stage": 3,
+        "titleTh": "มินิบอส: Couch Drift Phantom",
+        "titleEn": "Stage 3 · Mini-Boss Couch Drift",
+        "arenaBounds": { "minX": 464, "maxX": 672 },
+        "enemies": [
+          { "id": "rt-mini-wraith", "kind": "boss.fog_wraith", "nameTh": "Couch Drift Wraith", "nameEn": "Couch Drift Wraith", "sprite": "boss-fog-wraith", "maxHp": 290, "x": 576, "y": 148, "scatterRateMs": 1450, "boss": true }
+        ]
+      },
+      {
+        "stage": 4,
+        "titleTh": "บอสใหญ่ RT: Phantom Isocenter",
+        "titleEn": "Stage 4 · Boss Phantom Isocenter",
+        "arenaBounds": { "minX": 688, "maxX": 880 },
+        "enemies": [
+          { "id": "boss-phantom-linac", "kind": "boss.phantom_linac", "nameTh": "Phantom Isocenter (LINAC)", "nameEn": "Phantom Isocenter", "sprite": "boss-phantom-linac", "maxHp": 500, "x": 792, "y": 148, "scatterRateMs": 1300, "boss": true }
+        ]
+      }
+    ],
+    "clinicalBursts": [
+      {
+        "id": "rt-burst-tg142",
+        "triggerHpPct": 70,
+        "titleTh": "RT Clinical Burst #1 · AAPM TG-142 Daily QA",
+        "titleEn": "RT Burst #1 (70% HP) · AAPM TG-142 Tolerance",
+        "promptTh": "ระหว่างทดสอบ Daily QA ก่อนรับผู้ป่วย พบว่าเลเซอร์ห้อง LINAC คลาดเคลื่อน ±4 mm จาก Isocenter ต้องทำอย่างไร?",
+        "promptEn": "Daily QA reveals LINAC room lasers deviate by ±4 mm (TG-142 tolerance ±2 mm). What is correct?",
+        "choicesTh": [
+          "แจ้งนักฟิสิกส์การแพทย์เพื่อ Calibrate แก้ไขก่อนเริ่มฉายผู้ป่วยจริง (เกินเกณฑ์ TG-142 ±2mm)",
+          "ฉายรังสีผู้ป่วยไปก่อนโดยไม่ต้องสนใจเลเซอร์",
+          "ขยับเตียงชดเชยด้วยสายตาโดยไม่ใช้ IGRT"
+        ],
+        "choicesEn": [
+          "Hold patient treatment & notify medical physicist to recalibrate within ±2 mm TG-142 limit",
+          "Proceed with clinical treatment without laser alignment",
+          "Eyeball table shifts and disable CBCT IGRT"
+        ],
+        "correctIndex": 0,
+        "hintByDrKengTh": "Dr. Keng AI: เกณฑ์เลเซอร์มาตรฐาน TG-142 ปกติคือ ±2 mm (SRS ±1 mm)! เกินเกณฑ์ต้องแจ้งฟิสิกส์!",
+        "hintByDrKengEn": "Dr. Keng AI: AAPM TG-142 laser localization limit is ±2 mm (±1 mm for SRS)!"
+      },
+      {
+        "id": "rt-burst-igrt",
+        "triggerHpPct": 30,
+        "titleTh": "RT Clinical Burst #2 · 6-DoF IGRT & OAR Sparing",
+        "titleEn": "RT Burst #2 (30% HP) · CBCT IGRT & OAR Check",
+        "promptTh": "เมื่อเทียบภาพ CBCT ก่อนฉายรังสีศีรษะและคอ ข้อใดช่วยปกป้องอวัยวะสำคัญ (OAR) เช่น ไขสันหลังอย่างแท้จริง?",
+        "promptEn": "During Head & Neck CBCT matching before VMAT delivery, what protects the spinal cord OAR?",
+        "choicesTh": [
+          "ตรึงหน้ากาก Thermoplastic แนบพอดี จัดแนว C-Spine ตรงกับ Planning CT และตรวจขีดจำกัด PTV/OAR",
+          "ถอดหน้ากาก Thermoplastic ออกเพื่อให้ผู้ป่วยขยับคอได้อิสระ",
+          "ขยาย Margin PTV ล้ำเข้าไปทับไขสันหลังโดยพลการ"
+        ],
+        "choicesEn": [
+          "Ensure snug thermoplastic mask fit, register CBCT vertebral anatomy cleanly, and respect OAR margins",
+          "Remove immobilization mask so patient moves freely",
+          "Manually override couch past spinal cord safety constraint"
+        ],
+        "correctIndex": 0,
+        "hintByDrKengTh": "Dr. Keng AI: หน้ากากตรึงนิ่ง + จับภาพ CBCT ตรง Planning CT คือหัวใจของการรักษา OAR!",
+        "hintByDrKengEn": "Dr. Keng AI: Immobilization mask + CBCT vertebral registration protects OARs!"
+      }
+    ],
+    "rewards": {
+      "baseCoins": 380,
+      "baseXp": 1100,
+      "guaranteedDutyTokens": 5,
+      "rarePool": ["emblem-golden-ray", "apron-alara-plus"],
+      "codexCardId": "card-isocenter"
+    }
+  },
+  {
+    "id": "dungeon.isotope_vault",
+    "returnZone": "zone_ward_nucmed",
+    "nameTh": "ห้องนิรภัยไอโซโทป (Isotope Vault · PET/NucMed)",
+    "nameEn": "Isotope Vault (NucMed/PET Dungeon #5)",
+    "minLevel": 62,
+    "advisoryOnly": true,
+    "stages": [
+      {
+        "stage": 1,
+        "titleTh": "ห้อง Hot Lab Fume Hood",
+        "titleEn": "Stage 1 · Hot Lab Radiopharmacy",
+        "arenaBounds": { "minX": 32, "maxX": 224 },
+        "enemies": [
+          { "id": "nuc-slime-1a", "kind": "enemy.mottle_slime", "nameTh": "Tc-99m Spill Slime", "nameEn": "Isotope Spill Slime", "sprite": "enemy-mottle-slime", "maxHp": 170, "x": 144, "y": 128, "scatterRateMs": 1750, "boss": false },
+          { "id": "nuc-imp-1b", "kind": "enemy.ferro_imp", "nameTh": "Unshielded Vial Imp", "nameEn": "Gamma Vial Imp", "sprite": "enemy-ferro-imp", "maxHp": 175, "x": 184, "y": 176, "scatterRateMs": 1800, "boss": false }
+        ]
+      },
+      {
+        "stage": 2,
+        "titleTh": "ห้องพักดูดซึม Uptake 60 นาที",
+        "titleEn": "Stage 2 · 60-Min FDG Uptake Corridor",
+        "arenaBounds": { "minX": 240, "maxX": 448 },
+        "enemies": [
+          { "id": "nuc-bat-2a", "kind": "enemy.scatter_bat", "nameTh": "511-keV Photon Bat A", "nameEn": "511-keV Bat", "sprite": "enemy-scatter-bat", "maxHp": 185, "x": 336, "y": 112, "scatterRateMs": 1600, "boss": false },
+          { "id": "nuc-mimic-2b", "kind": "enemy.artifact_mimic", "nameTh": "Brown-Fat Artifact Mimic", "nameEn": "FDG Artifact Mimic", "sprite": "enemy-artifact-mimic", "maxHp": 195, "x": 384, "y": 184, "scatterRateMs": 1650, "boss": false }
+        ]
+      },
+      {
+        "stage": 3,
+        "titleTh": "มินิบอส: Half-Life Sentinel",
+        "titleEn": "Stage 3 · Mini-Boss Attenuation Wraith",
+        "arenaBounds": { "minX": 464, "maxX": 672 },
+        "enemies": [
+          { "id": "nuc-mini-wraith", "kind": "boss.fog_wraith", "nameTh": "Attenuation Fog Wraith", "nameEn": "Attenuation Wraith", "sprite": "boss-fog-wraith", "maxHp": 330, "x": 576, "y": 148, "scatterRateMs": 1400, "boss": true }
+        ]
+      },
+      {
+        "stage": 4,
+        "titleTh": "บอสสูงสุด NucMed: Half-Life Chimera",
+        "titleEn": "Stage 4 · Final Boss Half-Life Chimera",
+        "arenaBounds": { "minX": 688, "maxX": 880 },
+        "enemies": [
+          { "id": "boss-halflife-chimera", "kind": "boss.halflife_chimera", "nameTh": "Half-Life Chimera (511 keV)", "nameEn": "Half-Life Chimera", "sprite": "boss-halflife-chimera", "maxHp": 580, "x": 792, "y": 148, "scatterRateMs": 1250, "boss": true }
+        ]
+      }
+    ],
+    "clinicalBursts": [
+      {
+        "id": "nuc-burst-fdg",
+        "triggerHpPct": 70,
+        "titleTh": "PET/CT Burst #1 · 18F-FDG Patient Prep & Half-Life",
+        "titleEn": "PET/CT Burst #1 (70% HP) · FDG Fasting & Half-Life",
+        "promptTh": "18F-FDG มีค่าครึ่งชีวิต 109.7 นาที! ข้อใดสำคัญที่สุดก่อนฉีด FDG ให้ผู้ป่วยสแกน PET/CT?",
+        "promptEn": "18F-FDG has a 109.7-min half-life! What patient prep prevents altered muscle FDG biodistribution?",
+        "choicesTh": [
+          "งดอาหาร 4–6 ชม. ตรวจ Blood Glucose ให้อยู่ในเกณฑ์ + พักนิ่งอบอุ่น 60 นาทีหลังฉีด",
+          "ให้ผู้ป่วยออกกำลังกายวิ่งขึ้นบันไดตลอด 60 นาทีก่อนเข้าเครื่อง",
+          "ให้ดื่มน้ำหวานทันทีก่อนฉีด FDG 10 นาที"
+        ],
+        "choicesEn": [
+          "Verify 4–6h fasting & blood glucose + keep patient resting quietly & warm for ~60 min uptake",
+          "Instruct vigorous exercise during FDG uptake window",
+          "Give sugary drink 10 min before FDG injection"
+        ],
+        "correctIndex": 0,
+        "hintByDrKengTh": "Dr. Keng AI: น้ำตาลสูงหรือกล้ามเนื้อเกร็งทำให้ 18F-FDG จับกล้ามเนื้อ/ไขมันสีน้ำตาล บดบังรอยโรค!",
+        "hintByDrKengEn": "Dr. Keng AI: High insulin/glucose or exercise diverts FDG to muscle/brown fat!"
+      },
+      {
+        "id": "nuc-burst-alara",
+        "triggerHpPct": 30,
+        "titleTh": "PET/CT Burst #2 · 511 keV Hot-Lab ALARA",
+        "titleEn": "PET/CT Burst #2 (30% HP) · High-Energy Shielding",
+        "promptTh": "โฟตอน 511 keV จาก 18F-FDG พลังงานสูงกว่า X-Ray ทั่วไปมาก! อุปกรณ์ใดป้องกันมือและลำตัวใน Hot Lab ได้ดีที่สุด?",
+        "promptEn": "Positron annihilation 511 keV gammas are very penetrating! How do you enforce ALARA in the Hot Lab?",
+        "choicesTh": [
+          "ใช้กระบอก/ฉากทังสเตนหนา + คีมหยิบเพิ่มระยะทาง + ทำงานรวดเร็วลดเวลา (Time·Distance·Shielding)",
+          "จับขวดยาด้วยมือเปล่าชิดหน้าอกเพื่อความแม่นยำ",
+          "วางขวดสารกัมมันตรังสีเปิดฝาไว้นอกฉากกั้นตะกั่ว"
+        ],
+        "choicesEn": [
+          "Use thick Tungsten syringe shields/L-block + long forceps (Distance) + rapid handling (Time)",
+          "Hold unshielded 18F vials bare-handed",
+          "Leave open isotope vials outside lead barriers"
+        ],
+        "correctIndex": 0,
+        "hintByDrKengTh": "Dr. Keng AI: สำหรับ 511 keV ใช้หลัก 3 ประการครบ: เวลาน้อยที่สุด · ระยะห่างมากสุด · กำบังทังสเตน!",
+        "hintByDrKengEn": "Dr. Keng AI: Time, Distance (forceps), and high-Z Tungsten shielding beat 511 keV exposure!"
+      }
+    ],
+    "rewards": {
+      "baseCoins": 500,
+      "baseXp": 1500,
+      "guaranteedDutyTokens": 6,
+      "rarePool": ["emblem-golden-ray", "tool-collimator-pointer"],
+      "codexCardId": "card-halflife-chimera"
+    }
   }
 ]

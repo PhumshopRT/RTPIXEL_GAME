@@ -692,12 +692,16 @@ export class XRayHudView {
     this.reviewModal = this.scene.add.container(0, 0, items).setDepth(85);
   }
 
-  private openCasePickerModal(): void {
+  private openCasePickerModal(page = 0): void {
     this.drawer.close();
     this.closeCaseModal();
     inputManager.setLocked(true);
     const isEn = getLocale() === 'en';
     const cases = procedureSystem.getAllCases();
+    const PAGE_SIZE = 6;
+    const totalPages = Math.max(1, Math.ceil(cases.length / PAGE_SIZE));
+    const curPage = Math.max(0, Math.min(totalPages - 1, page));
+    const pageCases = cases.slice(curPage * PAGE_SIZE, curPage * PAGE_SIZE + PAGE_SIZE);
     const profile = gameStore.getProfile();
     const activeId = procedureSystem.getActiveCase().id;
     const items: Phaser.GameObjects.GameObject[] = [];
@@ -716,12 +720,31 @@ export class XRayHudView {
         this.scene,
         px + 28,
         py + 18,
-        isEn
-          ? 'Select Radiographic Projection (6 Core Projections · Phase 2)'
-          : 'เลือกเคสถ่ายภาพรังสีวินิจฉัย (6 ท่ามาตรฐาน · Phase 2)',
+        isEn ? `Select Projection (${cases.length} Clinical Cases)` : `เลือกเคสถ่ายภาพรังสีวินิจฉัย (${cases.length} ท่าคลินิก)`,
         { preset: 'heading', fontSize: '17px', color: '#ffdb72' },
       ),
     );
+
+    if (totalPages > 1) {
+      for (let p = 0; p < totalPages; p++) {
+        const bx = px + 462 + p * 136;
+        const pBtn = createNineSlicePanel(this.scene, bx, py + 14, 128, 32, {
+          variant: p === curPage ? 'gold' : 'navy',
+          onClick: () => {
+            eventBus.emit('audio:play', { cue: 'ui_click' });
+            this.openCasePickerModal(p);
+          },
+        });
+        const pLbl = createThaiText(
+          this.scene,
+          bx + 64,
+          py + 30,
+          p === 0 ? (isEn ? 'Core 1–6' : 'หลัก 1–6') : isEn ? 'Endgame 7–8' : 'ขั้นสูง 7–8',
+          { preset: 'caption', fontSize: '11px', color: p === curPage ? '#19223d' : '#cfe3ff' },
+        ).setOrigin(0.5);
+        items.push(pBtn, pLbl);
+      }
+    }
 
     const closeBtn = createNineSlicePanel(this.scene, px + pw - 96, py + 14, 76, 32, {
       variant: 'gold',
@@ -737,7 +760,7 @@ export class XRayHudView {
     }).setOrigin(0.5);
     items.push(closeBtn, closeLbl);
 
-    cases.forEach((c, idx) => {
+    pageCases.forEach((c, idx) => {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
       const cx = px + 26 + col * 400;
@@ -758,8 +781,9 @@ export class XRayHudView {
       });
       items.push(card);
 
+      const globalIdx = curPage * PAGE_SIZE + idx + 1;
       items.push(
-        createThaiText(this.scene, cx + 16, cy + 14, `${idx + 1}. ${isEn ? c.titleEn : c.titleTh}`, {
+        createThaiText(this.scene, cx + 16, cy + 12, `${globalIdx}. ${isEn ? c.titleEn : c.titleTh}`, {
           preset: 'hud',
           fontSize: '13px',
           color: selected ? '#19223d' : '#ffdb72',
@@ -777,7 +801,7 @@ export class XRayHudView {
         createThaiText(
           this.scene,
           cx + 16,
-          cy + 46,
+          cy + 56,
           `${c.targetTechnique.kvpIdeal} kVp · ${c.targetTechnique.masIdeal} mAs · ${c.targetTechnique.sidIdeal} cm (CR ${c.pose.crAngleTargetDeg >= 0 ? '+' : ''}${c.pose.crAngleTargetDeg}°)\n${statusTxt}`,
           { preset: 'body', fontSize: '11px', color: selected ? '#243056' : '#d6e9ff', wrapWidth: 354, lineSpacing: 4 },
         ),

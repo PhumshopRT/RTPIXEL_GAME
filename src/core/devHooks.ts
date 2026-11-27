@@ -50,6 +50,7 @@ export interface RTTestHooksApi {
       | 'knee_ap'
       | 'cspine_lat'
       | 'skull_caldwell'
+      | 'l_spine_ap'
       | null,
   ) => void;
 }

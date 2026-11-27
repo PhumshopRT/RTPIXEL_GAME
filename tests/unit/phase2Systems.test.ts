@@ -171,9 +171,9 @@ describe('Phase 2 Core Systems: 6 Projections, 30 v1 Skills, Hotbar & 10-Slot Eq
     saveProfile(gameStore.getProfile(), makeMemoryStorage());
   });
 
-  it('evaluates all 6 Core Projections cleanly with Grade S on accurate pose/technique and penalties on errors', () => {
+  it('evaluates all 8 Clinical Projections cleanly with Grade S on accurate pose/technique and penalties on errors', () => {
     const cases = procedureSystem.getAllCases();
-    expect(cases).toHaveLength(6);
+    expect(cases).toHaveLength(8);
 
     for (const c of cases) {
       procedureSystem.selectCase(c.id);

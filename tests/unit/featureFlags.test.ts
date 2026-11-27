@@ -7,23 +7,23 @@ import {
 } from '../../src/core/featureFlags';
 
 describe('Feature Flags Safety Gate', () => {
-  it('enables Phase 2 cases2to5 & Phase 3 hub economy while gating P4-P6 wings behind flags', () => {
+  it('enables all graduated Phase 0-6 modules cleanly by default (ctMriWings, relationships, collection)', () => {
     resetFeatureFlags();
     const flags = getFeatureFlags();
     expect(flags).toEqual(DEFAULT_FEATURE_FLAGS);
     expect(flags.noiseLab).toBe(true);
     expect(flags.noraShop).toBe(true);
     expect(flags.crafting).toBe(true);
-    expect(flags.relationships).toBe(false);
-    expect(flags.collection).toBe(false);
+    expect(flags.relationships).toBe(true);
+    expect(flags.collection).toBe(true);
     expect(flags.cases2to5).toBe(true);
-    expect(flags.ctMriWings).toBe(false);
+    expect(flags.ctMriWings).toBe(true);
   });
 
   it('allows isolated override toggling and clean reset for tests', () => {
-    const updated = setFeatureFlags({ ctMriWings: true });
-    expect(updated.ctMriWings).toBe(true);
+    const updated = setFeatureFlags({ ctMriWings: false });
+    expect(updated.ctMriWings).toBe(false);
     const reset = resetFeatureFlags();
-    expect(reset.ctMriWings).toBe(false);
+    expect(reset.ctMriWings).toBe(true);
   });
 });

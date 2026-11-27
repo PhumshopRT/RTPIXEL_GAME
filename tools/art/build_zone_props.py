@@ -186,6 +186,69 @@ def make_wing_portal() -> Image.Image:
     return im
 
 
+def make_ct_gantry() -> Image.Image:
+    im = Image.new("RGBA", (64, 56), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse([10, 46, 54, 53], fill=c("ink_deep", 95))
+    # Multi-slice CT donut gantry frame + warning yellow ring
+    d.rounded_rectangle([10, 4, 53, 45], radius=12, fill=c("coat_base"), outline=INK, width=2)
+    d.rounded_rectangle([14, 8, 49, 41], radius=10, fill=c("wall_base"))
+    d.ellipse([19, 12, 44, 37], fill=c("ui_bg_dark"), outline=c("trefoil_yellow"), width=2)
+    d.ellipse([23, 16, 40, 33], fill=c("ui_bg_mid"))
+    # Motorized CT couch extending forward
+    d.rounded_rectangle([22, 28, 41, 49], radius=3, fill=c("scrub_base"), outline=INK)
+    d.rectangle([25, 31, 38, 45], fill=c("coat_hi"))
+    d.rectangle([42, 10, 48, 16], fill=c("ok_green"), outline=INK)
+    return im
+
+
+def make_mri_scanner() -> Image.Image:
+    im = Image.new("RGBA", (64, 56), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse([10, 46, 54, 53], fill=c("ink_deep", 95))
+    # 3.0T cylindrical cryogen magnet shell + Zone IV magnetic alert strip
+    d.rounded_rectangle([8, 4, 55, 45], radius=14, fill=c("coat_hi"), outline=INK, width=2)
+    d.rounded_rectangle([12, 8, 51, 20], radius=6, fill=c("wall_base"))
+    d.ellipse([18, 12, 45, 38], fill=c("glass_dark"), outline=c("water_base"), width=2)
+    d.ellipse([23, 17, 40, 33], fill=c("ui_bg_dark"))
+    # Quench warning triangle + coil bed
+    d.rounded_rectangle([22, 27, 41, 49], radius=3, fill=c("wall_shade"), outline=INK)
+    d.rectangle([25, 31, 38, 45], fill=c("gown_base"))
+    d.rectangle([12, 12, 16, 18], fill=c("alert_red"), outline=INK)
+    return im
+
+
+def make_linac_gantry() -> Image.Image:
+    im = Image.new("RGBA", (64, 58), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse([12, 48, 52, 55], fill=c("ink_deep", 95))
+    # Upright gantry stand + rotating C-arm head & treatment couch
+    d.rounded_rectangle([16, 4, 47, 42], radius=6, fill=c("wall_base"), outline=INK, width=2)
+    d.rounded_rectangle([20, 8, 43, 22], radius=4, fill=c("scrub_shade"), outline=INK)
+    # Beam collimator head + green isocenter laser cross
+    d.rectangle([25, 22, 38, 30], fill=c("ui_gold_base"), outline=INK)
+    d.line([(31, 30), (31, 44)], fill=c("ok_green"), width=2)
+    # Radiotherapy couch & base pedestal
+    d.rounded_rectangle([22, 36, 41, 49], radius=3, fill=c("coat_base"), outline=INK)
+    d.rectangle([24, 38, 39, 44], fill=c("ui_bg_mid"))
+    return im
+
+
+def make_pet_scanner() -> Image.Image:
+    im = Image.new("RGBA", (64, 56), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse([10, 46, 54, 53], fill=c("ink_deep", 95))
+    # Twin-ring PET/CT gantry + 511keV crystal shimmer + trefoil FDG cart
+    d.rounded_rectangle([10, 4, 53, 45], radius=10, fill=c("wall_hi"), outline=INK, width=2)
+    d.ellipse([18, 12, 45, 38], fill=c("ui_bg_dark"), outline=c("ui_gold_base"), width=2)
+    d.ellipse([23, 17, 40, 33], fill=c("scrub_shade"))
+    d.rounded_rectangle([22, 28, 41, 49], radius=3, fill=c("coat_base"), outline=INK)
+    # Radioisotope Yellow FDG injector caddy on side
+    d.rounded_rectangle([46, 26, 57, 45], radius=2, fill=c("trefoil_yellow"), outline=INK)
+    d.rectangle([49, 29, 54, 34], fill=c("alert_red"))
+    return im
+
+
 def main() -> None:
     items = {
         "craft-bench": make_craft_bench(),
@@ -198,6 +261,10 @@ def main() -> None:
         "mobile-xray": make_mobile_xray(),
         "practice-dummy": make_practice_dummy(),
         "wing-portal": make_wing_portal(),
+        "ct-gantry": make_ct_gantry(),
+        "mri-scanner": make_mri_scanner(),
+        "linac-gantry": make_linac_gantry(),
+        "pet-scanner": make_pet_scanner(),
     }
     sheet, meta = pack_atlas(items)
     sheet.save(OUT_PUB / "zone-props.png", optimize=True)

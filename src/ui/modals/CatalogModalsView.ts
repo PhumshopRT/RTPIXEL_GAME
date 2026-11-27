@@ -5,9 +5,16 @@ import type { SpecId } from '../../core/SaveManager';
 import { createThaiText } from '../../core/ThaiText';
 import itemsData from '../../data/items.json';
 import { achievementSystem } from '../../systems/AchievementSystem';
+import { CODEX_CARDS, collectionSystem, DEPARTMENT_MENTORS, getMentorRankLabel } from '../../systems/CollectionSystem';
 import { equipmentSystem, type ItemDef } from '../../systems/EquipmentSystem';
 import { hotbarSystem } from '../../systems/HotbarSystem';
-import { SPEC_UNLOCK_LEVEL, skillTreeSystem, type SkillNodeDef, type TreeTabId } from '../../systems/SkillTreeSystem';
+import {
+  SECONDARY_SPEC_LEVEL,
+  SPEC_UNLOCK_LEVEL,
+  skillTreeSystem,
+  type SkillNodeDef,
+  type TreeTabId,
+} from '../../systems/SkillTreeSystem';
 import { createNineSlicePanel } from '../Panel9Slice';
 import type { ModalRenderContext } from './ModalShared';
 
@@ -26,7 +33,10 @@ export interface CatalogModalState {
   selectedSkillId: string;
   selectedItemId: string;
   activeSkillTab: SkillModalTab;
+  skillPage?: number;
   bagPage?: number;
+  achPage?: number;
+  achTab?: 'achievements' | 'codex';
 }
 
 const OVERVIEW_IDS = new Set([
@@ -58,19 +68,20 @@ export function renderSkillTreeContent(ctx: ModalRenderContext, state: CatalogMo
   // Top Branch & Specialization Tab Strip (y = my + 48..74 -> cleanly above Overview grid)
   const tabs: Array<{ id: SkillModalTab; label: string }> = [
     { id: 'overview', label: isEn ? 'Overview' : 'ภาพรวม' },
-    { id: 'common', label: isEn ? 'Common (6)' : 'พื้นฐาน (6)' },
-    { id: 'xray', label: isEn ? 'X-Ray (6)' : 'X-Ray (6)' },
-    { id: 'ct', label: isEn ? 'CT Spec (6)' : 'สาย CT (6)' },
-    { id: 'mri', label: isEn ? 'MRI Spec (6)' : 'สาย MRI (6)' },
-    { id: 'rt', label: isEn ? 'RT/Nuc (6)' : 'สาย RT (6)' },
+    { id: 'common', label: `${isEn ? 'Common' : 'พื้นฐาน'} (${skillTreeSystem.getAllSkillsByTree('common').length})` },
+    { id: 'xray', label: `X-Ray (${skillTreeSystem.getAllSkillsByTree('xray').length})` },
+    { id: 'ct', label: `CT (${skillTreeSystem.getAllSkillsByTree('ct').length})` },
+    { id: 'mri', label: `MRI (${skillTreeSystem.getAllSkillsByTree('mri').length})` },
+    { id: 'rt', label: `RT (${skillTreeSystem.getAllSkillsByTree('rt').length})` },
   ];
   tabs.forEach((tab, idx) => {
     makeBtn(mx + 26 + idx * 112, my + 48, 106, 26, tab.label, state.activeSkillTab === tab.id ? 'gold' : 'navy', () => {
       state.activeSkillTab = tab.id;
+      state.skillPage = 0;
       const firstInTab =
         tab.id === 'overview'
           ? allSkills.find((s) => OVERVIEW_IDS.has(s.id))
-          : skillTreeSystem.getSkillsByTree(tab.id)[0];
+          : skillTreeSystem.getAllSkillsByTree(tab.id)[0];
       if (firstInTab) state.selectedSkillId = firstInTab.id;
       reRender('skills');
     });
@@ -154,32 +165,44 @@ export function renderSkillTreeContent(ctx: ModalRenderContext, state: CatalogMo
       );
     }
   } else {
-    // Dedicated v1 Tree Tab (6 nodes per tree + Lv.25 Specialization Banner)
+    // Dedicated Tree Tab (all 12/16 nodes paginated cleanly 6-per-page + Lv.25/Lv.75 Dual Spec Banner)
     const tabId = state.activeSkillTab;
-    const nodes = skillTreeSystem.getSkillsByTree(tabId);
+    const allNodes = skillTreeSystem.getAllSkillsByTree(tabId);
+    const PAGE_SIZE = 6;
+    const totalPages = Math.max(1, Math.ceil(allNodes.length / PAGE_SIZE));
+    const curPage = Math.max(0, Math.min(totalPages - 1, state.skillPage ?? 0));
+    state.skillPage = curPage;
+    const nodes = allNodes.slice(curPage * PAGE_SIZE, curPage * PAGE_SIZE + PAGE_SIZE);
     const isSpecTab = tabId === 'ct' || tabId === 'mri' || tabId === 'rt';
 
     if (isSpecTab) {
-      const hasThisSpec = profile.specId === tabId || profile.secondarySpecId === tabId;
+      const isPrimary = profile.specId === tabId;
+      const isSecondary = profile.secondarySpecId === tabId;
+      const hasThisSpec = isPrimary || isSecondary;
+      const specCheck = skillTreeSystem.canChooseSpecialization(tabId as Exclude<SpecId, 'none'>);
       const specStatusTxt = hasThisSpec
         ? isEn
-          ? `★ Active Specialization: ${tabId.toUpperCase()}`
-          : `★ สายเฉพาะทางของคุณ: ${tabId.toUpperCase()}`
-        : lv >= SPEC_UNLOCK_LEVEL
+          ? `★ ${isPrimary ? 'Primary' : 'Secondary'} Specialization Active: ${tabId.toUpperCase()}`
+          : `★ สายเฉพาะทาง${isPrimary ? 'หลัก' : 'รอง (Lv.75+)'} ที่เลือก: ${tabId.toUpperCase()}`
+        : specCheck.ok
           ? isEn
-            ? `Lv.${lv} Eligible: Click to choose ${tabId.toUpperCase()} Specialization!`
-            : `Lv.${lv} พร้อมเลือกสาย: คลิกเพื่อรับเข็มเฉพาะทาง ${tabId.toUpperCase()}!`
-          : isEn
-            ? `Requires Lv.${SPEC_UNLOCK_LEVEL} to choose ${tabId.toUpperCase()} Specialization (Currently Lv.${lv})`
-            : `ปลดล็อกสายเฉพาะทาง ${tabId.toUpperCase()} เมื่อถึง Lv.${SPEC_UNLOCK_LEVEL} (ปัจจุบัน Lv.${lv})`;
+            ? `Lv.${lv} Eligible (${specCheck.slot === 'secondary' ? 'Lv.75+ Secondary Spec' : 'Primary Spec'}): Click to unlock ${tabId.toUpperCase()}!`
+            : `Lv.${lv} พร้อมปลดล็อกสาย${specCheck.slot === 'secondary' ? 'ที่ 2 (Lv.75+)' : 'หลัก'}: คลิกเลือก ${tabId.toUpperCase()}!`
+          : specCheck.reason === 'below_lv75'
+            ? isEn
+              ? `Primary Spec (${profile.specId.toUpperCase()}) set · Secondary Spec opens @ Lv.${SECONDARY_SPEC_LEVEL} (Now Lv.${lv})`
+              : `มีสายหลัก (${profile.specId.toUpperCase()}) แล้ว · สายที่ 2 เปิดปลดล็อกที่ Lv.${SECONDARY_SPEC_LEVEL} (ปัจจุบัน Lv.${lv})`
+            : isEn
+              ? `Requires Lv.${SPEC_UNLOCK_LEVEL} to choose ${tabId.toUpperCase()} Specialization (Currently Lv.${lv})`
+              : `ปลดล็อกสายเฉพาะทาง ${tabId.toUpperCase()} เมื่อถึง Lv.${SPEC_UNLOCK_LEVEL} (ปัจจุบัน Lv.${lv})`;
 
-      if (!hasThisSpec && lv >= SPEC_UNLOCK_LEVEL) {
+      if (!hasThisSpec && specCheck.ok) {
         makeBtn(mx + 34, my + 84, 650, 34, specStatusTxt, 'gold', () => {
           if (skillTreeSystem.chooseSpecialization(tabId as Exclude<SpecId, 'none'>)) {
             eventBus.emit('toast:show', {
               message: isEn
                 ? `Specialization unlocked: ${tabId.toUpperCase()}`
-                : `เลือกสาย ${tabId.toUpperCase()} สำเร็จ!`,
+                : `เลือกสายเฉพาะทาง ${tabId.toUpperCase()} สำเร็จ!`,
               tone: 'success',
             });
             reRender('skills');
@@ -202,9 +225,9 @@ export function renderSkillTreeContent(ctx: ModalRenderContext, state: CatalogMo
           mx + 34,
           my + 92,
           isEn
-            ? `v1 ${tabId.toUpperCase()} Tree (${nodes.length} Nodes · Spec: ${profile.specId.toUpperCase()})`
-            : `สายทักษะ ${tabId.toUpperCase()} (${nodes.length} สกิล · สายปัจจุบัน: ${profile.specId.toUpperCase()})`,
-          { preset: 'hud', fontSize: '13px', color: '#8ad8ff' },
+            ? `${tabId.toUpperCase()} Tree (${allNodes.length} Nodes · Primary: ${profile.specId.toUpperCase()} · Dual: ${profile.secondarySpecId.toUpperCase()})`
+            : `สายทักษะ ${tabId.toUpperCase()} (${allNodes.length} สกิล · สายหลัก: ${profile.specId.toUpperCase()} / รอง: ${profile.secondarySpecId.toUpperCase()})`,
+          { preset: 'hud', fontSize: '12px', color: '#8ad8ff' },
         ),
       );
     }
@@ -213,12 +236,12 @@ export function renderSkillTreeContent(ctx: ModalRenderContext, state: CatalogMo
       const col = idx % 2;
       const row = Math.floor(idx / 2);
       const nx = mx + 34 + col * 332;
-      const ny = my + 130 + row * 124;
+      const ny = my + 128 + row * 116;
       const learned = profile.unlockedSkills.includes(s.id);
       const check = skillTreeSystem.canLearn(s.id, profile);
       const selected = state.selectedSkillId === s.id;
 
-      const card = createNineSlicePanel(scene, nx, ny, 316, 108, {
+      const card = createNineSlicePanel(scene, nx, ny, 316, 102, {
         variant: learned ? 'gold' : 'navy',
         onClick: () => {
           eventBus.emit('audio:play', { cue: 'ui_click' });
@@ -228,13 +251,13 @@ export function renderSkillTreeContent(ctx: ModalRenderContext, state: CatalogMo
       });
       items.push(card);
       if (selected) {
-        items.push(scene.add.rectangle(nx + 158, ny + 54, 322, 114).setStrokeStyle(3, 0xffffff, 0.95));
+        items.push(scene.add.rectangle(nx + 158, ny + 51, 322, 108).setStrokeStyle(3, 0xffffff, 0.95));
       }
 
       const kindBadge =
         s.kind === 'active_dungeon' ? `⚡ ACTIVE ${Math.round((s.cooldownMs ?? 6000) / 1000)}s` : 'UX / PASSIVE';
       items.push(
-        createThaiText(scene, nx + 14, ny + 12, isEn ? s.nameEn : s.nameTh, {
+        createThaiText(scene, nx + 14, ny + 10, isEn ? s.nameEn : s.nameTh, {
           preset: 'hud',
           fontSize: '13px',
           color: learned ? '#18223d' : '#ffdb72',
@@ -242,7 +265,7 @@ export function renderSkillTreeContent(ctx: ModalRenderContext, state: CatalogMo
         }),
       );
       items.push(
-        createThaiText(scene, nx + 14, ny + 38, isEn ? s.descEn : s.descTh, {
+        createThaiText(scene, nx + 14, ny + 34, isEn ? s.descEn : s.descTh, {
           preset: 'body',
           fontSize: '11px',
           color: learned ? '#243056' : '#dcebff',
@@ -253,13 +276,24 @@ export function renderSkillTreeContent(ctx: ModalRenderContext, state: CatalogMo
         ? `✔ ${isEn ? 'LEARNED' : 'ปลดล็อกแล้ว'} · ${kindBadge}`
         : `${s.cost} SP · T${s.tier} · ${kindBadge}${check.ok ? '' : ' 🔒'}`;
       items.push(
-        createThaiText(scene, nx + 14, ny + 84, stateTag, {
+        createThaiText(scene, nx + 14, ny + 76, stateTag, {
           preset: 'badge',
           fontSize: '10px',
           color: learned ? '#1b4728' : check.ok ? '#8ef8b2' : '#a8bce0',
         }),
       );
     });
+
+    if (totalPages > 1) {
+      makeBtn(mx + 34, my + mh - 46, 128, 30, '◀ Prev', 'navy', () => {
+        state.skillPage = Math.max(0, curPage - 1);
+        reRender('skills');
+      });
+      makeBtn(mx + 174, my + mh - 46, 152, 30, `Page ${curPage + 1}/${totalPages} ▶`, 'navy', () => {
+        state.skillPage = (curPage + 1) % totalPages;
+        reRender('skills');
+      });
+    }
   }
 
   // Right Inspector Panel (preserves Unlock button at exact (986, 481)!)
@@ -509,17 +543,146 @@ export function renderBagContent(ctx: ModalRenderContext, state: CatalogModalSta
   }
 }
 
-export function renderAchievementContent(ctx: ModalRenderContext): void {
-  const { scene, items, mx, my } = ctx;
+export function renderAchievementContent(ctx: ModalRenderContext, state?: CatalogModalState): void {
+  const { scene, items, mx, my, mh, makeBtn, reRender } = ctx;
   const isEn = getLocale() === 'en';
+  const profile = gameStore.getProfile();
+  const activeTab = state?.achTab ?? 'achievements';
   const all = achievementSystem.getAll();
-  all.forEach((ach, idx) => {
+  const unlockedAchCount = all.filter((a) => achievementSystem.isUnlocked(a.id)).length;
+  const codexCount = collectionSystem.getCollectedCount(profile);
+
+  makeBtn(
+    mx + 28,
+    my + 48,
+    290,
+    28,
+    isEn ? `🏆 Achievements (${unlockedAchCount}/${all.length})` : `🏆 ความสำเร็จ (${unlockedAchCount}/${all.length})`,
+    activeTab === 'achievements' ? 'gold' : 'navy',
+    () => {
+      if (state) state.achTab = 'achievements';
+      reRender('achievement');
+    },
+  );
+  makeBtn(
+    mx + 332,
+    my + 48,
+    360,
+    28,
+    isEn ? `◈ Boss Codex (${codexCount}/5) & Mentors` : `◈ การ์ดบอส Codex (${codexCount}/5) & มิตรภาพแผนก`,
+    activeTab === 'codex' ? 'gold' : 'navy',
+    () => {
+      if (state) state.achTab = 'codex';
+      reRender('achievement');
+    },
+  );
+
+  if (activeTab === 'codex') {
+    // Left Column: 5 Boss Codex Cards
+    items.push(createNineSlicePanel(scene, mx + 26, my + 86, 466, mh - 114, 'navy'));
+    items.push(
+      createThaiText(
+        scene,
+        mx + 42,
+        my + 96,
+        isEn ? `Boss Codex Cards (${codexCount}/5 Collected)` : `สมุดสะสมการ์ดบอส 5 แผนก (${codexCount}/5 ใบ)`,
+        { preset: 'hud', fontSize: '13px', color: '#ffdb72' },
+      ),
+    );
+    CODEX_CARDS.forEach((card, idx) => {
+      const cy = my + 124 + idx * 84;
+      const owned = collectionSystem.hasCard(card.itemId, profile);
+      items.push(createNineSlicePanel(scene, mx + 38, cy, 442, 76, owned ? 'gold' : 'navy'));
+      items.push(
+        createThaiText(
+          scene,
+          mx + 52,
+          cy + 10,
+          `${owned ? '★ [✔] ' : '🔒 [  ] '}${isEn ? card.titleEn : card.titleTh}`,
+          {
+            preset: 'hud',
+            fontSize: '12px',
+            color: owned ? '#19223d' : '#ffdb72',
+            wrapWidth: 414,
+          },
+        ),
+      );
+      items.push(
+        createThaiText(scene, mx + 52, cy + 32, isEn ? card.loreEn : card.loreTh, {
+          preset: 'body',
+          fontSize: '10px',
+          color: owned ? '#243056' : '#cfe2ff',
+          wrapWidth: 414,
+          lineSpacing: 3,
+        }),
+      );
+    });
+
+    // Right Column: Department Mentorship Reputation
+    items.push(createNineSlicePanel(scene, mx + 508, my + 86, 466, mh - 114, 'navy'));
+    items.push(
+      createThaiText(
+        scene,
+        mx + 524,
+        my + 96,
+        isEn ? 'Department Mentorship Reputation' : 'ความสัมพันธ์และชื่อเสียงประจำแผนก',
+        { preset: 'hud', fontSize: '13px', color: '#8ef8c8' },
+      ),
+    );
+    DEPARTMENT_MENTORS.forEach((mentor, idx) => {
+      const ry = my + 124 + idx * 105;
+      const rep = collectionSystem.getRep(mentor.id, profile);
+      const rankLbl = getMentorRankLabel(rep, isEn);
+      items.push(createNineSlicePanel(scene, mx + 520, ry, 442, 96, 'navy'));
+      items.push(
+        createThaiText(scene, mx + 534, ry + 10, `${isEn ? mentor.nameEn : mentor.nameTh}  (${rep}/100)`, {
+          preset: 'hud',
+          fontSize: '12px',
+          color: '#ffdb72',
+        }),
+      );
+      items.push(
+        createThaiText(scene, mx + 534, ry + 30, `${isEn ? mentor.deptEn : mentor.deptTh} · ${rankLbl}`, {
+          preset: 'caption',
+          fontSize: '10px',
+          color: '#8ad8ff',
+          wrapWidth: 414,
+        }),
+      );
+      items.push(
+        scene.add
+          .rectangle(mx + 534, ry + 54, 412, 10, 0x0d1630)
+          .setOrigin(0, 0.5)
+          .setStrokeStyle(1, 0x4c78c8),
+      );
+      items.push(
+        scene.add.rectangle(mx + 536, ry + 54, Math.max(4, Math.round(4.08 * rep)), 6, 0x52eb94).setOrigin(0, 0.5),
+      );
+      items.push(
+        createThaiText(scene, mx + 534, ry + 66, isEn ? mentor.perkEn : mentor.perkTh, {
+          preset: 'body',
+          fontSize: '10px',
+          color: '#dcebff',
+          wrapWidth: 414,
+        }),
+      );
+    });
+    return;
+  }
+
+  const PAGE_SIZE = 8;
+  const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+  const curPage = Math.max(0, Math.min(totalPages - 1, state?.achPage ?? 0));
+  if (state) state.achPage = curPage;
+  const pageAch = all.slice(curPage * PAGE_SIZE, curPage * PAGE_SIZE + PAGE_SIZE);
+
+  pageAch.forEach((ach, idx) => {
     const col = idx % 2;
     const row = Math.floor(idx / 2);
     const ax = mx + 32 + col * 474;
-    const ay = my + 82 + row * 94;
+    const ay = my + 88 + row * 106;
     const unlocked = achievementSystem.isUnlocked(ach.id);
-    items.push(createNineSlicePanel(scene, ax, ay, 458, 82, unlocked ? 'gold' : 'navy'));
+    items.push(createNineSlicePanel(scene, ax, ay, 458, 94, unlocked ? 'gold' : 'navy'));
     items.push(
       createThaiText(
         scene,
@@ -538,7 +701,7 @@ export function renderAchievementContent(ctx: ModalRenderContext): void {
       createThaiText(
         scene,
         ax + 16,
-        ay + 38,
+        ay + 40,
         `${isEn ? ach.descEn : ach.descTh}  (+${ach.rewardXp} EXP / +${ach.rewardCoins} 🪙)`,
         {
           preset: 'body',
@@ -549,4 +712,15 @@ export function renderAchievementContent(ctx: ModalRenderContext): void {
       ),
     );
   });
+
+  if (totalPages > 1) {
+    makeBtn(mx + 32, my + mh - 46, 128, 30, '◀ Prev', 'navy', () => {
+      if (state) state.achPage = Math.max(0, curPage - 1);
+      reRender('achievement');
+    });
+    makeBtn(mx + 174, my + mh - 46, 152, 30, `Page ${curPage + 1}/${totalPages} ▶`, 'navy', () => {
+      if (state) state.achPage = (curPage + 1) % totalPages;
+      reRender('achievement');
+    });
+  }
 }

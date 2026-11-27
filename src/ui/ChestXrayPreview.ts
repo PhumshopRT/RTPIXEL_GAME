@@ -11,6 +11,8 @@ const PROJ_ATLAS_PREFIX: Record<string, string> = {
   'wrist-pa': 'wrist-pa',
   'knee-ap': 'knee-ap',
   'c-spine-lat': 'cspine-lat',
+  'skull-caldwell': 'skull-caldwell',
+  'l-spine-ap': 'lspine-ap',
 };
 
 /**

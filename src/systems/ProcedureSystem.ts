@@ -7,6 +7,8 @@ import chestLatCase from '../data/cases/chest-lateral.json';
 import chestPaCase from '../data/cases/chest-pa.json';
 import handPaCase from '../data/cases/hand-pa.json';
 import kneeApCase from '../data/cases/knee-ap.json';
+import lSpineApCase from '../data/cases/l-spine-ap.json';
+import skullCaldwellCase from '../data/cases/skull-caldwell.json';
 import wristPaCase from '../data/cases/wrist-pa.json';
 import { achievementSystem } from './AchievementSystem';
 import { equipmentSystem } from './EquipmentSystem';
@@ -104,6 +106,8 @@ export const CLINICAL_CASES: readonly ClinicalCaseRecord[] = [
   wristPaCase as ClinicalCaseRecord,
   kneeApCase as ClinicalCaseRecord,
   cSpineLatCase as ClinicalCaseRecord,
+  skullCaldwellCase as ClinicalCaseRecord,
+  lSpineApCase as ClinicalCaseRecord,
 ];
 
 export interface ProcedureSnapshot {

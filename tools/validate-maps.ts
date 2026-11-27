@@ -30,9 +30,9 @@ function main(): void {
   const loadedMaps = new Map<string, LoadedMap>();
   let totalReachable = 0;
 
-  if (mapFiles.length < 8) {
+  if (mapFiles.length < 12) {
     errors.push(
-      `Expected >= 8 walkable zone maps in src/data/maps (Phase 3 9-zone expansion), found ${mapFiles.length}`,
+      `Expected >= 12 walkable zone maps in src/data/maps (Phase 6 13-zone hospital), found ${mapFiles.length}`,
     );
   }
 
@@ -160,7 +160,7 @@ function main(): void {
   }
 
   console.log(
-    `validate:maps OK (${loadedMaps.size} walkable zones + XRayRoom = 9 zones, ${totalReachable} total reachable tiles, warp parity 100%)`,
+    `validate:maps OK (${loadedMaps.size} walkable zones + XRayRoom = ${loadedMaps.size + 1} zones, ${totalReachable} total reachable tiles, warp parity 100%)`,
   );
 }
 

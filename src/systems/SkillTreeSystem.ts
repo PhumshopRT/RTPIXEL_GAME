@@ -64,8 +64,12 @@ export class SkillTreeSystem {
     return SKILLS.filter((s) => s.mvpV1 !== false);
   }
 
-  getSkillsByTree(tab: TreeTabId): SkillNodeDef[] {
-    return SKILLS.filter((s) => s.mvpV1 !== false && (s.treeTab ?? 'common') === tab);
+  getSkillsByTree(tab: TreeTabId, includeEndgame = false): SkillNodeDef[] {
+    return SKILLS.filter((s) => (includeEndgame || s.mvpV1 !== false) && (s.treeTab ?? 'common') === tab);
+  }
+
+  getAllSkillsByTree(tab: TreeTabId): SkillNodeDef[] {
+    return this.getSkillsByTree(tab, true);
   }
 
   getActiveSkills(profile: ProfileV7 = gameStore.getProfile()): SkillNodeDef[] {
@@ -116,6 +120,7 @@ export class SkillTreeSystem {
         draft.inventory['title-xray-specialist'] = 1;
       }
     });
+    achievementSystem.syncAllFromProfile();
     eventBus.emit('audio:play', { cue: 'level_up' });
     return true;
   }

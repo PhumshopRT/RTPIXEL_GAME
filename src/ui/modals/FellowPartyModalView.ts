@@ -22,6 +22,7 @@ export class FellowPartyModalView {
   private readonly scene: Phaser.Scene;
   private container?: Phaser.GameObjects.Container;
   private activeTab: PartyModalTab = 'fellows';
+  private selectedDungeonId = 'dungeon.scatter_crypt';
   private quickChatPage = 0;
   private lastStatusBanner = '';
   private readonly onCloseCallback: () => void;
@@ -210,28 +211,52 @@ export class FellowPartyModalView {
     });
 
     const sum = fellowSystem.getTeamSummary();
+    const lv = gameStore.getLevelInfo().level;
+    const allDungeons = dungeonSystem.getAllDungeons();
+    const selectedDg = allDungeons.find((d) => d.id === this.selectedDungeonId) ?? allDungeons[0];
     items.push(
       createThaiText(
         this.scene,
         rx + 20,
-        ry + 278,
+        ry + 260,
         isEn
           ? `Team Buff: +${sum.scatterResPct}% Scatter Res · +${sum.dpsBonus} AI DPS\nCrypt Clears: ${pity.clears} · Pity: ${pity.pity}/6`
-          : `โบนัสทีม AI: ต้าน Scatter +${sum.scatterResPct}% · พลังยิง AI +${sum.dpsBonus}\nผ่าน Scatter Crypt: ${pity.clears} รอบ (Pity ${pity.pity}/6)`,
-        { preset: 'caption', fontSize: '12px', color: '#cfe3ff', lineSpacing: 6 },
+          : `โบนัสทีม AI: ต้าน Scatter +${sum.scatterResPct}% · พลังยิง AI +${sum.dpsBonus}\nผ่าน Crypt: ${pity.clears} รอบ · Pity: ${pity.pity}/6 (${allDungeons.length} ดันเจี้ยน)`,
+        { preset: 'caption', fontSize: '11px', color: '#cfe3ff', lineSpacing: 5 },
       ),
     );
 
+    const pillShort = ['Crypt', 'CT', 'MRI', 'RT', 'PET'];
+    allDungeons.forEach((dg, idx) => {
+      const unlocked = lv >= dg.minLevel;
+      const pickedDg = selectedDg.id === dg.id;
+      makeBtn(
+        rx + 20 + idx * 70,
+        ry + 334,
+        66,
+        36,
+        unlocked ? (pillShort[idx] ?? `D${idx + 1}`) : `🔒${dg.minLevel}`,
+        pickedDg ? 'gold' : 'navy',
+        () => {
+          if (!unlocked) return;
+          this.selectedDungeonId = dg.id;
+          this.render();
+        },
+        pickedDg ? '#19223d' : unlocked ? '#dcebff' : '#7b8eb8',
+      );
+    });
+
+    const dgShortTitle = selectedDg.nameEn.split(' (')[0];
     makeBtn(
       rx + 20,
       ry + rh - 64,
       rw - 40,
       48,
-      isEn ? '✦ Enter Scatter Phantom Crypt' : '✦ เข้าลุย Scatter Phantom Crypt ทันที',
+      isEn ? `✦ Enter ${dgShortTitle}` : `✦ เข้าลุย ${dgShortTitle} ทันที`,
       'gold',
       () => {
         this.onCloseCallback();
-        eventBus.emit('scene:navigate', { target: 'DungeonScene', data: { dungeonId: 'dungeon.scatter_crypt' } });
+        eventBus.emit('scene:navigate', { target: 'DungeonScene', data: { dungeonId: selectedDg.id } });
       },
     );
   }

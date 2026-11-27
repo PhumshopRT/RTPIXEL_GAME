@@ -41,14 +41,15 @@ export function renderWorldAtlasContent(ctx: ModalRenderContext, state: AtlasMod
 
   // Left Interactive Topology Canvas
   items.push(createNineSlicePanel(scene, cx, cy, cw, ch, 'navy'));
+  const unlockedZonesCount = zones.filter((z) => zoneSystem.canEnterZone(z.id, profile).ok).length;
   items.push(
     createThaiText(
       scene,
       cx + 16,
       cy + 12,
       isEn
-        ? `Hospital Network (${zones.filter((z) => z.tier === 'early').length} Early Active · 4 P6 Wings Locked)`
-        : `โครงข่ายแผนกรังสีฯ (9 โซนเปิดใช้งาน · 4 แผนกใหญ่เปิด Phase 6)`,
+        ? `Hospital Atlas (${unlockedZonesCount}/${zones.length} Zones Accessible · Lv.${lv})`
+        : `โครงข่ายแผนกรังสีฯ (พร้อมเข้า ${unlockedZonesCount}/${zones.length} โซน · Lv.${lv})`,
       { preset: 'caption', fontSize: '12px', color: '#9ee7ff' },
     ),
   );
@@ -102,7 +103,7 @@ export function renderWorldAtlasContent(ctx: ModalRenderContext, state: AtlasMod
 
     const bw = z.tier === 'future' ? 98 : 114;
     const bh = z.tier === 'future' ? 38 : 44;
-    const tagPrefix = isCurrent ? '★ ' : z.tier === 'future' ? '🔒 ' : porterOk ? '✦ ' : '';
+    const tagPrefix = isCurrent ? '★ ' : !check.ok ? '🔒 ' : porterOk ? '✦ ' : '';
     const shortCompact = z.short === 'Plaza/Lobby' ? 'Plaza' : z.short.replace(' Wing', '').replace(' Suite', '');
     const nodeLbl = `${tagPrefix}${shortCompact}${hasQuestPin ? ' [!]' : ''}`;
     const variant: 'navy' | 'gold' = isSel ? 'gold' : 'navy';
@@ -161,8 +162,8 @@ export function renderWorldAtlasContent(ctx: ModalRenderContext, state: AtlasMod
   const badgeText =
     activeZone.tier === 'future'
       ? isEn
-        ? `Endgame Modality Wing · Unlocks Phase 6 (Req Lv.${activeZone.minLevel})`
-        : `แผนกเฉพาะทางระดับสูง · เปิดใน Phase 6 (Lv.${activeZone.minLevel}+)`
+        ? `Endgame Modality Wing · Req Lv.${activeZone.minLevel} · Your Lv.${lv} · ${visited ? 'Explored' : 'Unvisited'}`
+        : `แผนกเฉพาะทางระดับสูง · แนะนำ Lv.${activeZone.minLevel} (คุณ Lv.${lv}) · ${visited ? 'สำรวจแล้ว' : 'ยังไม่เคยเข้า'}`
       : isEn
         ? `Tier: Early Hospital · Req Lv.${activeZone.minLevel} · Your Lv.${lv}`
         : `โซนโรงพยาบาลระยะต้น · แนะนำ Lv.${activeZone.minLevel} · สถานะ: ${visited ? 'สำรวจแล้ว' : 'ยังไม่เคยเข้า'}`;

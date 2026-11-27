@@ -307,5 +307,57 @@
     "descriptionEn": "Scatter Crypt Codex Card (+5% Scatter Resistance & 15%-Rule quick reference).",
     "iconKey": "icon-achievement",
     "stats": { "scatterResPct": 5, "extraXpPct": 5 }
+  },
+  {
+    "id": "card-dose-creep",
+    "nameTh": "การ์ด Codex: Dr. Dose-Creep (CT Helix)",
+    "nameEn": "Codex Card: Dr. Dose-Creep",
+    "category": "equipment",
+    "slot": "badge_aura",
+    "paperDollLayer": "badge-aura",
+    "priceCoins": 450,
+    "descriptionTh": "การ์ดบอส CT Helix Vortex (+6% ต้าน Scatter, +8% EXP, อ้างอิง CTDIvol & eGFR)",
+    "descriptionEn": "CT Boss Codex Card (+6% Scatter Res, +8% EXP, ICRP 135 DRL & eGFR <30 ref).",
+    "iconKey": "icon-achievement",
+    "stats": { "scatterResPct": 6, "extraXpPct": 8 }
+  },
+  {
+    "id": "card-tesla-poltergeist",
+    "nameTh": "การ์ด Codex: Tesla Poltergeist (MRI)",
+    "nameEn": "Codex Card: Tesla Poltergeist",
+    "category": "equipment",
+    "slot": "badge_aura",
+    "paperDollLayer": "badge-aura",
+    "priceCoins": 550,
+    "descriptionTh": "การ์ดบอส MRI Tesla Quench (+8% ต้าน Scatter, +8% Coins, อ้างอิง Zone I–IV)",
+    "descriptionEn": "MRI Boss Codex Card (+8% Scatter Res, +8% Coins, ACR MRI Zone IV & Quench ref).",
+    "iconKey": "icon-achievement",
+    "stats": { "scatterResPct": 8, "extraCoinPct": 8 }
+  },
+  {
+    "id": "card-isocenter",
+    "nameTh": "การ์ด Codex: Phantom Isocenter (LINAC)",
+    "nameEn": "Codex Card: Phantom Isocenter",
+    "category": "equipment",
+    "slot": "badge_aura",
+    "paperDollLayer": "badge-aura",
+    "priceCoins": 700,
+    "descriptionTh": "การ์ดบอส RT Bunker Isocenter (+10% EXP, +10% Coins, อ้างอิง AAPM TG-142 ±2mm)",
+    "descriptionEn": "RT Boss Codex Card (+10% EXP, +10% Coins, TG-142 ±2mm & OAR Protection ref).",
+    "iconKey": "icon-achievement",
+    "stats": { "extraXpPct": 10, "extraCoinPct": 10 }
+  },
+  {
+    "id": "card-halflife-chimera",
+    "nameTh": "การ์ด Codex: Half-Life Chimera (PET/CT)",
+    "nameEn": "Codex Card: Half-Life Chimera",
+    "category": "equipment",
+    "slot": "badge_aura",
+    "paperDollLayer": "badge-aura",
+    "priceCoins": 900,
+    "descriptionTh": "การ์ดบอสสูงสุด Isotope Vault (+10% ต้าน Scatter, +12% EXP & Coins, 18F-FDG ALARA)",
+    "descriptionEn": "NucMed Boss Codex Card (+10% Scatter Res, +12% EXP & Coins, 18F-FDG Uptake ref).",
+    "iconKey": "icon-achievement",
+    "stats": { "scatterResPct": 10, "extraXpPct": 12, "extraCoinPct": 12 }
   }
 ]

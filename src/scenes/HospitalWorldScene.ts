@@ -22,7 +22,11 @@ import zoneGuildHallJson from '../data/maps/zone_guild_hall.json';
 import zoneLobbyJson from '../data/maps/zone_lobby.json';
 import zoneSupplyMallJson from '../data/maps/zone_supply_mall.json';
 import zoneTraumaErJson from '../data/maps/zone_trauma_er.json';
+import zoneWardCtJson from '../data/maps/zone_ward_ct.json';
+import zoneWardMriJson from '../data/maps/zone_ward_mri.json';
+import zoneWardNucmedJson from '../data/maps/zone_ward_nucmed.json';
 import zoneWardQaJson from '../data/maps/zone_ward_qa.json';
+import zoneWardRtJson from '../data/maps/zone_ward_rt.json';
 import { achievementSystem } from '../systems/AchievementSystem';
 import { dialogueSystem } from '../systems/DialogueSystem';
 import { equipmentSystem } from '../systems/EquipmentSystem';
@@ -43,6 +47,10 @@ const ZONE_MAPS: Record<string, TiledMapData> = {
   zone_garden: zoneGardenJson as unknown as TiledMapData,
   zone_guild_hall: zoneGuildHallJson as unknown as TiledMapData,
   zone_trauma_er: zoneTraumaErJson as unknown as TiledMapData,
+  zone_ward_ct: zoneWardCtJson as unknown as TiledMapData,
+  zone_ward_mri: zoneWardMriJson as unknown as TiledMapData,
+  zone_ward_rt: zoneWardRtJson as unknown as TiledMapData,
+  zone_ward_nucmed: zoneWardNucmedJson as unknown as TiledMapData,
 };
 
 interface NpcEntity {
@@ -64,6 +72,8 @@ interface InteractablePoint {
   targetZone?: string;
   targetSpawn?: string;
   shopId?: string;
+  dungeonId?: string;
+  modality?: string;
 }
 
 /**
@@ -509,6 +519,7 @@ export class HospitalWorldScene extends Phaser.Scene {
       'party_board',
       'dungeon_preview',
       'roentgen_lore',
+      'modality_console',
     ]);
 
     // Build props & interactable zone triggers from Tiled Objects
@@ -543,6 +554,8 @@ export class HospitalWorldScene extends Phaser.Scene {
         const targetZone = propVal('targetZone');
         const targetSpawn = propVal('targetSpawn');
         const shopId = propVal('shopId');
+        const dungeonId = propVal('dungeonId');
+        const modality = propVal('modality');
         const resolvedId = typeof npcIdProp === 'string' ? npcIdProp : obj.name;
         const defaultLabel = obj.type === 'warp' ? 'E · เข้า' : obj.type === 'quest_target' ? 'E · เก็บ' : 'E · คุย';
 
@@ -556,6 +569,8 @@ export class HospitalWorldScene extends Phaser.Scene {
           targetZone: typeof targetZone === 'string' ? targetZone : undefined,
           targetSpawn: typeof targetSpawn === 'string' ? targetSpawn : undefined,
           shopId: typeof shopId === 'string' ? shopId : undefined,
+          dungeonId: typeof dungeonId === 'string' ? dungeonId : undefined,
+          modality: typeof modality === 'string' ? modality : undefined,
         });
       }
     }
@@ -687,10 +702,23 @@ export class HospitalWorldScene extends Phaser.Scene {
         return;
       }
       if (pt.targetScene === 'DungeonScene') {
-        eventBus.emit('dungeon:enter', { dungeonId: 'dungeon.scatter_crypt' });
+        eventBus.emit('dungeon:enter', { dungeonId: pt.dungeonId ?? 'dungeon.scatter_crypt' });
         return;
       }
       if (pt.targetZone) {
+        const enterCheck = zoneSystem.canEnterZone(pt.targetZone);
+        if (!enterCheck.ok) {
+          eventBus.emit('audio:play', { cue: 'error' });
+          const reqLv = zoneSystem.getZone(pt.targetZone)?.minLevel ?? 1;
+          eventBus.emit('toast:show', {
+            message:
+              enterCheck.reason === 'level_too_low'
+                ? `แผนกนี้ต้องใช้เลเวล ${reqLv}+ เพื่อเข้าฝึกปฏิบัติ`
+                : 'แผนกนี้ยังไม่เปิดให้บริการในขณะนี้',
+            tone: 'warning',
+          });
+          return;
+        }
         eventBus.emit('zone:transferRequested', {
           targetZone: pt.targetZone,
           targetSpawn: pt.targetSpawn ?? 'player-spawn',
@@ -698,6 +726,21 @@ export class HospitalWorldScene extends Phaser.Scene {
         });
         return;
       }
+    }
+
+    if (pt.kind === 'modality_console') {
+      const tips: Record<string, string> = {
+        ct: 'CT SIM Console: ตรวจ eGFR (<30 mL/min ระวังสารทึบรังสี) + คัดกรอง DRL ICRP 135 (CTDIvol/DLP) ก่อนสแกนเสมอ',
+        mri: 'MRI Zone I–IV Console: ตรวจโลหะ/เครื่องกระตุ้นหัวใจ/ถังออกซิเจนก่อนเข้า Zone IV (3.0T) และห้ามกด Quench โดยไม่จำเป็น',
+        rt: 'LINAC RT QA Console: ทวนผล AAPM TG-142 (±2 mm Isocenter) + วางโครงสร้างสำคัญ (OAR) ก่อนฉายรังสีทุกครั้ง (SIM)',
+        nucmed:
+          'PET/CT Hot Lab Console: 18F-FDG งดอาหาร 4–6 ชม., ค่าน้ำตาลในเลือดเหมาะสม, รอ Uptake 45–60 นาที, ใช้ ALARA ระยะ-เวลา-กำบัง',
+      };
+      eventBus.emit('toast:show', {
+        message: tips[pt.modality ?? 'ct'] ?? tips.ct,
+        tone: 'info',
+      });
+      return;
     }
 
     if (pt.kind === 'party_board') {

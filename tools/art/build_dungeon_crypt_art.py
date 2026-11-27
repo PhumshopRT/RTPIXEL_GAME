@@ -94,18 +94,102 @@ def make_scatter_bat(frame: int) -> Image.Image:
     return im
 
 
-def make_fog_wraith() -> Image.Image:
+def make_fog_wraith(frame: int = 0) -> Image.Image:
     im = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
+    dy = -2 if frame == 1 else 0
     d.ellipse([10, 40, 38, 45], fill=c("ink_deep", 95))
     # Jagged foggy cloak
-    d.polygon([(24, 5), (39, 16), (37, 40), (30, 35), (24, 41), (18, 35), (11, 40), (9, 16)], fill=c("wall_shade"), outline=INK)
-    d.polygon([(24, 9), (34, 17), (33, 33), (24, 36), (15, 33), (14, 17)], fill=c("ui_bg_mid"))
+    d.polygon([(24, 5 + dy), (39, 16 + dy), (37, 40 + dy), (30, 35 + dy), (24, 41 + dy), (18, 35 + dy), (11, 40 + dy), (9, 16 + dy)], fill=c("wall_shade"), outline=INK)
+    d.polygon([(24, 9 + dy), (34, 17 + dy), (33, 33 + dy), (24, 36 + dy), (15, 33 + dy), (14, 17 + dy)], fill=c("ui_bg_mid"))
     # Upside-down Grid stripes across face
     for gx in range(17, 32, 3):
-        d.line([(gx, 14), (gx, 28)], fill=c("scrub_hi"), width=1)
-    d.rectangle([17, 19, 21, 22], fill=c("trefoil_yellow"), outline=INK)
-    d.rectangle([27, 19, 31, 22], fill=c("trefoil_yellow"), outline=INK)
+        d.line([(gx, 14 + dy), (gx, 28 + dy)], fill=c("scrub_hi"), width=1)
+    d.rectangle([17, 19 + dy, 21, 22 + dy], fill=c("trefoil_yellow"), outline=INK)
+    d.rectangle([27, 19 + dy, 31, 22 + dy], fill=c("trefoil_yellow"), outline=INK)
+    return im
+
+
+def make_ferro_imp(frame: int) -> Image.Image:
+    im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    dy = -2 if frame == 1 else 0
+    d.ellipse([7, 25, 24, 29], fill=c("ink_deep", 90))
+    # Magnetized metallic torso + O2 cylinder horns
+    d.rounded_rectangle([8, 10 + dy, 23, 24 + dy], radius=4, fill=c("alert_red"), outline=INK)
+    d.rectangle([10, 12 + dy, 21, 17 + dy], fill=c("coat_hi"))
+    d.polygon([(9, 10 + dy), (5, 4 + dy), (12, 9 + dy)], fill=c("wall_shade"), outline=INK)
+    d.polygon([(22, 10 + dy), (26, 4 + dy), (19, 9 + dy)], fill=c("wall_shade"), outline=INK)
+    d.rectangle([11, 18 + dy, 13, 21 + dy], fill=INK)
+    d.rectangle([18, 18 + dy, 20, 21 + dy], fill=INK)
+    return im
+
+
+def make_dr_dose_creep(frame: int) -> Image.Image:
+    im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    bob = -2 if frame == 1 else 0
+    d.ellipse([12, 53, 52, 60], fill=c("ink_deep", 110))
+    # Outer CT Helical Ring Halo
+    d.ellipse([8, 8 + bob, 55, 51 + bob], outline=c("ui_gold_base"), width=4)
+    d.ellipse([11, 11 + bob, 52, 48 + bob], outline=INK, width=2)
+    # Armored Gantry Core & glowing X-ray fan beam eyes
+    d.rounded_rectangle([18, 16 + bob, 45, 44 + bob], radius=8, fill=c("coat_base"), outline=INK)
+    d.ellipse([23, 21 + bob, 40, 38 + bob], fill=c("ui_bg_dark"), outline=INK)
+    beam_col = c("trefoil_yellow") if frame == 1 else c("alert_red")
+    d.rectangle([26, 26 + bob, 30, 31 + bob], fill=beam_col)
+    d.rectangle([33, 26 + bob, 37, 31 + bob], fill=beam_col)
+    d.rectangle([22, 42 + bob, 41, 49 + bob], fill=c("scrub_base"), outline=INK)
+    return im
+
+
+def make_tesla_poltergeist(frame: int) -> Image.Image:
+    im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    bob = -2 if frame == 1 else 0
+    d.ellipse([12, 53, 52, 60], fill=c("ink_deep", 100))
+    # Cryogenic Quench Plume & 3.0T Horseshoe Field Arcs
+    d.arc([6, 8 + bob, 57, 52 + bob], start=190, end=350, fill=c("water_hi"), width=3)
+    d.polygon([(14, 48 + bob), (18, 16 + bob), (32, 6 + bob), (46, 16 + bob), (50, 48 + bob), (38, 42 + bob), (32, 49 + bob), (25, 42 + bob)], fill=c("glass_base"), outline=INK)
+    d.polygon([(20, 40 + bob), (23, 18 + bob), (32, 12 + bob), (41, 18 + bob), (44, 40 + bob)], fill=c("water_hi" if frame == 1 else "glass_hi"))
+    d.rectangle([24, 23 + bob, 29, 27 + bob], fill=INK)
+    d.rectangle([35, 23 + bob, 40, 27 + bob], fill=INK)
+    d.rectangle([26, 32 + bob, 37, 36 + bob], fill=c("alert_red"), outline=INK)
+    return im
+
+
+def make_phantom_linac(frame: int) -> Image.Image:
+    im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    bob = -2 if frame == 1 else 0
+    d.ellipse([12, 53, 52, 60], fill=c("ink_deep", 110))
+    # C-Arm Isocenter Armor + MLC Jaw Wings
+    d.rectangle([8, 22 + bob, 22, 38 + bob], fill=c("wall_shade"), outline=INK)
+    d.rectangle([41, 22 + bob, 55, 38 + bob], fill=c("wall_shade"), outline=INK)
+    d.rounded_rectangle([18, 10 + bob, 45, 48 + bob], radius=6, fill=c("coat_shade"), outline=INK)
+    d.rectangle([22, 14 + bob, 41, 30 + bob], fill=c("ui_bg_mid"), outline=INK)
+    # Green/Red Laser Isocenter Crosshair Core
+    laser = c("scrub_hi") if frame == 0 else c("ui_gold_hi")
+    d.line([(32, 16 + bob), (32, 44 + bob)], fill=laser, width=2)
+    d.line([(20, 32 + bob), (43, 32 + bob)], fill=laser, width=2)
+    d.ellipse([28, 28 + bob, 36, 36 + bob], fill=c("alert_red"), outline=INK)
+    return im
+
+
+def make_halflife_chimera(frame: int) -> Image.Image:
+    im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    bob = -2 if frame == 1 else 0
+    d.ellipse([10, 53, 54, 60], fill=c("ink_deep", 110))
+    # Coincidence 511 keV Twin Crystal Wings
+    d.polygon([(6, 26 + bob), (20, 14 + bob), (22, 38 + bob)], fill=c("trefoil_yellow"), outline=INK)
+    d.polygon([(57, 26 + bob), (43, 14 + bob), (41, 38 + bob)], fill=c("water_hi"), outline=INK)
+    # FDG Isotopic Core Body + Decay Hourglass Crest
+    d.rounded_rectangle([20, 12 + bob, 43, 47 + bob], radius=7, fill=c("ui_bg_mid"), outline=INK)
+    d.ellipse([24, 21 + bob, 39, 36 + bob], fill=c("ui_gold_hi" if frame == 1 else "scrub_hi"), outline=INK)
+    d.polygon([(27, 8 + bob), (36, 8 + bob), (32, 14 + bob)], fill=c("ui_gold_base"), outline=INK)
+    d.rectangle([25, 16 + bob, 29, 19 + bob], fill=c("coat_hi"))
+    d.rectangle([34, 16 + bob, 38, 19 + bob], fill=c("coat_hi"))
     return im
 
 
@@ -172,9 +256,20 @@ def build() -> None:
         "enemy-artifact-mimic-1": make_artifact_mimic(1),
         "enemy-scatter-bat-0": make_scatter_bat(0),
         "enemy-scatter-bat-1": make_scatter_bat(1),
-        "boss-fog-wraith-0": make_fog_wraith(),
+        "boss-fog-wraith-0": make_fog_wraith(0),
+        "boss-fog-wraith-1": make_fog_wraith(1),
         "boss-lord-scatter-0": make_lord_scatter(0),
         "boss-lord-scatter-1": make_lord_scatter(1),
+        "enemy-ferro-imp-0": make_ferro_imp(0),
+        "enemy-ferro-imp-1": make_ferro_imp(1),
+        "boss-dr-dose-creep-0": make_dr_dose_creep(0),
+        "boss-dr-dose-creep-1": make_dr_dose_creep(1),
+        "boss-tesla-poltergeist-0": make_tesla_poltergeist(0),
+        "boss-tesla-poltergeist-1": make_tesla_poltergeist(1),
+        "boss-phantom-linac-0": make_phantom_linac(0),
+        "boss-phantom-linac-1": make_phantom_linac(1),
+        "boss-halflife-chimera-0": make_halflife_chimera(0),
+        "boss-halflife-chimera-1": make_halflife_chimera(1),
         "loot-chest-closed": make_loot_chest(False),
         "loot-chest-open": make_loot_chest(True),
         "fx-collimator-ray": make_collimator_ray(),

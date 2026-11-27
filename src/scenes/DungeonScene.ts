@@ -379,7 +379,7 @@ export class DungeonScene extends Phaser.Scene {
         } else if (action === 'retreat') {
           eventBus.emit('scene:navigate', {
             target: 'HospitalWorldScene',
-            data: { zoneId: 'zone_garden', spawnName: 'from_crypt' },
+            data: { zoneId: this.dungeonDef.returnZone ?? 'zone_garden', spawnName: 'from_crypt' },
           });
         } else if (action === 'replay') {
           eventBus.emit('scene:navigate', {
@@ -498,7 +498,7 @@ export class DungeonScene extends Phaser.Scene {
     this.spawnFloatingTag(enemy.sprite.x, enemy.sprite.y - 22, `-${dmg}`, colorHex);
 
     // Check Boss Clinical Barrier triggers (70% & 30% HP in Stage 4)
-    if (enemy.id === 'boss-lord-scatter' && enemy.hp > 0) {
+    if (enemy.boss && enemy.hp > 0) {
       const pct = (enemy.hp / enemy.maxHp) * 100;
       for (const burst of this.dungeonDef.clinicalBursts) {
         if (!this.triggeredBursts.has(burst.id) && pct <= burst.triggerHpPct) {
@@ -596,11 +596,12 @@ export class DungeonScene extends Phaser.Scene {
 
   private updateEnemiesAndHazards(time: number): void {
     const hasTex = this.textures.exists('dungeon-crypt');
+    const dungeonTex = hasTex ? this.textures.get('dungeon-crypt') : null;
     const frameAlt = Math.floor(time / 340) % 2;
 
     for (const enemy of this.liveEnemies) {
       if (enemy.hp <= 0) continue;
-      if (hasTex && enemy.spriteKey !== 'boss-fog-wraith') {
+      if (dungeonTex && dungeonTex.has(`${enemy.spriteKey}-${frameAlt}`)) {
         enemy.sprite.setFrame(`${enemy.spriteKey}-${frameAlt}`);
       }
       if (time < enemy.stunUntilMs) continue;
@@ -668,7 +669,7 @@ export class DungeonScene extends Phaser.Scene {
       });
       eventBus.emit('scene:navigate', {
         target: 'HospitalWorldScene',
-        data: { zoneId: 'zone_garden', spawnName: 'from_crypt' },
+        data: { zoneId: this.dungeonDef.returnZone ?? 'zone_garden', spawnName: 'from_crypt' },
       });
     }
   }
