@@ -50,6 +50,6 @@
 - [x] `[P5][pixelfx→phaser-engineer]` Scene fade transitions (`180 ms`), WebAudio volume-synced SFX cues, PixelFX celebration burst (`fx-level-up`), keyboard `Tab/Enter/Esc` navigation, and `>= 44 CSS px` touch hit zones on `844×390` landscape
 - [x] `[P5][playwright→game-playtest]` Run full QA matrix (`1920×1080`, `1366×768`, `1280×720`, `844×390`, `390×844` rotate prompt), desktop `60.5 FPS` avg check, `10×` scene restart listener leak check, 3-minute (`180.2 s`, `702` actions) headless random-walk bot -> `docs/QA_REPORT.md`
 
-### Phase 6 — Legacy Features Review & Deploy (DONE)
+### Phase 6 — Legacy Features Review & Local Release Verification (READY TO PUSH)
 - [x] `[P6][jev-system-one→phaser-engineer]` Live JEV P6 evaluation (`req_01a21bbb77c27343b85c20fa311c0a2b`, `conf 1.00`): keep `Noise Lab`, `Nora Shop`, `Crafting`, `Relationships`, `Collection`, and `Cases 2–5` cleanly disabled behind `featureFlags` (tested in `featureFlags.test.ts`) for Chapter 2 while preserving `schema 5→6` migration
-- [x] `[Deploy][playwright]` Merge `overhaul/v2` → `main` after Section 9 DoD passes, build clean production bundle with GitHub Pages `/RTPIXEL_GAME/` base, deploy `gh-pages`, and verify live published URL in Playwright
+- [ ] `[Deploy][playwright]` Push `main` & `overhaul/v2` and deploy `gh-pages` using `masterphum07-web` credentials (`git push origin main overhaul/v2 && npm run deploy` — local `/RTPIXEL_GAME/` production bundle verified cleanly with `0` errors / `0` 404s; remote `git push` blocked by GitHub 403 permission for local user `PhumshopRT`), then verify live published URL in Playwright
