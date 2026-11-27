@@ -28,12 +28,22 @@ interface QuestDef {
   id: string;
   prereqs: string[];
   targetMarkerId: string;
-  objectives: Array<{ id: string; type: string; targetId?: string; caseId?: string; itemId?: string; lessonId?: string }>;
+  objectives: Array<{
+    id: string;
+    type: string;
+    targetId?: string;
+    caseId?: string;
+    itemId?: string;
+    lessonId?: string;
+  }>;
   rewards: { items?: string[]; unlocksQuests?: string[] };
 }
 
 interface DialogueData {
-  nodes: Record<string, { speakerId: string; text: string; choices?: Array<{ id: string; nextNodeId: string | null; actions?: string[] }> }>;
+  nodes: Record<
+    string,
+    { speakerId: string; text: string; choices?: Array<{ id: string; nextNodeId: string | null; actions?: string[] }> }
+  >;
 }
 
 function readJson<T>(relPath: string): T {
@@ -118,9 +128,10 @@ function main(): void {
     }
   }
 
-  const lessons = readJson<Array<{ id: string; quiz: Array<{ answerIndex: number; choicesTh: string[]; choicesEn: string[] }> }>>(
-    'src/data/lessons.json',
-  );
+  const lessons =
+    readJson<Array<{ id: string; quiz: Array<{ answerIndex: number; choicesTh: string[]; choicesEn: string[] }> }>>(
+      'src/data/lessons.json',
+    );
   const lessonIds = new Set(lessons.map((l) => l.id));
   for (const l of lessons) {
     for (const q of l.quiz) {
@@ -185,7 +196,10 @@ function main(): void {
         }
         for (const action of ch.actions ?? []) {
           const [kind, arg1] = action.split(':');
-          if ((kind === 'startQuest' || kind === 'turnInQuest' || kind === 'completeObjective') && !questIds.has(arg1)) {
+          if (
+            (kind === 'startQuest' || kind === 'turnInQuest' || kind === 'completeObjective') &&
+            !questIds.has(arg1)
+          ) {
             errors.push(`dialogue.${lang}.json ${nodeId} action "${action}" references unknown quest: ${arg1}`);
           }
           if (kind === 'giveItem' && !itemIds.has(arg1)) {

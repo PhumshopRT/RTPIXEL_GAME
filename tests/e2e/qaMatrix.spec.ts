@@ -82,7 +82,9 @@ test.describe('Phase 5 QA Matrix, Leak Checks, Accessibility & Touch Targets', (
     expect(errors).toEqual([]);
   });
 
-  test('displays rotate prompt on 390x844 portrait mobile and passes keyboard modal navigation', async ({ browser }) => {
+  test('displays rotate prompt on 390x844 portrait mobile and passes keyboard modal navigation', async ({
+    browser,
+  }) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
     const page = await ctx.newPage();
     const errors = await attachErrorCollectors(page);
