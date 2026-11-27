@@ -1,0 +1,33 @@
+{
+  "schema": 5,
+  "xp": 140,
+  "coins": 680,
+  "completed": ["chest-pa"],
+  "bestScores": { "chest-pa": 88 },
+  "missions": 2,
+  "questStep": 5,
+  "inventory": {
+    "student-badge": 1,
+    "anatomy-notebook": 1,
+    "image-fragment": 1
+  },
+  "equipped": ["pixel-coat"],
+  "unlockedSkills": ["patient-communication", "center-guide"],
+  "skillPoints": 1,
+  "completedQuests": ["first-exposure", "hidden-cache-clue"],
+  "activeQuests": [],
+  "dailyClaimDate": "2026-11-26",
+  "dailyStartMissions": 1,
+  "hiddenFinds": ["garden-cache"],
+  "visitedZones": ["academy", "noise-lab"],
+  "hp": 92,
+  "maxHp": 100,
+  "chapter": 2,
+  "relationships": { "Maya": 1, "Elias": 1 },
+  "defeatedMonsters": ["noise-slime-a"],
+  "currentZone": "noise-lab",
+  "worldPositions": {
+    "academy": { "x": 288, "y": 192 },
+    "noise-lab": { "x": 120, "y": 140 }
+  }
+}

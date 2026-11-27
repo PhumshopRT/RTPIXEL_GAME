@@ -1,0 +1,214 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { TiledMapData } from '../src/core/GridPathfinder';
+
+interface ManifestAsset {
+  key: string;
+  type: string;
+  path: string;
+  atlasJson?: string;
+}
+
+interface ManifestData {
+  maxTotalBytes: number;
+  fonts: Array<{ key: string; path: string; family: string }>;
+  assets: ManifestAsset[];
+}
+
+interface SkillNode {
+  id: string;
+  branch: string;
+  tier: number;
+  cost: number;
+  prereqs: string[];
+  effect: { type: string; value: number };
+}
+
+interface QuestDef {
+  id: string;
+  prereqs: string[];
+  targetMarkerId: string;
+  objectives: Array<{ id: string; type: string; targetId?: string; caseId?: string; itemId?: string; lessonId?: string }>;
+  rewards: { items?: string[]; unlocksQuests?: string[] };
+}
+
+interface DialogueData {
+  nodes: Record<string, { speakerId: string; text: string; choices?: Array<{ id: string; nextNodeId: string | null; actions?: string[] }> }>;
+}
+
+function readJson<T>(relPath: string): T {
+  const fullPath = resolve(relPath);
+  if (!existsSync(fullPath)) {
+    throw new Error(`Missing required data file: ${relPath}`);
+  }
+  return JSON.parse(readFileSync(fullPath, 'utf8')) as T;
+}
+
+function walkBytes(dirPath: string): number {
+  if (!existsSync(dirPath)) return 0;
+  let total = 0;
+  for (const entry of readdirSync(dirPath, { withFileTypes: true })) {
+    const full = resolve(dirPath, entry.name);
+    if (entry.isDirectory()) total += walkBytes(full);
+    else total += statSync(full).size;
+  }
+  return total;
+}
+
+function main(): void {
+  const errors: string[] = [];
+
+  const manifest = readJson<ManifestData>('src/data/assets.manifest.json');
+  const seenKeys = new Set<string>();
+  for (const font of manifest.fonts) {
+    if (seenKeys.has(font.key)) errors.push(`Duplicate font manifest key: ${font.key}`);
+    seenKeys.add(font.key);
+    if (!existsSync(resolve('public', font.path))) {
+      errors.push(`Missing font asset in public/: ${font.path}`);
+    }
+  }
+  for (const asset of manifest.assets) {
+    if (seenKeys.has(asset.key)) errors.push(`Duplicate manifest key: ${asset.key}`);
+    seenKeys.add(asset.key);
+    if (!existsSync(resolve('public', asset.path))) {
+      errors.push(`Missing public asset: ${asset.path}`);
+    }
+    if (asset.atlasJson && !existsSync(resolve('public', asset.atlasJson))) {
+      errors.push(`Missing atlasJson file: ${asset.atlasJson}`);
+    }
+  }
+
+  const totalAssetBytes = walkBytes(resolve('public/assets'));
+  if (totalAssetBytes > manifest.maxTotalBytes) {
+    errors.push(`public/assets exceeds maxTotalBytes budget: ${totalAssetBytes} > ${manifest.maxTotalBytes}`);
+  }
+
+  const items = readJson<Array<{ id: string }>>('src/data/items.json');
+  const itemIds = new Set(items.map((i) => i.id));
+
+  const skills = readJson<SkillNode[]>('src/data/skills.json');
+  const skillMap = new Map<string, SkillNode>();
+  for (const s of skills) {
+    if (skillMap.has(s.id)) errors.push(`Duplicate skill id: ${s.id}`);
+    skillMap.set(s.id, s);
+  }
+  for (const s of skills) {
+    for (const prereq of s.prereqs) {
+      if (!skillMap.has(prereq)) errors.push(`Skill ${s.id} references unknown prereq: ${prereq}`);
+    }
+  }
+  // Cycle detection DFS on skill graph
+  const state = new Map<string, 0 | 1 | 2>();
+  const dfsCycle = (id: string): boolean => {
+    state.set(id, 1);
+    const node = skillMap.get(id);
+    if (node) {
+      for (const prereq of node.prereqs) {
+        const s = state.get(prereq) ?? 0;
+        if (s === 1) return true;
+        if (s === 0 && dfsCycle(prereq)) return true;
+      }
+    }
+    state.set(id, 2);
+    return false;
+  };
+  for (const s of skills) {
+    if ((state.get(s.id) ?? 0) === 0 && dfsCycle(s.id)) {
+      errors.push(`Cycle detected in skill tree prerequisites involving: ${s.id}`);
+    }
+  }
+
+  const lessons = readJson<Array<{ id: string; quiz: Array<{ answerIndex: number; choicesTh: string[]; choicesEn: string[] }> }>>(
+    'src/data/lessons.json',
+  );
+  const lessonIds = new Set(lessons.map((l) => l.id));
+  for (const l of lessons) {
+    for (const q of l.quiz) {
+      if (q.choicesTh.length < 2 || q.choicesEn.length !== q.choicesTh.length) {
+        errors.push(`Lesson ${l.id} has mismatched bilingual quiz choices`);
+      }
+      if (q.answerIndex < 0 || q.answerIndex >= q.choicesTh.length) {
+        errors.push(`Lesson ${l.id} has invalid quiz answerIndex: ${q.answerIndex}`);
+      }
+    }
+  }
+
+  const chestCase = readJson<{ id: string }>('src/data/cases/chest-pa.json');
+  const caseIds = new Set([chestCase.id]);
+
+  const map = readJson<TiledMapData>('src/data/maps/hospital.json');
+  const mapObjectNames = new Set(
+    (map.layers.find((l) => l.name === 'Objects' && l.type === 'objectgroup')?.objects ?? []).map((o) => o.name),
+  );
+
+  const quests = readJson<QuestDef[]>('src/data/quests.json');
+  const questIds = new Set(quests.map((q) => q.id));
+  for (const q of quests) {
+    for (const prereq of q.prereqs) {
+      if (!questIds.has(prereq)) errors.push(`Quest ${q.id} references unknown prereq: ${prereq}`);
+    }
+    if (!mapObjectNames.has(q.targetMarkerId)) {
+      errors.push(`Quest ${q.id} targetMarkerId "${q.targetMarkerId}" missing from hospital.json Objects`);
+    }
+    for (const obj of q.objectives) {
+      if (obj.itemId && !itemIds.has(obj.itemId)) errors.push(`Quest ${q.id} unknown itemId: ${obj.itemId}`);
+      if (obj.caseId && !caseIds.has(obj.caseId)) errors.push(`Quest ${q.id} unknown caseId: ${obj.caseId}`);
+      if (obj.lessonId && !lessonIds.has(obj.lessonId)) errors.push(`Quest ${q.id} unknown lessonId: ${obj.lessonId}`);
+    }
+    for (const rewardItem of q.rewards.items ?? []) {
+      if (!itemIds.has(rewardItem)) errors.push(`Quest ${q.id} unknown reward item: ${rewardItem}`);
+    }
+    for (const unlockQ of q.rewards.unlocksQuests ?? []) {
+      if (!questIds.has(unlockQ)) errors.push(`Quest ${q.id} unlocks unknown quest: ${unlockQ}`);
+    }
+  }
+
+  const dialogueTh = readJson<DialogueData>('src/data/dialogue.th.json');
+  const dialogueEn = readJson<DialogueData>('src/data/dialogue.en.json');
+  const thKeys = Object.keys(dialogueTh.nodes);
+  const enKeys = Object.keys(dialogueEn.nodes);
+  for (const k of thKeys) {
+    if (!dialogueEn.nodes[k]) errors.push(`dialogue.en.json missing node "${k}" present in dialogue.th.json`);
+  }
+  for (const k of enKeys) {
+    if (!dialogueTh.nodes[k]) errors.push(`dialogue.th.json missing node "${k}" present in dialogue.en.json`);
+  }
+
+  for (const [lang, data] of [
+    ['th', dialogueTh],
+    ['en', dialogueEn],
+  ] as const) {
+    for (const [nodeId, node] of Object.entries(data.nodes)) {
+      for (const ch of node.choices ?? []) {
+        if (ch.nextNodeId && !data.nodes[ch.nextNodeId]) {
+          errors.push(`dialogue.${lang}.json node ${nodeId} choice ${ch.id} targets missing node: ${ch.nextNodeId}`);
+        }
+        for (const action of ch.actions ?? []) {
+          const [kind, arg1] = action.split(':');
+          if ((kind === 'startQuest' || kind === 'turnInQuest' || kind === 'completeObjective') && !questIds.has(arg1)) {
+            errors.push(`dialogue.${lang}.json ${nodeId} action "${action}" references unknown quest: ${arg1}`);
+          }
+          if (kind === 'giveItem' && !itemIds.has(arg1)) {
+            errors.push(`dialogue.${lang}.json ${nodeId} action "${action}" references unknown item: ${arg1}`);
+          }
+        }
+      }
+    }
+  }
+
+  const achievements = readJson<Array<{ id: string }>>('src/data/achievements.json');
+  if (achievements.length < 8) {
+    errors.push(`Expected >= 8 achievements, found ${achievements.length}`);
+  }
+
+  if (errors.length > 0) {
+    console.error('Data validation failed:\n- ' + errors.join('\n- '));
+    process.exit(1);
+  }
+
+  console.log(
+    `validate:data OK (${manifest.assets.length} assets, ${(totalAssetBytes / 1024).toFixed(1)} KB, ${skills.length} skills, ${quests.length} quests, ${lessons.length} lessons, ${achievements.length} achievements)`,
+  );
+}
+
+main();

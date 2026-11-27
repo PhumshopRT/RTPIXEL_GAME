@@ -2,10 +2,14 @@ node_modules/
 dist/
 .playwright-cli/
 output/playwright/
+test-results/
+playwright-report/
 *.tsbuildinfo
 .env
 .env.*
 !.env.example
+scripts/__pycache__/
+**/__pycache__/
 
 pixelart/previews/
 pixelart/exports/xray-*.pixelart.json

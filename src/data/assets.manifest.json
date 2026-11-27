@@ -1,0 +1,132 @@
+{
+  "version": 2,
+  "maxTotalBytes": 20971520,
+  "fonts": [
+    { "key": "noto-sans-thai-400", "path": "assets/fonts/noto-sans-thai-thai-400.woff2", "family": "Noto Sans Thai" },
+    { "key": "noto-sans-thai-700", "path": "assets/fonts/noto-sans-thai-thai-700.woff2", "family": "Noto Sans Thai" },
+    { "key": "silkscreen-400", "path": "assets/fonts/silkscreen-latin-400.woff2", "family": "Silkscreen" }
+  ],
+  "assets": [
+    {
+      "key": "hospital-tiles",
+      "type": "image",
+      "path": "assets/hospital-tiles.png"
+    },
+    {
+      "key": "hospital-campus",
+      "type": "atlas",
+      "path": "assets/hospital-campus.png",
+      "atlasJson": "assets/hospital-campus.json"
+    },
+    {
+      "key": "hospital-chars",
+      "type": "spritesheet",
+      "path": "assets/hospital-chars.png",
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "pivot": { "x": 0.5, "y": 1 }
+    },
+    {
+      "key": "portraits-cast",
+      "type": "atlas",
+      "path": "assets/portraits-cast.png",
+      "atlasJson": "assets/portraits-cast.json"
+    },
+    {
+      "key": "portrait-student",
+      "type": "image",
+      "path": "assets/portrait-student.png"
+    },
+    {
+      "key": "portrait-student-coat",
+      "type": "image",
+      "path": "assets/portrait-student-coat.png"
+    },
+    {
+      "key": "ui-atlas",
+      "type": "atlas",
+      "path": "assets/ui-atlas.png",
+      "atlasJson": "assets/ui-atlas.json"
+    },
+    {
+      "key": "fx-fountain",
+      "type": "atlas",
+      "path": "assets/pixelfx-fountain.png",
+      "atlasJson": "assets/pixelfx-fountain.json"
+    },
+    {
+      "key": "fx-exclamation",
+      "type": "atlas",
+      "path": "assets/pixelfx-exclamation.png",
+      "atlasJson": "assets/pixelfx-exclamation.json"
+    },
+    {
+      "key": "fx-gold-sparkle",
+      "type": "atlas",
+      "path": "assets/pixelfx-gold-sparkle.png",
+      "atlasJson": "assets/pixelfx-gold-sparkle.json"
+    },
+    {
+      "key": "fx-heart-lost",
+      "type": "atlas",
+      "path": "assets/pixelfx-heart-lost.png",
+      "atlasJson": "assets/pixelfx-heart-lost.json"
+    },
+    {
+      "key": "fx-level-up",
+      "type": "atlas",
+      "path": "assets/pixelfx-level-up.png",
+      "atlasJson": "assets/pixelfx-level-up.json"
+    },
+    {
+      "key": "fx-quest-complete",
+      "type": "atlas",
+      "path": "assets/pixelfx-quest-complete.png",
+      "atlasJson": "assets/pixelfx-quest-complete.json"
+    },
+    {
+      "key": "fx-scanner",
+      "type": "atlas",
+      "path": "assets/pixelfx-scanner.png",
+      "atlasJson": "assets/pixelfx-scanner.json"
+    },
+    {
+      "key": "fx-confetti",
+      "type": "spritesheet",
+      "path": "assets/pixelfx-confetti.png",
+      "frameWidth": 200,
+      "frameHeight": 140
+    },
+    {
+      "key": "fx-acquisition",
+      "type": "atlas",
+      "path": "assets/pixelfx-xray-acquisition.png",
+      "atlasJson": "assets/pixelfx-xray-acquisition.json"
+    },
+    {
+      "key": "xray-room-walls",
+      "type": "image",
+      "path": "assets/xray-room-walls.png"
+    },
+    {
+      "key": "xray-equipment",
+      "type": "atlas",
+      "path": "assets/xray-equipment.png",
+      "atlasJson": "assets/xray-equipment.json"
+    },
+    {
+      "key": "xray-actors",
+      "type": "spritesheet",
+      "path": "assets/xray-actors-strip.png",
+      "frameWidth": 48,
+      "frameHeight": 64,
+      "pivot": { "x": 0.5, "y": 1 }
+    },
+    {
+      "key": "xray-chest-layers",
+      "type": "atlas",
+      "path": "assets/xray-chest-layers.png",
+      "atlasJson": "assets/xray-chest-layers.json"
+    }
+  ]
+}

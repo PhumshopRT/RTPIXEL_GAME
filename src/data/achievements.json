@@ -1,0 +1,102 @@
+[
+  {
+    "id": "first-exposure",
+    "titleTh": "ก้าวแรกสู่นักรังสีเทคนิค (First Exposure)",
+    "titleEn": "First Exposure",
+    "descTh": "ถ่ายภาพ Chest PA สำเร็จเป็นครั้งแรก",
+    "descEn": "Complete your first Chest PA exposure.",
+    "targetCount": 1,
+    "rewardXp": 30,
+    "rewardCoins": 50
+  },
+  {
+    "id": "no-retake",
+    "titleTh": "แม่นยำครั้งเดียวผ่าน (No Retake)",
+    "titleEn": "One-Shot Precision",
+    "descTh": "จบเคส Chest PA โดยไม่เสียหัวใจ ALARA เลย (3/3 ดวง)",
+    "descEn": "Pass a Chest PA mission with zero retakes.",
+    "targetCount": 1,
+    "rewardXp": 50,
+    "rewardCoins": 100
+  },
+  {
+    "id": "alara-hero",
+    "titleTh": "ผู้พิทักษ์ ALARA (ALARA Hero)",
+    "titleEn": "ALARA Hero",
+    "descTh": "ถ่ายภาพได้เกรด A หรือ S พร้อมค่า DI อยู่ในช่วง ±1.0",
+    "descEn": "Earn Grade A or S with Deviation Index within ±1.0.",
+    "targetCount": 1,
+    "rewardXp": 60,
+    "rewardCoins": 120
+  },
+  {
+    "id": "perfect-rank-s",
+    "titleTh": "สมบูรณ์แบบระดับ S (Grade S Master)",
+    "titleEn": "Rank S Precision",
+    "descTh": "ทำคะแนนรวม Chest PA ได้ระดับ S (90+ คะแนน)",
+    "descEn": "Score Rank S (90+) in the X-Ray Room.",
+    "targetCount": 1,
+    "rewardXp": 80,
+    "rewardCoins": 150
+  },
+  {
+    "id": "explorer",
+    "titleTh": "นักสำรวจแผนก (Hospital Explorer)",
+    "titleEn": "Hospital Explorer",
+    "descTh": "เดินเข้าสำรวจล็อบบี้ภายใน RADIOLOGY และครบทุกจุดหน้าแผนก",
+    "descEn": "Explore the cutaway Radiology lobby and courtyard wings.",
+    "targetCount": 1,
+    "rewardXp": 25,
+    "rewardCoins": 60
+  },
+  {
+    "id": "garden-finder",
+    "titleTh": "ตาไวช่วยทีม (Marker Rescuer)",
+    "titleEn": "Marker Rescuer",
+    "descTh": "เก็บเครื่องหมายตะกั่ว R/L ที่หล่นในสวนส่งคืนคุณหมอหญิง",
+    "descEn": "Recover the lost R/L lead markers near the fountain.",
+    "targetCount": 1,
+    "rewardXp": 35,
+    "rewardCoins": 75
+  },
+  {
+    "id": "safety-scholar",
+    "titleTh": "บัณฑิตความปลอดภัยรังสี (Safety Scholar)",
+    "titleEn": "Safety Scholar",
+    "descTh": "ทำแบบทดสอบหลัก Justify • Optimize • Limit ผ่านครบ",
+    "descEn": "Pass the Radiation Safety quiz with Dr. Elias.",
+    "targetCount": 1,
+    "rewardXp": 40,
+    "rewardCoins": 80
+  },
+  {
+    "id": "skill-apprentice",
+    "titleTh": "ก้าวแรกแห่งความเชี่ยวชาญ (Skill Initiate)",
+    "titleEn": "Skill Initiate",
+    "descTh": "ปลดล็อกสกิลแรกในผัง Skill Tree",
+    "descEn": "Learn your first skill in the Skill Tree.",
+    "targetCount": 1,
+    "rewardXp": 30,
+    "rewardCoins": 50
+  },
+  {
+    "id": "bookworm-tech",
+    "titleTh": "คลังปัญญารังสี (Curriculum Mastery)",
+    "titleEn": "Radiography Scholar",
+    "descTh": "เรียนและทำแบบทดสอบในเมนู Learning ครบทั้ง 5 บท",
+    "descEn": "Complete all 5 Learning lessons and quizzes.",
+    "targetCount": 5,
+    "rewardXp": 100,
+    "rewardCoins": 250
+  },
+  {
+    "id": "chapter-1-clear",
+    "titleTh": "ผ่านวันแรกอย่างสง่างาม (Chapter 1 Clear)",
+    "titleEn": "Chapter 1 Graduate",
+    "descTh": "จบเควสต์หลักบทที่ 1 ครบ Q1–Q3",
+    "descEn": "Complete Chapter 1 Main Quests Q1 through Q3.",
+    "targetCount": 1,
+    "rewardXp": 120,
+    "rewardCoins": 300
+  }
+]

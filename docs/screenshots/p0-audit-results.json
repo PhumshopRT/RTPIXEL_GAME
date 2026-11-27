@@ -1,0 +1,414 @@
+{
+  "viewports": {
+    "1920x1080": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "metrics": {
+        "innerW": 1920,
+        "innerH": 1080,
+        "canvasAttr": {
+          "w": 512,
+          "h": 288
+        },
+        "canvasCss": {
+          "w": 1920,
+          "h": 1080
+        },
+        "dockButtons": [
+          {
+            "label": "▣Bag",
+            "w": 74,
+            "h": 76,
+            "x": 18,
+            "y": 987
+          },
+          {
+            "label": "⚑Quest",
+            "w": 74,
+            "h": 76,
+            "x": 100,
+            "y": 987
+          },
+          {
+            "label": "★Skills",
+            "w": 74,
+            "h": 76,
+            "x": 182,
+            "y": 987
+          },
+          {
+            "label": "⌖Map",
+            "w": 74,
+            "h": 76,
+            "x": 264,
+            "y": 987
+          }
+        ],
+        "dialogueRect": {
+          "x": 1457,
+          "y": 964,
+          "w": 445,
+          "h": 98
+        },
+        "touchInteractRect": {
+          "x": 1828,
+          "y": 874,
+          "w": 72,
+          "h": 72
+        },
+        "joystickRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "fonts": [
+          {
+            "family": "DM Mono",
+            "status": "unloaded"
+          },
+          {
+            "family": "DM Mono",
+            "status": "loaded"
+          },
+          {
+            "family": "DM Mono",
+            "status": "unloaded"
+          },
+          {
+            "family": "DM Mono",
+            "status": "loaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          }
+        ]
+      }
+    },
+    "1280x720": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "metrics": {
+        "innerW": 1280,
+        "innerH": 720,
+        "canvasAttr": {
+          "w": 512,
+          "h": 288
+        },
+        "canvasCss": {
+          "w": 1280,
+          "h": 720
+        },
+        "dockButtons": [
+          {
+            "label": "▣Bag",
+            "w": 74,
+            "h": 76,
+            "x": 18,
+            "y": 627
+          },
+          {
+            "label": "⚑Quest",
+            "w": 74,
+            "h": 76,
+            "x": 100,
+            "y": 627
+          },
+          {
+            "label": "★Skills",
+            "w": 74,
+            "h": 76,
+            "x": 182,
+            "y": 627
+          },
+          {
+            "label": "⌖Map",
+            "w": 74,
+            "h": 76,
+            "x": 264,
+            "y": 627
+          }
+        ],
+        "dialogueRect": {
+          "x": 817,
+          "y": 604,
+          "w": 445,
+          "h": 98
+        },
+        "touchInteractRect": {
+          "x": 1188,
+          "y": 514,
+          "w": 72,
+          "h": 72
+        },
+        "joystickRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "fonts": [
+          {
+            "family": "DM Mono",
+            "status": "unloaded"
+          },
+          {
+            "family": "DM Mono",
+            "status": "loaded"
+          },
+          {
+            "family": "DM Mono",
+            "status": "unloaded"
+          },
+          {
+            "family": "DM Mono",
+            "status": "loaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          }
+        ]
+      }
+    },
+    "844x390": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "metrics": {
+        "innerW": 844,
+        "innerH": 390,
+        "canvasAttr": {
+          "w": 512,
+          "h": 288
+        },
+        "canvasCss": {
+          "w": 693,
+          "h": 390
+        },
+        "dockButtons": [
+          {
+            "label": "▣Bag",
+            "w": 74,
+            "h": 76,
+            "x": 18,
+            "y": 297
+          },
+          {
+            "label": "⚑Quest",
+            "w": 74,
+            "h": 76,
+            "x": 100,
+            "y": 297
+          },
+          {
+            "label": "★Skills",
+            "w": 74,
+            "h": 76,
+            "x": 182,
+            "y": 297
+          },
+          {
+            "label": "⌖Map",
+            "w": 74,
+            "h": 76,
+            "x": 264,
+            "y": 297
+          }
+        ],
+        "dialogueRect": {
+          "x": 505,
+          "y": 250,
+          "w": 321,
+          "h": 122
+        },
+        "touchInteractRect": {
+          "x": 765,
+          "y": 167,
+          "w": 59,
+          "h": 59
+        },
+        "joystickRect": {
+          "x": 18,
+          "y": 155,
+          "w": 127,
+          "h": 127
+        },
+        "fonts": [
+          {
+            "family": "DM Mono",
+            "status": "unloaded"
+          },
+          {
+            "family": "DM Mono",
+            "status": "loaded"
+          },
+          {
+            "family": "DM Mono",
+            "status": "unloaded"
+          },
+          {
+            "family": "DM Mono",
+            "status": "loaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          }
+        ]
+      }
+    },
+    "390x844": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "metrics": {
+        "innerW": 390,
+        "innerH": 844,
+        "canvasAttr": {
+          "w": 512,
+          "h": 288
+        },
+        "canvasCss": {
+          "w": 390,
+          "h": 844
+        },
+        "dockButtons": [
+          {
+            "label": "▣Bag",
+            "w": 48,
+            "h": 52,
+            "x": 7,
+            "y": 784
+          },
+          {
+            "label": "⚑Quest",
+            "w": 48,
+            "h": 52,
+            "x": 58,
+            "y": 784
+          },
+          {
+            "label": "★Skills",
+            "w": 48,
+            "h": 52,
+            "x": 109,
+            "y": 784
+          },
+          {
+            "label": "⌖Map",
+            "w": 48,
+            "h": 52,
+            "x": 160,
+            "y": 784
+          }
+        ],
+        "dialogueRect": {
+          "x": 161,
+          "y": 765,
+          "w": 222,
+          "h": 72
+        },
+        "touchInteractRect": {
+          "x": 316,
+          "y": 644,
+          "w": 58,
+          "h": 58
+        },
+        "joystickRect": {
+          "x": 14,
+          "y": 587,
+          "w": 125,
+          "h": 125
+        },
+        "fonts": [
+          {
+            "family": "DM Mono",
+            "status": "unloaded"
+          },
+          {
+            "family": "DM Mono",
+            "status": "loaded"
+          },
+          {
+            "family": "DM Mono",
+            "status": "unloaded"
+          },
+          {
+            "family": "DM Mono",
+            "status": "loaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          },
+          {
+            "family": "Nunito Sans",
+            "status": "unloaded"
+          }
+        ]
+      }
+    }
+  },
+  "flows": {
+    "mentorAcceptVisible": true,
+    "dialogText1": "MAYA · SENIOR TECHNOLOGISTวันนี้มีเคส Chest X-ray เข้ามา ลองไปเตรียมตัวดูนะ รับภารกิจ First Day ไหม?รับเควสต์ · FIRST DAY →▼",
+    "receptionAcceptVisible": true,
+    "dialogText2": "RECEPTIONนี่คือใบส่งตรวจจำลอง ตรวจชื่อและรายการก่อนเดินไปห้อง X-ray นะรับใบส่งตรวจ →▼",
+    "startCaseVisible": true,
+    "dialogText3": "RADIOLOGY · XR ROOM 01ประตูห้อง X-ray พร้อมแล้ว เข้าเคส Chest PA เพื่อเริ่มภารกิจเข้าเคส Chest PA →▼",
+    "domCanvasMutationsOnRender": 8,
+    "flowErrors": [],
+    "noiseLabReloadCrash": [
+      "TypeError: Cannot read properties of undefined (reading 'setPosition')"
+    ]
+  },
+  "bugsFound": []
+}

@@ -1,0 +1,210 @@
+{
+  "frames": {
+    "film-bg": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "soft-tissue": {
+      "frame": {
+        "x": 164,
+        "y": 2,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "lungs": {
+      "frame": {
+        "x": 326,
+        "y": 2,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "mediastinum": {
+      "frame": {
+        "x": 2,
+        "y": 188,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "ribs-upper": {
+      "frame": {
+        "x": 164,
+        "y": 188,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "ribs-lower": {
+      "frame": {
+        "x": 326,
+        "y": 188,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "clavicles": {
+      "frame": {
+        "x": 2,
+        "y": 374,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "scapulae-over": {
+      "frame": {
+        "x": 164,
+        "y": 374,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "necklace-artifact": {
+      "frame": {
+        "x": 326,
+        "y": 374,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    },
+    "noise-grain": {
+      "frame": {
+        "x": 2,
+        "y": 560,
+        "w": 160,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 184
+      }
+    }
+  },
+  "meta": {
+    "size": {
+      "w": 512,
+      "h": 746
+    }
+  }
+}
