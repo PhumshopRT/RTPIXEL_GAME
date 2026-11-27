@@ -54,6 +54,11 @@ export class InputManager {
       return;
     }
 
+    if (code === 'KeyP') {
+      eventBus.emit('party:open');
+      return;
+    }
+
     if (code === 'F1' && import.meta.env.VITE_TEST_HOOKS === '1') {
       e.preventDefault();
       eventBus.emit('debug:toggle-physics', { enabled: true });

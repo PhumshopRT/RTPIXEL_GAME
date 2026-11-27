@@ -2,11 +2,25 @@ import type { Locale } from './i18n';
 
 export const SAVE_KEY = 'radtech-pixel-profile';
 export const BACKUP_KEY = 'radtech-pixel-profile.bak';
-export const SAVE_SCHEMA = 7;
+export const SAVE_SCHEMA = 8;
 export const MAX_LEVEL = 99;
 
 export type QuestLifecycle = 'locked' | 'available' | 'active' | 'ready_to_turn_in' | 'completed';
 export type SpecId = 'none' | 'xray' | 'ct' | 'mri' | 'rt';
+export type AgeGroupId = 'under10' | '10to20' | 'adult';
+
+export interface PdpaConsentState {
+  consented: boolean;
+  ageGroup: AgeGroupId;
+  quickChatOnly: boolean;
+  consentTimestamp: number;
+}
+
+export interface DungeonProgressEntry {
+  clears: number;
+  bestScore: number;
+  pityCounter: number;
+}
 
 export const EQUIP_SLOTS = [
   'uniform',
@@ -33,8 +47,8 @@ export interface PlayerSettings {
   reducedMotion: boolean;
 }
 
-export interface ProfileV7 {
-  schema: 7;
+export interface ProfileV8 {
+  schema: 8;
   xp: number;
   coins: number;
   worldStamina: number;
@@ -64,6 +78,13 @@ export interface ProfileV7 {
   mentorshipRep: Record<string, number>;
   currentZone: string;
   worldPositions: Record<string, { x: number; y: number }>;
+  pdpa: PdpaConsentState;
+  onlineHandle: string;
+  activeFellowIds: string[];
+  clearedDungeons: Record<string, DungeonProgressEntry>;
+  codexCards: string[];
+  mutedPlayers: string[];
+  cloudLastSyncAt: number;
   settings: PlayerSettings;
   legacyState: {
     relationships: Record<string, number>;
@@ -73,8 +94,16 @@ export interface ProfileV7 {
   };
 }
 
-/** Backward-compatible type alias for existing system signatures. */
-export type ProfileV6 = ProfileV7;
+/** Backward-compatible type aliases for existing system signatures. */
+export type ProfileV7 = ProfileV8;
+export type ProfileV6 = ProfileV8;
+
+export const DEFAULT_PDPA_STATE: Readonly<PdpaConsentState> = {
+  consented: false,
+  ageGroup: '10to20',
+  quickChatOnly: true,
+  consentTimestamp: 0,
+};
 
 export const DEFAULT_WORLD_SPAWN = { x: 336, y: 204 };
 
@@ -146,6 +175,13 @@ export function createDefaultProfile(): ProfileV7 {
     mentorshipRep: {},
     currentZone: 'hospital',
     worldPositions: { hospital: { ...DEFAULT_WORLD_SPAWN } },
+    pdpa: { ...DEFAULT_PDPA_STATE },
+    onlineHandle: 'Trainee-SIM',
+    activeFellowIds: ['fellow.sompong', 'fellow.mali', 'fellow.dr_keng'],
+    clearedDungeons: {},
+    codexCards: [],
+    mutedPlayers: [],
+    cloudLastSyncAt: 0,
     settings: { ...DEFAULT_SETTINGS },
     legacyState: {
       relationships: {},
@@ -324,13 +360,13 @@ function mapLegacyQuestStepToStates(step: number, completedQuests: string[]): Re
 }
 
 /**
- * Validates and migrates raw parsed JSON (schema 5, 6, or 7) into a strict ProfileV7.
+ * Validates and migrates raw parsed JSON (schema 5, 6, 7, or 8) into a strict ProfileV8.
  * Returns null if structurally invalid/corrupt so loadProfile can back it up and reset safely.
  */
-export function migrateProfile(raw: unknown): ProfileV7 | null {
+export function migrateProfile(raw: unknown): ProfileV8 | null {
   if (!isRecord(raw)) return null;
   const schema = raw.schema;
-  if (schema !== 5 && schema !== 6 && schema !== 7) return null;
+  if (schema !== 5 && schema !== 6 && schema !== 7 && schema !== 8) return null;
 
   if (typeof raw.xp !== 'number' || !Number.isFinite(raw.xp) || raw.xp < 0) return null;
   if (typeof raw.coins !== 'number' || !Number.isFinite(raw.coins) || raw.coins < 0) return null;
@@ -478,6 +514,30 @@ export function migrateProfile(raw: unknown): ProfileV7 | null {
     mentorshipRep: sanitizeNumberRecord(raw.mentorshipRep, 0),
     currentZone: typeof raw.currentZone === 'string' && raw.currentZone ? raw.currentZone : 'hospital',
     worldPositions,
+    pdpa: isRecord(raw.pdpa)
+      ? {
+          consented: Boolean(raw.pdpa.consented),
+          ageGroup: raw.pdpa.ageGroup === 'under10' || raw.pdpa.ageGroup === 'adult' ? raw.pdpa.ageGroup : '10to20',
+          quickChatOnly:
+            raw.pdpa.ageGroup === 'under10'
+              ? true
+              : typeof raw.pdpa.quickChatOnly === 'boolean'
+                ? raw.pdpa.quickChatOnly
+                : true,
+          consentTimestamp: finiteNonNegative(raw.pdpa.consentTimestamp, 0),
+        }
+      : { ...DEFAULT_PDPA_STATE },
+    onlineHandle:
+      typeof raw.onlineHandle === 'string' && raw.onlineHandle.trim().length >= 2
+        ? raw.onlineHandle.trim().slice(0, 18)
+        : 'Trainee-SIM',
+    activeFellowIds: sanitizeStringArray(raw.activeFellowIds)?.length
+      ? sanitizeStringArray(raw.activeFellowIds)!
+      : ['fellow.sompong', 'fellow.mali', 'fellow.dr_keng'],
+    clearedDungeons: base.clearedDungeons,
+    codexCards: sanitizeStringArray(raw.codexCards) ?? [],
+    mutedPlayers: sanitizeStringArray(raw.mutedPlayers) ?? [],
+    cloudLastSyncAt: finiteNonNegative(raw.cloudLastSyncAt, 0),
     settings: {
       bgmVolume:
         typeof settings.bgmVolume === 'number'
@@ -504,11 +564,11 @@ export interface StorageLike {
 }
 
 export interface LoadResult {
-  profile: ProfileV7;
+  profile: ProfileV8;
   status: 'fresh' | 'loaded' | 'migrated' | 'corrupt_recovered';
 }
 
-/** Loads, validates, and migrates saved profile data (v5/v6->v7), backing up corrupt saves to `.bak`. */
+/** Loads, validates, and migrates saved profile data (v5/v6/v7->v8), backing up corrupt saves to `.bak`. */
 export function loadProfile(storage: StorageLike = window.localStorage): LoadResult {
   const rawString = storage.getItem(SAVE_KEY);
   if (!rawString) {
@@ -525,7 +585,7 @@ export function loadProfile(storage: StorageLike = window.localStorage): LoadRes
     return { profile: fresh, status: 'corrupt_recovered' };
   }
 
-  const wasLegacy = isRecord(parsed) && (parsed.schema === 5 || parsed.schema === 6);
+  const wasLegacy = isRecord(parsed) && (parsed.schema === 5 || parsed.schema === 6 || parsed.schema === 7);
   const migrated = migrateProfile(parsed);
   if (!migrated) {
     storage.setItem(BACKUP_KEY, rawString);

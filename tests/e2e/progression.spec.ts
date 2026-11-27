@@ -125,7 +125,7 @@ test.describe('Phase 4 Progression, Skill Tree DAG, Menus & Schema-5 E2E', () =>
     await page.waitForTimeout(300);
 
     const migrated = await page.evaluate(() => window.__RTPIXEL__!.getState());
-    expect(migrated.profile.schema).toBe(7);
+    expect(migrated.profile.schema).toBe(8);
     expect(migrated.profile.xp).toBe(140);
     expect(migrated.profile.coins).toBe(680);
     expect(migrated.profile.skillPoints).toBe(3); // 1 + 2 refunded legacy skills

@@ -62,36 +62,42 @@ const ASYNC_GHOSTS: AsyncGhostEntry[] = [
   },
 ];
 
-/** Pure TS AI Clinical Fellows & Dynamic Party Scaling coordinator (`dec.11`). */
+/** Pure TS AI Clinical Fellows & Dynamic Party Scaling coordinator (`dec.11`) backed by Save v8. */
 export class FellowSystem {
-  private selectedFellowIds: string[] = ['fellow.sompong', 'fellow.mali', 'fellow.dr_keng'];
-
   getAllFellows(): readonly FellowDef[] {
     return FELLOWS;
   }
 
   getActiveFellows(): FellowDef[] {
-    return FELLOWS.filter((f) => this.selectedFellowIds.includes(f.id));
+    const saved = gameStore.getProfile().activeFellowIds ?? [];
+    const active = FELLOWS.filter((f) => saved.includes(f.id));
+    return active.length > 0 ? active : FELLOWS.slice(0, 3);
   }
 
   toggleFellow(fellowId: string): boolean {
     if (!FELLOWS.some((f) => f.id === fellowId)) return false;
-    if (this.selectedFellowIds.includes(fellowId)) {
-      if (this.selectedFellowIds.length <= 1) return false;
-      this.selectedFellowIds = this.selectedFellowIds.filter((id) => id !== fellowId);
-      return true;
-    }
-    if (this.selectedFellowIds.length >= 3) {
-      this.selectedFellowIds = [...this.selectedFellowIds.slice(1), fellowId];
+    const current = this.getActiveFellows().map((f) => f.id);
+    let next: string[];
+    if (current.includes(fellowId)) {
+      if (current.length <= 1) return false;
+      next = current.filter((id) => id !== fellowId);
+    } else if (current.length >= 3) {
+      next = [...current.slice(1), fellowId];
     } else {
-      this.selectedFellowIds = [...this.selectedFellowIds, fellowId];
+      next = [...current, fellowId];
     }
+    gameStore.mutateProfile('settings', (draft) => {
+      draft.activeFellowIds = next;
+    });
     return true;
   }
 
   setActiveFellows(ids: string[]): void {
     const valid = ids.filter((id) => FELLOWS.some((f) => f.id === id)).slice(0, 3);
-    if (valid.length > 0) this.selectedFellowIds = valid;
+    if (valid.length === 0) return;
+    gameStore.mutateProfile('settings', (draft) => {
+      draft.activeFellowIds = valid;
+    });
   }
 
   getTeamSummary(): {
@@ -152,8 +158,9 @@ export class FellowSystem {
   }
 
   resetToDefaultsForTest(): void {
-    void gameStore;
-    this.selectedFellowIds = ['fellow.sompong', 'fellow.mali', 'fellow.dr_keng'];
+    gameStore.mutateProfile('settings', (draft) => {
+      draft.activeFellowIds = ['fellow.sompong', 'fellow.mali', 'fellow.dr_keng'];
+    });
   }
 }
 
