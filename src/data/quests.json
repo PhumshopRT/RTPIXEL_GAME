@@ -1,0 +1,118 @@
+[
+  {
+    "id": "q1-first-day",
+    "kind": "main",
+    "chapter": 1,
+    "titleTh": "วันแรกในแผนกรังสีวิทยา",
+    "titleEn": "First Day in Radiology",
+    "objectiveTh": "ไปที่แผนกรังสีวิทยา และรับเคสแรกของคุณ",
+    "objectiveEn": "Go to Radiology and accept your first case",
+    "prereqs": [],
+    "giverNpc": "nurse-reception",
+    "turnInNpc": "nurse-reception",
+    "targetZone": "hospital",
+    "targetMarkerId": "npc-reception",
+    "objectives": [
+      { "id": "obj-talk-reception", "type": "talk", "targetId": "nurse-reception", "count": 1 }
+    ],
+    "rewards": {
+      "xp": 40,
+      "coins": 100,
+      "items": ["referral-chest-pa"],
+      "unlocksQuests": ["q2-chest-pa"]
+    }
+  },
+  {
+    "id": "q2-chest-pa",
+    "kind": "main",
+    "chapter": 1,
+    "titleTh": "ถ่ายภาพทรวงอกท่า PA",
+    "titleEn": "Take Your First Chest PA X-Ray",
+    "objectiveTh": "เดินเข้าประตู X-Ray Room ทางขวา และถ่ายภาพ Chest PA ให้ผ่าน (เกรด C ขึ้นไป)",
+    "objectiveEn": "Enter the X-Ray Room on the right and complete Chest PA (Grade C or higher)",
+    "prereqs": ["q1-first-day"],
+    "giverNpc": "nurse-reception",
+    "turnInNpc": "mentor-maya",
+    "targetZone": "xray",
+    "targetMarkerId": "door-xray",
+    "objectives": [
+      { "id": "obj-chest-pa", "type": "procedure", "caseId": "chest-pa", "minGrade": "C", "count": 1 }
+    ],
+    "rewards": {
+      "xp": 80,
+      "coins": 200,
+      "items": ["dosimeter-badge"],
+      "unlocksQuests": ["q3-debrief-skills"]
+    }
+  },
+  {
+    "id": "q3-debrief-skills",
+    "kind": "main",
+    "chapter": 1,
+    "titleTh": "รายงานผลกับอาจารย์และเปิดผังสกิล",
+    "titleEn": "Mentor Debrief & Skill Tree",
+    "objectiveTh": "คุยกับอาจารย์มายาเพื่อรายงานผลเคสแรก และลองใช้ Skill Point ในเมนู Skills",
+    "objectiveEn": "Report back to Mentor Maya and spend your first Skill Point in the Skills menu",
+    "prereqs": ["q2-chest-pa"],
+    "giverNpc": "mentor-maya",
+    "turnInNpc": "mentor-maya",
+    "targetZone": "hospital",
+    "targetMarkerId": "npc-doctor-f",
+    "objectives": [
+      { "id": "obj-debrief-maya", "type": "talk", "targetId": "mentor-maya", "count": 1 },
+      { "id": "obj-learn-first-skill", "type": "learn", "count": 1 }
+    ],
+    "rewards": {
+      "xp": 60,
+      "coins": 150,
+      "skillPoints": 1,
+      "unlocksQuests": []
+    }
+  },
+  {
+    "id": "s1-garden-marker",
+    "kind": "side",
+    "chapter": 1,
+    "titleTh": "ตามหาเครื่องหมายตะกั่ว R/L",
+    "titleEn": "Lost R/L Lead Markers",
+    "objectiveTh": "ช่วยคุณหมอหญิงหาเครื่องหมายตะกั่ว R/L ที่ทำหล่นไว้ใกล้สวนน้ำพุ",
+    "objectiveEn": "Find the dropped R/L lead markers near the courtyard fountain for the doctor",
+    "prereqs": [],
+    "giverNpc": "doctor-female",
+    "turnInNpc": "doctor-female",
+    "targetZone": "hospital",
+    "targetMarkerId": "garden-marker-drop",
+    "objectives": [
+      { "id": "obj-collect-markers", "type": "collect", "itemId": "lead-markers-rl", "count": 1 }
+    ],
+    "rewards": {
+      "xp": 50,
+      "coins": 120,
+      "items": ["lead-markers-rl"],
+      "unlocksQuests": []
+    }
+  },
+  {
+    "id": "s2-safety-board",
+    "kind": "side",
+    "chapter": 1,
+    "titleTh": "กฎทอง Justify • Optimize • Limit",
+    "titleEn": "Radiation Safety Quiz",
+    "objectiveTh": "อ่านบอร์ดความปลอดภัยกับคุณหมอแว่น และทำแบบทดสอบหลัก Justify/Optimize/Limit",
+    "objectiveEn": "Read the safety board with the bespectacled doctor and pass the safety quiz",
+    "prereqs": [],
+    "giverNpc": "doctor-male",
+    "turnInNpc": "doctor-male",
+    "targetZone": "hospital",
+    "targetMarkerId": "npc-doctor-m",
+    "objectives": [
+      { "id": "obj-quiz-safety", "type": "quiz", "lessonId": "lesson-safety-alara", "count": 1 }
+    ],
+    "rewards": {
+      "xp": 50,
+      "coins": 120,
+      "items": ["lead-apron"],
+      "unlocksQuests": []
+    }
+  }
+]

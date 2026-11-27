@@ -20,14 +20,14 @@
 - [x] `[P0][jev-system-one]` Live architectural decisions logged (`docs/DECISIONS.md`, `req_01a21b7ea0ef731fb4624f517d8c932a`)
 - [x] `[P0][phaser-engineer]` Slice `docs/reference/ref-*.png`, create `docs/PLAN.md`, `docs/CONTENT_REVIEW.md`, `docs/CREDITS.md`, and concise `AGENTS.md`
 
-### Phase 1 — Clean Foundation & Tooling (NEXT)
-- [ ] `[P1][phaser-engineer]` Install & configure `vitest`, `eslint` (+ TS rules), `prettier`, `@playwright/test`, and package scripts (`dev`, `build`, `preview`, `typecheck`, `lint`, `test`, `validate:data`, `validate:maps`, `e2e`, `check`, `deploy`)
-- [ ] `[P1][phaser-engineer]` Build `src/core/`: `EventBus` (strict typed events), `GameStore`, `SaveManager` (`radtech-pixel-profile` schema `5→6` migration + corrupt `.bak` recovery + `tests/fixtures/schema5.json`), `InputManager` (WASD/Arrows + E/Space/Enter + Esc + shortcuts `B/K/U/L/M/J` + blur/scene-change reset + touch state), `SceneRouter` (clean `'shutdown'` listener/timer/tween registry), `AudioManager` (WebAudio fallback synth with zero missing-file errors), `i18n` (`th`/`en`), `featureFlags` (legacy disabled by default)
-- [ ] `[P1][phaser-engineer]` Build `src/core/ThaiText.ts`: self-hosted OFL fonts (`Noto Sans Thai` + pixel display font in `public/assets/fonts/`), `document.fonts.load` gate in `PreloadScene`, `testString` + vertical padding + resolution scaling, `Intl.Segmenter('th', { granularity: 'word' })` wrapper with safe fallback
-- [ ] `[P1][phaser-engineer]` Build `src/data/assets.manifest.json`, `tools/validate-data.ts`, `tools/validate-maps.ts`, `BootScene`, `PreloadScene`, `?ref=hospital|xray` 50% dev overlay, `F1` physics debug, and `VITE_TEST_HOOKS=1` (`window.__RTPIXEL__`)
-- [ ] `[P1][phaser-engineer→playwright]` Unit tests (`SaveManager`, `ThaiText`, `SceneRouter` leak checks) + Playwright boot E2E passing full `npm run check && npm run e2e`
+### Phase 1 — Clean Foundation & Tooling (DONE)
+- [x] `[P1][phaser-engineer]` Install & configure `vitest`, `eslint` (+ TS rules), `prettier`, `@playwright/test`, and package scripts (`dev`, `build`, `preview`, `typecheck`, `lint`, `test`, `validate:data`, `validate:maps`, `e2e`, `check`, `deploy`)
+- [x] `[P1][phaser-engineer]` Build `src/core/`: `EventBus` (strict typed events), `GameStore`, `SaveManager` (`radtech-pixel-profile` schema `5→6` migration + corrupt `.bak` recovery + `tests/fixtures/schema5.json`), `InputManager` (WASD/Arrows + E/Space/Enter + Esc + shortcuts `B/K/U/L/M/J` + blur/scene-change reset + touch state), `SceneRouter` (clean `'shutdown'` listener/timer/tween registry), `AudioManager` (WebAudio fallback synth with zero missing-file errors), `i18n` (`th`/`en`), `featureFlags` (legacy disabled by default)
+- [x] `[P1][phaser-engineer]` Build `src/core/ThaiText.ts`: self-hosted OFL fonts (`Noto Sans Thai` + `Silkscreen` in `public/assets/fonts/`), `document.fonts.load` gate in `PreloadScene`, `testString` + vertical padding + resolution scaling, `Intl.Segmenter('th', { granularity: 'word' })` wrapper with safe fallback
+- [x] `[P1][phaser-engineer]` Build `src/data/assets.manifest.json`, `tools/validate-data.ts`, `tools/validate-maps.ts`, `BootScene`, `PreloadScene`, `?ref=hospital|xray` 50% dev overlay, `F1` physics debug, and `VITE_TEST_HOOKS=1` (`window.__RTPIXEL__`)
+- [x] `[P1][phaser-engineer→playwright]` Unit tests (`SaveManager`, `ThaiText`, `SceneRouter` leak checks) + Playwright boot E2E passing full `npm run check && npm run e2e`
 
-### Phase 2 — HospitalWorld (`REF-HOSPITAL`)
+### Phase 2 — HospitalWorld (`REF-HOSPITAL`) (NEXT)
 - [ ] `[P2][radtech-pixel-art-direction]` Author `docs/ART_BIBLE.md` locking chibi 2.5-head proportions, upper-left cel shading, and palette (`art/palette/`)
 - [ ] `[P2][generate2dmap]` Design extruded `16×16` Tiled JSON campus (`src/data/maps/hospital.json`) with cutaway lobby, `Ground`/`Decor`/`Collision`/`Above`/`Objects` layers, walkable glass door, right-side `X-Ray / CT / MRI` doors, road + bus bay + fountain courtyard
 - [ ] `[P2][generate2dmedia→astra-pixel-art→pixelfx]` Produce tileset (1 px extruded), building/lobby props, chibi player (white coat 4-dir walk/idle), NPCs (female doctor `!`, male glasses doctor, red-cross nurse, senior student), ambulance siren & animated water fountain (`pixelfx`), portraits (`smile/neutral/talk/concern`), and double-bordered 9-slice UI frames/icons

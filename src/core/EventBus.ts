@@ -1,0 +1,86 @@
+/** Strongly-typed application event payloads separating systems, Phaser scenes, and UI. */
+export type MenuId = 'bag' | 'skills' | 'achievement' | 'learning' | 'quest' | 'map' | 'settings';
+export type SceneId = 'TitleScene' | 'HospitalWorldScene' | 'XRayRoomScene';
+export type AudioCueId = 'ui_click' | 'dialogue_tick' | 'step_ok' | 'xray_expose' | 'level_up' | 'coin' | 'error';
+
+export interface DialoguePayload {
+  speakerId: string;
+  speakerName: string;
+  portraitKey: string;
+  expression: 'neutral' | 'smile' | 'talk' | 'concern';
+  title?: string;
+  text: string;
+  choices?: Array<{ id: string; label: string }>;
+}
+
+export interface AppEvents {
+  'store:changed': { reason: string };
+  'locale:changed': { locale: 'th' | 'en' };
+  'scene:navigate': { target: SceneId; data?: Record<string, unknown> };
+  'menu:open': { menu: MenuId };
+  'menu:close': { menu?: MenuId };
+  'dialogue:open': DialoguePayload;
+  'dialogue:close': undefined;
+  'dialogue:choice': { choiceId: string };
+  'audio:play': { cue: AudioCueId };
+  'toast:show': { message: string; tone?: 'info' | 'success' | 'warning' | 'error' };
+  'save:corrupt-recovered': { backupKey: string };
+  'player:interact-target': { targetId: string | null; label?: string };
+  'player:interact-trigger': undefined;
+  'xray:step-updated': { stepIndex: number; completedSteps: string[] };
+  'xray:exposed': { score: number; rank: string; passed: boolean };
+  'debug:toggle-physics': { enabled: boolean };
+}
+
+type Listener<T> = (payload: T) => void;
+
+/** Lightweight, framework-agnostic typed pub/sub event bus safe for Phaser and Vitest. */
+export class TypedEventBus {
+  private readonly listeners = new Map<keyof AppEvents, Set<Listener<never>>>();
+
+  on<K extends keyof AppEvents>(event: K, fn: Listener<AppEvents[K]>): () => void {
+    let set = this.listeners.get(event);
+    if (!set) {
+      set = new Set();
+      this.listeners.set(event, set);
+    }
+    set.add(fn as Listener<never>);
+    return () => this.off(event, fn);
+  }
+
+  once<K extends keyof AppEvents>(event: K, fn: Listener<AppEvents[K]>): () => void {
+    const unsub = this.on(event, ((payload: AppEvents[K]) => {
+      unsub();
+      fn(payload);
+    }) as Listener<AppEvents[K]>);
+    return unsub;
+  }
+
+  off<K extends keyof AppEvents>(event: K, fn: Listener<AppEvents[K]>): void {
+    this.listeners.get(event)?.delete(fn as Listener<never>);
+  }
+
+  emit<K extends keyof AppEvents>(
+    ...args: AppEvents[K] extends undefined ? [event: K] : [event: K, payload: AppEvents[K]]
+  ): void {
+    const [event, payload] = args as [K, AppEvents[K]];
+    const set = this.listeners.get(event);
+    if (!set) return;
+    for (const fn of [...set]) {
+      (fn as Listener<AppEvents[K]>)(payload);
+    }
+  }
+
+  listenerCount(event?: keyof AppEvents): number {
+    if (event) return this.listeners.get(event)?.size ?? 0;
+    let total = 0;
+    for (const set of this.listeners.values()) total += set.size;
+    return total;
+  }
+
+  clear(): void {
+    this.listeners.clear();
+  }
+}
+
+export const eventBus = new TypedEventBus();

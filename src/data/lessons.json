@@ -1,0 +1,225 @@
+[
+  {
+    "id": "lesson-patient-id",
+    "order": 1,
+    "unlockRequirement": "always",
+    "titleTh": "บทที่ 1: การระบุตัวผู้ป่วยและเตรียมความพร้อม",
+    "titleEn": "Lesson 1: Patient Identification & Preparation",
+    "summaryTh": "เทียบใบส่งตรวจกับป้ายข้อมืออย่างน้อย 2 ตัวบ่งชี้ (เช่น ชื่อ-สกุล และ วันเกิด/HN) ถามประวัติตั้งครรภ์ในหญิงวัยเจริญพันธุ์ และถอดโลหะบริเวณทรวงอกก่อนถ่ายภาพ",
+    "summaryEn": "Compare at least 2 identifiers (Full Name + DOB or HN), screen childbearing-age patients for pregnancy per policy, and remove thoracic metal jewelry/buttons.",
+    "quiz": [
+      {
+        "id": "q-pid-1",
+        "questionTh": "ต้องตรวจสอบตัวบ่งชี้ผู้ป่วย (Identifiers) อย่างน้อยกี่อย่างตรงกันระหว่างใบส่งตรวจกับป้ายข้อมือ?",
+        "questionEn": "At least how many patient identifiers must match between order and wristband?",
+        "choicesTh": ["1 อย่าง (แค่ชื่อเล่น)", "อย่างน้อย 2 อย่าง (เช่น ชื่อ-สกุล + วันเกิดหรือ HN)", "ไม่ต้องตรวจหากเดินเข้ามาเอง"],
+        "choicesEn": ["1 (first name only)", "At least 2 (Full name + DOB or HN)", "None if patient walked in"],
+        "answerIndex": 1,
+        "explainTh": "มาตรฐานความปลอดภัยกำหนดให้ตรวจอย่างน้อย 2 identifiers ที่ไม่ซ้ำซ้อนกัน เพื่อป้องกันการถ่ายผิดคน 100%"
+      },
+      {
+        "id": "q-pid-2",
+        "questionTh": "เหตุใดจึงต้องให้ผู้ป่วยถอดสร้อยคอหรือกระดุมโลหะบริเวณอกก่อนถ่าย Chest X-Ray?",
+        "questionEn": "Why must metallic necklaces or chest objects be removed before Chest X-Ray?",
+        "choicesTh": ["ป้องกันโลหะเกิดประกายไฟ", "ป้องกันเงา artifact บดบังโครงสร้างสำคัญในปอด/หัวใจ", "ลดค่า kVp ของเครื่อง"],
+        "choicesEn": ["Prevent electrical sparks", "Avoid radiopaque artifacts obscuring thoracic anatomy", "Lower machine kVp"],
+        "answerIndex": 1,
+        "explainTh": "โลหะดูดกลืนรังสีสูง ทำให้เกิดเงาสีขาวทึบซ้อนทับและบดบังพยาธิสภาพในภาพรังสี"
+      },
+      {
+        "id": "q-pid-3",
+        "questionTh": "หากพบผู้ป่วยหญิงวัยเจริญพันธุ์ก่อนเอกซเรย์ ควรทำสิ่งใดเพิ่มตามนโยบาย?",
+        "questionEn": "What policy check is essential for patients of childbearing age before radiography?",
+        "choicesTh": ["ถามประวัติการตั้งครรภ์/ประจำเดือนครั้งสุดท้าย", "บังคับปรับ SID เหลือ 100 cm", "เพิ่ม mAs เป็นสองเท่า"],
+        "choicesEn": ["Ask pregnancy / last menstrual period policy screening", "Force SID to 100 cm", "Double the mAs"],
+        "answerIndex": 0,
+        "explainTh": "การคัดกรองความเสี่ยงการตั้งครรภ์ช่วยปฏิบัติตามหลัก Justification และ ALARA เพื่อความปลอดภัยของทารกในครรภ์"
+      }
+    ]
+  },
+  {
+    "id": "lesson-safety-alara",
+    "order": 2,
+    "unlockRequirement": "always",
+    "titleTh": "บทที่ 2: หลัก Justify · Optimize · Limit และ ALARA",
+    "titleEn": "Lesson 2: Justify • Optimize • Limit & ALARA",
+    "summaryTh": "หลักป้องกันรังสี ICRP: Justify (มีประโยชน์คุ้มความเสี่ยง), Optimize (ALARA ใช้ปริมาณรังสีต่ำสุดที่ได้ภาพวินิจฉัยชัด), Limit (ไม่เกินเกณฑ์ปลอดภัย) และการหลีกเลี่ยงการถ่ายซ้ำ",
+    "summaryEn": "Radiation protection pillars: Justify benefit vs risk, Optimize (ALARA), and obey Dose Limits while minimizing unnecessary retakes.",
+    "quiz": [
+      {
+        "id": "q-safe-1",
+        "questionTh": "คำว่า ALARA ย่อมาจากแนวคิดใด?",
+        "questionEn": "What does ALARA stand for in radiation optimization?",
+        "choicesTh": ["As Low As Reasonably Achievable", "Always Limit All Radiation Always", "Automated Low Absorption Ratio"],
+        "choicesEn": ["As Low As Reasonably Achievable", "Always Limit All Radiation Always", "Automated Low Absorption Ratio"],
+        "answerIndex": 0,
+        "explainTh": "ALARA คือการใช้ปริมาณรังสีต่ำที่สุดเท่าที่ทำได้โดยยังคงคุณภาพภาพที่เพียงพอต่อการวินิจฉัย"
+      },
+      {
+        "id": "q-safe-2",
+        "questionTh": "ข้อใดคือความหมายของ Justify ในโปสเตอร์ RADIATION SAFETY?",
+        "questionEn": "Which best defines 'Justify' on the Radiation Safety poster?",
+        "choicesTh": ["ให้ผู้ปฏิบัติงานทุกคนสวมรองเท้าบู๊ต", "การตรวจรังสีต้องมีข้อบ่งชี้ทางการแพทย์ที่ก่อให้เกิดประโยชน์สุทธิมากกว่าความเสี่ยง", "เปิด Collimation ให้กว้างเต็มห้อง"],
+        "choicesEn": ["Technologists wear boots", "Exposure must provide net clinical benefit over radiation risk", "Open collimators as wide as possible"],
+        "answerIndex": 1,
+        "explainTh": "Justification หมายถึงการสั่งตรวจต้องสมเหตุสมผลและเกิดประโยชน์ต่อผู้ป่วยมากกว่าความเสี่ยง"
+      },
+      {
+        "id": "q-safe-3",
+        "questionTh": "เหตุใดในเกมนี้การถ่ายซ้ำเกินโควตาหัวใจจึงเป็นการละเมิด ALARA?",
+        "questionEn": "Why do avoidable retakes violate ALARA principles?",
+        "choicesTh": ["เพราะหลอดเอกซเรย์จะพังทันที", "เพราะทุกครั้งที่ถ่ายซ้ำ ผู้ป่วยได้รับรังสีเพิ่มขึ้นโดยไม่จำเป็น", "เพราะทำให้ปุ่ม EXPOSE เปลี่ยนสี"],
+        "choicesEn": ["The tube breaks immediately", "Every avoidable retake adds unnecessary patient radiation dose", "It recolors the EXPOSE button"],
+        "answerIndex": 1,
+        "explainTh": "การตรวจทานจัดท่า ขอบเขต และเทคนิคให้แม่นยำตั้งแต่ครั้งแรกช่วยลดปริมาณรังสีสะสมของผู้ป่วย"
+      }
+    ]
+  },
+  {
+    "id": "lesson-positioning-chest-pa",
+    "order": 3,
+    "unlockRequirement": "q1-first-day",
+    "titleTh": "บทที่ 3: การจัดท่า Chest PA Erect ที่ถูกต้อง",
+    "titleEn": "Lesson 3: Chest PA Erect Positioning",
+    "summaryTh": "ผู้ป่วยยืนหันหน้าแนบ Chest Stand (PA = Posterior-to-Anterior) เงยคาง วางหลังมือแนบเอวและห่อไหล่มาด้านหน้าเพื่อดัน scapula พ้นปอด จัดแนวกลางตัวตรงไม่หมุนตัว ลำแสงกลาง (CR) ที่ระดับ T7 และถ่ายเมื่อกลั้นหายใจเข้าเต็มที่ครั้งที่ 2",
+    "summaryEn": "Patient stands facing receptor, chin elevated, backs of hands on hips with shoulders rolled forward to clear scapulae, no rotation, CR at T7, exposed on 2nd full inspiration.",
+    "quiz": [
+      {
+        "id": "q-pos-1",
+        "questionTh": "เหตุใดท่า Chest PA จึงต้องให้ผู้ป่วยวางหลังมือที่เอวแล้วห่อไหล่มาข้างหน้า?",
+        "questionEn": "Why roll shoulders forward with backs of hands on hips during Chest PA?",
+        "choicesTh": ["เพื่อให้ผู้ป่วยทรงตัวง่ายขึ้น", "เพื่อหมุนกระดูกสะบัก (scapula) ออกจากขอบเขตของเนื้อปอด", "เพื่อลด SID"],
+        "choicesEn": ["Improve balance", "Rotate the scapulae laterally off the lung fields", "Reduce SID"],
+        "answerIndex": 1,
+        "explainTh": "การห่อไหล่ไปข้างหน้าช่วยดึงเงา scapula ออกจากลานปอด ทำให้มองเห็นเนื้อปอดได้ชัดเจน"
+      },
+      {
+        "id": "q-pos-2",
+        "questionTh": "Central Ray (CR) ในท่า Chest PA มาตรฐานควรตั้งที่ระดับใด?",
+        "questionEn": "At what anatomical landmark should the Central Ray (CR) be centered for Chest PA?",
+        "choicesTh": ["C4", "T7 (ระดับมุมล่างของกระดูกสะบัก)", "L4"],
+        "choicesEn": ["C4", "T7 (level of inferior scapular angle)", "L4"],
+        "answerIndex": 1,
+        "explainTh": "T7 ตรงกับแนวกึ่งกลางทรวงอกที่ครอบคลุมตั้งแต่ยอดปอดถึงมุมกะบังลม (costophrenic angles)"
+      },
+      {
+        "id": "q-pos-3",
+        "questionTh": "ควรสั่งให้ผู้ป่วยกลั้นหายใจในจังหวะใดสำหรับ Chest PA?",
+        "questionEn": "When should Chest PA exposure occur relative to patient breathing?",
+        "choicesTh": ["ขณะหายใจออกสุด", "กลั้นหายใจหลังหายใจเข้าลึกเต็มที่ครั้งที่ 2", "ขณะกำลังพูดคุย"],
+        "choicesEn": ["Full expiration", "Suspended on the 2nd full deep inspiration", "While speaking"],
+        "answerIndex": 1,
+        "explainTh": "การหายใจเข้าเต็มที่ครั้งที่ 2 ช่วยให้ปอดขยายตัวสูงสุดและเห็น posterior ribs เหนือกะบังลมได้อย่างน้อย 10 ซี่"
+      }
+    ]
+  },
+  {
+    "id": "lesson-exposure-physics",
+    "order": 4,
+    "unlockRequirement": "q2-chest-pa",
+    "titleTh": "บทที่ 4: kVp, mAs, SID กฎ 15% และ Inverse Square Law",
+    "titleEn": "Lesson 4: kVp, mAs, SID, 15% Rule & Inverse Square Law",
+    "summaryTh": "kVp ควบคุมพลังงาน/การทะลุทะลวงและคอนทราสต์ (High kVp Chest ~110–125 kVp) ส่วน mAs ควบคุมปริมาณรังสีและ quantum noise กฎ 15%: เพิ่ม kVp 15% ให้ผล receptor exposure คล้ายคูณ mAs ×2 การใช้ SID 180 cm ลดการขยายเงาหัวใจและเปลี่ยนแปลงความเข้มตาม 1/SID²",
+    "summaryEn": "kVp governs beam penetration and contrast; mAs governs radiation quantity and quantum noise. The 15% rule mimics doubling receptor exposure (~kVp^5), while 180 cm SID reduces cardiac magnification per inverse square law (1/SID^2).",
+    "quiz": [
+      {
+        "id": "q-exp-1",
+        "questionTh": "หน้าที่หลักของค่า kVp และ mAs ข้อใดกล่าวถูกต้องที่สุด?",
+        "questionEn": "Which statement correctly distinguishes kVp and mAs?",
+        "choicesTh": [
+          "kVp คุมการทะลุทะลวงและคอนทราสต์ ส่วน mAs คุมปริมาณรังสีและ noise",
+          "mAs คุมการทะลุทะลวง ส่วน kVp คุมความยาวลำตัวผู้ป่วย",
+          "ทั้งคู่เหมือนกันทุกประการ"
+        ],
+        "choicesEn": [
+          "kVp controls beam penetration and contrast; mAs controls radiation quantity and noise",
+          "mAs controls penetration; kVp adjusts table height",
+          "They are completely identical"
+        ],
+        "answerIndex": 0,
+        "explainTh": "จำให้แม่น: kVp = คุณภาพ/พลังทะลุทะลวง/Contrast; mAs = ปริมาณโฟตอนรังสี/Noise"
+      },
+      {
+        "id": "q-exp-2",
+        "questionTh": "เหตุใด Chest PA จึงนิยมใช้ SID ประมาณ 180 cm แทน 100 cm?",
+        "questionEn": "Why is an ~180 cm (72 in) SID preferred over 100 cm for Chest PA?",
+        "choicesTh": ["ทำให้ภาพมืดลง", "ลดการขยายเงาหัวใจ (magnification) และเพิ่มความคมชัดเชิงเรขาคณิต", "ลด kVp"],
+        "choicesEn": ["Makes image darker", "Minimizes cardiac magnification and geometric unsharpness", "Eliminates kVp"],
+        "answerIndex": 1,
+        "explainTh": "ระยะ SID ที่ไกลขึ้น 180 cm ทำให้รังสีขนานมากขึ้น ลดเงาหัวใจขยายหลอก"
+      },
+      {
+        "id": "q-exp-3",
+        "questionTh": "ตามกฎ 15% การเพิ่ม kVp ขึ้น 15% (โดยไม่ลด mAs) ให้ผลต่อ Exposure ที่ตัวรับภาพเทียบเท่ากับสิ่งใด?",
+        "questionEn": "According to the 15% rule, raising kVp by 15% without lowering mAs roughly equates to what change in receptor exposure?",
+        "choicesTh": ["ลด Exposure ลงครึ่งหนึ่ง", "เพิ่ม Exposure เป็นประมาณ 2 เท่า (เท่ากับเพิ่ม mAs 2 เท่า)", "ไม่เปลี่ยนแปลงเลย"],
+        "choicesEn": ["Halving exposure", "Roughly doubling receptor exposure (like doubling mAs)", "Zero change"],
+        "answerIndex": 1,
+        "explainTh": "ในแบบจำลอง E ∝ mAs × kVp^5 ทำให้ kVp เพิ่ม 15% ส่งผลคล้ายกับคูณ mAs × 2"
+      },
+      {
+        "id": "q-exp-4",
+        "questionTh": "ค่า DI (Deviation Index) ตามแนวทาง AAPM TG-116 ช่วงใดถือว่า Exposure เหมาะสม?",
+        "questionEn": "In AAPM TG-116 conceptual ranges, which DI window represents acceptable exposure?",
+        "choicesTh": ["−1 ถึง +1 (ดีที่สุด ±0.5)", "ต่ำกว่า −3", "สูงกว่า +5 เท่านั้น"],
+        "choicesEn": ["-1 to +1 (optimal ±0.5)", "Below -3", "Only above +5"],
+        "answerIndex": 0,
+        "explainTh": "DI ใกล้ 0 (ช่วง ±1) หมายถึงปริมาณโฟตอนถึงตัวรับภาพพอเหมาะ ไม่ noise มากเกินและไม่ overdose"
+      }
+    ]
+  },
+  {
+    "id": "lesson-critique-chest-pa",
+    "order": 5,
+    "unlockRequirement": "q2-chest-pa",
+    "titleTh": "บทที่ 5: เกณฑ์ประเมินภาพ Chest PA ก่อนส่งตรวจ",
+    "titleEn": "Lesson 5: Chest PA Image Evaluation Criteria",
+    "summaryTh": "ตรวจ 5 จุดก่อนผ่านภาพ: (1) นับ posterior ribs เหนือกะบังลมได้อย่างน้อย 10 ซี่, (2) ปลาย medial/sternal ของ clavicle ทั้งสองข้างห่างจาก spinous process เท่ากัน (ไม่หมุน), (3) scapula พ้นปอด, (4) เห็นปอดครบและมี R/L marker, (5) ความสว่างและคอนทราสต์พอเหมาะ (DI ±1)",
+    "summaryEn": "Evaluate before sign-off: ≥10 posterior ribs above diaphragm, symmetric sternal ends of clavicles (no rotation), scapulae cleared laterally, full apex–costophrenic coverage + R/L marker, proper penetration & DI.",
+    "quiz": [
+      {
+        "id": "q-crit-1",
+        "questionTh": "การประเมินการหมุนตัว (Rotation) บนภาพ Chest PA ดูจากโครงสร้างใด?",
+        "questionEn": "Which landmark verifies absence of patient rotation on a Chest PA radiograph?",
+        "choicesTh": [
+          "ระยะจาก sternal end ของ clavicle ทั้งสองข้างถึง spinous process เท่ากัน",
+          "สีของพื้นหลังในห้อง",
+          "จำนวนซี่โครงลอยด้านล่าง"
+        ],
+        "choicesEn": [
+          "Equal distance from both sternal ends of clavicles to the vertebral spinous process",
+          "Wall color",
+          "Floating lower rib count"
+        ],
+        "answerIndex": 0,
+        "explainTh": "หาก sternal end ทั้งสองข้างสมมาตรกับแนวกลางกระดูกสันหลัง แสดงว่าลำตัวไม่บิดหมุน"
+      },
+      {
+        "id": "q-crit-2",
+        "questionTh": "ถ้าภาพ Chest PA เห็น posterior ribs เหนือกะบังลมเพียง 7 ซี่ มักเกิดจากสาเหตุใด?",
+        "questionEn": "Seeing only 7 posterior ribs above the diaphragm usually indicates what error?",
+        "choicesTh": ["ผู้ป่วยหายใจเข้าไม่เต็มที่ก่อนกด EXPOSE", "ใช้ kVp มากเกินไป", "ติดป้าย L marker ชัดเกิน"],
+        "choicesEn": ["Inadequate patient inspiration prior to exposure", "kVp too high", "Marker placed too clearly"],
+        "answerIndex": 0,
+        "explainTh": "ปอดที่หายใจเข้าเต็มที่ควรเห็น posterior ribs อย่างน้อย 10 ซี่เหนือระดับกะบังลม"
+      },
+      {
+        "id": "q-crit-3",
+        "questionTh": "ข้อใดต้องถ่ายซ้ำอย่างหลีกเลี่ยงไม่ได้แม้จะต้องเสีย 1 ALARA heart?",
+        "questionEn": "Which error strictly necessitates a repeat exposure in Chest PA training?",
+        "choicesTh": [
+          "Collimation แคบจนตัดยอดปอด (apices) หรือ costophrenic angles หายไป หรือ DI < −3",
+          "DI อยู่ที่ +0.2",
+          "SID อยู่ที่ 180 cm"
+        ],
+        "choicesEn": [
+          "Collimation clipping lung apices/costophrenic angles or severe underexposure (DI < -3)",
+          "DI of +0.2",
+          "SID of 180 cm"
+        ],
+        "answerIndex": 0,
+        "explainTh": "การตัดส่วนสำคัญของปอดหรือภาพมืดจนขาดข้อมูลวินิจฉัย (DI < −3) ทำให้ไม่สามารถอ่านภาพได้ จึงจำเป็นต้องแก้ไขแล้วถ่ายซ้ำ"
+      }
+    ]
+  }
+]

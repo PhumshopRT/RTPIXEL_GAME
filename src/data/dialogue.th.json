@@ -1,0 +1,118 @@
+{
+  "nodes": {
+    "welcome-intro": {
+      "speakerId": "nurse-reception",
+      "speakerName": "พยาบาลแผนกรังสีวิทยา",
+      "portraitKey": "portrait-mentor",
+      "expression": "smile",
+      "title": "Welcome to Radiology!",
+      "text": "มาเป็นนักรังสีเทคนิคกันเถอะ! เดินเข้าไปในอาคาร RADIOLOGY เพื่อรับใบส่งตรวจเคสแรกที่เคาน์เตอร์ต้อนรับได้เลยค่ะ",
+      "choices": [
+        { "id": "ack", "label": "เข้าใจแล้ว!", "nextNodeId": null }
+      ]
+    },
+    "reception-q1": {
+      "speakerId": "nurse-reception",
+      "speakerName": "พยาบาลต้อนรับ",
+      "portraitKey": "portrait-mentor",
+      "expression": "talk",
+      "title": "Reception Counter",
+      "text": "ยินดีต้อนรับสู่แผนกรังสีวิทยาค่ะ! วันนี้มีเคสจำลอง Chest PA Erect ของนายสมชาย ใจดี (HN-SIM-1042) ต้องการฝึกถ่ายภาพทรวงอกค่ะ",
+      "choices": [
+        {
+          "id": "accept-q1",
+          "label": "รับใบส่งตรวจ CXR PA",
+          "nextNodeId": "reception-q1-accepted",
+          "actions": ["completeObjective:q1-first-day:obj-talk-reception", "giveItem:referral-chest-pa", "startQuest:q2-chest-pa"]
+        }
+      ]
+    },
+    "reception-q1-accepted": {
+      "speakerId": "nurse-reception",
+      "speakerName": "พยาบาลต้อนรับ",
+      "portraitKey": "portrait-mentor",
+      "expression": "smile",
+      "title": "ใบส่งตรวจพร้อมแล้ว!",
+      "text": "ส่งใบสั่งตรวจให้เรียบร้อยแล้วค่ะ เดินตามป้าย X-Ray Room → ทางด้านขวาเพื่อเข้าไปฝึกกับอาจารย์มายานะคะ",
+      "choices": [
+        { "id": "close", "label": "ไปห้อง X-Ray เลย", "nextNodeId": null }
+      ]
+    },
+    "doctor-f-s1": {
+      "speakerId": "doctor-female",
+      "speakerName": "หมอหญิง (ผู้ช่วยหัวหน้าเวร)",
+      "portraitKey": "portrait-mentor",
+      "expression": "concern",
+      "title": "คำขอความช่วยเหลือ!",
+      "text": "แย่แล้ว! เครื่องหมายตะกั่ว R/L สำหรับติดบนคาสเซตต์ทำหล่นแถวสวนน้ำพุตอนเดินตรวจเช้านี้ ช่วยเดินเก็บกลับมาให้หน่อยได้ไหมจ๊ะ?",
+      "choices": [
+        {
+          "id": "accept-s1",
+          "label": "ได้เลยครับ/ค่ะ เดี๋ยวไปดูแถวน้ำพุให้",
+          "nextNodeId": null,
+          "actions": ["startQuest:s1-garden-marker"]
+        }
+      ]
+    },
+    "doctor-f-s1-turnin": {
+      "speakerId": "doctor-female",
+      "speakerName": "หมอหญิง",
+      "portraitKey": "portrait-mentor",
+      "expression": "smile",
+      "title": "ขอบคุณมาก!",
+      "text": "ยอดเยี่ยมเลย! เก็บเครื่องหมายตะกั่ว R/L นี้ไว้ใช้ใน Bag ได้เลยนะ การวาง marker ถูกต้องช่วยป้องกันความสับสนซ้าย-ขวาได้",
+      "choices": [
+        {
+          "id": "finish-s1",
+          "label": "ยินดีครับ/ค่ะ",
+          "nextNodeId": null,
+          "actions": ["turnInQuest:s1-garden-marker"]
+        }
+      ]
+    },
+    "doctor-m-s2": {
+      "speakerId": "doctor-male",
+      "speakerName": "หมอแว่น (อาจารย์ความปลอดภัยรังสี)",
+      "portraitKey": "portrait-student",
+      "expression": "neutral",
+      "title": "RADIATION SAFETY",
+      "text": "หลักการป้องกันรังสี 3 ประการคือ Justify (สมเหตุสมผล), Optimize (ALARA พอเหมาะที่สุด) และ Limit (ไม่เกินเกณฑ์จำกัด) ลองอ่านบอร์ดแล้วทำ Quiz ไหม?",
+      "choices": [
+        {
+          "id": "open-safety-quiz",
+          "label": "เปิดบทเรียน & ทำแบบทดสอบ",
+          "nextNodeId": null,
+          "actions": ["startQuest:s2-safety-board", "openMenu:learning"]
+        },
+        { "id": "later", "label": "ไว้คราวหน้า", "nextNodeId": null }
+      ]
+    },
+    "maya-q3-debrief": {
+      "speakerId": "mentor-maya",
+      "speakerName": "อาจารย์มายา",
+      "portraitKey": "portrait-mentor",
+      "expression": "smile",
+      "title": "สรุปผลเคสแรก",
+      "text": "ยินดีด้วยกับการถ่ายภาพ Chest PA เคสแรก! คุณได้ EXP และปลดล็อกแต้ม Skill Point แล้ว ลองกดเปิดเมนู Skills เพื่ออัปทักษะแรกของคุณได้เลย!",
+      "choices": [
+        {
+          "id": "open-skills",
+          "label": "เปิดเมนู Skills ทันที",
+          "nextNodeId": null,
+          "actions": ["completeObjective:q3-debrief-skills:obj-debrief-maya", "openMenu:skills"]
+        }
+      ]
+    },
+    "wing-locked": {
+      "speakerId": "nurse-reception",
+      "speakerName": "ป้ายแผนกรังสีวิทยา",
+      "portraitKey": "portrait-mentor",
+      "expression": "neutral",
+      "title": "Department Locked",
+      "text": "ห้อง CT และ MRI ยังล็อกอยู่ กรุณาฝึกปฏิบัติพื้นฐาน Chest PA และทำภารกิจบทที่ 1 ให้สมบูรณ์ก่อน",
+      "choices": [
+        { "id": "ok", "label": "ตกลง", "nextNodeId": null }
+      ]
+    }
+  }
+}

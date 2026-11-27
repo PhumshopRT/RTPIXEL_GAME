@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "maxTotalBytes": 20971520,
+  "fonts": [
+    { "key": "noto-sans-thai-400", "path": "assets/fonts/noto-sans-thai-thai-400.woff2", "family": "Noto Sans Thai" },
+    { "key": "noto-sans-thai-700", "path": "assets/fonts/noto-sans-thai-thai-700.woff2", "family": "Noto Sans Thai" },
+    { "key": "silkscreen-400", "path": "assets/fonts/silkscreen-latin-400.woff2", "family": "Silkscreen" }
+  ],
+  "assets": [
+    {
+      "key": "hospital-world-bg",
+      "type": "image",
+      "path": "assets/hospital-world.png",
+      "placeholder": true
+    },
+    {
+      "key": "hospital-props",
+      "type": "image",
+      "path": "assets/hospital-props.png",
+      "placeholder": true
+    },
+    {
+      "key": "hospital-people",
+      "type": "spritesheet",
+      "path": "assets/hospital-people.png",
+      "frameWidth": 128,
+      "frameHeight": 192,
+      "pivot": { "x": 0.5, "y": 1 },
+      "placeholder": true
+    },
+    {
+      "key": "portrait-student",
+      "type": "image",
+      "path": "assets/student-portrait.png",
+      "placeholder": true
+    },
+    {
+      "key": "portrait-mentor",
+      "type": "image",
+      "path": "assets/mentor-portrait.png",
+      "placeholder": true
+    },
+    {
+      "key": "xray-room-walls",
+      "type": "image",
+      "path": "assets/xray-room-walls.png",
+      "placeholder": true
+    },
+    {
+      "key": "xray-equipment",
+      "type": "image",
+      "path": "assets/xray-equipment.png",
+      "placeholder": true
+    },
+    {
+      "key": "xray-actors",
+      "type": "spritesheet",
+      "path": "assets/xray-actors-strip.png",
+      "frameWidth": 88,
+      "frameHeight": 112,
+      "pivot": { "x": 0.5, "y": 1 },
+      "placeholder": true
+    },
+    {
+      "key": "fx-confetti",
+      "type": "spritesheet",
+      "path": "assets/pixelfx-confetti.png",
+      "frameWidth": 200,
+      "frameHeight": 140
+    },
+    {
+      "key": "fx-acquisition",
+      "type": "atlas",
+      "path": "assets/pixelfx-xray-acquisition.png",
+      "atlasJson": "assets/pixelfx-xray-acquisition.json"
+    }
+  ]
+}

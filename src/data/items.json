@@ -1,0 +1,56 @@
+[
+  {
+    "id": "student-id",
+    "nameTh": "บัตรนักศึกษารังสีเทคนิค",
+    "nameEn": "Radiography Student ID",
+    "category": "key",
+    "descriptionTh": "บัตรประจำตัวผู้ฝึกปฏิบัติงานแผนกรังสีวิทยา (SIM)",
+    "descriptionEn": "Radiology department training ID badge (SIM).",
+    "iconKey": "icon-id-card"
+  },
+  {
+    "id": "referral-chest-pa",
+    "nameTh": "ใบส่งตรวจเอกซเรย์ทรวงอก (CXR PA)",
+    "nameEn": "CXR PA Referral Form",
+    "category": "key",
+    "descriptionTh": "ใบสั่งตรวจจำลองของนายสมชาย ใจดี HN-SIM-1042 ท่า Chest PA Erect",
+    "descriptionEn": "Simulated order for Mr. Somchai Jaidee (HN-SIM-1042), Chest PA Erect.",
+    "iconKey": "icon-referral"
+  },
+  {
+    "id": "lead-markers-rl",
+    "nameTh": "เครื่องหมายตะกั่ว R / L",
+    "nameEn": "Lead R / L Markers",
+    "category": "equipment",
+    "descriptionTh": "เครื่องหมายระบุข้างซ้าย-ขวาบนภาพรังสี ได้จากการช่วยคุณหมอหาของในสวน",
+    "descriptionEn": "Radiopaque R/L side markers recovered from the hospital courtyard.",
+    "iconKey": "icon-markers"
+  },
+  {
+    "id": "dosimeter-badge",
+    "nameTh": "เครื่องวัดปริมาณรังสีส่วนบุคคล (OSL/TLD)",
+    "nameEn": "Personal Dosimeter Badge",
+    "category": "equipment",
+    "descriptionTh": "อุปกรณ์ติดตามปริมาณรังสีสะสมของผู้ปฏิบัติงานตามหลัก ALARA (SIM)",
+    "descriptionEn": "Simulated occupational radiation monitor worn during training.",
+    "iconKey": "icon-dosimeter"
+  },
+  {
+    "id": "lead-apron",
+    "nameTh": "เสื้อกันรังสีตะกั่ว (Lead Apron)",
+    "nameEn": "Lead Protective Apron",
+    "category": "equipment",
+    "descriptionTh": "ชุดป้องกันรังสีกระเจิงสำหรับผู้ช่วยและส่วนที่ไม่ได้ตรวจ",
+    "descriptionEn": "Simulated protective shielding garment for ALARA optimization.",
+    "iconKey": "icon-apron"
+  },
+  {
+    "id": "positioning-sponge",
+    "nameTh": "ฟองน้ำช่วยจัดท่า (Positioning Sponge)",
+    "nameEn": "Radiolucent Positioning Sponge",
+    "category": "tool",
+    "descriptionTh": "หมอนฟองน้ำรังสีทะลุผ่านได้ ช่วยประคองผู้ป่วยให้ตั้งตรงไม่หมุนตัว",
+    "descriptionEn": "Radiolucent foam aid helping minimize patient body rotation.",
+    "iconKey": "icon-sponge"
+  }
+]

@@ -1,0 +1,118 @@
+{
+  "nodes": {
+    "welcome-intro": {
+      "speakerId": "nurse-reception",
+      "speakerName": "Radiology Nurse",
+      "portraitKey": "portrait-mentor",
+      "expression": "smile",
+      "title": "Welcome to Radiology!",
+      "text": "Let's become radiologic technologists! Walk through the glass doors of the RADIOLOGY wing to pick up your first patient referral.",
+      "choices": [
+        { "id": "ack", "label": "Got it!", "nextNodeId": null }
+      ]
+    },
+    "reception-q1": {
+      "speakerId": "nurse-reception",
+      "speakerName": "Reception Nurse",
+      "portraitKey": "portrait-mentor",
+      "expression": "talk",
+      "title": "Reception Counter",
+      "text": "Welcome to Radiology! Here is the simulated Chest PA Erect order for Mr. Somchai Jaidee (HN-SIM-1042).",
+      "choices": [
+        {
+          "id": "accept-q1",
+          "label": "Accept CXR PA Referral",
+          "nextNodeId": "reception-q1-accepted",
+          "actions": ["completeObjective:q1-first-day:obj-talk-reception", "giveItem:referral-chest-pa", "startQuest:q2-chest-pa"]
+        }
+      ]
+    },
+    "reception-q1-accepted": {
+      "speakerId": "nurse-reception",
+      "speakerName": "Reception Nurse",
+      "portraitKey": "portrait-mentor",
+      "expression": "smile",
+      "title": "Order Received!",
+      "text": "Follow the 'X-Ray Room →' signpost on the right courtyard to start your training with Mentor Maya.",
+      "choices": [
+        { "id": "close", "label": "Head to X-Ray Room", "nextNodeId": null }
+      ]
+    },
+    "doctor-f-s1": {
+      "speakerId": "doctor-female",
+      "speakerName": "Dr. Clara",
+      "portraitKey": "portrait-mentor",
+      "expression": "concern",
+      "title": "Quick Favor!",
+      "text": "Oh no—I dropped my R/L lead markers near the fountain during morning rounds. Could you pick them up for me?",
+      "choices": [
+        {
+          "id": "accept-s1",
+          "label": "Sure, I will check by the fountain",
+          "nextNodeId": null,
+          "actions": ["startQuest:s1-garden-marker"]
+        }
+      ]
+    },
+    "doctor-f-s1-turnin": {
+      "speakerId": "doctor-female",
+      "speakerName": "Dr. Clara",
+      "portraitKey": "portrait-mentor",
+      "expression": "smile",
+      "title": "Thank you!",
+      "text": "You found them! Keep these R/L lead markers in your Bag—never omit laterality annotation on radiographs.",
+      "choices": [
+        {
+          "id": "finish-s1",
+          "label": "Happy to help",
+          "nextNodeId": null,
+          "actions": ["turnInQuest:s1-garden-marker"]
+        }
+      ]
+    },
+    "doctor-m-s2": {
+      "speakerId": "doctor-male",
+      "speakerName": "Dr. Elias",
+      "portraitKey": "portrait-student",
+      "expression": "neutral",
+      "title": "RADIATION SAFETY",
+      "text": "ICRP radiation protection rests on Justify, Optimize (ALARA), and Dose Limits. Want to review the lesson and take the quick quiz?",
+      "choices": [
+        {
+          "id": "open-safety-quiz",
+          "label": "Open Lesson & Quiz",
+          "nextNodeId": null,
+          "actions": ["startQuest:s2-safety-board", "openMenu:learning"]
+        },
+        { "id": "later", "label": "Maybe later", "nextNodeId": null }
+      ]
+    },
+    "maya-q3-debrief": {
+      "speakerId": "mentor-maya",
+      "speakerName": "Mentor Maya",
+      "portraitKey": "portrait-mentor",
+      "expression": "smile",
+      "title": "First Case Debrief",
+      "text": "Great job finishing your first Chest PA! You earned EXP and unlocked your first Skill Point. Open the Skills menu to invest it!",
+      "choices": [
+        {
+          "id": "open-skills",
+          "label": "Open Skills Menu",
+          "nextNodeId": null,
+          "actions": ["completeObjective:q3-debrief-skills:obj-debrief-maya", "openMenu:skills"]
+        }
+      ]
+    },
+    "wing-locked": {
+      "speakerId": "nurse-reception",
+      "speakerName": "Radiology Sign",
+      "portraitKey": "portrait-mentor",
+      "expression": "neutral",
+      "title": "Department Locked",
+      "text": "CT and MRI bays are locked during Chapter 1 introductory Chest PA training.",
+      "choices": [
+        { "id": "ok", "label": "OK", "nextNodeId": null }
+      ]
+    }
+  }
+}

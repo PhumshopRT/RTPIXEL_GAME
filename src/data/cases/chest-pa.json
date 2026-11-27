@@ -1,0 +1,47 @@
+{
+  "id": "chest-pa",
+  "titleTh": "ถ่ายภาพรังสีทรวงอก ท่า PA",
+  "titleEn": "Chest X-Ray (PA Erect)",
+  "short": "Chest PA",
+  "isTutorial": true,
+  "maxRetakes": 3,
+  "patient": {
+    "nameTh": "นายสมชาย ใจดี (ผู้ป่วยจำลอง)",
+    "nameEn": "Mr. Somchai Jaidee (SIM Patient)",
+    "dob": "1996-04-12",
+    "hn": "HN-SIM-1042",
+    "sex": "M",
+    "age": 30,
+    "habitus": "average",
+    "habitusFactor": 1.0,
+    "pregnancyApplicable": false,
+    "orderName": "Chest PA Erect",
+    "distractorOrderName": "Chest AP Supine",
+    "metalArtifact": "สร้อยคอโลหะ (Metallic Necklace)"
+  },
+  "steps": ["verify", "position", "collimate", "technique", "expose_review"],
+  "initialTechnique": {
+    "kvp": 75,
+    "mas": 5.0,
+    "sid": 100
+  },
+  "targetTechnique": {
+    "kvpMin": 105,
+    "kvpIdeal": 110,
+    "kvpMax": 125,
+    "masMin": 1.6,
+    "masIdeal": 2.5,
+    "masMax": 3.2,
+    "sidIdeal": 180,
+    "sidMin": 150
+  },
+  "weights": {
+    "verify": 20,
+    "position": 25,
+    "collimate": 15,
+    "exposure": 25,
+    "doseAlara": 10,
+    "marker": 5
+  },
+  "minPassingGrade": "C"
+}
