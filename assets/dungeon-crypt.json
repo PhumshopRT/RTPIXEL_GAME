@@ -140,9 +140,29 @@
         "h": 48
       }
     },
-    "boss-lord-scatter-0": {
+    "boss-fog-wraith-1": {
       "frame": {
         "x": 256,
+        "y": 2,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      }
+    },
+    "boss-lord-scatter-0": {
+      "frame": {
+        "x": 306,
         "y": 2,
         "w": 64,
         "h": 64
@@ -162,8 +182,208 @@
     },
     "boss-lord-scatter-1": {
       "frame": {
-        "x": 322,
+        "x": 372,
         "y": 2,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      }
+    },
+    "enemy-ferro-imp-0": {
+      "frame": {
+        "x": 438,
+        "y": 2,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "enemy-ferro-imp-1": {
+      "frame": {
+        "x": 472,
+        "y": 2,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "boss-dr-dose-creep-0": {
+      "frame": {
+        "x": 2,
+        "y": 68,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      }
+    },
+    "boss-dr-dose-creep-1": {
+      "frame": {
+        "x": 68,
+        "y": 68,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      }
+    },
+    "boss-tesla-poltergeist-0": {
+      "frame": {
+        "x": 134,
+        "y": 68,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      }
+    },
+    "boss-tesla-poltergeist-1": {
+      "frame": {
+        "x": 200,
+        "y": 68,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      }
+    },
+    "boss-phantom-linac-0": {
+      "frame": {
+        "x": 266,
+        "y": 68,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      }
+    },
+    "boss-phantom-linac-1": {
+      "frame": {
+        "x": 332,
+        "y": 68,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      }
+    },
+    "boss-halflife-chimera-0": {
+      "frame": {
+        "x": 398,
+        "y": 68,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      }
+    },
+    "boss-halflife-chimera-1": {
+      "frame": {
+        "x": 2,
+        "y": 134,
         "w": 64,
         "h": 64
       },
@@ -182,8 +402,8 @@
     },
     "loot-chest-closed": {
       "frame": {
-        "x": 388,
-        "y": 2,
+        "x": 68,
+        "y": 134,
         "w": 32,
         "h": 32
       },
@@ -202,8 +422,8 @@
     },
     "loot-chest-open": {
       "frame": {
-        "x": 422,
-        "y": 2,
+        "x": 102,
+        "y": 134,
         "w": 32,
         "h": 32
       },
@@ -222,8 +442,8 @@
     },
     "fx-collimator-ray": {
       "frame": {
-        "x": 2,
-        "y": 68,
+        "x": 136,
+        "y": 134,
         "w": 64,
         "h": 20
       },
@@ -242,8 +462,8 @@
     },
     "fx-lead-dome": {
       "frame": {
-        "x": 68,
-        "y": 68,
+        "x": 202,
+        "y": 134,
         "w": 64,
         "h": 64
       },
@@ -264,7 +484,7 @@
   "meta": {
     "size": {
       "w": 512,
-      "h": 134
+      "h": 200
     }
   }
 }
