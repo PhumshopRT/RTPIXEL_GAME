@@ -8,7 +8,7 @@ import {
   type TiledMapData,
 } from '../src/core/GridPathfinder';
 
-const KNOWN_SCENES = new Set(['TitleScene', 'HospitalWorldScene', 'XRayRoomScene']);
+const KNOWN_SCENES = new Set(['TitleScene', 'HospitalWorldScene', 'XRayRoomScene', 'DungeonScene']);
 const REQUIRED_LAYERS = ['Ground', 'Decor', 'Collision', 'Above', 'Objects'];
 
 interface LoadedMap {

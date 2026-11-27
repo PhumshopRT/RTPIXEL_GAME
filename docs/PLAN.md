@@ -81,5 +81,9 @@ Master blueprints live in [NEXT_INDEX.md](file:///c:/Users/phumshop/Desktop/เ�
 - [x] `[Exp-P3]` Built `zones.json` (`13` zones: `9` early active + `4` Phase 6 gated wings), `ZoneSystem` (`visitZone`, `isPorterUnlocked`, `canEnterZone`, `fastTravel`), multi-zone `HospitalWorldScene`, `$0` pixel `zone-props.{png,json}` (`10` props), and connected Tiled maps (`hospital` Plaza + `7` zone JSONs) verified `100%` BFS reachable & bidirectional Warp Parity (`4,972` reachable tiles)
 - [x] `[Exp-P3]` Graduated `noiseLab`, `noraShop`, and `crafting` flags to `true`, built Interactive Atlas + Porter Fast Travel (`WorldAtlasModalView` on `Key M`), `ShopSystem` + `CraftingSystem` (`ShopCraftOverlayModal` hosting `7` shops + `5` 100%-deterministic Craft Bench recipes + `40%` sellback), `QaEngine` + `QaLabOverlayModal` (`5` simulated radiographic defect cases), and Bag `[Use]` Stamina consumables (`39/39` unit, `22/22` E2E, `1280×720` visuals verified)
 
-### Expansion Phase 4 — Scatter Crypt Dungeon #1 MVP, AI Fellows & Token Pity (NEXT)
-- [ ] `[Exp-P4]` `dungeon.scatter_crypt` + AI Clinical Fellows + Token Pity MVP Gate (`Avg FPS >= 55`, `0` console/HTTP/leak errors)
+### Expansion Phase 4 — Scatter Crypt Dungeon #1 MVP, AI Fellows & Token Pity (DONE)
+- [x] `[Exp-P4]` Built `dungeon.scatter_crypt` (`DungeonScene`, `58×18` 4-chamber darkroom map, `$0` 16-bit `dungeon-crypt.{png,json}` atlas with Mottle Slime, Artifact Mimic, Compton Scatter Bat, Foggy Grid Wraith Mini-Boss, Lord Scattered Photon Boss, Lead Dome & Collimator Beam VFX)
+- [x] `[Exp-P4]` Built `DungeonSystem` (`RunScore` + `ALARA Perfection +15%`, 6-run Duty Token Pity Guarantee, Codex Card `card-scattered-photon`), `FellowSystem` (`Fellow Sompong`, `Fellow Mali <65% Heal`, `Dr. Keng AI Hint + DPS`), `FellowPartyModalView` in `zone_guild_hall`, Async Lobby Ghost in `zone_garden`, and `DungeonOverlayView` (`20s` Tactical Clinical Bursts + Grade `S/A/B/C` Debrief Card) (`41/41` unit, `23/23` E2E, `1280×720` visuals verified)
+
+### Expansion Phase 5 — Authoritative Multiplayer (`Colyseus SG + Supabase`), Quick-Chat & PDPA (NEXT)
+- [ ] `[Exp-P5]` Deployable Colyseus TS + Supabase PG backend (`server/`), `Save v8` Cloud Sync + Offline Sandbox fallback, `20 Hz` Interpolation Buffer, PDPA Age Gate (`ม.20`) & 13-digit Thai ID PHI Filter (`ม.26`), Party & Quick-Chat Hub UI

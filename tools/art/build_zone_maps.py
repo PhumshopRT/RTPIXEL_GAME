@@ -211,6 +211,70 @@ def patch_hospital_plaza() -> None:
     hosp_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
 
+def make_crypt_map() -> dict:
+    """Builds 58x18 4-chamber Scatter Phantom Crypt with open corridors across x=14, 28, 42."""
+    w, h = 58, 18
+    ground = [T_HALL] * (w * h)
+    decor = [0] * (w * h)
+    col = [0] * (w * h)
+    for tx in range(w):
+        for ty in range(h):
+            idx = ty * w + tx
+            if ty == 0:
+                ground[idx] = T_ROOF
+                col[idx] = 1
+            elif ty == 1 or ty == h - 1 or tx == 0 or tx == w - 1:
+                ground[idx] = T_WALL
+                col[idx] = 1
+            elif tx in (14, 28, 42) and not (7 <= ty <= 10):
+                ground[idx] = T_WALL
+                col[idx] = 1
+            elif 6 <= ty <= 11:
+                ground[idx] = T_MARBLE
+    objects = [
+        {**spawn("player-spawn", 4, 9), "id": 1, "x": 4 * 16, "y": 9 * 16, "width": 16, "height": 16, "properties": []},
+        {
+            **warp("warp-crypt-garden", 2, 9, "zone_garden", "from_crypt", "E · กลับสวนเรินต์เกน"),
+            "id": 2,
+            "x": 2 * 16,
+            "y": 9 * 16,
+            "width": 16,
+            "height": 16,
+        },
+        {"id": 3, "name": "camera-bounds", "type": "camera_bounds", "x": 0, "y": 0, "width": w * 16, "height": h * 16},
+    ]
+    return {
+        "compressionlevel": -1,
+        "height": h,
+        "width": w,
+        "tileheight": 16,
+        "tilewidth": 16,
+        "type": "map",
+        "version": "1.10",
+        "orientation": "orthogonal",
+        "renderorder": "right-down",
+        "tilesets": [
+            {
+                "firstgid": 1,
+                "name": "hospital-tiles",
+                "tilewidth": 16,
+                "tileheight": 16,
+                "spacing": 2,
+                "margin": 1,
+                "tilecount": 14,
+                "columns": 14,
+            }
+        ],
+        "layers": [
+            {"name": "Ground", "type": "tilelayer", "width": w, "height": h, "visible": True, "data": ground},
+            {"name": "Decor", "type": "tilelayer", "width": w, "height": h, "visible": True, "data": decor},
+            {"name": "Collision", "type": "tilelayer", "width": w, "height": h, "visible": False, "data": col},
+            {"name": "Above", "type": "tilelayer", "width": w, "height": h, "visible": True, "data": [0] * (w * h)},
+            {"name": "Objects", "type": "objectgroup", "objects": objects},
+        ],
+    }
+
+
 def build_all_zones() -> None:
     patch_hospital_plaza()
 
@@ -328,10 +392,11 @@ def build_all_zones() -> None:
                 spawn("from_porter", 14, 11),
                 spawn("from_plaza", 18, 3),
                 spawn("from_mall", 3, 11),
+                spawn("from_crypt", 18, 17),
                 warp("warp-garden-plaza", 18, 2, "hospital", "from_garden", "E · กลับ Radiology Plaza"),
                 warp("warp-garden-mall", 1, 11, "zone_supply_mall", "from_garden", "E · ไปศูนย์ร้านค้า"),
                 interact("shop-radiopharm", "shop", 28, 10, [{"name": "shopId", "type": "string", "value": "shop.radiopharm"}, {"name": "label", "type": "string", "value": "E · บูธเภสัชมินท์"}]),
-                interact("garden-rift-gate", "dungeon_preview", 18, 19, [{"name": "label", "type": "string", "value": "E · ประตู Scatter Crypt (เปิดใน Phase 4)"}]),
+                warp("garden-rift-gate", 18, 19, "dungeon_scatter_crypt", "player-spawn", "E · เข้าดันเจี้ยน Scatter Crypt", "DungeonScene"),
                 interact("garden-statue", "roentgen_lore", 18, 10, [{"name": "label", "type": "string", "value": "E · อนุสาวรีย์ Wilhelm Röntgen (1895)"}]),
             ],
         ),
@@ -343,6 +408,7 @@ def build_all_zones() -> None:
             T_STONE,
             props=[
                 {"name": "prop-guild-qm", "frame": "shop-counter", "tx": 10, "ty": 6, "label": "Quartermaster"},
+                {"name": "prop-guild-board", "frame": "qa-terminal", "tx": 17, "ty": 6, "label": "Fellows & Party"},
                 {"name": "prop-guild-porter", "frame": "porter-kiosk", "tx": 24, "ty": 6, "label": "Porter Hub"},
             ],
             objects=[
@@ -351,6 +417,7 @@ def build_all_zones() -> None:
                 spawn("from_academy", 3, 10),
                 warp("warp-guild-acad", 1, 10, "zone_academy", "from_guild", "E · กลับสถาบันรังสีฯ"),
                 interact("shop-quartermaster", "shop", 10, 8, [{"name": "shopId", "type": "string", "value": "shop.duty_quartermaster"}, {"name": "label", "type": "string", "value": "E · คลังแลก Duty Tokens"}]),
+                interact("guild-party-board", "party_board", 17, 8, [{"name": "label", "type": "string", "value": "E · เลือก AI Fellows & Party Hub"}]),
                 interact("porter-guild", "porter", 24, 8, [{"name": "label", "type": "string", "value": "E · Porter วาร์ปแผนก"}]),
             ],
         ),
@@ -373,6 +440,7 @@ def build_all_zones() -> None:
                 interact("porter-er", "porter", 8, 8, [{"name": "label", "type": "string", "value": "E · Porter วาร์ปแผนก"}]),
             ],
         ),
+        "dungeon_scatter_crypt.json": make_crypt_map(),
     }
 
     for fname, mdata in zones.items():

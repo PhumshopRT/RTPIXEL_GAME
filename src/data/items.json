@@ -294,5 +294,18 @@
     "descriptionTh": "ตราที่ได้จากการแก้ปัญหา Noise/Artifact ใน QA Lab ใช้แลก/คราฟต์อุปกรณ์",
     "descriptionEn": "Earned by solving radiographic QA defects; accepted by Craft Bench & Dr. Somkiat.",
     "iconKey": "icon-achievement"
+  },
+  {
+    "id": "card-scattered-photon",
+    "nameTh": "การ์ด Codex: Lord Scattered Photon",
+    "nameEn": "Codex Card: Lord Scattered Photon",
+    "category": "equipment",
+    "slot": "badge_aura",
+    "paperDollLayer": "badge-aura",
+    "priceCoins": 300,
+    "descriptionTh": "การ์ดสะสมจากดันเจี้ยน Scatter Crypt (+5% ต้านรังสีกระเจิง, อ้างอิงกฎ 15% kVp)",
+    "descriptionEn": "Scatter Crypt Codex Card (+5% Scatter Resistance & 15%-Rule quick reference).",
+    "iconKey": "icon-achievement",
+    "stats": { "scatterResPct": 5, "extraXpPct": 5 }
   }
 ]

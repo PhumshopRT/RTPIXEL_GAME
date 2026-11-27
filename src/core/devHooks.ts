@@ -22,6 +22,18 @@ export interface RTTestHooksApi {
   goToScene: (scene: SceneId) => void;
   goToZone?: (zoneId: string, spawnName?: string) => void;
   teleport: (x: number, y: number) => boolean;
+  getDungeonState?: () => {
+    dungeonId: string;
+    stage: number;
+    shield: number;
+    maxShield: number;
+    enemiesRemaining: number;
+    burstActive: boolean;
+    activeBurstId: string | null;
+    cleared: boolean;
+    hitsTaken: number;
+    playerX: number;
+  } | null;
   setQuestState: (questId: string, state: QuestLifecycle) => void;
   grantXp: (amount: number) => void;
   setTechnique: (kvp: number, mas: number, sid: number) => void;
@@ -81,6 +93,12 @@ export function installTestHooks(game: Phaser.Game): void {
     },
     goToZone: (zoneId: string, spawnName?: string) => {
       eventBus.emit('scene:navigate', { target: 'HospitalWorldScene', data: { zoneId, spawnName } });
+    },
+    getDungeonState: () => {
+      const dg = game.scene.getScene('DungeonScene') as Phaser.Scene & {
+        getDungeonState?: () => ReturnType<NonNullable<RTTestHooksApi['getDungeonState']>>;
+      };
+      return dg?.scene.isActive() && dg.getDungeonState ? dg.getDungeonState() : null;
     },
     teleport: (x: number, y: number) => {
       const worldScene = game.scene.getScene('HospitalWorldScene') as Phaser.Scene & {

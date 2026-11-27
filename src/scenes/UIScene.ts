@@ -15,13 +15,15 @@ import { FxManager } from '../ui/FxManager';
 import { MenuModalRenderer } from '../ui/MenuModals';
 import { MinimapWidget } from '../ui/MinimapWidget';
 import { createNineSlicePanel } from '../ui/Panel9Slice';
+import { DungeonOverlayView } from '../ui/modals/DungeonOverlayView';
+import { FellowPartyModalView } from '../ui/modals/FellowPartyModalView';
 import { QaLabOverlayModal } from '../ui/modals/QaLabModalView';
 import { ShopCraftOverlayModal } from '../ui/modals/ShopCraftModalView';
 import { TouchControls } from '../ui/TouchControls';
 import { XRayHudView } from '../ui/XRayHudView';
 
 interface UIData {
-  mode?: 'hospital' | 'xray';
+  mode?: 'hospital' | 'xray' | 'dungeon';
 }
 
 /**
@@ -31,7 +33,7 @@ interface UIData {
  */
 export class UIScene extends Phaser.Scene {
   private readonly bag = new SceneDisposalBag();
-  private mode: 'hospital' | 'xray' = 'hospital';
+  private mode: 'hospital' | 'xray' | 'dungeon' = 'hospital';
   private levelText!: Phaser.GameObjects.Text;
   private expText!: Phaser.GameObjects.Text;
   private expFill!: Phaser.GameObjects.Rectangle;
@@ -45,6 +47,13 @@ export class UIScene extends Phaser.Scene {
   private modalRenderer?: MenuModalRenderer;
   private shopCraftModal?: ShopCraftOverlayModal;
   private qaLabModal?: QaLabOverlayModal;
+  private fellowPartyModal?: FellowPartyModalView;
+  private dungeonOverlay?: DungeonOverlayView;
+  private dungeonStageText?: Phaser.GameObjects.Text;
+  private dungeonTargetText?: Phaser.GameObjects.Text;
+  private dungeonTargetFill?: Phaser.GameObjects.Rectangle;
+  private dungeonFellowText?: Phaser.GameObjects.Text;
+  private dungeonShield = 100;
   private xrayHud?: XRayHudView;
   private fxManager?: FxManager;
   private mainMissionLabel?: Phaser.GameObjects.Text;
@@ -64,6 +73,8 @@ export class UIScene extends Phaser.Scene {
     this.cameras.main.setZoom(1).setRoundPixels(true);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.closeModalOverlay();
+      this.dungeonOverlay?.destroy();
+      this.dungeonOverlay = undefined;
       this.bag.disposeAll();
     });
 
@@ -72,6 +83,10 @@ export class UIScene extends Phaser.Scene {
       this.buildHospitalHud();
       new TouchControls(this, this.bag);
       new DialogueBox(this, this.bag);
+    } else if (this.mode === 'dungeon') {
+      this.buildDungeonHud();
+      new TouchControls(this, this.bag);
+      this.dungeonOverlay = new DungeonOverlayView(this);
     } else {
       this.xrayHud = new XRayHudView(this, this.bag);
     }
@@ -178,13 +193,61 @@ export class UIScene extends Phaser.Scene {
     );
 
     this.bag.trackCleanup(
+      eventBus.on('party:open', () => {
+        if (!this.scene.isActive()) return;
+        this.closeModalOverlay();
+        inputManager.setLocked(true);
+        this.fellowPartyModal = new FellowPartyModalView(this, () => this.closeModalOverlay());
+        this.fellowPartyModal.open();
+      }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('dungeon:hudUpdate', (snap) => {
+        if (!this.scene.isActive() || this.mode !== 'dungeon') return;
+        this.dungeonShield = snap.shield;
+        this.heartText.setText(String(snap.shield));
+        this.dungeonStageText?.setText(
+          `Stage ${snap.stage}/${snap.totalStages}: ${snap.stageTitle}  |  Hits: ${snap.hitsTaken}`,
+        );
+        this.dungeonTargetText?.setText(`${snap.targetName} (${snap.targetHp}/${snap.targetMaxHp})`);
+        if (this.dungeonTargetFill) {
+          const pct = snap.targetMaxHp > 0 ? Math.max(0, Math.min(1, snap.targetHp / snap.targetMaxHp)) : 0;
+          this.dungeonTargetFill.width = Math.round(420 * pct);
+        }
+        this.dungeonFellowText?.setText(
+          `AI Fellows: ${snap.fellowNames.join(' · ') || 'Solo'}\nEnemies Left: ${snap.enemiesRemaining}  |  Time: ${snap.elapsedSec}s`,
+        );
+      }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('dungeon:burstPrompt', (payload) => {
+        if (!this.scene.isActive() || this.mode !== 'dungeon') return;
+        this.dungeonOverlay?.showBurst(payload);
+      }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('dungeon:debrief', (report) => {
+        if (!this.scene.isActive() || this.mode !== 'dungeon') return;
+        this.dungeonOverlay?.showDebrief(report);
+      }),
+    );
+
+    this.bag.trackCleanup(
       eventBus.on('input:escape', () => {
         if (!this.scene.isActive()) return;
-        if (gameStore.getActiveMenu() !== null || this.shopCraftModal?.isOpen() || this.qaLabModal?.isOpen()) {
+        if (
+          gameStore.getActiveMenu() !== null ||
+          this.shopCraftModal?.isOpen() ||
+          this.qaLabModal?.isOpen() ||
+          this.fellowPartyModal?.isOpen()
+        ) {
           this.closeModalOverlay();
         } else if (this.xrayHud?.closeStationDrawerIfOpen()) {
           return;
-        } else if (this.xrayHud?.hasBlockingReviewModal()) {
+        } else if (this.xrayHud?.hasBlockingReviewModal() || this.dungeonOverlay?.isOpen()) {
           return;
         } else if (gameStore.isDialogueOpen()) {
           gameStore.setDialogueOpen(false);
@@ -220,6 +283,8 @@ export class UIScene extends Phaser.Scene {
       gameStore.getActiveMenu() !== null ||
       this.shopCraftModal?.isOpen() ||
       this.qaLabModal?.isOpen() ||
+      this.fellowPartyModal?.isOpen() ||
+      this.dungeonOverlay?.isOpen() ||
       this.xrayHud?.hasBlockingReviewModal()
     ) {
       return;
@@ -351,6 +416,62 @@ export class UIScene extends Phaser.Scene {
     });
   }
 
+  private buildDungeonHud(): void {
+    // Top-center Stage + Active Target HP Card (410, 14, width 460, height 84)
+    createNineSlicePanel(this, 410, 14, 460, 84, 'navy');
+    this.dungeonStageText = createThaiText(this, 640, 24, 'Stage 1/4: Scatter Phantom Crypt', {
+      preset: 'caption',
+      fontSize: '11px',
+      color: '#9ee7ff',
+    }).setOrigin(0.5, 0);
+    this.dungeonTargetText = createThaiText(this, 640, 46, 'Target Ready', {
+      preset: 'hud',
+      fontSize: '13px',
+      color: '#ffdb72',
+    }).setOrigin(0.5, 0);
+    this.add.rectangle(430, 76, 420, 12, 0x0b152a).setOrigin(0, 0.5).setStrokeStyle(1, 0x4b70aa);
+    this.dungeonTargetFill = this.add.rectangle(430, 76, 420, 10, 0xef4d65).setOrigin(0, 0.5);
+
+    // Left AI Clinical Fellows Card (14, 114, width 340, height 68)
+    createNineSlicePanel(this, 14, 114, 340, 68, 'navy');
+    this.dungeonFellowText = createThaiText(this, 28, 126, 'AI Fellows Ready', {
+      preset: 'caption',
+      fontSize: '11px',
+      color: '#8ef8c8',
+      wrapWidth: 312,
+      lineSpacing: 4,
+    });
+
+    // Bottom Center Primary Fire Button + Top-Right Retreat
+    const fireBtn = createNineSlicePanel(this, 510, 622, 260, 52, {
+      variant: 'gold',
+      onClick: () => {
+        eventBus.emit('audio:play', { cue: 'ui_click' });
+        eventBus.emit('dungeon:combatAction', { action: 'shoot' });
+      },
+    });
+    this.bag.trackCleanup(() => fireBtn.destroy());
+    createThaiText(this, 640, 648, '⚡ Collimator Beam (Space)', {
+      preset: 'hud',
+      fontSize: '13px',
+      color: '#19223d',
+    }).setOrigin(0.5);
+
+    const exitBtn = createNineSlicePanel(this, 1054, 622, 208, 52, {
+      variant: 'navy',
+      onClick: () => {
+        eventBus.emit('audio:play', { cue: 'ui_click' });
+        eventBus.emit('dungeon:combatAction', { action: 'retreat' });
+      },
+    });
+    this.bag.trackCleanup(() => exitBtn.destroy());
+    createThaiText(this, 1158, 648, '← ออกจากดันเจี้ยน', {
+      preset: 'hud',
+      fontSize: '12px',
+      color: '#e5f1ff',
+    }).setOrigin(0.5);
+  }
+
   private buildFooterNotice(): void {
     createThaiText(this, 640, 712, t('app.safety_notice'), {
       preset: 'caption',
@@ -407,8 +528,14 @@ export class UIScene extends Phaser.Scene {
     this.shopCraftModal = undefined;
     this.qaLabModal?.destroy();
     this.qaLabModal = undefined;
+    this.fellowPartyModal?.destroy();
+    this.fellowPartyModal = undefined;
     gameStore.setActiveMenu(null);
-    inputManager.setLocked(gameStore.isDialogueOpen() || Boolean(this.xrayHud?.hasBlockingReviewModal()));
+    inputManager.setLocked(
+      gameStore.isDialogueOpen() ||
+        Boolean(this.xrayHud?.hasBlockingReviewModal()) ||
+        Boolean(this.dungeonOverlay?.isOpen()),
+    );
   }
 
   private refreshFromStore(): void {
@@ -422,10 +549,16 @@ export class UIScene extends Phaser.Scene {
     this.expText.setText(`${lv.currentXp} / ${lv.nextLevelXp}`);
     this.expFill.width = Math.round(266 * Math.min(1, lv.ratio));
     this.heartText.setText(
-      String(this.mode === 'xray' ? procedureSystem.getSnapshot().heartsRemaining : profile.worldStamina),
+      String(
+        this.mode === 'xray'
+          ? procedureSystem.getSnapshot().heartsRemaining
+          : this.mode === 'dungeon'
+            ? this.dungeonShield
+            : profile.worldStamina,
+      ),
     );
     this.coinText.setText(profile.coins.toLocaleString('en-US'));
-    if (this.mode === 'hospital') {
+    if (this.mode === 'hospital' || this.mode === 'dungeon') {
       this.refreshHotbarStrip();
     }
 
@@ -445,7 +578,7 @@ export class UIScene extends Phaser.Scene {
     if (!slots.some((s) => Boolean(s))) return;
 
     const objs: Phaser.GameObjects.GameObject[] = [];
-    const baseX = 478;
+    const baseX = this.mode === 'dungeon' ? 32 : 478;
     const baseY = 640;
     for (let i = 0; i < 6; i++) {
       const sx = baseX + i * 50;

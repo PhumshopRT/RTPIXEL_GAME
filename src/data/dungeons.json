@@ -1,0 +1,100 @@
+[
+  {
+    "id": "dungeon.scatter_crypt",
+    "nameTh": "คลังรังสีกระเจิง (Scatter Phantom Crypt)",
+    "nameEn": "Scatter Phantom Crypt (MVP Dungeon #1)",
+    "minLevel": 12,
+    "advisoryOnly": true,
+    "stages": [
+      {
+        "stage": 1,
+        "titleTh": "โถงคัดกรองมืด (Darkroom Entry)",
+        "titleEn": "Stage 1 · Darkroom Entry",
+        "arenaBounds": { "minX": 32, "maxX": 224 },
+        "enemies": [
+          { "id": "enemy-mottle-slime-1a", "kind": "enemy.mottle_slime", "nameTh": "Quantum Mottle Slime", "nameEn": "Mottle Slime", "sprite": "enemy-mottle-slime", "maxHp": 60, "x": 144, "y": 128, "scatterRateMs": 2200, "boss": false },
+          { "id": "enemy-artifact-mimic-1b", "kind": "enemy.artifact_mimic", "nameTh": "Zipper Artifact Mimic", "nameEn": "Artifact Mimic", "sprite": "enemy-artifact-mimic", "maxHp": 75, "x": 184, "y": 176, "scatterRateMs": 2500, "boss": false }
+        ]
+      },
+      {
+        "stage": 2,
+        "titleTh": "เขาวงกตกริดบีบแสง (Grid & Collimation Maze)",
+        "titleEn": "Stage 2 · Grid Maze",
+        "arenaBounds": { "minX": 240, "maxX": 448 },
+        "enemies": [
+          { "id": "enemy-scatter-bat-2a", "kind": "enemy.scatter_bat", "nameTh": "90° Compton Bat A", "nameEn": "90° Scatter Bat", "sprite": "enemy-scatter-bat", "maxHp": 80, "x": 336, "y": 112, "scatterRateMs": 1900, "boss": false },
+          { "id": "enemy-scatter-bat-2b", "kind": "enemy.scatter_bat", "nameTh": "90° Compton Bat B", "nameEn": "90° Scatter Bat", "sprite": "enemy-scatter-bat", "maxHp": 80, "x": 384, "y": 184, "scatterRateMs": 2000, "boss": false }
+        ]
+      },
+      {
+        "stage": 3,
+        "titleTh": "มินิบอส: Foggy Grid Wraith",
+        "titleEn": "Stage 3 · Mini-Boss Foggy Grid Wraith",
+        "arenaBounds": { "minX": 464, "maxX": 672 },
+        "enemies": [
+          { "id": "boss-fog-wraith", "kind": "boss.fog_wraith", "nameTh": "Foggy Grid Wraith (Mini-Boss)", "nameEn": "Foggy Grid Wraith", "sprite": "boss-fog-wraith", "maxHp": 160, "x": 576, "y": 148, "scatterRateMs": 1650, "boss": true }
+        ]
+      },
+      {
+        "stage": 4,
+        "titleTh": "บอสใหญ่: Lord Scattered Photon",
+        "titleEn": "Stage 4 · Boss Lord Scattered Photon",
+        "arenaBounds": { "minX": 688, "maxX": 880 },
+        "enemies": [
+          { "id": "boss-lord-scatter", "kind": "boss.lord_scatter", "nameTh": "Lord Scattered Photon", "nameEn": "Lord Scattered Photon", "sprite": "boss-lord-scatter", "maxHp": 280, "x": 792, "y": 148, "scatterRateMs": 1500, "boss": true }
+        ]
+      }
+    ],
+    "clinicalBursts": [
+      {
+        "id": "burst-15pct",
+        "triggerHpPct": 70,
+        "titleTh": "Tactical Clinical Burst #1 · กฎ 15% kVp & Scatter Control",
+        "titleEn": "Clinical Barrier (70% HP) · 15% Rule & Scatter",
+        "promptTh": "Lord Scatter กางเกราะโฟตอนที่ 70% HP! จงเลือกวิธีลด Scatter & Patient Dose อย่างถูกต้องภายในเวลา:",
+        "promptEn": "Lord Scatter raised a 70% Photon Barrier! Choose the ALARA scatter-reduction protocol:",
+        "choicesTh": [
+          "เพิ่ม kVp +15% พร้อมลด mAs ลงครึ่งหนึ่ง (÷2) และบีบ Collimation พอดีอวัยวะ",
+          "เปิด Collimation กว้างเต็มแผ่นและเพิ่ม mAs เป็น 3 เท่า",
+          "ยืนชิดหัวหลอดเอกซเรย์โดยไม่สวมเสื้อตะกั่ว"
+        ],
+        "choicesEn": [
+          "Apply +15% kVp with 1/2 mAs and collimate tightly to ROI borders",
+          "Open collimator blades full-field and triple mAs",
+          "Stand close to primary beam unshielded"
+        ],
+        "correctIndex": 0,
+        "hintByDrKengTh": "คำใบ้จาก Dr. Keng AI: จำกฎ +15% kVp เพื่อลด mAs ลงครึ่งหนึ่ง + บีบแสงให้แคบที่สุด!",
+        "hintByDrKengEn": "Dr. Keng AI Tip: +15% kVp allows halving mAs; tighten collimator field!"
+      },
+      {
+        "id": "burst-positioning",
+        "triggerHpPct": 30,
+        "titleTh": "Tactical Clinical Burst #2 · Chest PA / C-Spine Safety",
+        "titleEn": "Final Clinical Barrier (30% HP) · Positioning & Shield",
+        "promptTh": "เกราะสุดท้าย 30% HP! ข้อใดทำลายเงาซ้อน Scapula ใน Chest PA และลดรังสีกระเจิงสู่ผู้ปฏิบัติงาน?",
+        "promptEn": "Final Barrier at 30% HP! How do you clear scapulae cleanly on Chest PA & follow ALARA?",
+        "choicesTh": [
+          "ใช้ Lead Marker วางข้างเดียวกับด้านที่เอียงหลังแทนด้านหน้า",
+          "วางหลังมือที่เอว ห่อไหล่ไปข้างหน้า + ยืนหลังฉากกำบังตะกั่ว (หรือ >2m 90°)",
+          "ลด SID เหลือ 70 cm เพื่อให้ภาพใหญ่ขึ้น"
+        ],
+        "choicesEn": [
+          "Skip breath hold and turn back toward Bucky",
+          "Roll shoulders forward w/ dorsal hands on hips + stand behind lead shield / >=2m at 90°",
+          "Drop SID to 70 cm for higher magnification"
+        ],
+        "correctIndex": 1,
+        "hintByDrKengTh": "คำใบ้จาก Dr. Keng AI: ท่าห่อไหล่ล้างเงา Scapula + ระยะห่าง 2 ม. / มุมตั้งฉาก 90° / หลังฉากตะกั่ว!",
+        "hintByDrKengEn": "Dr. Keng AI Tip: Roll shoulders forward + use shielding / >=2m / 90° scatter rule!"
+      }
+    ],
+    "rewards": {
+      "baseCoins": 180,
+      "baseXp": 450,
+      "guaranteedDutyTokens": 2,
+      "rarePool": ["apron-alara-plus", "tool-collimator-pointer"],
+      "codexCardId": "card-scattered-photon"
+    }
+  }
+]

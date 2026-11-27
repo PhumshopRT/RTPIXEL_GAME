@@ -25,6 +25,12 @@
       "atlasJson": "assets/zone-props.json"
     },
     {
+      "key": "dungeon-crypt",
+      "type": "atlas",
+      "path": "assets/dungeon-crypt.png",
+      "atlasJson": "assets/dungeon-crypt.json"
+    },
+    {
       "key": "hospital-chars",
       "type": "spritesheet",
       "path": "assets/hospital-chars.png",

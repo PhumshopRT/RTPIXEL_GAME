@@ -277,6 +277,34 @@ function main(): void {
     }
   }
 
+  // Validate Phase 4 Dungeons & AI Clinical Fellows
+  const dungeons = readJson<
+    Array<{
+      id: string;
+      stages: Array<{ stage: number; enemies: Array<{ id: string }> }>;
+      clinicalBursts: Array<{ id: string; correctIndex: number; choicesTh: string[]; choicesEn: string[] }>;
+      rewards: { rarePool: string[]; codexCardId?: string };
+    }>
+  >('src/data/dungeons.json');
+  if (dungeons.length < 1) errors.push('Expected >= 1 dungeon in dungeons.json');
+  for (const dg of dungeons) {
+    if (dg.stages.length < 4) errors.push(`Dungeon ${dg.id} expected 4 stages`);
+    for (const b of dg.clinicalBursts) {
+      if (b.correctIndex < 0 || b.correctIndex >= b.choicesTh.length || b.choicesTh.length !== b.choicesEn.length) {
+        errors.push(`Dungeon ${dg.id} burst ${b.id} has invalid choices`);
+      }
+    }
+    for (const rId of dg.rewards.rarePool) {
+      if (!itemIds.has(rId)) errors.push(`Dungeon ${dg.id} unknown rarePool item: ${rId}`);
+    }
+    if (dg.rewards.codexCardId && !itemIds.has(dg.rewards.codexCardId)) {
+      errors.push(`Dungeon ${dg.id} unknown codexCardId: ${dg.rewards.codexCardId}`);
+    }
+  }
+
+  const fellows = readJson<Array<{ id: string; role: string }>>('src/data/fellows.json');
+  if (fellows.length < 3) errors.push(`Expected >= 3 AI Clinical Fellows in fellows.json, found ${fellows.length}`);
+
   if (errors.length > 0) {
     console.error('Data validation failed:\n- ' + errors.join('\n- '));
     process.exit(1);

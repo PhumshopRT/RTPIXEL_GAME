@@ -470,6 +470,32 @@ export class HospitalWorldScene extends Phaser.Scene {
       this.bag.trackTween(sparkleTween);
     }
 
+    if (this.currentZoneId === 'zone_garden') {
+      const ghost = this.add
+        .sprite(208, 256, 'hospital-chars', 2 * 16)
+        .setOrigin(0.5, 1)
+        .setAlpha(0.74)
+        .setTint(0x9ee7ff)
+        .setDepth(256);
+      createThaiText(this, 208, 210, '✦ P_Ploi (Lv.32 Ghost)', {
+        preset: 'caption',
+        fontSize: '7px',
+        color: '#88f4ff',
+        stroke: '#101830',
+        strokeThickness: 2,
+      })
+        .setOrigin(0.5, 1)
+        .setDepth(990);
+      const bob = this.tweens.add({
+        targets: ghost,
+        y: 253,
+        duration: 900,
+        yoyo: true,
+        repeat: -1,
+      });
+      this.bag.trackTween(bob);
+    }
+
     const INTERACT_KINDS = new Set([
       'npc',
       'warp',
@@ -480,6 +506,7 @@ export class HospitalWorldScene extends Phaser.Scene {
       'craft_bench',
       'qa_terminal',
       'academy_study',
+      'party_board',
       'dungeon_preview',
       'roentgen_lore',
     ]);
@@ -659,6 +686,10 @@ export class HospitalWorldScene extends Phaser.Scene {
         eventBus.emit('scene:navigate', { target: 'XRayRoomScene' });
         return;
       }
+      if (pt.targetScene === 'DungeonScene') {
+        eventBus.emit('dungeon:enter', { dungeonId: 'dungeon.scatter_crypt' });
+        return;
+      }
       if (pt.targetZone) {
         eventBus.emit('zone:transferRequested', {
           targetZone: pt.targetZone,
@@ -667,6 +698,11 @@ export class HospitalWorldScene extends Phaser.Scene {
         });
         return;
       }
+    }
+
+    if (pt.kind === 'party_board') {
+      eventBus.emit('party:open');
+      return;
     }
 
     if (pt.kind === 'porter') {

@@ -98,5 +98,15 @@
     "targetCount": 1,
     "rewardXp": 120,
     "rewardCoins": 300
+  },
+  {
+    "id": "scatter-crypt-clear",
+    "titleTh": "ผู้พิชิต Scatter Phantom Crypt",
+    "titleEn": "Conqueror of Scatter Crypt",
+    "descTh": "ผ่านดันเจี้ยนคลังรังสีกระเจิง (dungeon.scatter_crypt) และโค่น Lord Scatter",
+    "descEn": "Defeat Lord Scattered Photon inside Scatter Phantom Crypt.",
+    "targetCount": 1,
+    "rewardXp": 160,
+    "rewardCoins": 350
   }
 ]

@@ -1,6 +1,6 @@
 /** Strongly-typed application event payloads separating systems, Phaser scenes, and UI. */
 export type MenuId = 'bag' | 'character' | 'skills' | 'achievement' | 'learning' | 'quest' | 'map' | 'settings';
-export type SceneId = 'TitleScene' | 'HospitalWorldScene' | 'XRayRoomScene';
+export type SceneId = 'TitleScene' | 'HospitalWorldScene' | 'XRayRoomScene' | 'DungeonScene';
 export type AudioCueId = 'ui_click' | 'dialogue_tick' | 'step_ok' | 'xray_expose' | 'level_up' | 'coin' | 'error';
 
 export interface DialoguePayload {
@@ -41,6 +41,45 @@ export interface AppEvents {
   'craft:open': { workbenchId?: string };
   'qa:open': { caseId?: string };
   'economy:craftSuccess': { recipeId: string; resultItemId: string };
+  'dungeon:enter': { dungeonId: string };
+  'dungeon:hudUpdate': {
+    dungeonName: string;
+    stage: number;
+    totalStages: number;
+    stageTitle: string;
+    shield: number;
+    maxShield: number;
+    hitsTaken: number;
+    targetName: string;
+    targetHp: number;
+    targetMaxHp: number;
+    fellowNames: string[];
+    elapsedSec: number;
+    enemiesRemaining: number;
+  };
+  'dungeon:burstPrompt': {
+    burstId: string;
+    title: string;
+    prompt: string;
+    choices: string[];
+    hintText: string | null;
+    timerSec: number;
+  };
+  'dungeon:burstAnswer': { choiceIndex: number; timedOut?: boolean };
+  'dungeon:combatAction': { action: 'shoot' | 'retreat' | 'replay' };
+  'dungeon:debrief': {
+    runScore: number;
+    grade: 'S' | 'A' | 'B' | 'C';
+    alaraPerfection: boolean;
+    xpAwarded: number;
+    coinsAwarded: number;
+    tokensAwarded: number;
+    rareItemDropped: string | null;
+    codexCardDropped: string | null;
+    pityCounter: number;
+    totalClears: number;
+  };
+  'party:open': undefined;
   'input:escape': undefined;
   'debug:toggle-physics': { enabled: boolean };
   'fx:play': {
