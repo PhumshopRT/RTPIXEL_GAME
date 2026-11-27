@@ -26,6 +26,7 @@ export interface CatalogModalState {
   selectedSkillId: string;
   selectedItemId: string;
   activeSkillTab: SkillModalTab;
+  bagPage?: number;
 }
 
 const OVERVIEW_IDS = new Set([
@@ -417,11 +418,17 @@ export function renderBagContent(ctx: ModalRenderContext, state: CatalogModalSta
     return;
   }
 
-  ownedIds.slice(0, 12).forEach((item, idx) => {
+  const PAGE_SIZE = 12;
+  const totalPages = Math.max(1, Math.ceil(ownedIds.length / PAGE_SIZE));
+  const curPage = Math.max(0, Math.min(totalPages - 1, state.bagPage ?? 0));
+  state.bagPage = curPage;
+  const pageItems = ownedIds.slice(curPage * PAGE_SIZE, curPage * PAGE_SIZE + PAGE_SIZE);
+
+  pageItems.forEach((item, idx) => {
     const col = idx % 2;
     const row = Math.floor(idx / 2);
     const bx = mx + 34 + col * 290;
-    const by = my + 84 + row * 72;
+    const by = my + 84 + row * 70;
     const qty = profile.inventory[item.id] ?? 0;
     const isEq = Boolean(item.slot && profile.equippedSlots[item.slot] === item.id);
     const sel = item.id === state.selectedItemId;
@@ -431,6 +438,17 @@ export function renderBagContent(ctx: ModalRenderContext, state: CatalogModalSta
       reRender('bag');
     });
   });
+
+  if (totalPages > 1) {
+    makeBtn(mx + 34, my + mh - 46, 120, 32, '◀ Prev', 'navy', () => {
+      state.bagPage = Math.max(0, curPage - 1);
+      reRender('bag');
+    });
+    makeBtn(mx + 168, my + mh - 46, 120, 32, `Next (${curPage + 1}/${totalPages}) ▶`, 'navy', () => {
+      state.bagPage = Math.min(totalPages - 1, curPage + 1);
+      reRender('bag');
+    });
+  }
 
   const active = ITEMS.find((i) => i.id === state.selectedItemId) ?? ownedIds[0];
   items.push(createNineSlicePanel(scene, mx + 634, my + 84, 336, mh - 120, 'navy'));
@@ -454,7 +472,22 @@ export function renderBagContent(ctx: ModalRenderContext, state: CatalogModalSta
     ),
   );
 
-  if (active.slot) {
+  if (active.category === 'consumable') {
+    makeBtn(
+      mx + 654,
+      my + 412,
+      296,
+      44,
+      isEn
+        ? `✚ Use Item (+${active.staminaRestore ?? 20} Stamina)`
+        : `✚ กดใช้เพิ่มพลัง (+${active.staminaRestore ?? 20} Stamina)`,
+      'gold',
+      () => {
+        equipmentSystem.useConsumable(active.id);
+        reRender('bag');
+      },
+    );
+  } else if (active.slot) {
     const targetSlot = active.slot;
     const currentlyEq = profile.equippedSlots[targetSlot] === active.id;
     makeBtn(
@@ -468,6 +501,10 @@ export function renderBagContent(ctx: ModalRenderContext, state: CatalogModalSta
         equipmentSystem.equipItem(targetSlot, currentlyEq ? null : active.id);
         reRender('bag');
       },
+    );
+  } else if (active.category === 'scroll') {
+    makeBtn(mx + 654, my + 412, 296, 44, isEn ? '◈ Open Learning Codex' : '◈ เปิดคลังความรู้รังสีเทคนิค', 'navy', () =>
+      reRender('learning'),
     );
   }
 }

@@ -228,6 +228,55 @@ function main(): void {
     errors.push(`Expected >= 8 achievements, found ${achievements.length}`);
   }
 
+  // Validate Phase 3 Zone, Shop, Recipe & QA catalogs
+  const zones = readJson<Array<{ id: string; tier: string }>>('src/data/zones.json');
+  const zoneIds = new Set(zones.map((z) => z.id));
+  if (zones.filter((z) => z.tier === 'early').length < 9) {
+    errors.push(`Expected >= 9 early zones in zones.json`);
+  }
+
+  const shops =
+    readJson<Array<{ id: string; zoneId: string; stock: Array<{ itemId: string; price: number }> }>>(
+      'src/data/shops.json',
+    );
+  if (shops.length < 7) errors.push(`Expected 7 shops in shops.json, found ${shops.length}`);
+  for (const sh of shops) {
+    if (!zoneIds.has(sh.zoneId)) errors.push(`Shop ${sh.id} references unknown zoneId: ${sh.zoneId}`);
+    for (const st of sh.stock) {
+      if (!itemIds.has(st.itemId)) errors.push(`Shop ${sh.id} references unknown itemId: ${st.itemId}`);
+      if (st.price <= 0) errors.push(`Shop ${sh.id} item ${st.itemId} has non-positive price`);
+    }
+  }
+
+  const recipes =
+    readJson<Array<{ id: string; resultItemId: string; ingredients: Array<{ itemId: string; qty: number }> }>>(
+      'src/data/recipes.json',
+    );
+  for (const r of recipes) {
+    if (!itemIds.has(r.resultItemId)) errors.push(`Recipe ${r.id} unknown resultItemId: ${r.resultItemId}`);
+    for (const ing of r.ingredients) {
+      if (!itemIds.has(ing.itemId)) errors.push(`Recipe ${r.id} unknown ingredient: ${ing.itemId}`);
+    }
+  }
+
+  const qaCases = readJson<
+    Array<{
+      id: string;
+      correctIndex: number;
+      choicesTh: string[];
+      choicesEn: string[];
+      rewards: { items: string[] };
+    }>
+  >('src/data/qaCases.json');
+  for (const qa of qaCases) {
+    if (qa.correctIndex < 0 || qa.correctIndex >= qa.choicesTh.length || qa.choicesTh.length !== qa.choicesEn.length) {
+      errors.push(`QA case ${qa.id} has invalid bilingual choices or correctIndex`);
+    }
+    for (const rItem of qa.rewards.items) {
+      if (!itemIds.has(rItem)) errors.push(`QA case ${qa.id} unknown reward item: ${rItem}`);
+    }
+  }
+
   if (errors.length > 0) {
     console.error('Data validation failed:\n- ' + errors.join('\n- '));
     process.exit(1);

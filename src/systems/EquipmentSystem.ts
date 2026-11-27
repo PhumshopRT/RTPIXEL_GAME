@@ -20,6 +20,8 @@ export interface ItemDef {
   category: string;
   slot?: EquipSlotId;
   paperDollLayer?: string;
+  priceCoins?: number;
+  staminaRestore?: number;
   descriptionTh: string;
   descriptionEn: string;
   iconKey: string;
@@ -108,6 +110,23 @@ export class EquipmentSystem {
     const next = owned[idx + 1].id;
     this.equipItem(slot, next);
     return next;
+  }
+
+  useConsumable(itemId: string): boolean {
+    const profile = gameStore.getProfile();
+    const def = this.getItem(itemId);
+    if (!def || def.category !== 'consumable' || !def.staminaRestore || (profile.inventory[itemId] ?? 0) <= 0) {
+      return false;
+    }
+    const maxStamina = 100 + this.getSummary(profile).bonusStamina;
+    gameStore.mutateProfile('equipment_change', (draft) => {
+      const rem = Math.max(0, (draft.inventory[itemId] ?? 0) - 1);
+      if (rem === 0) delete draft.inventory[itemId];
+      else draft.inventory[itemId] = rem;
+      draft.maxWorldStamina = maxStamina;
+      draft.worldStamina = Math.min(maxStamina, draft.worldStamina + (def.staminaRestore ?? 0));
+    });
+    return true;
   }
 
   getSummary(profile: ProfileV7 = gameStore.getProfile()): ComputedEquipmentSummary {

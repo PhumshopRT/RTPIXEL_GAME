@@ -7,13 +7,13 @@ import {
 } from '../../src/core/featureFlags';
 
 describe('Feature Flags Safety Gate', () => {
-  it('enables Phase 2 cases2to5 cleanly while isolating P3/P6 wings & economy behind flags', () => {
+  it('enables Phase 2 cases2to5 & Phase 3 hub economy while gating P4-P6 wings behind flags', () => {
     resetFeatureFlags();
     const flags = getFeatureFlags();
     expect(flags).toEqual(DEFAULT_FEATURE_FLAGS);
-    expect(flags.noiseLab).toBe(false);
-    expect(flags.noraShop).toBe(false);
-    expect(flags.crafting).toBe(false);
+    expect(flags.noiseLab).toBe(true);
+    expect(flags.noraShop).toBe(true);
+    expect(flags.crafting).toBe(true);
     expect(flags.relationships).toBe(false);
     expect(flags.collection).toBe(false);
     expect(flags.cases2to5).toBe(true);

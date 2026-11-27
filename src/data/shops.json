@@ -1,0 +1,104 @@
+[
+  {
+    "id": "shop.supply_depot",
+    "zoneId": "zone_supply_mall",
+    "nameTh": "ร้านเวชภัณฑ์รังสี (P'Ton Supply)",
+    "nameEn": "P'Ton Radiology Supply Depot",
+    "keeperTh": "พี่ต้น พนักงานคลังอุปกรณ์",
+    "keeperEn": "P'Ton Supply Clerk",
+    "currency": "coins",
+    "stock": [
+      { "itemId": "lead-apron", "price": 320 },
+      { "itemId": "dosimeter-badge", "price": 220 },
+      { "itemId": "lead-markers-rl", "price": 180 },
+      { "itemId": "positioning-sponge", "price": 140 },
+      { "itemId": "mat-lead-plate", "price": 80 }
+    ]
+  },
+  {
+    "id": "shop.cafeteria",
+    "zoneId": "zone_supply_mall",
+    "nameTh": "โรงอาหาร & กาแฟเวรดึก (ป้านิด)",
+    "nameEn": "Auntie Nid Hospital Cafeteria",
+    "keeperTh": "ป้านิด โรงอาหารกลาง",
+    "keeperEn": "Auntie Nid",
+    "currency": "coins",
+    "stock": [
+      { "itemId": "item-iced-thai-tea", "price": 45 },
+      { "itemId": "item-espresso", "price": 85 },
+      { "itemId": "item-bento-pack", "price": 120 }
+    ]
+  },
+  {
+    "id": "shop.bookstore",
+    "zoneId": "zone_academy",
+    "nameTh": "ร้านตำรา & คู่มือรังสีฯ (Librarian Pla)",
+    "nameEn": "Academy Radiology Bookstore",
+    "keeperTh": "บรรณารักษ์ปลา",
+    "keeperEn": "Librarian Pla",
+    "currency": "coins",
+    "stock": [
+      { "itemId": "scroll-15pct-rule", "price": 90 },
+      { "itemId": "scroll-bontrager-core", "price": 130 },
+      { "itemId": "mat-quartz-lens", "price": 95 }
+    ]
+  },
+  {
+    "id": "shop.qa_calibration",
+    "zoneId": "zone_ward_qa",
+    "nameTh": "ศูนย์สอบเทียบ QA & ฟิสิกส์ (ดร.สมเกียรติ)",
+    "nameEn": "Dr. Somkiat QA Calibration Desk",
+    "keeperTh": "ดร.สมเกียรติ นักฟิสิกส์การแพทย์",
+    "keeperEn": "Physicist Dr. Somkiat",
+    "currency": "coins",
+    "stock": [
+      { "itemId": "eyewear-leaded-goggles", "price": 360 },
+      { "itemId": "tool-collimator-pointer", "price": 420 },
+      { "itemId": "mat-phantom-wax", "price": 75 },
+      { "itemId": "mat-tungsten-foil", "price": 160 }
+    ]
+  },
+  {
+    "id": "shop.radiopharm",
+    "zoneId": "zone_garden",
+    "nameTh": "บูธนิวเคลียร์ & พิกัดป้องกัน (เภสัชมินท์)",
+    "nameEn": "Pharm Mint Isotope Kiosk",
+    "keeperTh": "เภสัชมินท์ (Hot-Lab Preview)",
+    "keeperEn": "Pharm Mint",
+    "currency": "coins",
+    "stock": [
+      { "itemId": "mat-tungsten-foil", "price": 160 },
+      { "itemId": "emblem-golden-ray", "price": 600 },
+      { "itemId": "token-qa-seal", "price": 150 }
+    ]
+  },
+  {
+    "id": "shop.tailor_wardrobe",
+    "zoneId": "zone_supply_mall",
+    "nameTh": "ห้องตัดชุดคลินิก (ช่างเคน Tailor)",
+    "nameEn": "Tailor Ken Clinical Wardrobe",
+    "keeperTh": "ช่างเคน ห้องเสื้อคลินิก",
+    "keeperEn": "Tailor Ken",
+    "currency": "coins",
+    "stock": [
+      { "itemId": "uniform-white-coat", "price": 480 },
+      { "itemId": "footwear-clogs", "price": 240 },
+      { "itemId": "headwear-surgical-cap", "price": 200 }
+    ]
+  },
+  {
+    "id": "shop.duty_quartermaster",
+    "zoneId": "zone_guild_hall",
+    "nameTh": "คลังแลกเหรียญ Duty Tokens (Master Quartermaster)",
+    "nameEn": "Duty Token Quartermaster (Pity Exchange)",
+    "keeperTh": "อาจารย์คลังยุทโธปกรณ์คลินิก",
+    "keeperEn": "Quartermaster Tech",
+    "currency": "dutyTokens",
+    "stock": [
+      { "itemId": "emblem-golden-ray", "price": 3 },
+      { "itemId": "apron-alara-plus", "price": 4 },
+      { "itemId": "uniform-white-coat", "price": 2 },
+      { "itemId": "mat-tungsten-foil", "price": 1 }
+    ]
+  }
+]

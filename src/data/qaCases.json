@@ -1,0 +1,122 @@
+[
+  {
+    "id": "qa-quantum-mottle",
+    "titleTh": "เคส QA #1 · ภาพเม็ดหยาบสว่างจาง (EI ต่ำผิดปกติ)",
+    "titleEn": "QA #1 · Grainy Snow / Severe Underexposure",
+    "previewMode": "chest_mottle",
+    "symptomTh": "ภาพ Chest PA เต็มไปด้วยจุดหยาบ (Salt & Pepper), ค่า Deviation Index = -3.8 และมองไม่เห็นกระดูกสันหลังหลังเงาหัวใจ",
+    "symptomEn": "Chest PA radiograph looks noisy/grainy across lungs; DI = -3.8 with poor penetration.",
+    "questionTh": "จงระบุสาเหตุหลักและวิธีแก้ไขปัญหาคุณภาพภาพนี้:",
+    "questionEn": "Diagnose the primary artifact and select the proper correction:",
+    "choicesTh": [
+      "Quantum Mottle (รังสีถึง Detector น้อยเกิน) → เพิ่ม mAs สองเท่า หรือเพิ่ม kVp 15%",
+      "Detector Saturation → ลด kVp ลง 40%",
+      "Grid Cutoff → ถอด Marker R/L ออก"
+    ],
+    "choicesEn": [
+      "Quantum Mottle (Insufficient photons) → Double mAs or apply +15% kVp rule",
+      "Detector Saturation → Lower kVp by 40%",
+      "Grid Cutoff → Remove R/L markers"
+    ],
+    "correctIndex": 0,
+    "explainTh": "Quantum Mottle เกิดจากจำนวนโฟตอนรังสีเอกซ์ตกกระทบแผ่นรับภาพน้อยเกินไป (mAs ต่ำมาก) แก้โดยเพิ่ม mAs ตามหลัก ALARA หรือใช้กฎ 15% kVp",
+    "explainEn": "Quantum Mottle stems from insufficient x-ray photons reaching the DR detector; increase mAs or kVp appropriately.",
+    "rewards": { "xp": 75, "coins": 140, "dutyTokens": 1, "items": ["mat-phantom-wax", "token-qa-seal"] }
+  },
+  {
+    "id": "qa-motion-blur",
+    "titleTh": "เคส QA #2 · ขอบกะบังลมและเงาหัวใจเบลอซ้อน",
+    "titleEn": "QA #2 · Blurred Diaphragm & Cardiac Silhouettes",
+    "previewMode": "chest_blur",
+    "symptomTh": "เส้นหลอดเลือดปอดและขอบกระบังลมเบลอไม่คมชัด ทั้งที่ค่า DI อยู่ในช่วงปกติ (-0.2)",
+    "symptomEn": "Pulmonary vascular markings & diaphragm domes appear smeared despite normal DI (-0.2).",
+    "questionTh": "ปัญหาเกิดจากสาเหตุใด และควรแก้อย่างไร?",
+    "questionEn": "Identify the artifact cause and best technical fix:",
+    "choicesTh": [
+      "Collimation กว้างเกิน → บีบขอบเขตให้แคบลง",
+      "Motion Unsharpness → ใช้เวลาฉายสั้นลง (↑mA ↓ms) และย้ำผู้ป่วยกลั้นหายใจ 2nd Inspiration",
+      "คลาดแนว T7 → เพิ่ม SID เป็น 250 cm"
+    ],
+    "choicesEn": [
+      "Over-collimation → Tighten field edges",
+      "Motion Artifact → Use shortest exposure time (higher mA, lower ms) & coach breath hold",
+      "T7 Offset → Raise SID to 250 cm"
+    ],
+    "correctIndex": 1,
+    "explainTh": "Motion Artifact ทำให้ขอบโครงสร้างเบลอ แก้ด้วยการเลือก mA สูงคู่กับเวลาสั้นที่สุดและสั่งกลั้นหายใจให้ชัดเจน",
+    "explainEn": "Voluntary/involuntary motion blurs edges; minimize exposure time (ms) and coach breath hold clearly.",
+    "rewards": { "xp": 75, "coins": 140, "dutyTokens": 1, "items": ["mat-quartz-lens", "token-qa-seal"] }
+  },
+  {
+    "id": "qa-scapula-superimposition",
+    "titleTh": "เคส QA #3 · เงากระดูกสะบักบังขอบปอดด้านข้าง",
+    "titleEn": "QA #3 · Scapular Density Obscuring Lateral Lung Fields",
+    "previewMode": "chest_scapula",
+    "symptomTh": "พบเงากระดูกสามเหลี่ยมซ้อนทับใน Lateral Lung Fields ทั้งสองข้างของ Chest PA",
+    "symptomEn": "Bilateral triangular bone shadows project squarely inside lateral lung fields on Chest PA.",
+    "questionTh": "นักรังสีเทคนิคควรแก้ไขการจัดท่าอย่างไรในการถ่ายซ้ำ?",
+    "questionEn": "What patient positioning adjustment clears this artifact?",
+    "choicesTh": [
+      "วางหลังมือที่เอว (Iliac crests) และห่อข้อศอก/ไหล่มาด้านหน้าชิดแผ่น Bucky",
+      "เปลี่ยนเป็นท่ายืนหันหลังให้ Bucky (AP)",
+      "ลด kVp จาก 110 เหลือ 70 kVp"
+    ],
+    "choicesEn": [
+      "Place backs of hands on hips and roll elbows/shoulders forward against IR",
+      "Switch posture to Erect AP",
+      "Drop technique from 110 to 70 kVp"
+    ],
+    "correctIndex": 0,
+    "explainTh": "การวางหลังมือที่เอวและห่อไหล่ไปด้านหน้าดึง Scapulae ออกพ้นแนวปอดตามมาตรฐาน Bontrager 11th ed.",
+    "explainEn": "Rolling shoulders forward with dorsal hands on hips pulls scapulae laterally clear of the lung fields.",
+    "rewards": { "xp": 80, "coins": 150, "dutyTokens": 1, "items": ["mat-lead-plate"] }
+  },
+  {
+    "id": "qa-scatter-fog",
+    "titleTh": "เคส QA #4 · ภาพเทาขุ่น Contrast ต่ำ เปิดไฟคลุมถึงหน้าท้อง",
+    "titleEn": "QA #4 · Milky Low Contrast & Excessive Field Size",
+    "previewMode": "chest_fog",
+    "symptomTh": "เปิด Collimation กว้างเต็มแผ่นโดยไม่บีบขอบ ทำให้มี Scatter Radiation สูงจนภาพซีดเทา Dose สูงเกินจำเป็น",
+    "symptomEn": "Wide open light field creates veiled low-contrast scatter fog and excess soft-tissue dose.",
+    "questionTh": "การปรับแก้ใดถูกต้องตามหลัก ALARA และเพิ่ม Subject Contrast ทันที?",
+    "questionEn": "Which intervention directly cuts scatter fog and patient dose?",
+    "choicesTh": [
+      "บีบ Collimation พอดีขอบเขตกายวิภาคและตรวจการใช้ Bucky Grid ให้เหมาะสม",
+      "เพิ่ม mAs อีก 3 เท่าเพื่อให้ดำขึ้น",
+      "ถอด Lead Apron ของผู้ช่วยออก"
+    ],
+    "choicesEn": [
+      "Collimate tightly to anatomy borders and verify proper Bucky grid ratio",
+      "Triple mAs to darken film density",
+      "Increase kVp to 150 kVp without grid"
+    ],
+    "correctIndex": 0,
+    "explainTh": "ลดปริมาตรเนื้อเยื่อที่ถูกรังสีด้วย Tight Collimation ลดทั้ง Dose ผู้ป่วยและรังสีกระเจิง (Scatter Fog) บนภาพทันที",
+    "explainEn": "Strict collimation lowers irradiated tissue volume, directly slashing scatter fog and improving radiographic contrast.",
+    "rewards": { "xp": 85, "coins": 160, "dutyTokens": 1, "items": ["mat-lead-plate", "mat-quartz-lens"] }
+  },
+  {
+    "id": "qa-cspine-c7-obscured",
+    "titleTh": "เคส QA #5 · C-Spine Lateral มองไม่เห็นข้อกระดูก C7–T1",
+    "titleEn": "QA #5 · C7–T1 Obscured by Elevated Shoulders",
+    "previewMode": "cspine_cutoff",
+    "symptomTh": "ภาพ C-Spine Lateral เห็นเพียง C1–C5 ส่วนข้อ C6–C7–T1 ถูกเงากระดูกไหล่และไหปลาร้าบังมิด",
+    "symptomEn": "Lateral C-Spine visualizes C1–C5 cleanly, while dense humeral/clavicular shadows mask C7–T1.",
+    "questionTh": "วิธีปฏิบัติมาตรฐานเพื่อเปิดให้เห็นถึง C7–T1 คือข้อใด?",
+    "questionEn": "What standard maneuver demonstrates the C7–T1 junction on Lateral C-Spine?",
+    "choicesTh": [
+      "ให้ผู้ป่วยกดไหล่ทั้ง 2 ข้างลงต่ำสุด (Shoulder Depression) + กลั้นหายใจออกสุด และใช้ SID 180 cm",
+      "ให้ผู้ป่วยยกแขนขึ้นเหนือศีรษะ",
+      "ลด SID เหลือ 80 cm"
+    ],
+    "choicesEn": [
+      "Depress both shoulders symmetrically on suspended full expiration at 180 cm SID",
+      "Raise both arms overhead like Chest Lateral",
+      "Decrease SID to 80 cm"
+    ],
+    "correctIndex": 0,
+    "explainTh": "การกดไหล่ลงพร้อมกลั้นหายใจออกสุดช่วยดึงไหล่พ้นระดับ C7–T1 และ SID 180 cm ช่วยชดเชย OID ของลำคอ",
+    "explainEn": "Symmetrical shoulder depression upon full expiration drops shoulders below C7–T1 while 180 cm SID compensates neck OID.",
+    "rewards": { "xp": 95, "coins": 180, "dutyTokens": 2, "items": ["mat-tungsten-foil", "token-qa-seal"] }
+  }
+]

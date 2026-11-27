@@ -14,12 +14,8 @@ import {
 import { renderCharacterGearContent, type CharacterModalState } from './modals/CharacterGearModalView';
 import { makeModalButton, type ModalRenderContext } from './modals/ModalShared';
 import { renderSettingsContent, type SettingsModalState } from './modals/SettingsModalView';
-import {
-  renderLearningContent,
-  renderMapContent,
-  renderQuestContent,
-  type LearningModalState,
-} from './modals/StudyAndWorldModalsView';
+import { renderLearningContent, renderQuestContent, type LearningModalState } from './modals/StudyAndWorldModalsView';
+import { renderWorldAtlasContent, type AtlasModalState } from './modals/WorldAtlasModalView';
 
 /**
  * Orchestrates modular 9-slice modals hosted cleanly in UIScene (zoom = 1, 1280x720).
@@ -45,6 +41,9 @@ export class MenuModalRenderer {
   };
   private readonly settingsState: SettingsModalState = {
     resetConfirmStep: 0,
+  };
+  private readonly atlasState: AtlasModalState = {
+    selectedZoneId: 'hospital',
   };
   private onCloseCallback: () => void;
 
@@ -88,7 +87,7 @@ export class MenuModalRenderer {
       achievement: isEn ? `Achievements (${unlockedAch} / ${totalAch})` : `ความสำเร็จ (${unlockedAch} / ${totalAch})`,
       learning: isEn ? 'Radiography Study & Quizzes' : 'คลังความรู้และแบบทดสอบรังสีเทคนิค (Learning)',
       quest: isEn ? 'Mission & Side Quest Log' : 'รายการภารกิจหลักและภารกิจเสริม (Quests)',
-      map: isEn ? 'Hospital Campus Directory' : 'แผนที่แผนกรังสีวิทยา (Hospital Campus Map)',
+      map: isEn ? 'Hospital Atlas & Porter Network (Key M)' : 'แผนที่แผนกรังสีวิทยา & เครือข่าย Porter (Key M)',
       settings: isEn ? 'Game Settings & Save Management' : 'ตั้งค่าเกมและจัดการข้อมูลเซฟ (Settings)',
     };
 
@@ -133,7 +132,7 @@ export class MenuModalRenderer {
     else if (menu === 'achievement') renderAchievementContent(ctx);
     else if (menu === 'learning') renderLearningContent(ctx, this.learningState);
     else if (menu === 'quest') renderQuestContent(ctx);
-    else if (menu === 'map') renderMapContent(ctx);
+    else if (menu === 'map') renderWorldAtlasContent(ctx, this.atlasState);
     else if (menu === 'settings') renderSettingsContent(ctx, this.settingsState);
 
     this.container = this.scene.add.container(0, 0, items).setDepth(82);

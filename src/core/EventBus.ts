@@ -36,6 +36,11 @@ export interface AppEvents {
   'pose:jointChanged': { jointId: string; angleDeg: number };
   'skill:respecCompleted': { refundSp: number; coinCost: number };
   'hotbar:triggerSlot': { slotIndex: number; skillId: string };
+  'zone:transferRequested': { targetZone: string; targetSpawn: string; viaPorter: boolean };
+  'shop:open': { shopId: string };
+  'craft:open': { workbenchId?: string };
+  'qa:open': { caseId?: string };
+  'economy:craftSuccess': { recipeId: string; resultItemId: string };
   'input:escape': undefined;
   'debug:toggle-physics': { enabled: boolean };
   'fx:play': {

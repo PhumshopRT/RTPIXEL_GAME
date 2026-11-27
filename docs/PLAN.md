@@ -77,6 +77,9 @@ Master blueprints live in [NEXT_INDEX.md](file:///c:/Users/phumshop/Desktop/เ�
 - [x] `[Exp-P2]` Upgraded `SaveManager` to schema `v7`, piecewise `Lv.1–99` EXP curve (preserving Lv.1–3 baseline & monotonic continuity), `SpecId` (`Lv.25`), `hotbarSlots[6]`, `Free Respec <= Lv.25`, and expanded `skills.json` to `30` v1 nodes (`6 Common + 4×6 Spec`) + `HotbarSystem` (`Key 1–6`)
 - [x] `[Exp-P2]` Implemented `EquipmentSystem` (`10` slots), `CharacterGearModalView` (`Key C`), and `$0` pixel `paper-doll-layers` synced live onto `HospitalWorldScene` player sprite (`34/34` unit, `21/21` E2E, `1280×720` visuals verified)
 
-### Expansion Phase 3–4 — Expanded Hospital World, 7 Shops, QA Lab & Dungeon #1 MVP (NEXT)
-- [ ] `[Exp-P3]` Expanded Hospital Zones (`ward_qa` Noise Lab, `supply_mall` 7 shops, Craft Bench, Interactive Map & Porter)
+### Expansion Phase 3 — Expanded Hospital Zones, 7 Shops, Craft Bench & QA Lab (DONE)
+- [x] `[Exp-P3]` Built `zones.json` (`13` zones: `9` early active + `4` Phase 6 gated wings), `ZoneSystem` (`visitZone`, `isPorterUnlocked`, `canEnterZone`, `fastTravel`), multi-zone `HospitalWorldScene`, `$0` pixel `zone-props.{png,json}` (`10` props), and connected Tiled maps (`hospital` Plaza + `7` zone JSONs) verified `100%` BFS reachable & bidirectional Warp Parity (`4,972` reachable tiles)
+- [x] `[Exp-P3]` Graduated `noiseLab`, `noraShop`, and `crafting` flags to `true`, built Interactive Atlas + Porter Fast Travel (`WorldAtlasModalView` on `Key M`), `ShopSystem` + `CraftingSystem` (`ShopCraftOverlayModal` hosting `7` shops + `5` 100%-deterministic Craft Bench recipes + `40%` sellback), `QaEngine` + `QaLabOverlayModal` (`5` simulated radiographic defect cases), and Bag `[Use]` Stamina consumables (`39/39` unit, `22/22` E2E, `1280×720` visuals verified)
+
+### Expansion Phase 4 — Scatter Crypt Dungeon #1 MVP, AI Fellows & Token Pity (NEXT)
 - [ ] `[Exp-P4]` `dungeon.scatter_crypt` + AI Clinical Fellows + Token Pity MVP Gate (`Avg FPS >= 55`, `0` console/HTTP/leak errors)

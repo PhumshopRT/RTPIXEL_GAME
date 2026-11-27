@@ -20,6 +20,7 @@ export interface RTTestHooksApi {
     mission: ProcedureSnapshot;
   };
   goToScene: (scene: SceneId) => void;
+  goToZone?: (zoneId: string, spawnName?: string) => void;
   teleport: (x: number, y: number) => boolean;
   setQuestState: (questId: string, state: QuestLifecycle) => void;
   grantXp: (amount: number) => void;
@@ -77,6 +78,9 @@ export function installTestHooks(game: Phaser.Game): void {
     },
     goToScene: (scene: SceneId) => {
       eventBus.emit('scene:navigate', { target: scene });
+    },
+    goToZone: (zoneId: string, spawnName?: string) => {
+      eventBus.emit('scene:navigate', { target: 'HospitalWorldScene', data: { zoneId, spawnName } });
     },
     teleport: (x: number, y: number) => {
       const worldScene = game.scene.getScene('HospitalWorldScene') as Phaser.Scene & {

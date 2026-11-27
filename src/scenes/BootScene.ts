@@ -50,6 +50,10 @@ export class BootScene extends Phaser.Scene {
       }
     });
 
+    eventBus.on('zone:transferRequested', ({ targetZone, targetSpawn }) => {
+      sceneRouter.goTo('HospitalWorldScene', { zoneId: targetZone, spawnName: targetSpawn });
+    });
+
     this.scene.start('PreloadScene');
   }
 

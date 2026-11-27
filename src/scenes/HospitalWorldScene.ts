@@ -16,15 +16,34 @@ import { inputManager } from '../core/InputManager';
 import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
 import hospitalMapJson from '../data/maps/hospital.json';
+import zoneAcademyJson from '../data/maps/zone_academy.json';
+import zoneGardenJson from '../data/maps/zone_garden.json';
+import zoneGuildHallJson from '../data/maps/zone_guild_hall.json';
+import zoneLobbyJson from '../data/maps/zone_lobby.json';
+import zoneSupplyMallJson from '../data/maps/zone_supply_mall.json';
+import zoneTraumaErJson from '../data/maps/zone_trauma_er.json';
+import zoneWardQaJson from '../data/maps/zone_ward_qa.json';
 import { achievementSystem } from '../systems/AchievementSystem';
 import { dialogueSystem } from '../systems/DialogueSystem';
 import { equipmentSystem } from '../systems/EquipmentSystem';
 import { questSystem } from '../systems/QuestSystem';
+import { zoneSystem } from '../systems/ZoneSystem';
 import { buildHospitalWorldProps } from './hospital/HospitalWorldProps';
 
 const MOVE_SPEED = 84;
 const CORNER_SLIDE_MAX_PX = 6;
 const WORLD_ZOOM = 3;
+
+const ZONE_MAPS: Record<string, TiledMapData> = {
+  hospital: hospitalMapJson as unknown as TiledMapData,
+  zone_lobby: zoneLobbyJson as unknown as TiledMapData,
+  zone_ward_qa: zoneWardQaJson as unknown as TiledMapData,
+  zone_academy: zoneAcademyJson as unknown as TiledMapData,
+  zone_supply_mall: zoneSupplyMallJson as unknown as TiledMapData,
+  zone_garden: zoneGardenJson as unknown as TiledMapData,
+  zone_guild_hall: zoneGuildHallJson as unknown as TiledMapData,
+  zone_trauma_er: zoneTraumaErJson as unknown as TiledMapData,
+};
 
 interface NpcEntity {
   id: string;
@@ -42,16 +61,21 @@ interface InteractablePoint {
   y: number;
   label: string;
   targetScene?: string;
+  targetZone?: string;
+  targetSpawn?: string;
+  shopId?: string;
 }
 
 /**
- * Top-down 3/4 HospitalWorld campus built from 16px extruded Tiled layers, cutaway indoor
- * RADIOLOGY lobby, PixelFX water fountain, ambulance siren, tree canopy Above layers,
+ * Multi-zone top-down 3/4 Hospital campus scene supporting all 8 walkable maps + portals.
+ * Uses 16px extruded Tiled layers, dynamic 9-slice zone props, Paper-Doll layers,
  * animated chibi NPCs, and shared-grid A* + keyboard/touch movement.
  */
 export class HospitalWorldScene extends Phaser.Scene {
   private readonly bag = new SceneDisposalBag();
-  private readonly mapData = hospitalMapJson as unknown as TiledMapData;
+  private currentZoneId = 'hospital';
+  private requestedSpawn: string | undefined;
+  private mapData: TiledMapData = ZONE_MAPS.hospital;
   private walkGrid!: WalkGrid;
   private player!: Phaser.Physics.Arcade.Sprite;
   private dollLayers: Array<{ layerKey: string; sprite: Phaser.GameObjects.Image }> = [];
@@ -73,6 +97,14 @@ export class HospitalWorldScene extends Phaser.Scene {
     super('HospitalWorldScene');
   }
 
+  init(data?: { zoneId?: string; spawnName?: string }): void {
+    const savedZone = gameStore.getProfile().currentZone;
+    const pickedZone = data?.zoneId ?? (savedZone && ZONE_MAPS[savedZone] ? savedZone : 'hospital');
+    this.currentZoneId = ZONE_MAPS[pickedZone] ? pickedZone : 'hospital';
+    this.requestedSpawn = data?.spawnName;
+    this.mapData = ZONE_MAPS[this.currentZoneId] ?? ZONE_MAPS.hospital;
+  }
+
   create(): void {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.bag.disposeAll();
@@ -84,6 +116,7 @@ export class HospitalWorldScene extends Phaser.Scene {
       this.dollLayers = [];
     });
 
+    zoneSystem.visitZone(this.currentZoneId);
     this.walkGrid = buildWalkGrid(this.mapData);
     const mapW = this.walkGrid.width * this.walkGrid.tileWidth;
     const mapH = this.walkGrid.height * this.walkGrid.tileHeight;
@@ -92,8 +125,19 @@ export class HospitalWorldScene extends Phaser.Scene {
     this.cameras.main.setZoom(WORLD_ZOOM).setRoundPixels(true).setBounds(0, 0, mapW, mapH).fadeIn(180, 10, 19, 48);
 
     this.buildTileLayers();
-    buildHospitalWorldProps(this, this.bag);
+    if (this.currentZoneId === 'hospital') {
+      buildHospitalWorldProps(this, this.bag);
+    }
     this.spawnNpcsAndDroppedItems();
+    if (this.requestedSpawn) {
+      const zDef = zoneSystem.getZone(this.currentZoneId);
+      if (zDef) {
+        eventBus.emit('toast:show', {
+          message: `◆ ${zDef.nameTh}`,
+          tone: 'info',
+        });
+      }
+    }
 
     const spawnPos = this.resolveSafeSpawnPosition();
     this.playerShadow = this.add.ellipse(spawnPos.x, spawnPos.y, 14, 5, 0x0b1228, 0.35).setDepth(spawnPos.y - 1);
@@ -281,11 +325,11 @@ export class HospitalWorldScene extends Phaser.Scene {
       this.saveClockMs = 0;
       const rx = Math.round(this.player.x);
       const ry = Math.round(this.player.y);
-      const saved = gameStore.getProfile().worldPositions.hospital;
+      const saved = gameStore.getProfile().worldPositions[this.currentZoneId];
       if (!saved || Math.hypot(saved.x - rx, saved.y - ry) >= 4) {
         gameStore.mutateProfile('zone_change', (draft) => {
-          draft.currentZone = 'hospital';
-          draft.worldPositions.hospital = { x: rx, y: ry };
+          draft.currentZone = this.currentZoneId;
+          draft.worldPositions[this.currentZoneId] = { x: rx, y: ry };
         });
       }
     }
@@ -350,97 +394,141 @@ export class HospitalWorldScene extends Phaser.Scene {
   }
 
   private spawnNpcsAndDroppedItems(): void {
-    const npcConfigs: Array<{
-      id: string;
-      roleIndex: number;
-      x: number;
-      y: number;
-      homeFacing: number;
-      label: string;
-    }> = [
-      { id: 'nurse-reception', roleIndex: 2, x: 256, y: 92, homeFacing: 0, label: 'E · คุย' },
-      { id: 'doctor-female', roleIndex: 3, x: 256, y: 180, homeFacing: 0, label: 'E · คุย' },
-      { id: 'doctor-male', roleIndex: 4, x: 432, y: 180, homeFacing: 0, label: 'E · คุย' },
-    ];
+    if (this.currentZoneId === 'hospital') {
+      const npcConfigs: Array<{
+        id: string;
+        roleIndex: number;
+        x: number;
+        y: number;
+        homeFacing: number;
+        label: string;
+      }> = [
+        { id: 'nurse-reception', roleIndex: 2, x: 256, y: 92, homeFacing: 0, label: 'E · คุย' },
+        { id: 'doctor-female', roleIndex: 3, x: 256, y: 180, homeFacing: 0, label: 'E · คุย' },
+        { id: 'doctor-male', roleIndex: 4, x: 432, y: 180, homeFacing: 0, label: 'E · คุย' },
+      ];
 
-    for (const cfg of npcConfigs) {
-      this.add.ellipse(cfg.x, cfg.y, 14, 5, 0x0b1228, 0.3).setDepth(cfg.y - 2);
-      const spr = this.physics.add
-        .sprite(cfg.x, cfg.y, 'hospital-chars', cfg.roleIndex * 16 + cfg.homeFacing * 4)
+      for (const cfg of npcConfigs) {
+        this.add.ellipse(cfg.x, cfg.y, 14, 5, 0x0b1228, 0.3).setDepth(cfg.y - 2);
+        const spr = this.physics.add
+          .sprite(cfg.x, cfg.y, 'hospital-chars', cfg.roleIndex * 16 + cfg.homeFacing * 4)
+          .setOrigin(0.5, 1)
+          .setImmovable(true)
+          .setSize(12, 8)
+          .setOffset(10, 38)
+          .setDepth(cfg.y);
+
+        const badge = createThaiText(this, cfg.x, cfg.y - 46, '!', {
+          preset: 'badge',
+          fontSize: '10px',
+          color: '#ffdf5e',
+          stroke: '#141a33',
+          strokeThickness: 3,
+        })
+          .setOrigin(0.5, 1)
+          .setDepth(992)
+          .setVisible(false);
+
+        this.npcs.push({
+          id: cfg.id,
+          roleIndex: cfg.roleIndex,
+          sprite: spr,
+          homeFacing: cfg.homeFacing,
+          badgeText: badge,
+        });
+      }
+
+      // Gentle non-blocking sidewalk stroll for Patient Somchai along outer yard
+      const patient = this.add
+        .sprite(152, 344, 'hospital-chars', 6 * 16)
         .setOrigin(0.5, 1)
-        .setImmovable(true)
-        .setSize(12, 8)
-        .setOffset(10, 38)
-        .setDepth(cfg.y);
-
-      const badge = createThaiText(this, cfg.x, cfg.y - 46, '!', {
-        preset: 'badge',
-        fontSize: '10px',
-        color: '#ffdf5e',
-        stroke: '#141a33',
-        strokeThickness: 3,
-      })
-        .setOrigin(0.5, 1)
-        .setDepth(992)
-        .setVisible(false);
-
-      this.npcs.push({
-        id: cfg.id,
-        roleIndex: cfg.roleIndex,
-        sprite: spr,
-        homeFacing: cfg.homeFacing,
-        badgeText: badge,
+        .setDepth(344);
+      const patTween = this.tweens.add({
+        targets: patient,
+        x: 204,
+        duration: 2800,
+        yoyo: true,
+        repeat: -1,
+        onUpdate: () => {
+          patient.setDepth(patient.y);
+        },
       });
+      this.bag.trackTween(patTween);
+
+      // Lost R/L Marker item on lawn for Side Quest S1
+      this.droppedMarkerSprite = this.add
+        .image(264, 328, 'hospital-campus', 'dropped-markers')
+        .setOrigin(0.5, 1)
+        .setDepth(326);
+      const sparkleTween = this.tweens.add({
+        targets: this.droppedMarkerSprite,
+        y: 325,
+        duration: 500,
+        yoyo: true,
+        repeat: -1,
+      });
+      this.bag.trackTween(sparkleTween);
     }
 
-    // Gentle non-blocking sidewalk stroll for Patient Somchai along outer yard
-    const patient = this.add
-      .sprite(152, 344, 'hospital-chars', 6 * 16)
-      .setOrigin(0.5, 1)
-      .setDepth(344);
-    const patTween = this.tweens.add({
-      targets: patient,
-      x: 204,
-      duration: 2800,
-      yoyo: true,
-      repeat: -1,
-      onUpdate: () => {
-        patient.setDepth(patient.y);
-      },
-    });
-    this.bag.trackTween(patTween);
+    const INTERACT_KINDS = new Set([
+      'npc',
+      'warp',
+      'interact',
+      'quest_target',
+      'porter',
+      'shop',
+      'craft_bench',
+      'qa_terminal',
+      'academy_study',
+      'dungeon_preview',
+      'roentgen_lore',
+    ]);
 
-    // Lost R/L Marker item on lawn for Side Quest S1
-    this.droppedMarkerSprite = this.add
-      .image(264, 328, 'hospital-campus', 'dropped-markers')
-      .setOrigin(0.5, 1)
-      .setDepth(326);
-    const sparkleTween = this.tweens.add({
-      targets: this.droppedMarkerSprite,
-      y: 325,
-      duration: 500,
-      yoyo: true,
-      repeat: -1,
-    });
-    this.bag.trackTween(sparkleTween);
-
-    // Build interactable zone triggers from Tiled Objects
+    // Build props & interactable zone triggers from Tiled Objects
     const objects = this.mapData.layers.find((l) => l.name === 'Objects')?.objects ?? [];
     for (const obj of objects) {
-      if (obj.type === 'npc' || obj.type === 'warp' || obj.type === 'interact' || obj.type === 'quest_target') {
+      const propVal = (key: string) => obj.properties?.find((p) => p.name === key)?.value;
+      const frameName = propVal('frame');
+      const labelProp = propVal('label');
+
+      if (typeof frameName === 'string' && this.textures.exists('zone-props')) {
+        const px = obj.x + obj.width / 2;
+        const py = obj.y + obj.height;
+        this.add.image(px, py, 'zone-props', frameName).setOrigin(0.5, 1).setDepth(py);
+        if (obj.type === 'zone_prop' && typeof labelProp === 'string' && labelProp.length > 0) {
+          createThaiText(this, px, py - 30, labelProp, {
+            preset: 'caption',
+            fontSize: '7px',
+            color: '#fff4c8',
+            stroke: '#141a33',
+            strokeThickness: 2,
+          })
+            .setOrigin(0.5, 1)
+            .setDepth(990);
+        }
+      }
+
+      if (INTERACT_KINDS.has(obj.type)) {
         const cx = obj.x + obj.width / 2;
         const cy = obj.y + obj.height / 2;
-        const npcIdProp = obj.properties?.find((p) => p.name === 'npcId')?.value;
-        const targetScene = obj.properties?.find((p) => p.name === 'targetScene')?.value;
+        const npcIdProp = propVal('npcId');
+        const targetScene = propVal('targetScene');
+        const targetZone = propVal('targetZone');
+        const targetSpawn = propVal('targetSpawn');
+        const shopId = propVal('shopId');
         const resolvedId = typeof npcIdProp === 'string' ? npcIdProp : obj.name;
+        const defaultLabel = obj.type === 'warp' ? 'E · เข้า' : obj.type === 'quest_target' ? 'E · เก็บ' : 'E · คุย';
 
         this.interactPoints.push({
           id: resolvedId,
           kind: obj.type,
           x: cx,
           y: cy,
-          label: obj.type === 'warp' ? 'E · เข้า' : obj.type === 'quest_target' ? 'E · เก็บ' : 'E · คุย',
+          label: typeof labelProp === 'string' && labelProp.length > 0 ? labelProp : defaultLabel,
           targetScene: typeof targetScene === 'string' ? targetScene : undefined,
+          targetZone: typeof targetZone === 'string' ? targetZone : undefined,
+          targetSpawn: typeof targetSpawn === 'string' ? targetSpawn : undefined,
+          shopId: typeof shopId === 'string' ? shopId : undefined,
         });
       }
     }
@@ -488,7 +576,12 @@ export class HospitalWorldScene extends Phaser.Scene {
     for (const pt of this.interactPoints) {
       if (pt.id === 'garden-marker-drop' && !this.droppedMarkerSprite?.visible) continue;
       const dist = Math.hypot(pt.x - this.player.x, pt.y - this.player.y);
-      const maxRange = pt.kind === 'warp' ? 40 : 32;
+      const maxRange =
+        pt.kind === 'warp'
+          ? 40
+          : pt.kind === 'shop' || pt.kind === 'craft_bench' || pt.kind === 'qa_terminal' || pt.kind === 'porter'
+            ? 42
+            : 32;
       if (dist <= maxRange && dist < bestDist) {
         best = pt;
         bestDist = dist;
@@ -552,9 +645,68 @@ export class HospitalWorldScene extends Phaser.Scene {
         return;
       }
       gameStore.mutateProfile('zone_change', (draft) => {
-        draft.worldPositions.hospital = { x: Math.round(this.player.x), y: Math.round(this.player.y) };
+        draft.worldPositions[this.currentZoneId] = { x: Math.round(this.player.x), y: Math.round(this.player.y) };
       });
       eventBus.emit('scene:navigate', { target: 'XRayRoomScene' });
+      return;
+    }
+
+    if (pt.kind === 'warp') {
+      gameStore.mutateProfile('zone_change', (draft) => {
+        draft.worldPositions[this.currentZoneId] = { x: Math.round(this.player.x), y: Math.round(this.player.y) };
+      });
+      if (pt.targetScene === 'XRayRoomScene') {
+        eventBus.emit('scene:navigate', { target: 'XRayRoomScene' });
+        return;
+      }
+      if (pt.targetZone) {
+        eventBus.emit('zone:transferRequested', {
+          targetZone: pt.targetZone,
+          targetSpawn: pt.targetSpawn ?? 'player-spawn',
+          viaPorter: false,
+        });
+        return;
+      }
+    }
+
+    if (pt.kind === 'porter') {
+      eventBus.emit('menu:open', { menu: 'map' });
+      return;
+    }
+
+    if (pt.kind === 'shop') {
+      eventBus.emit('shop:open', { shopId: pt.shopId ?? 'shop.supply_depot' });
+      return;
+    }
+
+    if (pt.kind === 'craft_bench') {
+      eventBus.emit('craft:open', { workbenchId: pt.id });
+      return;
+    }
+
+    if (pt.kind === 'qa_terminal') {
+      eventBus.emit('qa:open', {});
+      return;
+    }
+
+    if (pt.kind === 'academy_study') {
+      eventBus.emit('menu:open', { menu: 'learning' });
+      return;
+    }
+
+    if (pt.kind === 'dungeon_preview') {
+      eventBus.emit('toast:show', {
+        message: 'ประตูดันเจี้ยน Scatter Crypt (เปิดลุยจริงใน Phase 4 — เตรียมอุปกรณ์ที่ QA Lab & Craft Bench รอได้เลย!)',
+        tone: 'info',
+      });
+      return;
+    }
+
+    if (pt.kind === 'roentgen_lore') {
+      eventBus.emit('toast:show', {
+        message: 'อนุสาวรีย์ Wilhelm Conrad Röntgen (1895) · หลัก ALARA: เวลา · ระยะทาง · กำบัง',
+        tone: 'info',
+      });
       return;
     }
 
@@ -578,11 +730,15 @@ export class HospitalWorldScene extends Phaser.Scene {
   }
 
   private resolveSafeSpawnPosition(): { x: number; y: number } {
-    const saved = gameStore.getProfile().worldPositions.hospital;
-    if (saved) return this.validateWorldPosition(saved.x, saved.y);
     const objects = this.mapData.layers.find((l) => l.name === 'Objects')?.objects ?? [];
+    if (this.requestedSpawn) {
+      const target = objects.find((o) => o.type === 'spawn' && o.name === this.requestedSpawn);
+      if (target) return this.validateWorldPosition(target.x + target.width / 2, target.y + target.height / 2);
+    }
+    const saved = gameStore.getProfile().worldPositions[this.currentZoneId];
+    if (saved) return this.validateWorldPosition(saved.x, saved.y);
     const spawn = objects.find((o) => o.type === 'spawn');
-    return spawn ? { x: spawn.x + spawn.width / 2, y: spawn.y + spawn.height / 2 } : { x: 320, y: 240 };
+    return spawn ? { x: spawn.x + spawn.width / 2, y: spawn.y + spawn.height / 2 } : { x: 240, y: 180 };
   }
 
   private validateWorldPosition(x: number, y: number): { x: number; y: number } {

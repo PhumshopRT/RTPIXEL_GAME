@@ -19,6 +19,12 @@
       "atlasJson": "assets/hospital-campus.json"
     },
     {
+      "key": "zone-props",
+      "type": "atlas",
+      "path": "assets/zone-props.png",
+      "atlasJson": "assets/zone-props.json"
+    },
+    {
       "key": "hospital-chars",
       "type": "spritesheet",
       "path": "assets/hospital-chars.png",

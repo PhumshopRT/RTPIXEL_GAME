@@ -3,6 +3,8 @@ import { eventBus } from '../core/EventBus';
 import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
 import { t } from '../core/i18n';
+import { gameStore } from '../core/GameStore';
+import { zoneSystem } from '../systems/ZoneSystem';
 import { createNineSlicePanel } from './Panel9Slice';
 
 const MAP_WORLD_W = 42 * 16;
@@ -111,7 +113,13 @@ export class MinimapWidget {
       this.targetPin.setVisible(false);
     }
 
-    const insideLobby = playerY < 146 && playerX >= 176 && playerX <= 496;
-    this.coordsText.setText(insideLobby ? 'Lobby ภายใน · คลิกแผนที่' : 'ลานหน้าแผนก · คลิกแผนที่');
+    const curZone = gameStore.getProfile().currentZone || 'hospital';
+    if (curZone === 'hospital') {
+      const insideLobby = playerY < 146 && playerX >= 176 && playerX <= 496;
+      this.coordsText.setText(insideLobby ? 'Lobby ภายใน · คลิกแผนที่' : 'ลานหน้าแผนก · คลิกแผนที่');
+    } else {
+      const z = zoneSystem.getZone(curZone);
+      this.coordsText.setText(`${z?.short ?? curZone} · คลิก M แผนที่`);
+    }
   }
 }

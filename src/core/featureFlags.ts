@@ -10,9 +10,9 @@ export interface FeatureFlags {
 }
 
 export const DEFAULT_FEATURE_FLAGS: Readonly<FeatureFlags> = {
-  noiseLab: false,
-  noraShop: false,
-  crafting: false,
+  noiseLab: true,
+  noraShop: true,
+  crafting: true,
   relationships: false,
   collection: false,
   cases2to5: true,

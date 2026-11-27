@@ -15,6 +15,8 @@ import { FxManager } from '../ui/FxManager';
 import { MenuModalRenderer } from '../ui/MenuModals';
 import { MinimapWidget } from '../ui/MinimapWidget';
 import { createNineSlicePanel } from '../ui/Panel9Slice';
+import { QaLabOverlayModal } from '../ui/modals/QaLabModalView';
+import { ShopCraftOverlayModal } from '../ui/modals/ShopCraftModalView';
 import { TouchControls } from '../ui/TouchControls';
 import { XRayHudView } from '../ui/XRayHudView';
 
@@ -41,6 +43,8 @@ export class UIScene extends Phaser.Scene {
   private toastText!: Phaser.GameObjects.Text;
   private toastBg!: Phaser.GameObjects.Container;
   private modalRenderer?: MenuModalRenderer;
+  private shopCraftModal?: ShopCraftOverlayModal;
+  private qaLabModal?: QaLabOverlayModal;
   private xrayHud?: XRayHudView;
   private fxManager?: FxManager;
   private mainMissionLabel?: Phaser.GameObjects.Text;
@@ -144,9 +148,39 @@ export class UIScene extends Phaser.Scene {
     );
 
     this.bag.trackCleanup(
+      eventBus.on('shop:open', ({ shopId }) => {
+        if (!this.scene.isActive()) return;
+        this.closeModalOverlay();
+        inputManager.setLocked(true);
+        this.shopCraftModal = new ShopCraftOverlayModal(this, () => this.closeModalOverlay());
+        this.shopCraftModal.openShop(shopId);
+      }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('craft:open', () => {
+        if (!this.scene.isActive()) return;
+        this.closeModalOverlay();
+        inputManager.setLocked(true);
+        this.shopCraftModal = new ShopCraftOverlayModal(this, () => this.closeModalOverlay());
+        this.shopCraftModal.openCraft();
+      }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('qa:open', ({ caseId }) => {
+        if (!this.scene.isActive()) return;
+        this.closeModalOverlay();
+        inputManager.setLocked(true);
+        this.qaLabModal = new QaLabOverlayModal(this, () => this.closeModalOverlay());
+        this.qaLabModal.open(caseId);
+      }),
+    );
+
+    this.bag.trackCleanup(
       eventBus.on('input:escape', () => {
         if (!this.scene.isActive()) return;
-        if (gameStore.getActiveMenu() !== null) {
+        if (gameStore.getActiveMenu() !== null || this.shopCraftModal?.isOpen() || this.qaLabModal?.isOpen()) {
           this.closeModalOverlay();
         } else if (this.xrayHud?.closeStationDrawerIfOpen()) {
           return;
@@ -182,7 +216,14 @@ export class UIScene extends Phaser.Scene {
 
   private playCelebrateFx(texKey: 'fx-level-up' | 'fx-quest-complete', x: number, y: number): void {
     if (!this.scene.isActive()) return;
-    if (gameStore.getActiveMenu() !== null || this.xrayHud?.hasBlockingReviewModal()) return;
+    if (
+      gameStore.getActiveMenu() !== null ||
+      this.shopCraftModal?.isOpen() ||
+      this.qaLabModal?.isOpen() ||
+      this.xrayHud?.hasBlockingReviewModal()
+    ) {
+      return;
+    }
     this.fxManager?.playBurst(texKey, x, y, { layer: 'hud_below_modal', scale: 0.75, critical: false });
   }
 
@@ -362,6 +403,10 @@ export class UIScene extends Phaser.Scene {
   private closeModalOverlay(): void {
     this.modalRenderer?.destroy();
     this.modalRenderer = undefined;
+    this.shopCraftModal?.destroy();
+    this.shopCraftModal = undefined;
+    this.qaLabModal?.destroy();
+    this.qaLabModal = undefined;
     gameStore.setActiveMenu(null);
     inputManager.setLocked(gameStore.isDialogueOpen() || Boolean(this.xrayHud?.hasBlockingReviewModal()));
   }
