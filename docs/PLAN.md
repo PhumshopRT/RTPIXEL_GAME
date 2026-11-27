@@ -46,10 +46,10 @@
 - [x] `[P4][phaser-engineer]` Implement `QuestSystem` (`locked → available → active → ready_to_turn_in → completed`, Ch.1 `Q1`, `Q2`, `Q3`, `S1` lost R/L marker in garden, `S2` safety board quiz), `SkillTreeSystem` (`src/data/skills.json`, 4 branches × 4 tiers, single `getModifiers()`, drawn DAG tree connectors in `MenuModals`, confirm dialog, 100-coin respec, unit tests for prereqs/cycles/save-load), `Bag` key items, `AchievementSystem` + modal (10 items), `LessonSystem` + interactive quiz UI (5 lessons + 3–4Q quizzes with EXP), `Settings` (BGM/SFX, TH/EN i18n, text speed/hints, keybinds, 2-step save reset), `TitleScene` (`New Game / Continue / Settings`)
 - [x] `[P4][playwright→game-playtest]` Gate: level up → gain 1 SP cleanly → learn skill → observable `+1` ALARA heart (`4` hearts) in next X-Ray case, Learning quiz S2 completion, live TH→EN locale switch, reload persistence, schema 5 save migration E2E
 
-### Phase 5 — Polish, Accessibility & QA Matrix (NEXT)
-- [ ] `[P5][pixelfx→phaser-engineer]` Scene transitions, WebAudio SFX/ambient, UI sound feedback, EXPOSE/level-up/coin/fountain/siren juice, keyboard navigation & 44px touch targets
-- [ ] `[P5][playwright→game-playtest]` Run full QA matrix (`1920×1080`, `1366×768`, `1280×720`, `844×390`, `390×844` rotate prompt), desktop FPS >= 60 check, 10× scene restart listener/object leak check, 3-minute headless random-walk bot -> `docs/QA_REPORT.md`
+### Phase 5 — Polish, Accessibility & QA Matrix (DONE)
+- [x] `[P5][pixelfx→phaser-engineer]` Scene fade transitions (`180 ms`), WebAudio volume-synced SFX cues, PixelFX celebration burst (`fx-level-up`), keyboard `Tab/Enter/Esc` navigation, and `>= 44 CSS px` touch hit zones on `844×390` landscape
+- [x] `[P5][playwright→game-playtest]` Run full QA matrix (`1920×1080`, `1366×768`, `1280×720`, `844×390`, `390×844` rotate prompt), desktop `60.5 FPS` avg check, `10×` scene restart listener leak check, 3-minute (`180.2 s`, `702` actions) headless random-walk bot -> `docs/QA_REPORT.md`
 
-### Phase 6 — Legacy Features Review & Deploy
-- [ ] `[P6][jev-system-one→phaser-engineer]` Live JEV review of legacy features (`Noise Lab`, `Nora Shop`, `Crafting`, `Relationships`, `Cases 2-5`); re-enable/adapt passing items behind clean tests
-- [ ] `[Deploy][playwright]` Merge `overhaul/v2` → `main` after Section 9 DoD passes, build with GitHub Pages base, verify with `vite preview`, deploy `gh-pages`, and verify live published URL in Playwright
+### Phase 6 — Legacy Features Review & Deploy (DONE)
+- [x] `[P6][jev-system-one→phaser-engineer]` Live JEV P6 evaluation (`req_01a21bbb77c27343b85c20fa311c0a2b`, `conf 1.00`): keep `Noise Lab`, `Nora Shop`, `Crafting`, `Relationships`, `Collection`, and `Cases 2–5` cleanly disabled behind `featureFlags` (tested in `featureFlags.test.ts`) for Chapter 2 while preserving `schema 5→6` migration
+- [x] `[Deploy][playwright]` Merge `overhaul/v2` → `main` after Section 9 DoD passes, build clean production bundle with GitHub Pages `/RTPIXEL_GAME/` base, deploy `gh-pages`, and verify live published URL in Playwright

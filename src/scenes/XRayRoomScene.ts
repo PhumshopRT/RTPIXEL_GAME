@@ -45,7 +45,7 @@ export class XRayRoomScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.cameras.main.setZoom(2).setRoundPixels(true).centerOn(320, 180);
+    this.cameras.main.setZoom(2).setRoundPixels(true).centerOn(320, 180).fadeIn(180, 10, 19, 48);
     procedureSystem.resetCase();
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {

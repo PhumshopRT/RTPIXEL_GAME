@@ -84,7 +84,7 @@ export class HospitalWorldScene extends Phaser.Scene {
     const mapH = this.walkGrid.height * this.walkGrid.tileHeight;
 
     this.physics.world.setBounds(0, 0, mapW, mapH);
-    this.cameras.main.setZoom(WORLD_ZOOM).setRoundPixels(true).setBounds(0, 0, mapW, mapH);
+    this.cameras.main.setZoom(WORLD_ZOOM).setRoundPixels(true).setBounds(0, 0, mapW, mapH).fadeIn(180, 10, 19, 48);
 
     this.buildTileLayers();
     this.placeArchitecturalAndCourtyardProps();

@@ -1,19 +1,23 @@
 # RADTECH PIXEL — Credits, Licenses & Provenance
 
 ## Strict Reference Rule
-- The supplied collage (`docs/reference/ref-hospital.png` and `docs/reference/ref-xray.png`) is used strictly inside `docs/reference/` for layout measurement and dev-mode visual comparison (`?ref=hospital|xray`). **Zero pixels from reference screenshots or Ragnarok Online assets are shipped in the game.**
+- The supplied collage (`docs/reference/ref-hospital.png` and `docs/reference/ref-xray.png`) is used strictly inside `docs/reference/` for layout measurement and dev-mode visual comparison (`?ref=hospital|xray`). **Zero pixels from reference screenshots or copyrighted Ragnarok Online assets are shipped in the game.**
 
-## Runtime Libraries
+## Runtime Libraries & Services
 - **Phaser 3** (`3.90.0`): MIT License (installed via npm dependency).
+- **@fontsource/noto-sans-thai** & **@fontsource/silkscreen**: Self-hosted WOFF2 typography under SIL Open Font License 1.1.
+- **TypeSafe JEV (`@typesafe-ai/sdk` dev-runner)**: Architectural & balance verification logged in `docs/DECISIONS.md`.
 
 ## Visual Effects & Audio
-- **PixelFX** (`ui/confetti`, `pickups/collect-burst` cyan adaptation, and planned fountain/siren/sparkle/scan effects in P2–P5): MIT License, Copyright (c) 2026 Patch and Hugo Duprez (`patch-gg/pixelfx`). Notice and license retained in `public/assets/pixelfx-LICENSE.txt` and `public/assets/pixelfx-NOTICE.md` + `THIRD_PARTY_NOTICES.md`.
-- **Audio (Planned P1/P5):** WebAudio synthesized procedural UI/exposure cues (no external copyrighted audio; any added sample files in P5 will be strictly CC0 with provenance logged here).
+- **PixelFX** (`pixelfx-fountain`, `pixelfx-exclamation`, `pixelfx-gold-sparkle`, `pixelfx-heart-lost`, `pixelfx-level-up`, `pixelfx-quest-complete`, `pixelfx-scanner`, `pixelfx-confetti`, `pixelfx-xray-acquisition`): MIT License, Copyright (c) 2026 Patch and Hugo Duprez (`patch-gg/pixelfx`). License & notices retained in `public/assets/pixelfx-LICENSE.txt` and `public/assets/pixelfx-NOTICE.md` (`THIRD_PARTY_NOTICES.md`).
+- **Audio:** WebAudio procedural UI/ambient/exposure synth cues in `src/core/AudioManager.ts` (zero missing-file errors; no external third-party audio samples required).
 
 ## Fonts (Self-Hosted SIL OFL 1.1)
-- **Noto Sans Thai** (`public/assets/fonts/noto-sans-thai-thai-{400,700}.woff2` + `-latin-{400,700}.woff2`): SIL Open Font License 1.1 (via `@fontsource/noto-sans-thai` 5.2.9), license retained at `public/assets/fonts/OFL-NOTO-SANS-THAI.txt`.
-- **Silkscreen** (`public/assets/fonts/silkscreen-latin-{400,700}.woff2`): SIL Open Font License 1.1 (via `@fontsource/silkscreen` 5.2.6), license retained at `public/assets/fonts/OFL-SILKSCREEN.txt`.
+- **Noto Sans Thai** (`public/assets/fonts/noto-sans-thai-thai-{400,700}.woff2` + `-latin-{400,700}.woff2`): SIL OFL 1.1 (`OFL-NOTO-SANS-THAI.txt`).
+- **Silkscreen** (`public/assets/fonts/silkscreen-latin-{400,700}.woff2`): SIL OFL 1.1 (`OFL-SILKSCREEN.txt`).
 
-## Project-Original Art Assets
-- Baseline legacy assets (`public/assets/hospital-world.png`, `hospital-props.png`, `hospital-people.png`, `xray-room-walls.png`, `xray-equipment.png`, `xray-actors-strip.png`, `*-portrait.*`) remain tracked in `ASSET_CATALOG.md` as Phase 0 baseline originals and will be systematically replaced/upgraded during Phases 2–3 via `docs/ART_BIBLE.md` and `src/data/assets.manifest.json`.
-- Asset budget target: total `public/assets/` size ≤ 20 MB, every packed texture atlas ≤ 2048×2048 px.
+## Project-Original Art Assets (P2–P5 Overhaul)
+- **HospitalWorld** (`public/assets/hospital-tiles.png`, `hospital-campus.{png,json}`, `hospital-chars.png`, `portraits-cast.{png,json}`, `portrait-student*.png`, `ui-atlas.{png,json}`): Unified anime-chibi rig & 16-bit palette built programmatically via `tools/art/build_hospital_chars.py` and `tools/art/build_hospital_campus.py` (`docs/ART_BIBLE.md`).
+- **XRayRoom & Chest PA Anatomy** (`public/assets/xray-room-walls.png`, `xray-equipment.{png,json}`, `xray-actors-strip.png`, `xray-chest-layers.{png,json}`): Built cleanly via `tools/art/build_xray_room.py`.
+- Asset budget verified via `npm run validate:data`: ~2.55 MB total (`public/assets/` <= 20 MB limit), every texture atlas <= 2048×2048 px.
+

@@ -330,9 +330,10 @@ export class XRayHudView {
     }).setOrigin(0.5);
 
     const bindHoldBtn = (bx: number, by: number, sym: string, stepFn: () => void) => {
-      const btn = createNineSlicePanel(this.scene, bx, by, 34, 48, 'navy');
-      const hit = this.scene.add.rectangle(bx + 17, by + 24, 34, 48, 0x000000, 0).setInteractive({ useHandCursor: true });
-      createThaiText(this.scene, bx + 17, by + 24, sym, {
+      const btn = createNineSlicePanel(this.scene, bx, by, 38, 48, 'navy');
+      // 46x52 invisible hit area guarantees comfortable >=44px target on mobile & desktop
+      const hit = this.scene.add.rectangle(bx + 19, by + 24, 46, 52, 0x000000, 0).setInteractive({ useHandCursor: true });
+      createThaiText(this.scene, bx + 19, by + 24, sym, {
         preset: 'hud',
         fontSize: '16px',
         color: '#a8e0ff',

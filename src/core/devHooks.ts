@@ -15,6 +15,7 @@ export interface RTTestHooksApi {
     dialogueOpen: boolean;
     playerPos: { x: number; y: number } | null;
     totalListeners: number;
+    actualFps: number;
     mission: ProcedureSnapshot;
   };
   goToScene: (scene: SceneId) => void;
@@ -56,6 +57,7 @@ export function installTestHooks(game: Phaser.Game): void {
         dialogueOpen: gameStore.isDialogueOpen(),
         playerPos,
         totalListeners: eventBus.listenerCount(),
+        actualFps: Math.round(game.loop.actualFps),
         mission: procedureSystem.getSnapshot(),
       };
     },
@@ -91,4 +93,28 @@ export function installTestHooks(game: Phaser.Game): void {
       window.dispatchEvent(new Event('blur'));
     },
   };
+}
+
+/**
+ * Attaches ?ref=hospital|xray 50% dev comparison overlay strictly when VITE_TEST_HOOKS=1.
+ * Kept as a top-level function rather than a class method so Rollup strips /__dev_ref cleanly in prod.
+ */
+export function attachDevReferenceOverlay(scene: Phaser.Scene): void {
+  if (import.meta.env.VITE_TEST_HOOKS !== '1' || typeof window === 'undefined') return;
+  const params = new URLSearchParams(window.location.search);
+  const refMode = params.get('ref');
+  if (refMode !== 'hospital' && refMode !== 'xray') return;
+
+  const url = `/__dev_ref/${refMode}.png`;
+  if (scene.textures.exists(`dev-ref-${refMode}`)) {
+    scene.add.image(640, 360, `dev-ref-${refMode}`).setDisplaySize(1280, 720).setAlpha(0.5).setDepth(999);
+    return;
+  }
+  scene.load.image(`dev-ref-${refMode}`, url);
+  scene.load.once(`filecomplete-image-dev-ref-${refMode}`, () => {
+    if (scene.scene.isActive()) {
+      scene.add.image(640, 360, `dev-ref-${refMode}`).setDisplaySize(1280, 720).setAlpha(0.5).setDepth(999);
+    }
+  });
+  scene.load.start();
 }

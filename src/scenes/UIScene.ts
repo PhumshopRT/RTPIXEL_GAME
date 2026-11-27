@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { attachDevReferenceOverlay } from '../core/devHooks';
 import { eventBus, type MenuId } from '../core/EventBus';
 import { gameStore } from '../core/GameStore';
 import { t } from '../core/i18n';
@@ -39,6 +40,7 @@ export class UIScene extends Phaser.Scene {
   private modalRenderer?: MenuModalRenderer;
   private mainMissionLabel?: Phaser.GameObjects.Text;
   private dockLabels: Phaser.GameObjects.Text[] = [];
+  private lastKnownLevel = 1;
 
   constructor() {
     super('UIScene');
@@ -67,7 +69,7 @@ export class UIScene extends Phaser.Scene {
     this.buildToastOverlay();
 
     if (import.meta.env.VITE_TEST_HOOKS === '1') {
-      this.maybeAttachReferenceOverlay();
+      attachDevReferenceOverlay(this);
     }
 
     this.bag.trackCleanup(
@@ -147,7 +149,33 @@ export class UIScene extends Phaser.Scene {
       this.showToast(t('save.corrupt_recovered'));
     }
 
+    this.lastKnownLevel = gameStore.getLevelInfo().level;
     this.refreshFromStore();
+  }
+
+  private playCelebrateFx(texKey: 'fx-level-up' | 'fx-quest-complete', x: number, y: number): void {
+    if (!this.textures.exists(texKey) || !this.scene.isActive()) return;
+    const animKey = `${texKey}-anim`;
+    if (!this.anims.exists(animKey)) {
+      const frames = this.textures
+        .get(texKey)
+        .getFrameNames()
+        .filter((n) => n !== '__BASE');
+      if (frames.length > 0) {
+        this.anims.create({
+          key: animKey,
+          frames: frames.map((frame) => ({ key: texKey, frame })),
+          frameRate: 24,
+          repeat: 0,
+        });
+      }
+    }
+    if (!this.anims.exists(animKey)) return;
+    const fx = this.add.sprite(x, y, texKey).setDepth(95).setScale(0.75);
+    fx.play(animKey);
+    fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+      if (fx.active) fx.destroy();
+    });
   }
 
   private buildTopHud(): void {
@@ -326,6 +354,10 @@ export class UIScene extends Phaser.Scene {
   private refreshFromStore(): void {
     const profile = gameStore.getProfile();
     const lv = gameStore.getLevelInfo();
+    if (lv.level > this.lastKnownLevel) {
+      this.playCelebrateFx('fx-level-up', 640, 240);
+    }
+    this.lastKnownLevel = lv.level;
     this.levelText.setText(`Lv.${lv.level}  ${t('hud.student_title')}`);
     this.expText.setText(`${lv.currentXp} / ${lv.nextLevelXp}`);
     this.expFill.width = Math.round(266 * Math.min(1, lv.ratio));
@@ -337,25 +369,5 @@ export class UIScene extends Phaser.Scene {
       const tracked = questSystem.getPrimaryTrackedQuest();
       this.missionCheckDone?.setVisible(!tracked || tracked.kind === 'main' && profile.questStates[tracked.id] === 'completed');
     }
-  }
-
-  private maybeAttachReferenceOverlay(): void {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const refMode = params.get('ref');
-    if (refMode !== 'hospital' && refMode !== 'xray') return;
-
-    const url = `/__dev_ref/${refMode}.png`;
-    if (this.textures.exists(`dev-ref-${refMode}`)) {
-      this.add.image(640, 360, `dev-ref-${refMode}`).setDisplaySize(1280, 720).setAlpha(0.5).setDepth(999);
-      return;
-    }
-    this.load.image(`dev-ref-${refMode}`, url);
-    this.load.once(`filecomplete-image-dev-ref-${refMode}`, () => {
-      if (this.scene.isActive()) {
-        this.add.image(640, 360, `dev-ref-${refMode}`).setDisplaySize(1280, 720).setAlpha(0.5).setDepth(999);
-      }
-    });
-    this.load.start();
   }
 }

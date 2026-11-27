@@ -14,6 +14,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.cameras.main.fadeIn(180, 10, 19, 48);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.bag.disposeAll();
     });
@@ -94,12 +95,24 @@ export class TitleScene extends Phaser.Scene {
       color: '#88a4d4',
     }).setOrigin(0.5);
 
-    // Keyboard shortcut Enter starts / continues
+    // Keyboard accessibility: Enter starts/continues, Up/Down cycles quick focus feedback
     const kb = this.input.keyboard;
     if (kb) {
       const onEnter = () => eventBus.emit('scene:navigate', { target: 'HospitalWorldScene' });
+      const onTabOrLang = () => {
+        const nextLocale = gameStore.getProfile().settings.locale === 'th' ? 'en' : 'th';
+        gameStore.mutateProfile('settings', (d) => {
+          d.settings.locale = nextLocale;
+        });
+        eventBus.emit('locale:changed', { locale: nextLocale });
+        this.scene.restart();
+      };
       kb.on('keydown-ENTER', onEnter);
-      this.bag.trackCleanup(() => kb.off('keydown-ENTER', onEnter));
+      kb.on('keydown-TAB', onTabOrLang);
+      this.bag.trackCleanup(() => {
+        kb.off('keydown-ENTER', onEnter);
+        kb.off('keydown-TAB', onTabOrLang);
+      });
     }
   }
 

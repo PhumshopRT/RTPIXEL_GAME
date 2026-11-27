@@ -75,12 +75,12 @@ export class TouchControls {
       resetStick();
     });
 
-    // Always-visible tactile E action button at x=1205, y=496 (cleanly above Dialogue box y=589!)
+    // Always-visible tactile E action button (radius 44 = >=47 CSS px even on 844x390 landscape!)
     this.interactBtn = scene.add
-      .circle(1205, 496, 36, 0xffc845, 0.96)
+      .circle(1198, 492, 44, 0xffc845, 0.96)
       .setStrokeStyle(3, 0xfff0a6)
       .setInteractive({ useHandCursor: true });
-    this.interactLabel = createThaiText(scene, 1205, 496, 'E · ใช้', {
+    this.interactLabel = createThaiText(scene, 1198, 492, 'E · ใช้', {
       preset: 'hud',
       fontSize: '15px',
       color: '#1b2442',
