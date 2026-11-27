@@ -8,7 +8,11 @@ body,
   overflow: hidden;
   background: #0b1330;
   color: #f4f7ff;
-  font-family: "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+  font-family:
+    'Noto Sans Thai',
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 #game-world {

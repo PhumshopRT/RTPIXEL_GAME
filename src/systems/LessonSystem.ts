@@ -12,6 +12,7 @@ export interface QuizQuestionDef {
   choicesEn: string[];
   answerIndex: number;
   explainTh: string;
+  explainEn?: string;
 }
 
 export interface LessonDef {

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_FEATURE_FLAGS, getFeatureFlags, resetFeatureFlags, setFeatureFlags } from '../../src/core/featureFlags';
+import {
+  DEFAULT_FEATURE_FLAGS,
+  getFeatureFlags,
+  resetFeatureFlags,
+  setFeatureFlags,
+} from '../../src/core/featureFlags';
 
 describe('Phase 6 Feature Flags Safety Gate', () => {
   it('keeps non-reference legacy mechanics cleanly disabled per JEV P6 evaluation', () => {

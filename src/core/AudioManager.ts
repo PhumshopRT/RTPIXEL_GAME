@@ -38,7 +38,8 @@ export class AudioManager {
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
-    const AudioCtor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const AudioCtor =
+      window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtor) return null;
     if (!this.ctx) {
       try {

@@ -5,11 +5,7 @@ import { getLocale, t } from '../core/i18n';
 import { inputManager } from '../core/InputManager';
 import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
-import {
-  computeExposurePhysics,
-  computeFifteenPercentMas,
-  type ChestPAEvaluation,
-} from '../systems/ExposureModel';
+import { computeExposurePhysics, computeFifteenPercentMas, type ChestPAEvaluation } from '../systems/ExposureModel';
 import { procedureSystem, type XRayStationId } from '../systems/ProcedureSystem';
 import { skillTreeSystem } from '../systems/SkillTreeSystem';
 import { ChestXrayPreview } from './ChestXrayPreview';
@@ -83,7 +79,7 @@ export class XRayHudView {
         eventBus.emit('scene:navigate', { target: 'HospitalWorldScene' });
       },
     });
-    createThaiText(scene, 129, 278, '← กลับหน้าแผนกรังสีวิทยา', {
+    createThaiText(scene, 129, 278, t('xray.back_hospital'), {
       preset: 'caption',
       fontSize: '12px',
       color: '#d4e8ff',
@@ -92,9 +88,9 @@ export class XRayHudView {
 
     // Quick Station Tabs right above/beside checklist so mouse/keyboard both work smoothly
     const stationTabs: Array<{ id: XRayStationId; label: string }> = [
-      { id: 'patient', label: '1.ผู้ป่วย' },
-      { id: 'tube', label: '2.หลอด' },
-      { id: 'console', label: '3.คอนโซล' },
+      { id: 'patient', label: t('xray.tab_patient') },
+      { id: 'tube', label: t('xray.tab_tube') },
+      { id: 'console', label: t('xray.tab_console') },
     ];
     stationTabs.forEach((st, idx) => {
       const sb = createNineSlicePanel(scene, 21 + idx * 73, 304, 69, 30, {
@@ -173,10 +169,7 @@ export class XRayHudView {
     const mayaKey = scene.textures.exists('portraits-cast') ? 'portraits-cast' : 'portrait-student';
     const mayaFrame = scene.textures.exists('portraits-cast') ? 'maya-smile' : undefined;
     scene.add.circle(72, 628, 56, 0x204788, 0.65).setStrokeStyle(3, 0x8cc8ff).setDepth(32);
-    this.mayaPortrait = scene.add
-      .image(72, 622, mayaKey, mayaFrame)
-      .setDisplaySize(108, 108)
-      .setDepth(33);
+    this.mayaPortrait = scene.add.image(72, 622, mayaKey, mayaFrame).setDisplaySize(108, 108).setDepth(33);
 
     const bubbleG = scene.add.graphics().setDepth(34);
     bubbleG.fillStyle(0xfffdf4, 0.98).fillRoundedRect(138, 526, 246, 90, 12);
@@ -351,7 +344,9 @@ export class XRayHudView {
     const bindHoldBtn = (bx: number, by: number, sym: string, stepFn: () => void) => {
       const btn = createNineSlicePanel(this.scene, bx, by, 38, 48, 'navy');
       // 46x52 invisible hit area guarantees comfortable >=44px target on mobile & desktop
-      const hit = this.scene.add.rectangle(bx + 19, by + 24, 46, 52, 0x000000, 0).setInteractive({ useHandCursor: true });
+      const hit = this.scene.add
+        .rectangle(bx + 19, by + 24, 46, 52, 0x000000, 0)
+        .setInteractive({ useHandCursor: true });
       createThaiText(this.scene, bx + 19, by + 24, sym, {
         preset: 'hud',
         fontSize: '16px',
@@ -397,7 +392,12 @@ export class XRayHudView {
     this.drawer.close();
     const snapBefore = procedureSystem.getSnapshot();
     const mods = skillTreeSystem.getModifiers();
-    if (mods.markerReminder && snapBefore.markerSide === 'none' && !snapBefore.sessionComplete && !snapBefore.sessionFailedOut) {
+    if (
+      mods.markerReminder &&
+      snapBefore.markerSide === 'none' &&
+      !snapBefore.sessionComplete &&
+      !snapBefore.sessionFailedOut
+    ) {
       eventBus.emit('toast:show', {
         message: '⚠️ Marker Guard: คุณยังไม่ได้วาง R หรือ L Marker บนภาพ!',
         tone: 'warning',
@@ -463,15 +463,23 @@ export class XRayHudView {
     }
     this.skillReadoutText.setText(lines.join('  |  '));
 
-    this.tipBodyText.setText(procedureSystem.getActiveCoachingTip());
+    const showHints = gameStore.getProfile().settings.showHints;
+    this.tipBodyText.setText(showHints ? procedureSystem.getActiveCoachingTip() : t('xray.tip_hidden'));
+    const isEn = getLocale() === 'en';
     this.mayaBubbleText.setText(
       snap.lastEvaluation
         ? snap.lastEvaluation.passed
-          ? `เยี่ยมมาก! ได้เกรด ${snap.lastEvaluation.grade} (${snap.lastEvaluation.totalScore}/100) ♥`
-          : `ยังต้องปรับอีกนิด เหลือหัวใจอีก ${snap.heartsRemaining} ดวง ลองแก้ไขดูนะคะ!`
+          ? isEn
+            ? `Great work! Grade ${snap.lastEvaluation.grade} (${snap.lastEvaluation.totalScore}/100) ♥`
+            : `เยี่ยมมาก! ได้เกรด ${snap.lastEvaluation.grade} (${snap.lastEvaluation.totalScore}/100) ♥`
+          : isEn
+            ? `Almost there — ${snap.heartsRemaining} ALARA hearts left. Adjust and retry!`
+            : `ยังต้องปรับอีกนิด เหลือหัวใจอีก ${snap.heartsRemaining} ดวง ลองแก้ไขดูนะคะ!`
         : snap.verifyDone && snap.positionDone && snap.collimateDone
           ? t('xray.mentor_prompt')
-          : procedureSystem.getActiveCoachingTip(),
+          : showHints
+            ? procedureSystem.getActiveCoachingTip()
+            : t('xray.mentor_prompt'),
     );
 
     if (this.scene.textures.exists('portraits-cast')) {
@@ -481,7 +489,8 @@ export class XRayHudView {
       }
     }
 
-    const readyToExpose = snap.verifyDone && snap.positionDone && snap.collimateDone && !snap.sessionComplete && !snap.sessionFailedOut;
+    const readyToExpose =
+      snap.verifyDone && snap.positionDone && snap.collimateDone && !snap.sessionComplete && !snap.sessionFailedOut;
     if (this.exposeSparkle && this.scene.anims.exists('gold-sparkle-loop')) {
       this.exposeSparkle.setVisible(readyToExpose);
       if (readyToExpose && !this.exposeSparkle.anims.isPlaying) {
@@ -532,8 +541,11 @@ export class XRayHudView {
         this.scene,
         268,
         166,
-        `คะแนนย่อย: Verify ${b.verify}/20 · Position ${b.position}/25 · Collimate ${b.collimate}/15 · Exposure ${b.exposure}/25 · ALARA ${b.doseAlara}/10 · Marker ${b.marker}/5\n` +
-          `ค่าฟิสิกส์ (SIM): DI = ${p.deviationIndex >= 0 ? '+' : ''}${p.deviationIndex.toFixed(1)} (${p.diBand}) · E = ${p.relativeExposure.toFixed(2)} · Dose Proxy = ${p.relativeDoseProxy.toFixed(2)}× · Ribs = ${p.posteriorRibsShown}`,
+        isEn
+          ? `Sub-scores: Verify ${b.verify}/20 · Position ${b.position}/25 · Collimate ${b.collimate}/15 · Exposure ${b.exposure}/25 · ALARA ${b.doseAlara}/10 · Marker ${b.marker}/5\n` +
+              `Physics (SIM): DI = ${p.deviationIndex >= 0 ? '+' : ''}${p.deviationIndex.toFixed(1)} (${p.diBand}) · E = ${p.relativeExposure.toFixed(2)} · Dose Proxy = ${p.relativeDoseProxy.toFixed(2)}× · Ribs = ${p.posteriorRibsShown}`
+          : `คะแนนย่อย: Verify ${b.verify}/20 · Position ${b.position}/25 · Collimate ${b.collimate}/15 · Exposure ${b.exposure}/25 · ALARA ${b.doseAlara}/10 · Marker ${b.marker}/5\n` +
+              `ค่าฟิสิกส์ (SIM): DI = ${p.deviationIndex >= 0 ? '+' : ''}${p.deviationIndex.toFixed(1)} (${p.diBand}) · E = ${p.relativeExposure.toFixed(2)} · Dose Proxy = ${p.relativeDoseProxy.toFixed(2)}× · Ribs = ${p.posteriorRibsShown}`,
         { preset: 'body', fontSize: '12px', color: '#cfe7ff', wrapWidth: 684, lineSpacing: 5 },
       ),
     );
@@ -560,7 +572,9 @@ export class XRayHudView {
           this.scene,
           268,
           444,
-          `รางวัล: +XP (เลเวลปัจจุบัน Lv.${lv.level}, Skill Points = ${gameStore.getProfile().skillPoints}) · +Coins`,
+          isEn
+            ? `Rewards: +XP (Current Lv.${lv.level}, Skill Points = ${gameStore.getProfile().skillPoints}) · +Coins`
+            : `รางวัล: +XP (เลเวลปัจจุบัน Lv.${lv.level}, Skill Points = ${gameStore.getProfile().skillPoints}) · +Coins`,
           { preset: 'hud', fontSize: '13px', color: '#ffdf78' },
         ),
       );
@@ -572,11 +586,17 @@ export class XRayHudView {
           eventBus.emit('scene:navigate', { target: 'HospitalWorldScene' });
         },
       });
-      const doneLbl = createThaiText(this.scene, 610, 510, 'กลับแผนกรังสีวิทยา (ส่งผลอาจารย์มายา)', {
-        preset: 'hud',
-        fontSize: '14px',
-        color: '#19223d',
-      }).setOrigin(0.5);
+      const doneLbl = createThaiText(
+        this.scene,
+        610,
+        510,
+        isEn ? 'Return to Radiology (Report to Maya)' : 'กลับแผนกรังสีวิทยา (ส่งผลอาจารย์มายา)',
+        {
+          preset: 'hud',
+          fontSize: '14px',
+          color: '#19223d',
+        },
+      ).setOrigin(0.5);
       items.push(doneBtn, doneLbl);
     } else if (snap.sessionFailedOut) {
       const restartBtn = createNineSlicePanel(this.scene, 470, 488, 280, 44, {
@@ -589,11 +609,17 @@ export class XRayHudView {
           this.syncFromProcedure();
         },
       });
-      const restartLbl = createThaiText(this.scene, 610, 510, 'เริ่มฝึกเคส Chest PA ใหม่ (Reset 3 ❤)', {
-        preset: 'hud',
-        fontSize: '14px',
-        color: '#19223d',
-      }).setOrigin(0.5);
+      const restartLbl = createThaiText(
+        this.scene,
+        610,
+        510,
+        isEn ? 'Restart Chest PA Practice (Reset 3 ❤)' : 'เริ่มฝึกเคส Chest PA ใหม่ (Reset 3 ❤)',
+        {
+          preset: 'hud',
+          fontSize: '14px',
+          color: '#19223d',
+        },
+      ).setOrigin(0.5);
       items.push(restartBtn, restartLbl);
     } else {
       const retryBtn = createNineSlicePanel(this.scene, 470, 488, 280, 44, {
@@ -608,7 +634,9 @@ export class XRayHudView {
         this.scene,
         610,
         510,
-        `แก้ไขแล้วถ่ายซ้ำ (เหลือ ${snap.heartsRemaining} ❤)`,
+        isEn
+          ? `Adjust & Retry Exposure (${snap.heartsRemaining} ❤ left)`
+          : `แก้ไขแล้วถ่ายซ้ำ (เหลือ ${snap.heartsRemaining} ❤)`,
         { preset: 'hud', fontSize: '14px', color: '#19223d' },
       ).setOrigin(0.5);
       items.push(retryBtn, retryLbl);

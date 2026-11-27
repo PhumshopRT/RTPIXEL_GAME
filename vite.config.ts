@@ -55,4 +55,20 @@ const devRefOverlayPlugin: Plugin = {
 export default defineConfig({
   base,
   plugins: [offlinePrecache, devRefOverlayPlugin],
+  build: {
+    chunkSizeWarningLimit: 1200,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-phaser',
+              test: /node_modules[\\/]phaser/,
+              priority: 20,
+            },
+          ],
+        },
+      },
+    },
+  },
 });

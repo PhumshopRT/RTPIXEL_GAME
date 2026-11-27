@@ -25,9 +25,7 @@ export class TitleScene extends Phaser.Scene {
     bg.fillRect(0, 0, 1280, 720);
 
     // Architectural card frame centered
-    const panel = this.add
-      .rectangle(640, 360, 760, 490, 0x132653, 0.96)
-      .setStrokeStyle(4, 0x8cc6ff);
+    const panel = this.add.rectangle(640, 360, 760, 490, 0x132653, 0.96).setStrokeStyle(4, 0x8cc6ff);
     panel.setOrigin(0.5);
     this.add.rectangle(640, 360, 744, 474, 0x0f1f45, 0.4).setStrokeStyle(2, 0x35588f);
 
@@ -59,16 +57,17 @@ export class TitleScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     const canContinue = gameStore.hasContinueSave();
+    let confirmReset = false;
 
-    this.createActionButton(640, 398, 280, 50, t('menu.new_game'), true, () => {
+    const newBtn = this.createActionButton(640, 398, 280, 50, t('menu.new_game'), true, () => {
       eventBus.emit('audio:play', { cue: 'ui_click' });
-      if (canContinue) {
-        // Preserve existing save only when explicit reset not chosen; start clean from HospitalWorld
-        eventBus.emit('scene:navigate', { target: 'HospitalWorldScene' });
-      } else {
-        gameStore.resetSave();
-        eventBus.emit('scene:navigate', { target: 'HospitalWorldScene' });
+      if (canContinue && !confirmReset) {
+        confirmReset = true;
+        newBtn.label.setText(t('menu.confirm_new_game'));
+        return;
       }
+      gameStore.resetSave();
+      eventBus.emit('scene:navigate', { target: 'HospitalWorldScene' });
     });
 
     this.createActionButton(640, 462, 280, 48, t('menu.continue'), canContinue, () => {
@@ -78,7 +77,9 @@ export class TitleScene extends Phaser.Scene {
     });
 
     const langLabel =
-      gameStore.getProfile().settings.locale === 'th' ? `${t('menu.settings')} · ภาษา: ไทย` : `${t('menu.settings')} · EN`;
+      gameStore.getProfile().settings.locale === 'th'
+        ? `${t('menu.settings')} · ภาษา: ไทย`
+        : `${t('menu.settings')} · EN`;
     this.createActionButton(640, 524, 280, 42, langLabel, true, () => {
       eventBus.emit('audio:play', { cue: 'ui_click' });
       const nextLocale = gameStore.getProfile().settings.locale === 'th' ? 'en' : 'th';
@@ -124,7 +125,7 @@ export class TitleScene extends Phaser.Scene {
     label: string,
     enabled: boolean,
     onClick: () => void,
-  ): void {
+  ): { rect: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text } {
     const fill = enabled ? (y < 420 ? 0xf5b841 : 0x1f4987) : 0x1a2848;
     const stroke = enabled ? (y < 420 ? 0xffe48c : 0x7fc4ff) : 0x455880;
     const textColor = enabled ? (y < 420 ? '#18223d' : '#ffffff') : '#6e81a6';
@@ -145,5 +146,6 @@ export class TitleScene extends Phaser.Scene {
     } else {
       txt.setAlpha(0.75);
     }
+    return { rect, label: txt };
   }
 }

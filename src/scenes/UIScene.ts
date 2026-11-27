@@ -160,6 +160,7 @@ export class UIScene extends Phaser.Scene {
 
   private playCelebrateFx(texKey: 'fx-level-up' | 'fx-quest-complete', x: number, y: number): void {
     if (!this.textures.exists(texKey) || !this.scene.isActive()) return;
+    if (gameStore.getActiveMenu() !== null || this.xrayHud?.hasBlockingReviewModal()) return;
     const animKey = `${texKey}-anim`;
     if (!this.anims.exists(animKey)) {
       const frames = this.textures
@@ -176,7 +177,8 @@ export class UIScene extends Phaser.Scene {
       }
     }
     if (!this.anims.exists(animKey)) return;
-    const fx = this.add.sprite(x, y, texKey).setDepth(95).setScale(0.75);
+    // Keep celebratory FX safely beneath Toast (60), StationDrawer (70), MenuModals (82), and ReviewModal (85)
+    const fx = this.add.sprite(x, y, texKey).setDepth(48).setScale(0.75);
     fx.play(animKey);
     fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
       if (fx.active) fx.destroy();
@@ -214,17 +216,21 @@ export class UIScene extends Phaser.Scene {
     if (this.textures.exists('ui-atlas')) {
       this.add.image(966, 41, 'ui-atlas', 'icon-heart').setDisplaySize(24, 24);
     }
-    this.heartText = createThaiText(this, 1016, 41, '100', { preset: 'badge', fontSize: '14px', color: '#ffffff' }).setOrigin(
-      0.5,
-    );
+    this.heartText = createThaiText(this, 1016, 41, '100', {
+      preset: 'badge',
+      fontSize: '14px',
+      color: '#ffffff',
+    }).setOrigin(0.5);
 
     createNineSlicePanel(this, 1064, 17, 119, 48, 'navy');
     if (this.textures.exists('ui-atlas')) {
       this.add.image(1088, 41, 'ui-atlas', 'icon-coin').setDisplaySize(24, 24);
     }
-    this.coinText = createThaiText(this, 1140, 41, '500', { preset: 'badge', fontSize: '14px', color: '#ffffff' }).setOrigin(
-      0.5,
-    );
+    this.coinText = createThaiText(this, 1140, 41, '500', {
+      preset: 'badge',
+      fontSize: '14px',
+      color: '#ffffff',
+    }).setOrigin(0.5);
 
     const gearBtn = createNineSlicePanel(this, 1198, 15, 65, 58, {
       variant: 'navy',
@@ -258,7 +264,10 @@ export class UIScene extends Phaser.Scene {
 
     this.add.circle(34, 180, 9, 0x10224d).setStrokeStyle(2, 0xc7e3ff);
     if (this.textures.exists('ui-atlas')) {
-      this.missionCheckDone = this.add.image(34, 180, 'ui-atlas', 'icon-check').setDisplaySize(18, 18).setVisible(false);
+      this.missionCheckDone = this.add
+        .image(34, 180, 'ui-atlas', 'icon-check')
+        .setDisplaySize(18, 18)
+        .setVisible(false);
     }
     this.missionText = createThaiText(this, 50, 160, questSystem.getTrackedObjectiveText(), {
       preset: 'body',
@@ -366,13 +375,17 @@ export class UIScene extends Phaser.Scene {
     this.levelText.setText(`Lv.${lv.level}  ${t('hud.student_title')}`);
     this.expText.setText(`${lv.currentXp} / ${lv.nextLevelXp}`);
     this.expFill.width = Math.round(266 * Math.min(1, lv.ratio));
-    this.heartText.setText(String(this.mode === 'xray' ? procedureSystem.getSnapshot().heartsRemaining : profile.worldStamina));
+    this.heartText.setText(
+      String(this.mode === 'xray' ? procedureSystem.getSnapshot().heartsRemaining : profile.worldStamina),
+    );
     this.coinText.setText(profile.coins.toLocaleString('en-US'));
 
     if (this.missionText) {
       this.missionText.setText(questSystem.getTrackedObjectiveText());
       const tracked = questSystem.getPrimaryTrackedQuest();
-      this.missionCheckDone?.setVisible(!tracked || tracked.kind === 'main' && profile.questStates[tracked.id] === 'completed');
+      this.missionCheckDone?.setVisible(
+        !tracked || (tracked.kind === 'main' && profile.questStates[tracked.id] === 'completed'),
+      );
     }
   }
 }

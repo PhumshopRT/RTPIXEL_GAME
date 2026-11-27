@@ -243,9 +243,7 @@ export class StationDrawer {
         py + 272,
         326,
         38,
-        snap.metalRemoved
-          ? '[✔] ถอดสร้อยคอโลหะ (Metallic Necklace) แล้ว'
-          : 'ถอดสิ่งแปลกปลอมโลหะที่คอ (พบสร้อยคอ!)',
+        snap.metalRemoved ? '[✔] ถอดสร้อยคอโลหะ (Metallic Necklace) แล้ว' : 'ถอดสิ่งแปลกปลอมโลหะที่คอ (พบสร้อยคอ!)',
         snap.metalRemoved,
         () => procedureSystem.removeMetalArtifact(),
         mods.highlightMetal && !snap.metalRemoved,
@@ -306,22 +304,17 @@ export class StationDrawer {
           color: '#ffdb72',
         }),
       );
-      const trackBg = this.scene.add.rectangle(rx, py + 260, 236, 16, 0x0b1736).setOrigin(0, 0.5).setStrokeStyle(1, 0x6ba7e6);
+      const trackBg = this.scene.add
+        .rectangle(rx, py + 260, 236, 16, 0x0b1736)
+        .setOrigin(0, 0.5)
+        .setStrokeStyle(1, 0x6ba7e6);
       this.breathBarFill = this.scene.add.rectangle(rx, py + 260, 80, 12, 0x4ce08a).setOrigin(0, 0.5);
       items.push(trackBg, this.breathBarFill);
 
-      makeToggleBtn(
-        rx + 244,
-        py + 244,
-        82,
-        34,
-        snap.breathHeld ? 'ปล่อย' : 'กลั้น!',
-        snap.breathHeld,
-        () => {
-          if (snap.breathHeld) procedureSystem.releaseBreath();
-          else procedureSystem.holdBreathAtCurrentOrFull(false);
-        },
-      );
+      makeToggleBtn(rx + 244, py + 244, 82, 34, snap.breathHeld ? 'ปล่อย' : 'กลั้น!', snap.breathHeld, () => {
+        if (snap.breathHeld) procedureSystem.releaseBreath();
+        else procedureSystem.holdBreathAtCurrentOrFull(false);
+      });
 
       this.breathStateText = createThaiText(this.scene, rx, py + 278, '', {
         preset: 'caption',
@@ -425,18 +418,13 @@ export class StationDrawer {
         ),
       );
 
-      makeToggleBtn(
-        px + pw - 246,
-        py + 324,
-        224,
-        36,
-        'ถัดไป: เดินไปคอนโซลตั้งค่า kVp/mAs →',
-        snap.collimateDone,
-        () => eventBus.emit('xray:station-open', { station: 'console' }),
+      makeToggleBtn(px + pw - 246, py + 324, 224, 36, 'ถัดไป: เดินไปคอนโซลตั้งค่า kVp/mAs →', snap.collimateDone, () =>
+        eventBus.emit('xray:station-open', { station: 'console' }),
       );
     }
 
-    this.root = this.scene.add.container(0, 0, items).setDepth(55);
+    // Place above toast banner (depth 60) while remaining below MenuModals (82) & ReviewModal (85)
+    this.root = this.scene.add.container(0, 0, items).setDepth(70);
     this.updateBreathIndicator();
   }
 }

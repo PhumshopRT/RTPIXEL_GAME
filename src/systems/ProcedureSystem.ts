@@ -267,7 +267,9 @@ export class ProcedureSystem {
       const verifyMult = this.state.verifyDone ? 1 + mods.verifyXpMult : 1;
       const baseXp = Math.round((80 + evaluation.totalScore) * verifyMult);
       const lowDoseBonus =
-        this.state.retakesUsed === 0 && Math.abs(evaluation.physics.deviationIndex) <= 1 ? 1 + mods.lowDoseCoinBonus : 1;
+        this.state.retakesUsed === 0 && Math.abs(evaluation.physics.deviationIndex) <= 1
+          ? 1 + mods.lowDoseCoinBonus
+          : 1;
       const baseCoins = Math.round((60 + evaluation.totalScore) * lowDoseBonus);
 
       gameStore.mutateProfile('case_complete', (draft) => {
@@ -285,7 +287,10 @@ export class ProcedureSystem {
       if (this.state.retakesUsed === 0) {
         achievementSystem.unlock('no-retake');
       }
-      if ((evaluation.grade === 'A' || evaluation.grade === 'S') && Math.abs(evaluation.physics.deviationIndex) <= 1.0) {
+      if (
+        (evaluation.grade === 'A' || evaluation.grade === 'S') &&
+        Math.abs(evaluation.physics.deviationIndex) <= 1.0
+      ) {
         achievementSystem.unlock('alara-hero');
       }
       eventBus.emit('audio:play', { cue: 'level_up' });
@@ -346,7 +351,12 @@ export class ProcedureSystem {
     const prevC = s.collimateDone;
 
     s.verifyDone = s.idMatched && s.dobMatched && s.orderChoice === 'chest-pa-erect' && s.metalRemoved;
-    s.positionDone = s.erectPaSelected && s.shouldersForward && Math.abs(s.rotationDeg) <= 2.5 && s.breathHeld && s.breathQuality >= 0.72;
+    s.positionDone =
+      s.erectPaSelected &&
+      s.shouldersForward &&
+      Math.abs(s.rotationDeg) <= 2.5 &&
+      s.breathHeld &&
+      s.breathQuality >= 0.72;
     const col = s.collimation;
     s.collimateDone =
       s.t7Centered &&

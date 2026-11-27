@@ -67,10 +67,7 @@ export class MinimapWidget {
     g.fillStyle(0x8bb6df, 1).fillRect(sx(34 * 16), sy(10 * 16), sw(3 * 16), sh(12 * 16));
     g.lineStyle(2, 0x8bc6ff, 1).strokeRect(this.mapX, this.mapY, this.mapW, this.mapH);
 
-    this.targetPin = scene.add
-      .circle(sx(248), sy(104), 5, 0xffd54f)
-      .setStrokeStyle(2, 0x141a33)
-      .setDepth(21);
+    this.targetPin = scene.add.circle(sx(248), sy(104), 5, 0xffd54f).setStrokeStyle(2, 0x141a33).setDepth(21);
     const pinTween = scene.tweens.add({
       targets: this.targetPin,
       scale: { from: 0.85, to: 1.3 },
@@ -87,11 +84,17 @@ export class MinimapWidget {
       .setStrokeStyle(1.5, 0xffffff)
       .setDepth(23);
 
-    this.coordsText = createThaiText(scene, this.boxX + this.boxW / 2, this.mapY + this.mapH + 4, 'RADIOLOGY · คลิกขยาย', {
-      preset: 'caption',
-      fontSize: '10px',
-      color: '#bfe3ff',
-    }).setOrigin(0.5, 0);
+    this.coordsText = createThaiText(
+      scene,
+      this.boxX + this.boxW / 2,
+      this.mapY + this.mapH + 4,
+      'RADIOLOGY · คลิกขยาย',
+      {
+        preset: 'caption',
+        fontSize: '10px',
+        color: '#bfe3ff',
+      },
+    ).setOrigin(0.5, 0);
   }
 
   updatePositions(playerX: number, playerY: number, targetPos: { x: number; y: number } | null): void {

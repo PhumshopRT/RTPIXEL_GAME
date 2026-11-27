@@ -244,7 +244,9 @@ export class ChestXrayPreview {
     if (exposed && evalRes) {
       const colTxt = evalRes.passed ? '#52eb94' : '#ff6b78';
       this.statusTag
-        .setText(`GRADE ${evalRes.grade} · DI ${evalRes.physics.deviationIndex >= 0 ? '+' : ''}${evalRes.physics.deviationIndex.toFixed(1)}`)
+        .setText(
+          `GRADE ${evalRes.grade} · DI ${evalRes.physics.deviationIndex >= 0 ? '+' : ''}${evalRes.physics.deviationIndex.toFixed(1)}`,
+        )
         .setColor(colTxt);
     } else {
       this.statusTag.setText(snap.t7Centered ? 'LIGHT FIELD READY' : 'SCOUT PREVIEW').setColor('#8bd0ff');

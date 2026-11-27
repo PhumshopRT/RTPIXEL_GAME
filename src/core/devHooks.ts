@@ -48,9 +48,7 @@ export function installTestHooks(game: Phaser.Game): void {
       };
       const activeScene = sceneRouter.getActiveScene();
       const playerPos =
-        activeScene === 'HospitalWorldScene' && worldScene?.getPlayerPosition
-          ? worldScene.getPlayerPosition()
-          : null;
+        activeScene === 'HospitalWorldScene' && worldScene?.getPlayerPosition ? worldScene.getPlayerPosition() : null;
       return {
         activeScene,
         sceneReady: game.scene.isActive(activeScene) && !game.scene.isActive('PreloadScene'),

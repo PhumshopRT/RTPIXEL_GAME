@@ -54,3 +54,23 @@
 - [x] `[P6][jev-system-one→phaser-engineer]` Live JEV P6 evaluation (`req_01a21bbb77c27343b85c20fa311c0a2b`, `conf 1.00`): keep `Noise Lab`, `Nora Shop`, `Crafting`, `Relationships`, `Collection`, and `Cases 2–5` cleanly disabled behind `featureFlags` (tested in `featureFlags.test.ts`) for Chapter 2 while preserving `schema 5→6` migration
 - [x] `[Deploy][playwright]` Created public repo `PhumshopRT/RTPIXEL_GAME` (`phumshop` remote), pushed `main` & `overhaul/v2`, deployed clean production build (`VITE_TEST_HOOKS=0`, base `/RTPIXEL_GAME/`) to `gh-pages` (`https://phumshoprt.github.io/RTPIXEL_GAME/`), and verified live in Playwright (`0` console/page/HTTP errors)
 - [x] `[QA][bugHunt]` Fixed modal/drawer interior click-through shields, patient ID/DOB/order safety gate (`mandatoryRetake`), same-tick dialogue `E` reopen/skip guards, blocked-tile click fallback, `Esc`/locale/`reviewModal` lock hierarchy, quiz explanations, and Settings reset -> `TitleScene` (`23/23` unit + `18/18` Playwright including zero-shortcut organic Chapter 1 playthrough)
+
+---
+
+## MMORPG Expansion Execution (Approved 2026-11-27 · Mode: Single-Player + AI Fellows Priority `1B`, Zero Art Degradation, PvP Deferred)
+Master blueprints live in [NEXT_INDEX.md](file:///c:/Users/phumshop/Desktop/เว้ปอ่านหนังสือ/docs/NEXT_INDEX.md) and [NEXT_ROADMAP.md](file:///c:/Users/phumshop/Desktop/เว้ปอ่านหนังสือ/docs/NEXT_ROADMAP.md).
+
+### Expansion Phase 0 — Core Hygiene, Bugfixes & Monolith Split (DONE)
+- [x] `[Exp-P0]` Fix `bug.save.01` (`SaveManager` schema-6 `legacyState` loss) + keep regression unit test
+- [x] `[Exp-P0]` Fix `bug.ux.01..04` (`fx-level-up` modal overlap, `StationDrawer` toast overlap, NPC `E - คุย` vs `!` overlap, EN localization & Settings `fontScale` / `showHints` / `TitleScene` New Game confirm)
+- [x] `[Exp-P0]` Wire `featureFlags`, defer unused `~708 KB` FX preloads, configure Vite `vendor-phaser` chunk split (`index 196.83 kB` + `vendor-phaser 1,194.42 kB`)
+- [x] `[Exp-P0]` Split `MenuModals.ts` (`789` lines) & `HospitalWorldScene.ts` (`712` lines) into focused sub-modules (`src/ui/modals/*`, `src/scenes/hospital/HospitalWorldProps.ts`)
+- [x] `[Exp-P0]` Resolve `npm run format:check` across all tracked files and pass `npm run check` (`25/25` unit) & `npm run e2e` (`18/18` E2E)
+
+### Expansion Phase 1 — Art Lock, Pooled FxManager & 14-Joint Rig Spike (IN_PROGRESS)
+- [ ] `[Exp-P1]` Pooled `FxManager` + WCAG 2.3.1 flash governor + touch HUD sign overlap fix + 2-Day `PatientPoseRig` spike
+
+### Expansion Phase 2–4 — Multi-Pose Clinical, v1 Skills, 9+ Zones, 7 Shops & Dungeon #1 MVP (PENDING)
+- [ ] `[Exp-P2]` 6 Core Projections (`PoseEvaluator`) + v1 Skill Tree (`30` nodes) + Paper-Doll `10` slots
+- [ ] `[Exp-P3]` Expanded Hospital Zones (`ward_qa` Noise Lab, `supply_mall` 7 shops, Craft Bench, Interactive Map & Porter)
+- [ ] `[Exp-P4]` `dungeon.scatter_crypt` + AI Clinical Fellows + Token Pity MVP Gate (`Avg FPS >= 55`, `0` console/HTTP/leak errors)

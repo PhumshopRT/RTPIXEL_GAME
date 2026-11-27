@@ -57,7 +57,9 @@ export class QuestSystem {
   /** Returns currently prioritized main quest for the HUD tracker. */
   getPrimaryTrackedQuest(): QuestDef | null {
     const states = gameStore.getProfile().questStates;
-    const activeMain = QUESTS.find((q) => q.kind === 'main' && (states[q.id] === 'active' || states[q.id] === 'ready_to_turn_in'));
+    const activeMain = QUESTS.find(
+      (q) => q.kind === 'main' && (states[q.id] === 'active' || states[q.id] === 'ready_to_turn_in'),
+    );
     if (activeMain) return activeMain;
     const availMain = QUESTS.find((q) => q.kind === 'main' && states[q.id] === 'available');
     if (availMain) return availMain;
@@ -69,7 +71,9 @@ export class QuestSystem {
     const q = this.getPrimaryTrackedQuest();
     const locale = getLocale();
     if (!q) {
-      return locale === 'en' ? 'Chapter 1 Complete! Practice or explore Radiology.' : 'ภารกิจบทที่ 1 ครบแล้ว! เดินสำรวจหรือฝึกซ้ำได้';
+      return locale === 'en'
+        ? 'Chapter 1 Complete! Practice or explore Radiology.'
+        : 'ภารกิจบทที่ 1 ครบแล้ว! เดินสำรวจหรือฝึกซ้ำได้';
     }
     return locale === 'en' ? q.objectiveEn : q.objectiveTh;
   }
@@ -117,7 +121,9 @@ export class QuestSystem {
       const key = `${questId}:${objectiveId}`;
       draft.questProgress[key] = obj.count;
 
-      const allMet = def.objectives.every((entry) => (draft.questProgress[`${questId}:${entry.id}`] ?? 0) >= entry.count);
+      const allMet = def.objectives.every(
+        (entry) => (draft.questProgress[`${questId}:${entry.id}`] ?? 0) >= entry.count,
+      );
       if (allMet) {
         if (questId === 'q1-first-day' || questId === 'q3-debrief-skills') {
           this.applyQuestRewardsToDraft(draft, def);

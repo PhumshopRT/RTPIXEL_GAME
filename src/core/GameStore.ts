@@ -1,5 +1,6 @@
 import { eventBus, type MenuId, type SceneId } from './EventBus';
 import { setLocale } from './i18n';
+import { setThaiFontScale } from './ThaiText';
 import {
   createDefaultProfile,
   levelInfoForXp,
@@ -44,6 +45,7 @@ export class GameStore {
     this.profile = result.profile;
     this.lastLoadStatus = result.status;
     setLocale(this.profile.settings.locale);
+    setThaiFontScale(this.profile.settings.fontScale);
     if (result.status === 'corrupt_recovered') {
       eventBus.emit('save:corrupt-recovered', { backupKey: 'radtech-pixel-profile.bak' });
     }
@@ -52,11 +54,7 @@ export class GameStore {
   }
 
   hasContinueSave(): boolean {
-    return (
-      this.profile.xp > 0 ||
-      this.profile.missions > 0 ||
-      this.profile.questStates['q1-first-day'] !== 'available'
-    );
+    return this.profile.xp > 0 || this.profile.missions > 0 || this.profile.questStates['q1-first-day'] !== 'available';
   }
 
   getLoadStatus(): 'fresh' | 'loaded' | 'migrated' | 'corrupt_recovered' {
@@ -120,6 +118,7 @@ export class GameStore {
       eventBus.emit('audio:play', { cue: 'level_up' });
     }
     setLocale(this.profile.settings.locale);
+    setThaiFontScale(this.profile.settings.fontScale);
     saveProfile(this.profile, this.storage);
     eventBus.emit('store:changed', { reason });
   }
@@ -131,6 +130,7 @@ export class GameStore {
     this.activeMenu = null;
     this.dialogueOpen = false;
     setLocale(this.profile.settings.locale);
+    setThaiFontScale(this.profile.settings.fontScale);
     eventBus.emit('store:changed', { reason: 'reset' });
   }
 }

@@ -37,3 +37,9 @@
 - **P2 Check:** `42×26` campus extent, persistent cutaway lobby, Ch.1 side-quest timing, live radar minimap.
 - **P3 Check:** `640×360 @ zoom 2` XRayRoom, non-punitive ID fail debrief, `100` coin respec, PixelFX scanner reveal.
 - **P6 Check:** Kept legacy non-reference modules cleanly behind `featureFlags` while retaining full `schema 5 -> 6` `legacyState` preservation.
+
+## Expansion Approval & Owner Constraints (2026-11-27)
+- **Plan Approved:** Owner approved `docs/NEXT_ROADMAP.md` on `2026-11-27` with three binding constraints:
+  - **1B (`Single-Player + AI Fellows First`):** Build the full-depth single-player hospital & dungeon progression (`Phase 0–4` + offline-first AI companions) at `$0` hosting on GitHub Pages before any paid live multiplayer server work.
+  - **2 (`Zero Quality Degradation`):** Use `$0` local pixel-art scripts + `pixelfx` while strictly preserving 16-bit SNES/GBA silhouette, `#141A33` crisp 1px outlines, and `radtech.palette.json` (`52` colors).
+  - **3 (`PvP Deferred`):** Defer PvP Quiz Arena until after core expansion / Post-1.0.

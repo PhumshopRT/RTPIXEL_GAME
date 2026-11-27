@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { getThaiFontScaleFactor, resolveScaledFontSize, setThaiFontScale } from '../../src/core/ThaiText';
 import { segmentThaiWords, wrapThaiWords } from '../../src/core/thaiWrap';
 
-describe('ThaiText segmentation and wrapping', () => {
+describe('ThaiText segmentation, font scaling and wrapping', () => {
+  it('scales normal vs large accessibility font presets cleanly', () => {
+    setThaiFontScale('normal');
+    expect(getThaiFontScaleFactor()).toBe(1);
+    expect(resolveScaledFontSize('14px')).toBe('14px');
+    setThaiFontScale('large');
+    expect(getThaiFontScaleFactor()).toBe(1.15);
+    expect(resolveScaledFontSize('14px')).toBe('16px');
+    expect(resolveScaledFontSize('8px')).toBe('8px'); // keeps tiny world labels unscaled
+    setThaiFontScale('normal');
+  });
   it('segments Thai words without splitting vowel/tone clusters mid-word', () => {
     const sample = 'ไปที่แผนกรังสีวิทยาและรับเคสแรกของคุณ';
     const segments = segmentThaiWords(sample);

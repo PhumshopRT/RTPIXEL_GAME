@@ -191,8 +191,8 @@ export class XRayRoomScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
-    // 1. Oscillate respiratory wave for 2nd deep inspiration simulation
-    this.breathClock += delta * 0.0024;
+    // 1. Oscillate respiratory wave (~15 breaths/min resting cycle) for 2nd deep inspiration
+    this.breathClock += delta * 0.0016;
     const wave = 0.5 + 0.5 * Math.sin(this.breathClock);
     procedureSystem.setBreathWave(wave);
 

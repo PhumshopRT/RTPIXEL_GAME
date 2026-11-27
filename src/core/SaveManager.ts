@@ -142,6 +142,31 @@ function sanitizeStringArray(value: unknown): string[] | null {
   return [...new Set(value)];
 }
 
+function sanitizeNumberRecord(value: unknown, min = -Infinity): Record<string, number> {
+  if (!isRecord(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, number] =>
+        typeof entry[1] === 'number' && Number.isFinite(entry[1]) && entry[1] >= min,
+    ),
+  );
+}
+
+function sanitizeLegacyState(raw: unknown, fallback: ProfileV6['legacyState']): ProfileV6['legacyState'] {
+  if (!isRecord(raw))
+    return {
+      ...fallback,
+      relationships: { ...fallback.relationships },
+      defeatedMonsters: [...fallback.defeatedMonsters],
+    };
+  return {
+    relationships: sanitizeNumberRecord(raw.relationships),
+    defeatedMonsters: sanitizeStringArray(raw.defeatedMonsters) ?? [],
+    dailyClaimDate: typeof raw.dailyClaimDate === 'string' ? raw.dailyClaimDate : '',
+    dailyStartMissions: finiteNonNegative(raw.dailyStartMissions, 0),
+  };
+}
+
 function mapLegacyQuestStepToStates(step: number, completedQuests: string[]): Record<string, QuestLifecycle> {
   const base = createDefaultProfile().questStates;
   if (step >= 5 || completedQuests.includes('first-exposure')) {
@@ -192,12 +217,7 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
       return null;
     }
 
-    const bestScores: Record<string, number> = {};
-    if (isRecord(raw.bestScores)) {
-      for (const [k, v] of Object.entries(raw.bestScores)) {
-        if (typeof v === 'number' && Number.isFinite(v)) bestScores[k] = v;
-      }
-    }
+    const bestScores = sanitizeNumberRecord(raw.bestScores);
 
     const inventory: Record<string, number> = { ...base.inventory };
     if (isRecord(raw.inventory)) {
@@ -213,9 +233,8 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
 
     // Always restore safely onto hospital zone coordinates (old noise-lab zone gated in P6)
     const migratedZone = 'hospital';
-    const rawWorld = isRecord(raw.worldPositions) && isRecord(raw.worldPositions.academy)
-      ? raw.worldPositions.academy
-      : null;
+    const rawWorld =
+      isRecord(raw.worldPositions) && isRecord(raw.worldPositions.academy) ? raw.worldPositions.academy : null;
     const migratedPos =
       rawWorld && typeof rawWorld.x === 'number' && typeof rawWorld.y === 'number'
         ? { x: rawWorld.x, y: rawWorld.y }
@@ -241,16 +260,7 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
       visitedZones: [...new Set(visitedZones.map((z) => (z === 'academy' ? 'hospital' : z)))],
       currentZone: migratedZone,
       worldPositions: { hospital: migratedPos },
-      legacyState: {
-        relationships: isRecord(raw.relationships)
-          ? Object.fromEntries(
-              Object.entries(raw.relationships).filter((entry): entry is [string, number] => typeof entry[1] === 'number'),
-            )
-          : {},
-        defeatedMonsters: sanitizeStringArray(raw.defeatedMonsters) ?? [],
-        dailyClaimDate: typeof raw.dailyClaimDate === 'string' ? raw.dailyClaimDate : '',
-        dailyStartMissions: finiteNonNegative(raw.dailyStartMissions, 0),
-      },
+      legacyState: sanitizeLegacyState(raw, base.legacyState),
     };
   }
 
@@ -287,7 +297,13 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
   const worldPositions: Record<string, { x: number; y: number }> = { hospital: { ...DEFAULT_WORLD_SPAWN } };
   if (isRecord(raw.worldPositions)) {
     for (const [zone, pos] of Object.entries(raw.worldPositions)) {
-      if (isRecord(pos) && typeof pos.x === 'number' && typeof pos.y === 'number' && Number.isFinite(pos.x) && Number.isFinite(pos.y)) {
+      if (
+        isRecord(pos) &&
+        typeof pos.x === 'number' &&
+        typeof pos.y === 'number' &&
+        Number.isFinite(pos.x) &&
+        Number.isFinite(pos.y)
+      ) {
         worldPositions[zone] = { x: pos.x, y: pos.y };
       }
     }
@@ -302,44 +318,35 @@ export function migrateProfile(raw: unknown): ProfileV6 | null {
     chapter: Math.max(1, finiteNonNegative(raw.chapter, 1)),
     missions: finiteNonNegative(raw.missions, 0),
     completedCases,
-    bestScores: isRecord(raw.bestScores)
-      ? Object.fromEntries(
-          Object.entries(raw.bestScores).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1])),
-        )
-      : {},
+    bestScores: sanitizeNumberRecord(raw.bestScores),
     skillPoints: finiteNonNegative(raw.skillPoints, 0),
     unlockedSkills,
     questStates,
-    questProgress: isRecord(raw.questProgress)
-      ? Object.fromEntries(
-          Object.entries(raw.questProgress).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1])),
-        )
-      : {},
-    inventory: isRecord(raw.inventory)
-      ? Object.fromEntries(
-          Object.entries(raw.inventory).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1]) && entry[1] >= 0),
-        )
-      : { ...base.inventory },
+    questProgress: sanitizeNumberRecord(raw.questProgress),
+    inventory: isRecord(raw.inventory) ? sanitizeNumberRecord(raw.inventory, 0) : { ...base.inventory },
     equipped,
     achievements,
     completedLessons,
-    lessonScores: isRecord(raw.lessonScores)
-      ? Object.fromEntries(
-          Object.entries(raw.lessonScores).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1])),
-        )
-      : {},
+    lessonScores: sanitizeNumberRecord(raw.lessonScores),
     hiddenFinds,
     visitedZones: visitedZones.length > 0 ? visitedZones : ['hospital'],
     currentZone: typeof raw.currentZone === 'string' && raw.currentZone ? raw.currentZone : 'hospital',
     worldPositions,
     settings: {
-      bgmVolume: typeof settings.bgmVolume === 'number' ? Math.max(0, Math.min(1, settings.bgmVolume)) : DEFAULT_SETTINGS.bgmVolume,
-      sfxVolume: typeof settings.sfxVolume === 'number' ? Math.max(0, Math.min(1, settings.sfxVolume)) : DEFAULT_SETTINGS.sfxVolume,
+      bgmVolume:
+        typeof settings.bgmVolume === 'number'
+          ? Math.max(0, Math.min(1, settings.bgmVolume))
+          : DEFAULT_SETTINGS.bgmVolume,
+      sfxVolume:
+        typeof settings.sfxVolume === 'number'
+          ? Math.max(0, Math.min(1, settings.sfxVolume))
+          : DEFAULT_SETTINGS.sfxVolume,
       locale: settings.locale === 'en' ? 'en' : 'th',
       textSpeed: settings.textSpeed === 'fast' || settings.textSpeed === 'instant' ? settings.textSpeed : 'normal',
       fontScale: settings.fontScale === 'large' ? 'large' : 'normal',
       showHints: typeof settings.showHints === 'boolean' ? settings.showHints : true,
     },
+    legacyState: sanitizeLegacyState(raw.legacyState, base.legacyState),
   };
 }
 

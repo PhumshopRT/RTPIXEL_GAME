@@ -57,6 +57,7 @@
     {
       "key": "fx-exclamation",
       "type": "atlas",
+      "preload": false,
       "path": "assets/pixelfx-exclamation.png",
       "atlasJson": "assets/pixelfx-exclamation.json"
     },
@@ -81,6 +82,7 @@
     {
       "key": "fx-quest-complete",
       "type": "atlas",
+      "preload": false,
       "path": "assets/pixelfx-quest-complete.png",
       "atlasJson": "assets/pixelfx-quest-complete.json"
     },
@@ -93,6 +95,7 @@
     {
       "key": "fx-confetti",
       "type": "spritesheet",
+      "preload": false,
       "path": "assets/pixelfx-confetti.png",
       "frameWidth": 200,
       "frameHeight": 140
@@ -100,6 +103,7 @@
     {
       "key": "fx-acquisition",
       "type": "atlas",
+      "preload": false,
       "path": "assets/pixelfx-xray-acquisition.png",
       "atlasJson": "assets/pixelfx-xray-acquisition.json"
     },

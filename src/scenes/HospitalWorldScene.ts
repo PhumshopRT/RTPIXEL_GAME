@@ -11,13 +11,15 @@ import {
   type WalkGrid,
 } from '../core/GridPathfinder';
 import { t } from '../core/i18n';
+import { getFeatureFlags } from '../core/featureFlags';
 import { inputManager } from '../core/InputManager';
 import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
 import hospitalMapJson from '../data/maps/hospital.json';
+import { achievementSystem } from '../systems/AchievementSystem';
 import { dialogueSystem } from '../systems/DialogueSystem';
 import { questSystem } from '../systems/QuestSystem';
-import { achievementSystem } from '../systems/AchievementSystem';
+import { buildHospitalWorldProps } from './hospital/HospitalWorldProps';
 
 const MOVE_SPEED = 84;
 const CORNER_SLIDE_MAX_PX = 6;
@@ -87,9 +89,8 @@ export class HospitalWorldScene extends Phaser.Scene {
     this.cameras.main.setZoom(WORLD_ZOOM).setRoundPixels(true).setBounds(0, 0, mapW, mapH).fadeIn(180, 10, 19, 48);
 
     this.buildTileLayers();
-    this.placeArchitecturalAndCourtyardProps();
+    buildHospitalWorldProps(this, this.bag);
     this.spawnNpcsAndDroppedItems();
-    this.setupAnimations();
 
     const spawnPos = this.resolveSafeSpawnPosition();
     this.playerShadow = this.add.ellipse(spawnPos.x, spawnPos.y, 14, 5, 0x0b1228, 0.35).setDepth(spawnPos.y - 1);
@@ -175,12 +176,8 @@ export class HospitalWorldScene extends Phaser.Scene {
       }),
     );
 
-    this.bag.trackCleanup(
-      eventBus.on('quest:updated', () => this.refreshWorldIndicators()),
-    );
-    this.bag.trackCleanup(
-      eventBus.on('store:changed', () => this.refreshWorldIndicators()),
-    );
+    this.bag.trackCleanup(eventBus.on('quest:updated', () => this.refreshWorldIndicators()));
+    this.bag.trackCleanup(eventBus.on('store:changed', () => this.refreshWorldIndicators()));
 
     if (import.meta.env.VITE_TEST_HOOKS === '1') {
       this.bag.trackCleanup(
@@ -271,7 +268,7 @@ export class HospitalWorldScene extends Phaser.Scene {
 
   private emitMovedEvent(): void {
     const targetId = questSystem.getPrimaryTargetMarkerId();
-    const targetPt = targetId ? this.interactPoints.find((p) => p.id === targetId) ?? null : null;
+    const targetPt = targetId ? (this.interactPoints.find((p) => p.id === targetId) ?? null) : null;
     eventBus.emit('world:player-moved', {
       x: this.player.x,
       y: this.player.y,
@@ -313,157 +310,15 @@ export class HospitalWorldScene extends Phaser.Scene {
     this.collisionLayer = collision;
   }
 
-  private placeArchitecturalAndCourtyardProps(): void {
-    const atlas = 'hospital-campus';
-
-    // Top-center RADIOLOGY building facade (spans x=11..31 -> x_center=336, y=160 front glass edge!)
-    this.add.image(336, 160, atlas, 'radiology-facade').setOrigin(0.5, 1).setDepth(50);
-    // Crisp marquee title centered inside royal-blue RADIOLOGY banner
-    createThaiText(this, 344, 114, t('sign.radiology'), {
-      preset: 'heading',
-      fontSize: '11px',
-      color: '#ffffff',
-      stroke: '#0c1f4a',
-      strokeThickness: 2,
-    })
-      .setOrigin(0.5)
-      .setDepth(55);
-
-    // Cutaway indoor lobby props (y=64..144)
-    this.add.image(252, 86, atlas, 'lobby-desk').setOrigin(0.5, 1).setDepth(76);
-    this.add.image(424, 80, atlas, 'lobby-lightbox').setOrigin(0.5, 1).setDepth(60);
-    this.add.image(356, 86, atlas, 'waiting-seats').setOrigin(0.5, 1).setDepth(74);
-    this.add.image(194, 88, atlas, 'potted-plant').setOrigin(0.5, 1).setDepth(88);
-    this.add.image(474, 88, atlas, 'potted-plant').setOrigin(0.5, 1).setDepth(88);
-
-    // Left lane ambulance (x=1..4, y=5..9 -> center 40, 148) + flashing siren beacons
-    this.add.image(40, 150, atlas, 'ambulance').setOrigin(0.5, 1).setDepth(150);
-    const sirenBlue = this.add.circle(34, 118, 5, 0x3ec8ff, 0.85).setDepth(155);
-    const sirenRed = this.add.circle(46, 118, 5, 0xff4c65, 0.15).setDepth(155);
-    const sirenTimer = this.time.addEvent({
-      delay: 380,
-      loop: true,
-      callback: () => {
-        if (!sirenBlue.active || !sirenRed.active) return;
-        const flip = sirenBlue.alpha > 0.5;
-        sirenBlue.setAlpha(flip ? 0.15 : 0.9);
-        sirenRed.setAlpha(flip ? 0.9 : 0.15);
-      },
-    });
-    this.bag.trackTimer(sirenTimer);
-
-    // Bus shelter beside road sidewalk
-    this.add.image(102, 162, atlas, 'bus-stop').setOrigin(0.5, 1).setDepth(162);
-
-    // Central courtyard circular stone fountain + PixelFX water/fountain animation!
-    this.add.image(336, 326, atlas, 'fountain-basin').setOrigin(0.5, 1).setDepth(306);
-    if (this.textures.exists('fx-fountain')) {
-      if (!this.anims.exists('fountain-loop')) {
-        this.anims.create({
-          key: 'fountain-loop',
-          frames: this.anims.generateFrameNames('fx-fountain', { prefix: 'fountain ', start: 0, end: 59 }),
-          frameRate: 24,
-          repeat: -1,
-        });
-      }
-      this.add.sprite(336, 316, 'fx-fountain').setOrigin(0.5, 1).setScale(0.52).setDepth(316).play('fountain-loop');
-    }
-
-    // Oak trees: trunks Y-sorted at ground contact; lush canopies placed on Above layer (depth 900)
-    const treeTiles: Array<[number, number]> = [
-      [9, 13],
-      [9, 20],
-      [30, 13],
-      [30, 20],
-      [14, 23],
-      [27, 23],
-    ];
-    for (const [tx, ty] of treeTiles) {
-      const cx = (tx + 0.5) * 16;
-      const by = (ty + 1) * 16;
-      this.add.image(cx, by, atlas, 'tree-trunk').setOrigin(0.5, 1).setDepth(by - 2);
-      this.add.image(cx, by - 12, atlas, 'tree-canopy').setOrigin(0.5, 1).setDepth(900);
-    }
-
-    // Courtyard lamps, benches, flowerbeds, boards
-    for (const [lx, ly] of [
-      [240, 212],
-      [432, 212],
-      [252, 344],
-      [420, 344],
-    ]) {
-      this.add.image(lx, ly, atlas, 'streetlamp').setOrigin(0.5, 1).setDepth(ly);
-    }
-    this.add.image(216, 224, atlas, 'bench').setOrigin(0.5, 1).setDepth(224);
-    this.add.image(456, 224, atlas, 'bench').setOrigin(0.5, 1).setDepth(224);
-    for (const [fx, fy] of [
-      [136, 250],
-      [254, 248],
-      [440, 254],
-      [172, 360],
-      [428, 360],
-    ]) {
-      this.add.image(fx, fy, atlas, 'flowerbed').setOrigin(0.5, 1).setDepth(fy - 10);
-    }
-
-    this.add.image(168, 176, atlas, 'safety-board').setOrigin(0.5, 1).setDepth(176);
-    this.add.image(456, 176, atlas, 'safety-board').setOrigin(0.5, 1).setDepth(176);
-
-    // Bottom-left courtyard 3-blade wayfinding signpost -> crisp readable Silkscreen + arrow labels!
-    this.add.image(190, 286, atlas, 'signpost-3way').setOrigin(0.5, 1).setDepth(286);
-    for (const [labelText, dy] of [
-      ['X-Ray Room >', -45],
-      ['CT Room >', -30],
-      ['MRI Room >', -15],
-    ] as const) {
-      createThaiText(this, 190, 286 + dy, labelText, {
-        preset: 'hud',
-        fontSize: '7px',
-        color: '#ffffff',
-        stroke: '#0d224f',
-        strokeThickness: 2,
-      })
-        .setOrigin(0.5)
-        .setDepth(288);
-    }
-
-    // Right-wing Ward doors along x=596
-    this.add.image(600, 208, atlas, 'ward-door-open').setOrigin(0.5, 1).setDepth(208);
-    createThaiText(this, 600, 170, 'X-Ray Room', {
-      preset: 'caption',
-      fontSize: '7px',
-      color: '#ffd86b',
-      stroke: '#0e1d44',
-      strokeThickness: 2,
-    })
-      .setOrigin(0.5)
-      .setDepth(212);
-
-    this.add.image(600, 272, atlas, 'ward-door-locked').setOrigin(0.5, 1).setDepth(272);
-    createThaiText(this, 600, 234, 'CT Room', {
-      preset: 'caption',
-      fontSize: '7px',
-      color: '#b4cce8',
-      stroke: '#0e1d44',
-      strokeThickness: 2,
-    })
-      .setOrigin(0.5)
-      .setDepth(274);
-
-    this.add.image(600, 336, atlas, 'ward-door-locked').setOrigin(0.5, 1).setDepth(336);
-    createThaiText(this, 600, 298, 'MRI Room', {
-      preset: 'caption',
-      fontSize: '7px',
-      color: '#b4cce8',
-      stroke: '#0e1d44',
-      strokeThickness: 2,
-    })
-      .setOrigin(0.5)
-      .setDepth(338);
-  }
-
   private spawnNpcsAndDroppedItems(): void {
-    const npcConfigs: Array<{ id: string; roleIndex: number; x: number; y: number; homeFacing: number; label: string }> = [
+    const npcConfigs: Array<{
+      id: string;
+      roleIndex: number;
+      x: number;
+      y: number;
+      homeFacing: number;
+      label: string;
+    }> = [
       { id: 'nurse-reception', roleIndex: 2, x: 256, y: 92, homeFacing: 0, label: 'E · คุย' },
       { id: 'doctor-female', roleIndex: 3, x: 256, y: 180, homeFacing: 0, label: 'E · คุย' },
       { id: 'doctor-male', roleIndex: 4, x: 432, y: 180, homeFacing: 0, label: 'E · คุย' },
@@ -490,11 +345,20 @@ export class HospitalWorldScene extends Phaser.Scene {
         .setDepth(992)
         .setVisible(false);
 
-      this.npcs.push({ id: cfg.id, roleIndex: cfg.roleIndex, sprite: spr, homeFacing: cfg.homeFacing, badgeText: badge });
+      this.npcs.push({
+        id: cfg.id,
+        roleIndex: cfg.roleIndex,
+        sprite: spr,
+        homeFacing: cfg.homeFacing,
+        badgeText: badge,
+      });
     }
 
     // Gentle non-blocking sidewalk stroll for Patient Somchai along outer yard
-    const patient = this.add.sprite(152, 344, 'hospital-chars', 6 * 16).setOrigin(0.5, 1).setDepth(344);
+    const patient = this.add
+      .sprite(152, 344, 'hospital-chars', 6 * 16)
+      .setOrigin(0.5, 1)
+      .setDepth(344);
     const patTween = this.tweens.add({
       targets: patient,
       x: 204,
@@ -543,17 +407,6 @@ export class HospitalWorldScene extends Phaser.Scene {
     }
   }
 
-  private setupAnimations(): void {
-    if (this.textures.exists('fx-exclamation') && !this.anims.exists('fx-bang-loop')) {
-      this.anims.create({
-        key: 'fx-bang-loop',
-        frames: this.anims.generateFrameNames('fx-exclamation', { prefix: 'exclamation ', start: 0, end: 42 }),
-        frameRate: 24,
-        repeat: -1,
-      });
-    }
-  }
-
   private refreshWorldIndicators(): void {
     for (const npc of this.npcs) {
       const ind = questSystem.getNpcIndicator(npc.id);
@@ -565,7 +418,9 @@ export class HospitalWorldScene extends Phaser.Scene {
     this.droppedMarkerSprite?.setVisible(!alreadyPicked && s1State !== 'completed');
 
     const trackedId = questSystem.getPrimaryTargetMarkerId();
-    const pt = trackedId ? this.interactPoints.find((p) => p.id === trackedId || this.matchesQuestTarget(p.id, trackedId)) : null;
+    const pt = trackedId
+      ? this.interactPoints.find((p) => p.id === trackedId || this.matchesQuestTarget(p.id, trackedId))
+      : null;
     if (pt) {
       this.questPointer.setPosition(pt.x, pt.y - 36).setVisible(true);
     } else {
@@ -600,7 +455,12 @@ export class HospitalWorldScene extends Phaser.Scene {
     }
 
     if (best) {
-      this.worldPromptText.setText(best.label).setPosition(best.x, best.y - 46).setVisible(true);
+      const hasVisibleBadge = Boolean(this.npcs.find((n) => n.id === best.id && n.badgeText?.visible));
+      const promptOffsetY = hasVisibleBadge ? 60 : 48;
+      this.worldPromptText
+        .setText(best.label)
+        .setPosition(best.x, best.y - promptOffsetY)
+        .setVisible(true);
     } else {
       this.worldPromptText.setVisible(false);
     }
@@ -657,6 +517,13 @@ export class HospitalWorldScene extends Phaser.Scene {
         message: 'Lightbox: ภาพ Chest PA มาตรฐาน — เห็น posterior ribs >= 10 ซี่และ scapula พ้นปอด (SIM)',
         tone: 'info',
       });
+      return;
+    }
+
+    if ((pt.id === 'door-ct' || pt.id === 'door-mri') && !getFeatureFlags().cases2to5) {
+      eventBus.emit('audio:play', { cue: 'error' });
+      eventBus.emit('toast:show', { message: t('sign.locked_department'), tone: 'info' });
+      dialogueSystem.openNpcConversation(pt.id);
       return;
     }
 

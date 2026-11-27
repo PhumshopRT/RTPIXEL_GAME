@@ -85,4 +85,27 @@ describe('SaveManager', () => {
     expect(reloaded.profile.xp).toBe(210);
     expect(migrateProfile(null)).toBeNull();
   });
+
+  it('preserves schema-6 legacyState (relationships, defeatedMonsters, dailyClaimDate) across reload', () => {
+    const profileWithLegacy = loadProfile(makeMemoryStorage()).profile;
+    profileWithLegacy.xp = 150;
+    profileWithLegacy.legacyState = {
+      relationships: { 'mentor-maya': 35, 'nurse-reception': 20 },
+      defeatedMonsters: ['scatter-wraith'],
+      dailyClaimDate: '2026-11-27',
+      dailyStartMissions: 2,
+    };
+
+    const storage = makeMemoryStorage();
+    saveProfile(profileWithLegacy, storage);
+    const reloaded = loadProfile(storage);
+
+    expect(reloaded.status).toBe('loaded');
+    expect(reloaded.profile.legacyState).toEqual({
+      relationships: { 'mentor-maya': 35, 'nurse-reception': 20 },
+      defeatedMonsters: ['scatter-wraith'],
+      dailyClaimDate: '2026-11-27',
+      dailyStartMissions: 2,
+    });
+  });
 });

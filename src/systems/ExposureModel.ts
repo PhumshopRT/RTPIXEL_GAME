@@ -7,13 +7,7 @@ export const RENARD_MAS_STEPS = [
   0.5, 0.63, 0.8, 1.0, 1.25, 1.6, 2.0, 2.5, 3.2, 4.0, 5.0, 6.3, 8.0, 10.0, 12.5, 16.0, 20.0, 25.0,
 ] as const;
 
-export type DiBand =
-  | 'severe_under'
-  | 'noisy_under'
-  | 'optimal'
-  | 'acceptable'
-  | 'over_exposed'
-  | 'saturated_over';
+export type DiBand = 'severe_under' | 'noisy_under' | 'optimal' | 'acceptable' | 'over_exposed' | 'saturated_over';
 
 export type MarkerPlacement = 'none' | 'R' | 'L';
 
@@ -147,7 +141,7 @@ export function computeExposurePhysics(
   const h = Math.max(0.5, habitusFactor);
 
   // Brief §6.2 equation: E = (mAs / 2.5) * (kVp / 110)^5 * (180 / SID)^2 / habitus
-  const relativeExposure = (mas / 2.5) * Math.pow(kvp / 110, 5) * Math.pow(180 / sid, 2) / h;
+  const relativeExposure = ((mas / 2.5) * Math.pow(kvp / 110, 5) * Math.pow(180 / sid, 2)) / h;
   const deviationIndex = 10 * Math.log10(Math.max(relativeExposure, 1e-6));
 
   let diBand: DiBand;
@@ -236,7 +230,9 @@ export function evaluateChestPA(
 
   if (input.erectPaSelected && input.shouldersForward && absRot <= 2.5 && input.breathQuality >= 0.72) {
     strengthsTh.push(`จัดท่า Chest PA Erect, ห่อไหล่เปิด scapula พ้นปอด, และหายใจเข้าเต็มที่ (${physics.posteriorRibsShown} ซี่)`);
-    strengthsEn.push(`Clean Chest PA positioning, scapulae cleared, and full inspiration (${physics.posteriorRibsShown} posterior ribs).`);
+    strengthsEn.push(
+      `Clean Chest PA positioning, scapulae cleared, and full inspiration (${physics.posteriorRibsShown} posterior ribs).`,
+    );
   } else {
     if (!input.erectPaSelected) {
       improvementsTh.push('ควรใช้ท่ายืนหันหน้าชิดแผ่นรับภาพ (Chest PA Erect) เพื่อลดการขยายของเงาหัวใจ');
@@ -265,7 +261,8 @@ export function evaluateChestPA(
   let colRatio = 0;
   if (input.t7Centered) colRatio += 0.35;
   if (!clipsLung && !tooWide) colRatio += 0.65;
-  else if (!clipsLung) colRatio += 0.3; // covers lungs cleanly though collimation a bit wide
+  else if (!clipsLung)
+    colRatio += 0.3; // covers lungs cleanly though collimation a bit wide
   else colRatio += 0.15;
   const collimateScore = Math.round(weights.collimate * colRatio);
 
@@ -307,19 +304,29 @@ export function evaluateChestPA(
   const exposureScore = Math.round(weights.exposure * Math.min(1, expRatio));
 
   if (absDi <= 1.0 && kvp >= 105 && kvp <= 125 && sid >= 175) {
-    strengthsTh.push(`เทคนิค High-kVp เหมาะสม (${kvp} kVp, ${input.mas} mAs, SID ${sid} cm, DI ${physics.deviationIndex.toFixed(1)})`);
-    strengthsEn.push(`Excellent high-kVp chest technique (${kvp} kVp, ${input.mas} mAs, SID ${sid} cm, DI ${physics.deviationIndex.toFixed(1)}).`);
+    strengthsTh.push(
+      `เทคนิค High-kVp เหมาะสม (${kvp} kVp, ${input.mas} mAs, SID ${sid} cm, DI ${physics.deviationIndex.toFixed(1)})`,
+    );
+    strengthsEn.push(
+      `Excellent high-kVp chest technique (${kvp} kVp, ${input.mas} mAs, SID ${sid} cm, DI ${physics.deviationIndex.toFixed(1)}).`,
+    );
   } else {
     if (physics.diBand === 'severe_under') {
       retakeReasonsTh.push(`ภาพมืด/สัญญาณรบกวนสูงเกินเกณฑ์ (DI = ${physics.deviationIndex.toFixed(1)} < -3.0)`);
-      retakeReasonsEn.push(`Severe underexposure / excessive quantum mottle (DI = ${physics.deviationIndex.toFixed(1)})`);
+      retakeReasonsEn.push(
+        `Severe underexposure / excessive quantum mottle (DI = ${physics.deviationIndex.toFixed(1)})`,
+      );
       improvementsTh.push('ค่า DI ต่ำกว่า -3.0 มาก ทำให้เกิด Quantum Mottle สูง — เพิ่ม kVp หรือ mAs');
       improvementsEn.push('DI < -3.0 produces unacceptable noise — raise kVp or mAs.');
     } else if (physics.diBand === 'noisy_under') {
       improvementsTh.push(`ภาพมีสัญญาณรบกวนเล็กน้อย (DI = ${physics.deviationIndex.toFixed(1)}) ควรเพิ่ม mAs เล็กน้อย`);
-      improvementsEn.push(`Slightly underexposed (DI = ${physics.deviationIndex.toFixed(1)}); increase mAs moderately.`);
+      improvementsEn.push(
+        `Slightly underexposed (DI = ${physics.deviationIndex.toFixed(1)}); increase mAs moderately.`,
+      );
     } else if (physics.relativeExposure > 4.0) {
-      retakeReasonsTh.push(`ภาพอิ่มตัว/สว่างดำเกินรับได้ (E = ${physics.relativeExposure.toFixed(1)} > 4.0, DI = +${physics.deviationIndex.toFixed(1)})`);
+      retakeReasonsTh.push(
+        `ภาพอิ่มตัว/สว่างดำเกินรับได้ (E = ${physics.relativeExposure.toFixed(1)} > 4.0, DI = +${physics.deviationIndex.toFixed(1)})`,
+      );
       retakeReasonsEn.push(`Detector saturation from severe overexposure (DI = +${physics.deviationIndex.toFixed(1)})`);
     } else if (physics.diBand === 'over_exposed' || physics.diBand === 'saturated_over') {
       improvementsTh.push(`ได้รับรังสีเกินความเหมาะสม (DI = +${physics.deviationIndex.toFixed(1)}) ลด mAs เพื่อประหยัด Dose`);
@@ -359,7 +366,10 @@ export function evaluateChestPA(
   }
   const mandatoryRetake =
     unverifiedPatient || physics.diBand === 'severe_under' || physics.relativeExposure > 4.0 || clipsLung;
-  const totalScore = Math.max(0, Math.min(100, verifyScore + positionScore + collimateScore + exposureScore + doseScore + markerScore));
+  const totalScore = Math.max(
+    0,
+    Math.min(100, verifyScore + positionScore + collimateScore + exposureScore + doseScore + markerScore),
+  );
 
   let grade: ChestPAEvaluation['grade'] = 'F';
   if (!mandatoryRetake) {
