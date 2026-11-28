@@ -526,24 +526,51 @@ export class HospitalWorldScene extends Phaser.Scene {
     const objects = this.mapData.layers.find((l) => l.name === 'Objects')?.objects ?? [];
     for (const obj of objects) {
       const propVal = (key: string) => obj.properties?.find((p) => p.name === key)?.value;
-      const frameName = propVal('frame');
+      const explicitFrame = propVal('frame');
       const labelProp = propVal('label');
+      const px = obj.x + obj.width / 2;
+      const py = obj.y + obj.height;
+
+      // Guarantee every non-door warp renders a glowing portal sprite & every warp/porter shows a crisp sign
+      const frameName =
+        typeof explicitFrame === 'string'
+          ? explicitFrame
+          : obj.type === 'warp' && obj.name !== 'door-xray'
+            ? 'wing-portal'
+            : undefined;
 
       if (typeof frameName === 'string' && this.textures.exists('zone-props')) {
-        const px = obj.x + obj.width / 2;
-        const py = obj.y + obj.height;
-        this.add.image(px, py, 'zone-props', frameName).setOrigin(0.5, 1).setDepth(py);
-        if (obj.type === 'zone_prop' && typeof labelProp === 'string' && labelProp.length > 0) {
-          createThaiText(this, px, py - 30, labelProp, {
-            preset: 'caption',
-            fontSize: '7px',
-            color: '#fff4c8',
-            stroke: '#141a33',
-            strokeThickness: 2,
-          })
-            .setOrigin(0.5, 1)
-            .setDepth(990);
+        const propImg = this.add.image(px, py, 'zone-props', frameName).setOrigin(0.5, 1).setDepth(py);
+        if (obj.type === 'warp' && frameName === 'wing-portal') {
+          propImg.setAlpha(0.92);
+          const pulse = this.tweens.add({
+            targets: propImg,
+            y: py - 2,
+            alpha: 1,
+            duration: 900,
+            yoyo: true,
+            repeat: -1,
+          });
+          this.bag.trackTween(pulse);
         }
+      }
+
+      if (
+        (obj.type === 'zone_prop' || obj.type === 'warp' || obj.type === 'porter') &&
+        obj.name !== 'door-xray' &&
+        typeof labelProp === 'string' &&
+        labelProp.length > 0
+      ) {
+        const signText = labelProp.replace(/^E\s*[·-]\s*/, '');
+        createThaiText(this, px, py - (obj.type === 'porter' ? 38 : 30), signText, {
+          preset: 'caption',
+          fontSize: '7px',
+          color: obj.type === 'porter' ? '#8ef8c8' : '#fff4c8',
+          stroke: '#141a33',
+          strokeThickness: 2,
+        })
+          .setOrigin(0.5, 1)
+          .setDepth(990);
       }
 
       if (INTERACT_KINDS.has(obj.type)) {
@@ -557,14 +584,28 @@ export class HospitalWorldScene extends Phaser.Scene {
         const dungeonId = propVal('dungeonId');
         const modality = propVal('modality');
         const resolvedId = typeof npcIdProp === 'string' ? npcIdProp : obj.name;
-        const defaultLabel = obj.type === 'warp' ? 'E · เข้า' : obj.type === 'quest_target' ? 'E · เก็บ' : 'E · คุย';
+        const defaultLabel =
+          resolvedId === 'door-ct'
+            ? 'E · เข้า CT (Lv.25+)'
+            : resolvedId === 'door-mri'
+              ? 'E · เข้า MRI (Lv.35+)'
+              : obj.type === 'warp'
+                ? 'E · เข้า'
+                : obj.type === 'quest_target'
+                  ? 'E · เก็บ'
+                  : 'E · คุย';
 
         this.interactPoints.push({
           id: resolvedId,
           kind: obj.type,
           x: cx,
           y: cy,
-          label: typeof labelProp === 'string' && labelProp.length > 0 ? labelProp : defaultLabel,
+          label:
+            resolvedId === 'door-ct' || resolvedId === 'door-mri'
+              ? defaultLabel
+              : typeof labelProp === 'string' && labelProp.length > 0
+                ? labelProp
+                : defaultLabel,
           targetScene: typeof targetScene === 'string' ? targetScene : undefined,
           targetZone: typeof targetZone === 'string' ? targetZone : undefined,
           targetSpawn: typeof targetSpawn === 'string' ? targetSpawn : undefined,
@@ -798,10 +839,32 @@ export class HospitalWorldScene extends Phaser.Scene {
       return;
     }
 
-    if ((pt.id === 'door-ct' || pt.id === 'door-mri') && !getFeatureFlags().ctMriWings) {
-      eventBus.emit('audio:play', { cue: 'error' });
-      eventBus.emit('toast:show', { message: t('sign.locked_department'), tone: 'info' });
-      dialogueSystem.openNpcConversation(pt.id);
+    if (pt.id === 'door-ct' || pt.id === 'door-mri') {
+      if (!getFeatureFlags().ctMriWings) {
+        eventBus.emit('audio:play', { cue: 'error' });
+        eventBus.emit('toast:show', { message: t('sign.locked_department'), tone: 'info' });
+        dialogueSystem.openNpcConversation(pt.id);
+        return;
+      }
+      const targetWing = pt.id === 'door-ct' ? 'zone_ward_ct' : 'zone_ward_mri';
+      const check = zoneSystem.canEnterZone(targetWing);
+      if (!check.ok) {
+        eventBus.emit('audio:play', { cue: 'error' });
+        const reqLv = zoneSystem.getZone(targetWing)?.minLevel ?? 25;
+        eventBus.emit('toast:show', {
+          message: `แผนกนี้ต้องใช้ Lv.${reqLv}+ (กด M หรือปุ่ม "วาร์ป / แผนที่" ด้านขวาเพื่อวาร์ปไปโซนที่เปิดแล้วได้เลย!)`,
+          tone: 'warning',
+        });
+        return;
+      }
+      gameStore.mutateProfile('zone_change', (draft) => {
+        draft.worldPositions[this.currentZoneId] = { x: Math.round(this.player.x), y: Math.round(this.player.y) };
+      });
+      eventBus.emit('zone:transferRequested', {
+        targetZone: targetWing,
+        targetSpawn: 'from_lobby',
+        viaPorter: false,
+      });
       return;
     }
 

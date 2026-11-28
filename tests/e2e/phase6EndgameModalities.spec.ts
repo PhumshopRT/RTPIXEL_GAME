@@ -37,8 +37,9 @@ test.describe('Phase 6 Endgame: 13 Zones, 76 Skills Dual-Spec, Boss #5 Isotope V
     expect(lvInfo.level).toBeGreaterThanOrEqual(75);
     expect(await page.evaluate(() => window.__RTPIXEL__!.getState().profile.skillPoints)).toBeGreaterThanOrEqual(20);
 
-    // 2. Open Hospital Atlas (Key M) -> capture 13/13 Unlocked Atlas screenshot -> Porter Travel to CT & NucMed
-    await page.keyboard.press('KeyM');
+    // 2. Verify Plaza Portal Props + HUD Warp Button -> Open Hospital Atlas (1159, 299)
+    await page.screenshot({ path: 'art/review/p6-plaza-warps-1280x720.png' });
+    await clickCanvas(page, 1159, 299);
     await page.waitForFunction(() => window.__RTPIXEL__?.getState().activeMenu === 'map');
     await page.waitForTimeout(200);
     await clickCanvas(page, 232, 208); // zone_ward_ct node
