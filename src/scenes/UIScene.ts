@@ -383,8 +383,36 @@ export class UIScene extends Phaser.Scene {
       wrapWidth: 205,
     });
 
-    // Live clickable Minimap (1056,90 - 1263,275)
+    // Live clickable Minimap (1056,90 - 1263,275) + Instant Atlas/Warp & Dungeon Quick Pills
     this.minimap = new MinimapWidget(this, this.bag);
+
+    const atlasBtn = createNineSlicePanel(this, 1056, 282, 207, 34, {
+      variant: 'gold',
+      onClick: () => {
+        eventBus.emit('audio:play', { cue: 'ui_click' });
+        eventBus.emit('menu:open', { menu: 'map' });
+      },
+    });
+    this.bag.trackCleanup(() => atlasBtn.destroy());
+    createThaiText(this, 1159, 299, '✦ วาร์ป / แผนที่ (M)', {
+      preset: 'hud',
+      fontSize: '12px',
+      color: '#19223d',
+    }).setOrigin(0.5);
+
+    const partyBtn = createNineSlicePanel(this, 1056, 320, 207, 32, {
+      variant: 'navy',
+      onClick: () => {
+        eventBus.emit('audio:play', { cue: 'ui_click' });
+        eventBus.emit('party:open');
+      },
+    });
+    this.bag.trackCleanup(() => partyBtn.destroy());
+    createThaiText(this, 1159, 336, '◈ ดันเจี้ยน & AI (P)', {
+      preset: 'caption',
+      fontSize: '11px',
+      color: '#88f4ff',
+    }).setOrigin(0.5);
 
     // Bottom-left 4 Dock Buttons: Bag, Skills, Achievement, Learning
     const dockItems: Array<{ id: MenuId; label: string; iconFrame: string }> = [

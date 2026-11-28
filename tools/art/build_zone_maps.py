@@ -185,10 +185,10 @@ def patch_hospital_plaza() -> None:
         spawn("from_mall", 13, 22),
         spawn("from_garden", 21, 23),
         spawn("from_academy", 29, 22),
-        warp("warp-to-lobby", 29, 7, "zone_lobby", "from_plaza", "E · ไปโถงกลาง & QA Lab"),
-        warp("warp-to-mall", 12, 22, "zone_supply_mall", "from_plaza", "E · ไปศูนย์ร้านค้า (7 Shops)"),
-        warp("warp-to-garden", 21, 24, "zone_garden", "from_plaza", "E · ไปสวนเรินต์เกน"),
-        warp("warp-to-academy", 29, 22, "zone_academy", "from_plaza", "E · ไปสถาบันรังสีเทคนิค"),
+        warp("warp-to-lobby", 29, 7, "zone_lobby", "from_plaza", "E · ไปโถงกลาง & QA Lab", extra_props=[{"name": "frame", "type": "string", "value": "wing-portal"}]),
+        warp("warp-to-mall", 12, 22, "zone_supply_mall", "from_plaza", "E · ไปศูนย์ร้านค้า (7 Shops)", extra_props=[{"name": "frame", "type": "string", "value": "wing-portal"}]),
+        warp("warp-to-garden", 21, 24, "zone_garden", "from_plaza", "E · ไปสวนเรินต์เกน", extra_props=[{"name": "frame", "type": "string", "value": "wing-portal"}]),
+        warp("warp-to-academy", 29, 22, "zone_academy", "from_plaza", "E · ไปสถาบันรังสีเทคนิค", extra_props=[{"name": "frame", "type": "string", "value": "wing-portal"}]),
         interact(
             "porter-plaza",
             "porter",
@@ -196,7 +196,7 @@ def patch_hospital_plaza() -> None:
             15,
             [
                 {"name": "frame", "type": "string", "value": "porter-kiosk"},
-                {"name": "label", "type": "string", "value": "E · Porter วาร์ปแผนก"},
+                {"name": "label", "type": "string", "value": "★ Porter วาร์ป (M)"},
             ],
         ),
     ]
