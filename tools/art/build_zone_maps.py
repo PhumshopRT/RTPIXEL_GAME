@@ -348,6 +348,7 @@ def build_all_zones() -> None:
                 interact("station-qa-lab", "qa_terminal", 16, 8, [{"name": "label", "type": "string", "value": "E · เปิด QA / Noise Lab (ซ่อมภาพ)"}]),
                 interact("station-craft-qa", "craft_bench", 25, 12, [{"name": "label", "type": "string", "value": "E · โต๊ะคราฟต์ (100% สำเร็จ)"}]),
                 interact("shop-qa-cal", "shop", 7, 9, [{"name": "shopId", "type": "string", "value": "shop.qa_calibration"}, {"name": "label", "type": "string", "value": "E · ร้าน QA & ฟิสิกส์"}]),
+                interact("porter-qa", "porter", 12, 13, [{"name": "frame", "type": "string", "value": "porter-kiosk"}, {"name": "label", "type": "string", "value": "★ Porter วาร์ป (M)"}]),
             ],
         ),
         "zone_academy.json": make_zone_map(
@@ -372,7 +373,7 @@ def build_all_zones() -> None:
                 warp("warp-acad-guild", 34, 11, "zone_guild_hall", "from_academy", "E · ไป Guild Hall"),
                 interact("shop-bookstore", "shop", 9, 8, [{"name": "shopId", "type": "string", "value": "shop.bookstore"}, {"name": "label", "type": "string", "value": "E · ร้านตำรา (Librarian Pla)"}]),
                 interact("academy-dummy", "academy_study", 26, 10, [{"name": "label", "type": "string", "value": "E · คลังความรู้ & Quiz"}]),
-                interact("porter-acad", "porter", 18, 8, [{"name": "label", "type": "string", "value": "E · Porter วาร์ปแผนก"}]),
+                interact("porter-acad", "porter", 18, 8, [{"name": "label", "type": "string", "value": "★ Porter วาร์ป (M)"}]),
             ],
         ),
         "zone_supply_mall.json": make_zone_map(
@@ -398,6 +399,7 @@ def build_all_zones() -> None:
                 interact("shop-cafe", "shop", 20, 8, [{"name": "shopId", "type": "string", "value": "shop.cafeteria"}, {"name": "label", "type": "string", "value": "E · โรงอาหารป้านิด"}]),
                 interact("shop-tailor", "shop", 31, 8, [{"name": "shopId", "type": "string", "value": "shop.tailor_wardrobe"}, {"name": "label", "type": "string", "value": "E · ห้องเสื้อช่างเคน"}]),
                 interact("station-craft-mall", "craft_bench", 31, 16, [{"name": "label", "type": "string", "value": "E · โต๊ะคราฟต์ (100% สำเร็จ)"}]),
+                interact("porter-mall", "porter", 14, 14, [{"name": "frame", "type": "string", "value": "porter-kiosk"}, {"name": "label", "type": "string", "value": "★ Porter วาร์ป (M)"}]),
             ],
         ),
         "zone_garden.json": make_zone_map(
@@ -422,6 +424,7 @@ def build_all_zones() -> None:
                 interact("shop-radiopharm", "shop", 28, 10, [{"name": "shopId", "type": "string", "value": "shop.radiopharm"}, {"name": "label", "type": "string", "value": "E · บูธเภสัชมินท์"}]),
                 warp("garden-rift-gate", 18, 19, "dungeon_scatter_crypt", "player-spawn", "E · เข้าดันเจี้ยน Scatter Crypt", "DungeonScene"),
                 interact("garden-statue", "roentgen_lore", 18, 10, [{"name": "label", "type": "string", "value": "E · อนุสาวรีย์ Wilhelm Röntgen (1895)"}]),
+                interact("porter-garden", "porter", 10, 11, [{"name": "frame", "type": "string", "value": "porter-kiosk"}, {"name": "label", "type": "string", "value": "★ Porter วาร์ป (M)"}]),
             ],
         ),
         "zone_guild_hall.json": make_zone_map(

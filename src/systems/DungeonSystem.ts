@@ -150,7 +150,7 @@ export class DungeonSystem {
         nextPity = curPity;
       }
 
-      if (dg.rewards.codexCardId && (evalRes.grade === 'S' || evalRes.grade === 'A' || finalClears >= 3)) {
+      if (dg.rewards.codexCardId && (evalRes.grade !== 'C' || finalClears >= 2)) {
         cardDropped = dg.rewards.codexCardId;
         if ((draft.inventory[cardDropped] ?? 0) === 0) {
           draft.inventory[cardDropped] = 1;
