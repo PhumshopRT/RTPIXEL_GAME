@@ -1,0 +1,1002 @@
+{
+  "measuredAt": "2026-11-29T14:00:47.618Z",
+  "testHooksUsedInLocal": [
+    "window.__RTPIXEL__.getState()",
+    "window.__RTPIXEL__.getDungeonState()",
+    "window.__RTPIXEL__.goToZone(zoneId)",
+    "window.__RTPIXEL__.teleport(x, y)",
+    "window.__RTPIXEL__.grantXp(amount)"
+  ],
+  "bundleAndAssets": {
+    "jsBundles": [
+      {
+        "name": "index-BQ0Qtkqi.js",
+        "bytes": 559402
+      },
+      {
+        "name": "rolldown-runtime-WkwZ5CU-.js",
+        "bytes": 599
+      },
+      {
+        "name": "vendor-phaser-BdPmfaKR.js",
+        "bytes": 1194425
+      }
+    ],
+    "cssBundles": [
+      {
+        "name": "index-BNdecqif.css",
+        "bytes": 882
+      }
+    ],
+    "totalJsBytes": 1754426,
+    "publicAssetsTotalBytes": 2708327,
+    "topLargestAssets": [
+      {
+        "file": "pixelfx-level-up.png",
+        "bytes": 726664
+      },
+      {
+        "file": "pixelfx-fountain.png",
+        "bytes": 439583
+      },
+      {
+        "file": "pixelfx-confetti.png",
+        "bytes": 343634
+      },
+      {
+        "file": "pixelfx-quest-complete.png",
+        "bytes": 230973
+      },
+      {
+        "file": "pixelfx-gold-sparkle.png",
+        "bytes": 91390
+      },
+      {
+        "file": "pixelfx-xray-acquisition.png",
+        "bytes": 85246
+      },
+      {
+        "file": "pixelfx-scanner.png",
+        "bytes": 77375
+      },
+      {
+        "file": "pixelfx-heart-lost.png",
+        "bytes": 73282
+      },
+      {
+        "file": "hospital-people.png",
+        "bytes": 70102
+      },
+      {
+        "file": "pixelfx-exclamation.png",
+        "bytes": 48160
+      },
+      {
+        "file": "paper-doll-layers.json",
+        "bytes": 43456
+      },
+      {
+        "file": "xray-chest-layers.png",
+        "bytes": 40692
+      },
+      {
+        "file": "hospital-chars.png",
+        "bytes": 38465
+      },
+      {
+        "file": "pixelfx-level-up.json",
+        "bytes": 33503
+      },
+      {
+        "file": "pixelfx-confetti.json",
+        "bytes": 32283
+      }
+    ]
+  },
+  "bootMetrics": {
+    "titleReadyMs": 1168,
+    "domContentLoadedMs": 449,
+    "loadEventMs": 462
+  },
+  "flow1_entrances": {
+    "ctDoorBlockedAtLv1": true,
+    "gardenRiftEntered": "dungeon.scatter_crypt",
+    "zone_ward_ct": "dungeon.helix_vortex",
+    "zone_ward_mri": "dungeon.tesla_quench",
+    "zone_ward_rt": "dungeon.bunker_isocenter"
+  },
+  "flow3_4_hotbarAndSkills": {
+    "unlockedCount": 12,
+    "hotbarSlots": [
+      "pc-calm-breath",
+      "common-swift-scrubs",
+      "pos-scapula-cue",
+      "pos-rotation-snap",
+      "rp-alara-bonus",
+      "ct-extravasation-aid"
+    ],
+    "mouseClickSlot1": {
+      "beforeShield": 94,
+      "afterShield": 94,
+      "note": "Clicking hotbar UI calls hotbarSystem.triggerSlot directly without emitting hotbar:triggerSlot; DungeonScene never heals!"
+    },
+    "keyboardDigit2_swiftScrubs": {
+      "beforeEnemies": 2,
+      "afterEnemies": 1
+    },
+    "keyboardDigit3_scapulaCue": {
+      "afterEnemies": 1
+    },
+    "keyboardDigit6_ctExtravasationAid": {
+      "beforeShield": 78,
+      "afterShield": 78,
+      "afterEnemies": 2
+    }
+  },
+  "flow2_5_6_dungeonsAndPersistence": {
+    "scatter_crypt": {
+      "cleared": true,
+      "hitsTaken": 4,
+      "burstsSeen": [
+        {
+          "id": "burst-15pct",
+          "choiceIdx": 0
+        },
+        {
+          "id": "burst-positioning",
+          "choiceIdx": 1
+        }
+      ],
+      "beforeReload": {
+        "dutyTokens": 2,
+        "codexCards": [
+          "card-scattered-photon"
+        ],
+        "clearedDungeons": {
+          "dungeon.scatter_crypt": {
+            "clears": 1,
+            "bestScore": 88,
+            "pityCounter": 1
+          }
+        },
+        "questProgressClears": 1,
+        "completedCases": [
+          "dungeon.scatter_crypt"
+        ]
+      }
+    },
+    "afterReload": {
+      "dutyTokens": 2,
+      "codexCards": [
+        "card-scattered-photon"
+      ],
+      "clearedDungeons": {},
+      "questProgressClears": 1,
+      "completedCases": [
+        "dungeon.scatter_crypt"
+      ],
+      "defeatedMonsters": [
+        "boss.lord_scatter"
+      ]
+    },
+    "dungeon.helix_vortex": {
+      "cleared": true,
+      "hitsTaken": 1,
+      "burstsSeen": [
+        {
+          "id": "ct-burst-egfr",
+          "choiceIdx": 0
+        },
+        {
+          "id": "ct-burst-drl",
+          "choiceIdx": 0
+        }
+      ],
+      "codexCards": [
+        "card-scattered-photon",
+        "card-dose-creep"
+      ],
+      "achievements": [
+        "skill-apprentice",
+        "scatter-crypt-clear"
+      ],
+      "defeatedMonsters": [
+        "boss.lord_scatter",
+        "boss.dr_dose_creep"
+      ]
+    },
+    "dungeon.tesla_quench": {
+      "cleared": true,
+      "hitsTaken": 1,
+      "burstsSeen": [
+        {
+          "id": "mri-burst-zone4",
+          "choiceIdx": 0
+        },
+        {
+          "id": "mri-burst-quench",
+          "choiceIdx": 0
+        }
+      ],
+      "codexCards": [
+        "card-scattered-photon",
+        "card-dose-creep",
+        "card-tesla-poltergeist"
+      ],
+      "achievements": [
+        "skill-apprentice",
+        "scatter-crypt-clear"
+      ],
+      "defeatedMonsters": [
+        "boss.lord_scatter",
+        "boss.dr_dose_creep",
+        "boss.tesla_poltergeist"
+      ]
+    },
+    "dungeon.bunker_isocenter": {
+      "cleared": true,
+      "hitsTaken": 1,
+      "burstsSeen": [
+        {
+          "id": "rt-burst-tg142",
+          "choiceIdx": 0
+        },
+        {
+          "id": "rt-burst-igrt",
+          "choiceIdx": 0
+        }
+      ],
+      "codexCards": [
+        "card-scattered-photon",
+        "card-dose-creep",
+        "card-tesla-poltergeist",
+        "card-isocenter"
+      ],
+      "achievements": [
+        "skill-apprentice",
+        "scatter-crypt-clear"
+      ],
+      "defeatedMonsters": [
+        "boss.lord_scatter",
+        "boss.dr_dose_creep",
+        "boss.tesla_poltergeist",
+        "boss.phantom_linac"
+      ]
+    },
+    "dungeon.isotope_vault": {
+      "cleared": true,
+      "hitsTaken": 6,
+      "burstsSeen": [
+        {
+          "id": "nuc-burst-fdg",
+          "choiceIdx": 0
+        },
+        {
+          "id": "nuc-burst-alara",
+          "choiceIdx": 0
+        }
+      ],
+      "codexCards": [
+        "card-scattered-photon",
+        "card-dose-creep",
+        "card-tesla-poltergeist",
+        "card-isocenter",
+        "card-halflife-chimera"
+      ],
+      "achievements": [
+        "skill-apprentice",
+        "scatter-crypt-clear",
+        "all-5-dungeons-clear"
+      ],
+      "defeatedMonsters": [
+        "boss.lord_scatter",
+        "boss.dr_dose_creep",
+        "boss.tesla_poltergeist",
+        "boss.phantom_linac",
+        "boss.halflife_chimera"
+      ]
+    }
+  },
+  "flow7_partyAndMultiplayer": {
+    "lv1EnteredScatterCryptBypass": true
+  },
+  "koTest": {
+    "koTriggeredWithin30sWithDefaultFellows": false,
+    "minShieldObserved": 32,
+    "finalScene": "DungeonScene",
+    "finalZone": "zone_ward_ct"
+  },
+  "localViewports": {
+    "1920x1080": {
+      "rotateVisibleWorld": false,
+      "rotateVisibleDungeon": false,
+      "canvasBoxWorld": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080
+      },
+      "canvasBoxDungeon": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "http404s": []
+    },
+    "1366x768": {
+      "rotateVisibleWorld": false,
+      "rotateVisibleDungeon": false,
+      "canvasBoxWorld": {
+        "x": 0.328125,
+        "y": 0,
+        "width": 1365.328125,
+        "height": 768
+      },
+      "canvasBoxDungeon": {
+        "x": 0.328125,
+        "y": 0,
+        "width": 1365.328125,
+        "height": 768
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "http404s": []
+    },
+    "1280x720": {
+      "rotateVisibleWorld": false,
+      "rotateVisibleDungeon": false,
+      "canvasBoxWorld": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "canvasBoxDungeon": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "http404s": []
+    },
+    "844x390-touch": {
+      "rotateVisibleWorld": false,
+      "rotateVisibleDungeon": false,
+      "canvasBoxWorld": {
+        "x": 112.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 390
+      },
+      "canvasBoxDungeon": {
+        "x": 112.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 390
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "http404s": []
+    },
+    "390x844-portrait": {
+      "rotateVisibleWorld": true,
+      "rotateVisibleDungeon": true,
+      "canvasBoxWorld": {
+        "x": 0,
+        "y": 468.3125,
+        "width": 390,
+        "height": 219.375
+      },
+      "canvasBoxDungeon": {
+        "x": 0,
+        "y": 468.3125,
+        "width": 390,
+        "height": 219.375
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "http404s": []
+    }
+  },
+  "liveSites": {
+    "phumshoprt": {
+      "url": "https://phumshoprt.github.io/RTPIXEL_GAME/",
+      "viewports": {
+        "1920x1080": {
+          "loadMs": 2645,
+          "title": "RADTECH PIXEL — The X-Ray Chronicles",
+          "hookType": "undefined",
+          "rotateVisible": false,
+          "canvasBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          },
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "http404s": []
+        },
+        "1366x768": {
+          "loadMs": 1221,
+          "title": "RADTECH PIXEL — The X-Ray Chronicles",
+          "hookType": "undefined",
+          "rotateVisible": false,
+          "canvasBox": {
+            "x": 0.328125,
+            "y": 0,
+            "width": 1365.328125,
+            "height": 768
+          },
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "http404s": []
+        },
+        "1280x720": {
+          "loadMs": 1220,
+          "title": "RADTECH PIXEL — The X-Ray Chronicles",
+          "hookType": "undefined",
+          "rotateVisible": false,
+          "canvasBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720
+          },
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "http404s": []
+        },
+        "844x390-touch": {
+          "loadMs": 1189,
+          "title": "RADTECH PIXEL — The X-Ray Chronicles",
+          "hookType": "undefined",
+          "rotateVisible": false,
+          "canvasBox": {
+            "x": 112.828125,
+            "y": 0,
+            "width": 693.328125,
+            "height": 390
+          },
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "http404s": []
+        },
+        "390x844-portrait": {
+          "loadMs": 1602,
+          "title": "RADTECH PIXEL — The X-Ray Chronicles",
+          "hookType": "undefined",
+          "rotateVisible": true,
+          "canvasBox": {
+            "x": 0,
+            "y": 468.3125,
+            "width": 390,
+            "height": 219.375
+          },
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "http404s": []
+        }
+      },
+      "bundleAssets": [
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/rolldown-runtime-WkwZ5CU-.js",
+          "status": 200,
+          "bytes": 368
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/index-BNdecqif.css",
+          "status": 200,
+          "bytes": 494
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/index-BEXaHKud.js",
+          "status": 200,
+          "bytes": 138672
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/vendor-phaser-BdPmfaKR.js",
+          "status": 200,
+          "bytes": 319936
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/hospital-tiles.png",
+          "status": 200,
+          "bytes": 742
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/hospital-campus.json",
+          "status": 200,
+          "bytes": 450
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/zone-props.png",
+          "status": 200,
+          "bytes": 4756
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/zone-props.json",
+          "status": 200,
+          "bytes": 499
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/dungeon-crypt.png",
+          "status": 200,
+          "bytes": 7759
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/dungeon-crypt.json",
+          "status": 200,
+          "bytes": 586
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/hospital-chars.png",
+          "status": 200,
+          "bytes": 38465
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/portraits-cast.png",
+          "status": 200,
+          "bytes": 13591
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/portraits-cast.json",
+          "status": 200,
+          "bytes": 243
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/hospital-campus.png",
+          "status": 200,
+          "bytes": 5320
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/portrait-student.png",
+          "status": 200,
+          "bytes": 3279
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/portrait-student-coat.png",
+          "status": 200,
+          "bytes": 2085
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/paper-doll-layers.png",
+          "status": 200,
+          "bytes": 2602
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/patient-rig-parts.json",
+          "status": 200,
+          "bytes": 381
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/xray-actors-strip.png",
+          "status": 200,
+          "bytes": 9325
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/xray-equipment.png",
+          "status": 200,
+          "bytes": 2705
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/xray-equipment.json",
+          "status": 200,
+          "bytes": 363
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/patient-rig-parts.png",
+          "status": 200,
+          "bytes": 3559
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/xray-room-walls.png",
+          "status": 200,
+          "bytes": 4901
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/pixelfx-level-up.png",
+          "status": 200,
+          "bytes": 726664
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/pixelfx-fountain.png",
+          "status": 200,
+          "bytes": 439583
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/pixelfx-fountain.json",
+          "status": 200,
+          "bytes": 881
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/pixelfx-gold-sparkle.json",
+          "status": 200,
+          "bytes": 774
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/pixelfx-gold-sparkle.png",
+          "status": 200,
+          "bytes": 91390
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/pixelfx-heart-lost.png",
+          "status": 200,
+          "bytes": 73282
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/pixelfx-heart-lost.json",
+          "status": 200,
+          "bytes": 785
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/pixelfx-scanner.png",
+          "status": 200,
+          "bytes": 77375
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/ui-atlas.png",
+          "status": 200,
+          "bytes": 1971
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/pixelfx-scanner.json",
+          "status": 200,
+          "bytes": 1379
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/ui-atlas.json",
+          "status": 200,
+          "bytes": 265
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/pixelfx-level-up.json",
+          "status": 200,
+          "bytes": 1650
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/paper-doll-layers.json",
+          "status": 200,
+          "bytes": 1281
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/xray-proj-layers.png",
+          "status": 200,
+          "bytes": 11634
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/xray-chest-layers.json",
+          "status": 200,
+          "bytes": 335
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/xray-chest-layers.png",
+          "status": 200,
+          "bytes": 40692
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/xray-proj-layers.json",
+          "status": 200,
+          "bytes": 362
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/fonts/noto-sans-thai-thai-400.woff2",
+          "status": 200,
+          "bytes": 9112
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/fonts/noto-sans-thai-latin-400.woff2",
+          "status": 200,
+          "bytes": 10268
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/fonts/noto-sans-thai-thai-700.woff2",
+          "status": 200,
+          "bytes": 9128
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/fonts/noto-sans-thai-latin-700.woff2",
+          "status": 200,
+          "bytes": 10220
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/fonts/silkscreen-latin-700.woff2",
+          "status": 200,
+          "bytes": 7524
+        },
+        {
+          "url": "https://phumshoprt.github.io/RTPIXEL_GAME/assets/fonts/silkscreen-latin-400.woff2",
+          "status": 200,
+          "bytes": 8404
+        }
+      ]
+    },
+    "masterphum07_web": {
+      "url": "https://masterphum07-web.github.io/RTPIXEL_GAME/",
+      "viewports": {
+        "1920x1080": {
+          "loadMs": 1998,
+          "title": "RADTECH PIXEL — The X-Ray Chronicles",
+          "hookType": "undefined",
+          "rotateVisible": false,
+          "canvasBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          },
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "http404s": []
+        },
+        "1366x768": {
+          "loadMs": 1110,
+          "title": "RADTECH PIXEL — The X-Ray Chronicles",
+          "hookType": "undefined",
+          "rotateVisible": false,
+          "canvasBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1365.328125,
+            "height": 768
+          },
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "http404s": []
+        },
+        "1280x720": {
+          "loadMs": 1089,
+          "title": "RADTECH PIXEL — The X-Ray Chronicles",
+          "hookType": "undefined",
+          "rotateVisible": false,
+          "canvasBox": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720
+          },
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "http404s": []
+        },
+        "844x390-touch": {
+          "loadMs": 1122,
+          "title": "RADTECH PIXEL — The X-Ray Chronicles",
+          "hookType": "undefined",
+          "rotateVisible": false,
+          "canvasBox": {
+            "x": 75,
+            "y": 0,
+            "width": 693.328125,
+            "height": 390
+          },
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "http404s": []
+        },
+        "390x844-portrait": {
+          "loadMs": 1094,
+          "title": "RADTECH PIXEL — The X-Ray Chronicles",
+          "hookType": "undefined",
+          "rotateVisible": false,
+          "canvasBox": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844
+          },
+          "consoleErrors": [],
+          "pageErrors": [],
+          "failedRequests": [],
+          "http404s": []
+        }
+      },
+      "bundleAssets": [
+        {
+          "url": "https://masterphum07-web.github.io/RTPIXEL_GAME/assets/index-DUcLAmpE.css",
+          "status": 200,
+          "bytes": 14647
+        },
+        {
+          "url": "https://masterphum07-web.github.io/RTPIXEL_GAME/assets/index-wSrII1Su.js",
+          "status": 200,
+          "bytes": 351763
+        },
+        {
+          "url": "https://masterphum07-web.github.io/RTPIXEL_GAME/assets/mentor-portrait.png",
+          "status": 200,
+          "bytes": 1248
+        },
+        {
+          "url": "https://masterphum07-web.github.io/RTPIXEL_GAME/assets/student-portrait.png",
+          "status": 200,
+          "bytes": 1250
+        },
+        {
+          "url": "https://masterphum07-web.github.io/RTPIXEL_GAME/assets/hospital-props.png",
+          "status": 200,
+          "bytes": 3648
+        },
+        {
+          "url": "https://masterphum07-web.github.io/RTPIXEL_GAME/assets/hospital-people.png",
+          "status": 200,
+          "bytes": 70102
+        },
+        {
+          "url": "https://masterphum07-web.github.io/RTPIXEL_GAME/assets/hospital-world.png",
+          "status": 200,
+          "bytes": 17064
+        },
+        {
+          "url": "https://masterphum07-web.github.io/RTPIXEL_GAME/assets/hospital-people-stage-a.png",
+          "status": 200,
+          "bytes": 202833
+        }
+      ]
+    }
+  },
+  "localErrors": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [],
+    "http404s": []
+  },
+  "combatSoak": {
+    "elapsedSec": 300,
+    "listeners10xCheck": {
+      "before": 34,
+      "after": 34
+    },
+    "dungeonsCleared": 17,
+    "totalActions": 1384,
+    "avgFps": 60.4,
+    "minFps": 44,
+    "maxListeners": 30,
+    "timeline": [
+      {
+        "sec": 0,
+        "fps": 44,
+        "listeners": 30,
+        "heapUsedMB": 11.94,
+        "heapTotalMB": 30.53
+      },
+      {
+        "sec": 30,
+        "fps": 61,
+        "listeners": 30,
+        "heapUsedMB": 13.65,
+        "heapTotalMB": 32.26
+      },
+      {
+        "sec": 60,
+        "fps": 61,
+        "listeners": 30,
+        "heapUsedMB": 15.65,
+        "heapTotalMB": 30.76
+      },
+      {
+        "sec": 90,
+        "fps": 61,
+        "listeners": 30,
+        "heapUsedMB": 17.52,
+        "heapTotalMB": 30.51
+      },
+      {
+        "sec": 120,
+        "fps": 61,
+        "listeners": 30,
+        "heapUsedMB": 17.54,
+        "heapTotalMB": 31.51
+      },
+      {
+        "sec": 150,
+        "fps": 61,
+        "listeners": 30,
+        "heapUsedMB": 16.67,
+        "heapTotalMB": 31.26
+      },
+      {
+        "sec": 180,
+        "fps": 60,
+        "listeners": 30,
+        "heapUsedMB": 16.6,
+        "heapTotalMB": 32.01
+      },
+      {
+        "sec": 210,
+        "fps": 61,
+        "listeners": 30,
+        "heapUsedMB": 17.58,
+        "heapTotalMB": 31.26
+      },
+      {
+        "sec": 240,
+        "fps": 61,
+        "listeners": 30,
+        "heapUsedMB": 12.42,
+        "heapTotalMB": 31.26
+      },
+      {
+        "sec": 270,
+        "fps": 60,
+        "listeners": 30,
+        "heapUsedMB": 16.38,
+        "heapTotalMB": 30.76
+      },
+      {
+        "sec": 300,
+        "fps": 61,
+        "listeners": 30,
+        "heapUsedMB": 18,
+        "heapTotalMB": 31.51
+      }
+    ],
+    "errors": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "http404s": []
+    }
+  },
+  "edgeProbes": {
+    "damageDeltaProbe": {
+      "activeFellowsAfterToggle": [
+        "fellow.sompong",
+        "fellow.mali",
+        "fellow.dr_keng"
+      ],
+      "initial": {
+        "shield": 110
+      },
+      "afterSpace": {
+        "shield": 110
+      },
+      "afterDigit2_swiftScrubs": {
+        "shield": 110
+      },
+      "afterDigit3_scapula125": {
+        "shield": 110
+      },
+      "afterDigit6_ctHeal45": {
+        "shield": 110
+      }
+    },
+    "soloKoProbe": {
+      "koTriggered": true,
+      "minShield": 2,
+      "koScene": "HospitalWorldScene",
+      "koZone": "zone_garden"
+    },
+    "touchHotbarProbe": {
+      "beforeShield": 110,
+      "afterShield": 110,
+      "hotbarSlots": [
+        "pc-calm-breath",
+        "common-swift-scrubs",
+        "pos-scapula-cue",
+        "pos-rotation-snap",
+        "ct-helix-sweep",
+        "ct-extravasation-aid"
+      ]
+    }
+  }
+}
