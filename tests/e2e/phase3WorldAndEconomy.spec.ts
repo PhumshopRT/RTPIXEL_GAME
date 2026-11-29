@@ -94,6 +94,7 @@ test.describe('Phase 3 Multi-Zone Atlas, Porter Fast Travel, Shops, Crafting & Q
     await clickCanvas(page, 945, 581); // Fast Travel CTA
     await page.waitForFunction(() => window.__RTPIXEL__?.getState().profile.currentZone === 'zone_supply_mall');
     await page.waitForTimeout(250);
+    await page.screenshot({ path: 'art/review/p6-supply-mall-warps-1280x720.png' });
 
     await page.evaluate(() => window.__RTPIXEL__!.teleport(328, 148));
     await page.waitForTimeout(200);

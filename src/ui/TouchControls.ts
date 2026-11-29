@@ -82,8 +82,10 @@ export class TouchControls {
       .setInteractive({ useHandCursor: true });
     this.interactLabel = createThaiText(scene, 1198, 492, 'E · ใช้', {
       preset: 'hud',
-      fontSize: '15px',
+      fontSize: '13px',
       color: '#1b2442',
+      align: 'center',
+      wrapWidth: 74,
     }).setOrigin(0.5);
 
     this.interactBtn.on('pointerdown', () => {
@@ -101,7 +103,14 @@ export class TouchControls {
         this.interactBtn.setFillStyle(targetId ? 0xffd54f : 0x3b5c99, targetId ? 0.98 : 0.78);
         this.interactBtn.setStrokeStyle(3, targetId ? 0xffffff : 0x7cb5eb);
         this.interactLabel.setColor(targetId ? '#18203c' : '#e6f1ff');
-        this.interactLabel.setText(targetId ? (label ?? 'E · คุย') : 'E');
+        const shortTouch = !targetId
+          ? 'E'
+          : label && label.length <= 12
+            ? label
+            : label?.startsWith('E ·')
+              ? 'E · กดใช้'
+              : 'E · ใช้';
+        this.interactLabel.setText(shortTouch);
       }),
     );
 

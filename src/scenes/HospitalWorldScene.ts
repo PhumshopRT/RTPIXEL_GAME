@@ -562,14 +562,15 @@ export class HospitalWorldScene extends Phaser.Scene {
         labelProp.length > 0
       ) {
         const signText = labelProp.replace(/^E\s*[·-]\s*/, '');
-        createThaiText(this, px, py - (obj.type === 'porter' ? 38 : 30), signText, {
+        const isZoneProp = obj.type === 'zone_prop';
+        createThaiText(this, px, isZoneProp ? py + 3 : py - (obj.type === 'porter' ? 46 : 30), signText, {
           preset: 'caption',
           fontSize: '7px',
           color: obj.type === 'porter' ? '#8ef8c8' : '#fff4c8',
           stroke: '#141a33',
           strokeThickness: 2,
         })
-          .setOrigin(0.5, 1)
+          .setOrigin(0.5, isZoneProp ? 0 : 1)
           .setDepth(990);
       }
 
