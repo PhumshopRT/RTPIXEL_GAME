@@ -16,16 +16,11 @@
 | **M4** | Monster AI FSM + `Noise Slime`, `Motion Phantom`, `Elite Noise Slime` + Telegraphs + Codex | `@combat-dev`, `@fx-artist` | **DONE** | `22 files / 92 tests` (`monsterFsmM4.test.ts`), `validate:combat` PASS (`12` monsters) |
 | **M5** | `Noise Laboratory` 3 Waves + `Noise King` 3-Phase Boss + Stagger/Counter + Advanced Mode | `@combat-dev`, `@ui-dev`, `@fx-artist` | **DONE** | `23 files / 95 tests` (`noiseLabBossM5.test.ts`), `validate:combat` PASS (`14` monsters) |
 | **M6** | Loot Drops, Chest/Pity, `Noise Breaker` Title, `SAVE_SCHEMA` `9->10` + Fixtures | `@combat-dev`, `@m0-auditor` | **DONE** | `25 files / 101 tests` (`lootM6`, `saveMigrationV10`), `validate:*` PASS |
-| **M7** | E2E Playtest Matrix (6 viewports), Perf Soak, Final Balance/Clinical Sign-off, DoD Report | `@qa-verifier`, `@m0-auditor` | **PAUSED (NEAR DONE)** | `npm run check` (`25/101`) + `format:check` + prod `__RTPIXEL__` (`0`) + Phase 2 Boss perf (`59.1 FPS` desktop / `33.9 FPS` 4x mobile / `60.4 FPS` 3-min soak / `0` leaks) + 44/44 non-soak E2E PASS |
+| **M7** | E2E Playtest Matrix (6 viewports), Perf Soak, Final Balance/Clinical Sign-off, DoD Report | `@qa-verifier`, `@m0-auditor` | **DONE** | `npm run check` (`25/101`) + `format:check` + prod `__RTPIXEL__` (`0`) + Playwright `45/46` (`--workers=2`) & `2/2` isolated `--workers=1` `combatPerfSoak` (`59.1 FPS` boss burst / `60.4 FPS` 3-min soak / `33.9 FPS` 4x mobile / `40->40` listeners) + 17 screenshots + `QA_REPORT.md` |
 
-## Pause Checkpoint (2026-11-30 20:17 +07:00 — Quota Pause)
-- **Completed & Verified on `feat/combat-dungeon-upgrade`:**
-  - **M0–M6** source code, PixelFX sheets (`m1`, `m3`, `m456`), `combat-icons`, `dungeon-noise-lab` sprites, `player-combat-actions`, `ASSET_CATALOG.md`, `THIRD_PARTY_NOTICES.md`, `docs/combat/{AUDIT_SNAPSHOT,PIXELFX,BALANCE,CONTENT_REVIEW,PROGRESS}.md`.
-  - **M7 Perf Optimization & Gates:** `npm run check` (`25 files / 101 tests` PASS), `npm run format:check` PASS, prod bundle `__RTPIXEL__` = `0`, 3-min soak `60.4 FPS` avg (`0` errors, `40->40` listeners), Phase 2 Boss perf `59.1 FPS` desktop / `33.9 FPS` 4x CPU mobile (`0` heap leak), `44/44` non-soak Playwright E2E tests PASS.
-- **Remaining Steps for Next Session (Quick Finish — ~5-10 min):**
-  1. Run final full `npx playwright test --workers=2` (all 46 tests including 3-min soak) on the committed tree.
-  2. Write `docs/combat/QA_REPORT.md` summarizing real FPS/bundle/asset metrics & all screenshots in `docs/combat/screenshots/`.
-  3. Mark M7 **DONE** in `docs/combat/PROGRESS.md`, commit final QA docs, optionally push `feat/combat-dungeon-upgrade` & open PR (do NOT merge `main` or deploy `gh-pages`), and deliver the 10-part Thai final report (§14).
+## Completion Summary (M0–M7 Done)
+- **Branch / Head:** `feat/combat-dungeon-upgrade` (branched from `phumshop/main` @ `63db7a6`, `+34` vs `origin/main`).
+- **All Milestones M0–M7 Complete:** Pure-TS `CombatCore` + `EffectRegistry`, 7-slot Hotbar + 3-input parity + Touch `844×390`, 6 Combat Skills + Lv2–5 / Ult Lv2–3 upgrades + `"ในความจริง:"`, baked PixelFX atlases (`m1`, `m3`, `m456`), Monster AI FSM (`Noise Slime`, `Motion Phantom`, `Elite Noise Slime`), `Noise Laboratory` 3 Waves + `Noise King` 3-Phase Boss + Stagger/Counter + Advanced Mode, Loot/Pity/`Noise Breaker`/`SAVE_SCHEMA 9→10`, Combat HUD/Game Feel, and full QA/Playtest verification logged in `docs/combat/QA_REPORT.md`.
 
 ---
 
