@@ -61,6 +61,39 @@ export function renderSettingsContent(ctx: ModalRenderContext, state: SettingsMo
     reRender('settings');
   });
 
+  makeBtn(
+    mx + 648,
+    my + 194,
+    286,
+    44,
+    isEn ? '⚡ Boost to Lv.12 (Crypt)' : '⚡ เสก Lv.12 (ลงดันเจี้ยนเลย)',
+    'gold',
+    () => {
+      gameStore.mutateProfile('settings', (d) => {
+        if (d.xp < 5300) {
+          d.xp = 5300;
+        }
+        for (const sid of ['pc-calm-breath', 'common-swift-scrubs', 'com-alara-ethos']) {
+          if (!d.unlockedSkills.includes(sid)) d.unlockedSkills.push(sid);
+        }
+        if (!d.hotbarSlots[0]) d.hotbarSlots[0] = 'pc-calm-breath';
+        if (!d.hotbarSlots[1]) d.hotbarSlots[1] = 'common-swift-scrubs';
+        if (!d.hotbarSlots[2]) d.hotbarSlots[2] = 'com-alara-ethos';
+        for (const z of ['zone_garden', 'zone_guild_hall']) {
+          if (!d.unlockedZones.includes(z)) d.unlockedZones.push(z);
+        }
+      });
+      eventBus.emit('audio:play', { cue: 'level_up' });
+      eventBus.emit('toast:show', {
+        message: isEn
+          ? 'Boosted to Lv.12 with starter Hotbar skills — Scatter Crypt unlocked!'
+          : 'เสก Lv.12 พร้อมสกิล Hotbar เรียบร้อย! เข้าดันเจี้ยน Scatter Crypt ได้เลย',
+        tone: 'success',
+      });
+      reRender('settings');
+    },
+  );
+
   row(my + 254, isEn ? 'Dialogue Text Speed:' : 'ความเร็วข้อความสนทนา:');
   (['normal', 'fast', 'instant'] as const).forEach((spd, idx) => {
     makeBtn(mx + 420 + idx * 96, my + 250, 88, 44, spd.toUpperCase(), s.textSpeed === spd ? 'gold' : 'navy', () => {
