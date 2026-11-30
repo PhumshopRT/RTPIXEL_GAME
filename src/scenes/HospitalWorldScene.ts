@@ -31,6 +31,7 @@ import { achievementSystem } from '../systems/AchievementSystem';
 import { dialogueSystem } from '../systems/DialogueSystem';
 import { equipmentSystem } from '../systems/EquipmentSystem';
 import { questSystem } from '../systems/QuestSystem';
+import { skillTreeSystem } from '../systems/SkillTreeSystem';
 import { zoneSystem } from '../systems/ZoneSystem';
 import { buildHospitalWorldProps } from './hospital/HospitalWorldProps';
 
@@ -771,15 +772,34 @@ export class HospitalWorldScene extends Phaser.Scene {
     }
 
     if (pt.kind === 'modality_console') {
-      const tips: Record<string, string> = {
+      const mods = skillTreeSystem.getModifiers();
+      const baseTips: Record<string, string> = {
         ct: 'CT SIM Console: ตรวจ eGFR (<30 mL/min ระวังสารทึบรังสี) + คัดกรอง DRL ICRP 135 (CTDIvol/DLP) ก่อนสแกนเสมอ',
         mri: 'MRI Zone I–IV Console: ตรวจโลหะ/เครื่องกระตุ้นหัวใจ/ถังออกซิเจนก่อนเข้า Zone IV (3.0T) และห้ามกด Quench โดยไม่จำเป็น',
         rt: 'LINAC RT QA Console: ทวนผล AAPM TG-142 (±2 mm Isocenter) + วางโครงสร้างสำคัญ (OAR) ก่อนฉายรังสีทุกครั้ง (SIM)',
         nucmed:
           'PET/CT Hot Lab Console: 18F-FDG งดอาหาร 4–6 ชม., ค่าน้ำตาลในเลือดเหมาะสม, รอ Uptake 45–60 นาที, ใช้ ALARA ระยะ-เวลา-กำบัง',
       };
+      const unlockedCues: string[] = [];
+      if (pt.modality === 'ct') {
+        if (mods.ctRenalCue) unlockedCues.push('Renal eGFR Cue');
+        if (mods.ctPitchCue) unlockedCues.push('Pitch/Spiral Guide');
+        if (mods.ctDrlAlert) unlockedCues.push('DRL ICRP-135 Guard');
+      } else if (pt.modality === 'mri') {
+        if (mods.mriFerroCue) unlockedCues.push('Ferro Wand Check');
+        if (mods.mriSarCue) unlockedCues.push('SAR Limit Alert');
+        if (mods.mriInterlock) unlockedCues.push('Zone IV Interlock');
+      } else if (pt.modality === 'rt') {
+        if (mods.rtLaserCue) unlockedCues.push('Isocenter Laser Cue');
+        if (mods.rtUptakeCue) unlockedCues.push('OAR DVH Margin Cue');
+      } else if (pt.modality === 'nucmed') {
+        if (mods.rtDecayClock) unlockedCues.push('Half-Life Decay Clock');
+        if (mods.rtUptakeCue) unlockedCues.push('FDG Uptake Cue');
+      }
+      const modKey = pt.modality ?? 'ct';
+      const suffix = unlockedCues.length > 0 ? ` [Passive: ${unlockedCues.join(' · ')}]` : '';
       eventBus.emit('toast:show', {
-        message: tips[pt.modality ?? 'ct'] ?? tips.ct,
+        message: `${baseTips[modKey] ?? baseTips.ct}${suffix}`,
         tone: 'info',
       });
       return;

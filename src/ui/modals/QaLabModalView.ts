@@ -3,6 +3,7 @@ import { gameStore } from '../../core/GameStore';
 import { getLocale, t } from '../../core/i18n';
 import { createThaiText } from '../../core/ThaiText';
 import { qaEngine, type QaAttemptResult, type QaCaseDef } from '../../systems/QaEngine';
+import { skillTreeSystem } from '../../systems/SkillTreeSystem';
 import { createNineSlicePanel } from '../Panel9Slice';
 import { makeModalButton } from './ModalShared';
 
@@ -189,14 +190,23 @@ export class QaLabOverlayModal {
       );
     } else {
       const p = gameStore.getProfile();
+      const mods = skillTreeSystem.getModifiers(p);
+      const passiveTags = [
+        mods.ctDrlAlert ? 'CT DRL Alert' : null,
+        mods.ctPitchCue ? 'CT Pitch' : null,
+        mods.mriSarCue ? 'MRI SAR' : null,
+        mods.rtLaserCue ? 'RT Laser' : null,
+        mods.rtDecayClock ? 'Decay Clock' : null,
+      ].filter(Boolean);
+      const cueSuffix = passiveTags.length > 0 ? ` · Cues: ${passiveTags.join(', ')}` : '';
       items.push(
         createThaiText(
           this.scene,
           rx + 20,
           fbY + 12,
           isEn
-            ? `Rewards: +${active.rewards.xp} EXP · +${active.rewards.coins} Coins · +${active.rewards.dutyTokens} Duty Tokens · Craft Mats\nCoins: ${p.coins} · Tokens: ${p.dutyTokens}`
-            : `รางวัลเคสนี้: +${active.rewards.xp} EXP · +${active.rewards.coins} Coins · +${active.rewards.dutyTokens} Tokens · วัตถุดิบคราฟต์\nยอดปัจจุบัน: ${p.coins} G · ${p.dutyTokens} Tokens`,
+            ? `Rewards: +${active.rewards.xp} EXP · +${active.rewards.coins} Coins · +${active.rewards.dutyTokens} Duty Tokens · Craft Mats\nCoins: ${p.coins} · Tokens: ${p.dutyTokens}${cueSuffix}`
+            : `รางวัลเคสนี้: +${active.rewards.xp} EXP · +${active.rewards.coins} Coins · +${active.rewards.dutyTokens} Tokens · วัตถุดิบคราฟต์\nยอดปัจจุบัน: ${p.coins} G · ${p.dutyTokens} Tokens${cueSuffix}`,
           { preset: 'caption', fontSize: '11px', color: '#9ee7ff', wrapWidth: rw - 40, lineSpacing: 5 },
         ),
       );

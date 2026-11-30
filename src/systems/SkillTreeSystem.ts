@@ -45,8 +45,14 @@ export interface ComputedSkillModifiers {
   markerReminder: boolean;
   lowDoseCoinBonus: number;
   ctRenalCue: boolean;
+  ctPitchCue: boolean;
+  ctDrlAlert: boolean;
   mriFerroCue: boolean;
+  mriSarCue: boolean;
+  mriInterlock: boolean;
   rtLaserCue: boolean;
+  rtDecayClock: boolean;
+  rtUptakeCue: boolean;
 }
 
 export const SPEC_UNLOCK_LEVEL = 25;
@@ -175,7 +181,8 @@ export class SkillTreeSystem {
     const profile = gameStore.getProfile();
     const level = levelInfoForXp(profile.xp).level;
     const costCoins = explicitCost ?? this.getRespecCost(level);
-    if (profile.unlockedSkills.length === 0 || profile.coins < costCoins) return false;
+    const hasSpecOnly = profile.specId !== 'none' || profile.secondarySpecId !== 'none';
+    if ((profile.unlockedSkills.length === 0 && !hasSpecOnly) || profile.coins < costCoins) return false;
 
     const refunded = profile.unlockedSkills.reduce((acc, sid) => acc + (this.getSkill(sid)?.cost ?? 1), 0);
     gameStore.mutateProfile('skill_change', (draft) => {
@@ -183,9 +190,9 @@ export class SkillTreeSystem {
       draft.skillPoints += refunded;
       draft.unlockedSkills = [];
       draft.hotbarSlots = [null, null, null, null, null, null];
-      if (level <= SPEC_UNLOCK_LEVEL) {
-        draft.specId = 'none';
-      }
+      // Allow respec at ALL levels (including >25 and >75) to reset primary & secondary specializations cleanly
+      draft.specId = 'none';
+      draft.secondarySpecId = 'none';
     });
     eventBus.emit('skill:respecCompleted', { refundSp: refunded, coinCost: costCoins });
     eventBus.emit('audio:play', { cue: 'ui_click' });
@@ -212,8 +219,14 @@ export class SkillTreeSystem {
       markerReminder: false,
       lowDoseCoinBonus: 0,
       ctRenalCue: false,
+      ctPitchCue: false,
+      ctDrlAlert: false,
       mriFerroCue: false,
+      mriSarCue: false,
+      mriInterlock: false,
       rtLaserCue: false,
+      rtDecayClock: false,
+      rtUptakeCue: false,
     };
 
     for (const id of profile.unlockedSkills) {
@@ -271,11 +284,29 @@ export class SkillTreeSystem {
         case 'ct_renal_cue':
           mods.ctRenalCue = true;
           break;
+        case 'ct_pitch_cue':
+          mods.ctPitchCue = true;
+          break;
+        case 'ct_drl_alert':
+          mods.ctDrlAlert = true;
+          break;
         case 'mri_ferro_cue':
           mods.mriFerroCue = true;
           break;
+        case 'mri_sar_cue':
+          mods.mriSarCue = true;
+          break;
+        case 'mri_interlock':
+          mods.mriInterlock = true;
+          break;
         case 'rt_laser_cue':
           mods.rtLaserCue = true;
+          break;
+        case 'rt_decay_clock':
+          mods.rtDecayClock = true;
+          break;
+        case 'rt_uptake_cue':
+          mods.rtUptakeCue = true;
           break;
       }
     }

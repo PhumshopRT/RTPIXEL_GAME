@@ -7,6 +7,7 @@ export interface FeatureFlags {
   collection: boolean;
   cases2to5: boolean;
   ctMriWings: boolean;
+  combatV2Core: boolean;
 }
 
 export const DEFAULT_FEATURE_FLAGS: Readonly<FeatureFlags> = {
@@ -17,6 +18,7 @@ export const DEFAULT_FEATURE_FLAGS: Readonly<FeatureFlags> = {
   collection: true,
   cases2to5: true,
   ctMriWings: true,
+  combatV2Core: false,
 };
 
 let currentFlags: FeatureFlags = { ...DEFAULT_FEATURE_FLAGS };

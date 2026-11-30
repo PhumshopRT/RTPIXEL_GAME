@@ -6,10 +6,16 @@ import { inputManager } from '../core/InputManager';
 import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
 import cryptMapJson from '../data/maps/dungeon_scatter_crypt.json';
+import { getFeatureFlags } from '../core/featureFlags';
+import { gameStore } from '../core/GameStore';
+import { CombatCore } from '../systems/combat/CombatCore';
+import { LocalPlayerController } from '../systems/combat/LocalPlayerController';
+import type { CombatEntityState } from '../systems/combat/types';
 import { dungeonSystem, type ClinicalBurstDef, type DungeonDef } from '../systems/DungeonSystem';
 import { equipmentSystem } from '../systems/EquipmentSystem';
 import { fellowSystem } from '../systems/FellowSystem';
 import { hotbarSystem } from '../systems/HotbarSystem';
+import { skillTreeSystem } from '../systems/SkillTreeSystem';
 
 interface LiveEnemy {
   id: string;
@@ -77,9 +83,103 @@ export class DungeonScene extends Phaser.Scene {
   private lastDashAtMs = -9999;
   private lockedTargetId: string | null = null;
   private hudSyncClockMs = 0;
+  private combatCore?: CombatCore;
+  private localController?: LocalPlayerController;
 
   constructor() {
     super('DungeonScene');
+  }
+
+  private isCombatV2Enabled(): boolean {
+    if (getFeatureFlags().combatV2Core) return true;
+    if (import.meta.env.VITE_TEST_HOOKS === '1' && typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('combatV2') === '1';
+    }
+    return false;
+  }
+
+  private rebuildCombatCoreForStage(): void {
+    if (!this.isCombatV2Enabled()) {
+      this.combatCore = undefined;
+      this.localController?.dispose();
+      this.localController = undefined;
+      return;
+    }
+    const profile = gameStore.getProfile();
+    const lv = gameStore.getLevelInfo().level;
+    const eq = equipmentSystem.getSummary();
+    const mods = skillTreeSystem.getModifiers();
+
+    const playerEntity: CombatEntityState = {
+      id: 'player',
+      kind: 'player',
+      name: 'Player',
+      team: 'player',
+      isBoss: false,
+      x: this.player.x,
+      y: this.player.y,
+      facingDeg: this.facing === 2 ? 180 : this.facing === 1 ? -90 : this.facing === 0 ? 90 : 0,
+      radiusPx: 10,
+      hp: this.shield,
+      maxHp: this.maxShield,
+      tempShield: 0,
+      armor: 0,
+      poise: 0,
+      maxPoise: 0,
+      breakGauge: 0,
+      usesBreakGauge: false,
+      stealthed: false,
+      exposedUntilTick: 0,
+      iframeUntilTick: 0,
+      counterWindowUntilTick: 0,
+      stunnedUntilTick: 0,
+      weaknessTags: [],
+      resistTags: [],
+      statusImmunities: [],
+      statuses: [],
+    };
+
+    const enemyEntities: CombatEntityState[] = this.liveEnemies.map((e) => ({
+      id: e.id,
+      kind: e.spriteKey,
+      name: e.name,
+      team: 'enemy',
+      isBoss: e.boss,
+      x: e.sprite.x,
+      y: e.sprite.y,
+      facingDeg: 180,
+      radiusPx: e.boss ? 20 : 12,
+      hp: e.hp,
+      maxHp: e.maxHp,
+      tempShield: 0,
+      armor: e.boss ? 50 : 15,
+      poise: 0,
+      maxPoise: e.boss ? 100 : 30,
+      breakGauge: 0,
+      usesBreakGauge: e.boss,
+      stealthed: false,
+      exposedUntilTick: 0,
+      iframeUntilTick: 0,
+      counterWindowUntilTick: 0,
+      stunnedUntilTick: 0,
+      weaknessTags: ['collimation', 'xray'],
+      resistTags: [],
+      statusImmunities: [],
+      statuses: [],
+    }));
+
+    this.localController?.dispose();
+    this.localController = new LocalPlayerController('player');
+    this.combatCore = new CombatCore({
+      seed: 1000 + this.stageIndex,
+      level: lv,
+      equipment: eq,
+      skillModifiers: mods,
+      unlockedSkills: profile.unlockedSkills,
+      hotbarSlots: profile.hotbarSlots,
+      walkGrid: this.walkGrid,
+      entities: [playerEntity, ...enemyEntities],
+    });
   }
 
   init(data?: { dungeonId?: string }): void {
@@ -94,6 +194,9 @@ export class DungeonScene extends Phaser.Scene {
       this.hazards = [];
       this.fellowSprites = [];
       this.dollLayers = [];
+      this.localController?.dispose();
+      this.localController = undefined;
+      this.combatCore = undefined;
       inputManager.setLocked(false);
     });
 
@@ -120,6 +223,7 @@ export class DungeonScene extends Phaser.Scene {
     this.buildTileLayers();
     this.spawnPlayerAndFellows();
     this.spawnStageEnemies(0);
+    this.rebuildCombatCoreForStage();
     this.bindEvents();
     this.emitHudSnapshot();
   }
@@ -136,6 +240,71 @@ export class DungeonScene extends Phaser.Scene {
     const vec = inputManager.getMovementVector();
     const speed = MOVE_SPEED * equipmentSystem.getSummary().moveSpeedMult;
     body.setVelocity(vec.x * speed, vec.y * speed);
+
+    if (this.combatCore && this.localController) {
+      const pEnt = this.combatCore.getPlayer();
+      pEnt.x = this.player.x;
+      pEnt.y = this.player.y;
+      pEnt.facingDeg = this.facing === 2 ? 180 : this.facing === 1 ? -90 : this.facing === 0 ? 90 : 0;
+      this.localController.setMovement(vec.x, vec.y);
+      const polled = this.localController.pollIntent(
+        this.combatCore.getSnapshot().tick + 1,
+        this.combatCore.getSnapshot(),
+      );
+      if (polled && polled.action !== 'move') this.combatCore.submitIntent(polled);
+
+      for (const step of this.combatCore.advanceTime(Math.min(250, delta))) {
+        this.shield = step.snapshot.shield;
+        this.maxShield = step.snapshot.maxShield;
+        for (const ev of step.events) {
+          if (ev.type === 'combat.hit' || ev.type === 'combat.crit') {
+            const targetId = String(ev.payload.targetId ?? '');
+            const enemy = this.liveEnemies.find((e) => e.id === targetId);
+            if (enemy) {
+              const ent = this.combatCore.getEntity(targetId);
+              if (ent) enemy.hp = ent.hp;
+              const barW = enemy.boss ? 44 : 28;
+              enemy.hpFill.width = Math.max(0, Math.round((enemy.hp / enemy.maxHp) * barW));
+              this.spawnFloatingTag(
+                enemy.sprite.x,
+                enemy.sprite.y - 22,
+                `${ev.type === 'combat.crit' ? 'CRIT ' : ''}-${Number(ev.payload.amount ?? 0)}`,
+                ev.type === 'combat.crit' ? '#ffd447' : '#88c8ff',
+              );
+              if (enemy.hp === 0) {
+                enemy.sprite.setVisible(false);
+                enemy.hpBg.setVisible(false);
+                enemy.hpFill.setVisible(false);
+              }
+            }
+          } else if (ev.type === 'combat.dash') {
+            this.player.setPosition(Number(ev.payload.x ?? this.player.x), Number(ev.payload.y ?? this.player.y));
+            this.spawnFloatingTag(
+              this.player.x,
+              this.player.y - 26,
+              ev.payload.perfectDodge ? 'PERFECT DODGE!' : 'DASH',
+              '#8ef8c8',
+            );
+          } else if (ev.type === 'combat.heal' || ev.type === 'combat.shield') {
+            this.spawnFloatingTag(
+              this.player.x,
+              this.player.y - 26,
+              `+${Number(ev.payload.amount ?? 0)} SHIELD`,
+              '#6fe3c1',
+            );
+          } else if (ev.type === 'combat.skill.rejected') {
+            const r = String(ev.payload.reason ?? '');
+            if (r === 'insufficient_gauge' || r === 'out_of_range' || r === 'on_cooldown') {
+              eventBus.emit('toast:show', { message: `Combat: ${r}`, tone: 'warning' });
+            }
+          }
+        }
+      }
+      if (this.liveEnemies.length > 0 && this.liveEnemies.every((e) => e.hp <= 0)) {
+        this.onStageCleared();
+        this.rebuildCombatCoreForStage();
+      }
+    }
 
     let frameIdx: number;
     if (vec.x !== 0 || vec.y !== 0) {
@@ -204,7 +373,12 @@ export class DungeonScene extends Phaser.Scene {
     cleared: boolean;
     hitsTaken: number;
     playerX: number;
+    combatV2Active?: boolean;
+    alaraFocus?: number;
+    ultGauge?: number;
+    dashCharges?: number;
   } {
+    const snap = this.combatCore?.getSnapshot();
     return {
       dungeonId: this.dungeonDef.id,
       stage: this.stageIndex + 1,
@@ -216,6 +390,10 @@ export class DungeonScene extends Phaser.Scene {
       cleared: this.cleared,
       hitsTaken: this.hitsTaken,
       playerX: Math.round(this.player?.x ?? 0),
+      combatV2Active: Boolean(this.combatCore),
+      alaraFocus: snap?.alaraFocus,
+      ultGauge: snap?.ultGauge,
+      dashCharges: snap?.dashCharges,
     };
   }
 
@@ -369,7 +547,11 @@ export class DungeonScene extends Phaser.Scene {
     this.bag.trackCleanup(
       eventBus.on('player:interact-trigger', () => {
         if (!this.scene.isActive() || this.burstPaused || this.cleared) return;
-        this.firePlayerCollimatorRay();
+        if (this.localController) {
+          this.localController.queueAction('primary_attack');
+        } else {
+          this.firePlayerCollimatorRay();
+        }
       }),
     );
 
@@ -377,11 +559,16 @@ export class DungeonScene extends Phaser.Scene {
       eventBus.on('dungeon:combatAction', ({ action }) => {
         if (!this.scene.isActive()) return;
         if ((action === 'shoot' || action === 'primaryAttack') && !this.burstPaused && !this.cleared) {
-          this.firePlayerCollimatorRay();
+          if (this.localController) this.localController.queueAction('primary_attack');
+          else this.firePlayerCollimatorRay();
         } else if (action === 'dodge' && !this.burstPaused && !this.cleared) {
-          this.performDash();
+          if (this.localController) this.localController.queueAction('dash');
+          else this.performDash();
         } else if (action === 'cycleTarget' && !this.burstPaused && !this.cleared) {
-          this.cycleActiveTarget();
+          if (this.localController) this.localController.queueAction('cycle_target');
+          else this.cycleActiveTarget();
+        } else if (action === 'ult' && !this.burstPaused && !this.cleared) {
+          if (this.localController) this.localController.queueAction('ult');
         } else if (action === 'retreat') {
           eventBus.emit('scene:navigate', {
             target: 'HospitalWorldScene',
@@ -411,7 +598,9 @@ export class DungeonScene extends Phaser.Scene {
           return;
         }
         if (!res.skillId) return;
-        if (res.skillId.includes('calm') || res.skillId.includes('heart')) {
+        if (this.localController) {
+          this.localController.queueAction('skill_slot', { slotIndex, skillId: res.skillId });
+        } else if (res.skillId.includes('calm') || res.skillId.includes('heart')) {
           this.shield = Math.min(this.maxShield, this.shield + 28);
           this.spawnFloatingTag(this.player.x, this.player.y - 28, '+28 SHIELD', '#6fe3c1');
         } else if (res.skillId.includes('shield') || res.skillId.includes('alara')) {

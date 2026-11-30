@@ -120,4 +120,38 @@ test.describe('Hotbar Parity, KeyP Lock, MinLevel Gate & Mobile Touch Targets', 
     expect(errors).toEqual([]);
     await context.close();
   });
+
+  test('runs CombatCore 20Hz Greybox Sandbox cleanly behind ?combatV2=1 flag', async ({ page }) => {
+    const errors = await attachErrorCollectors(page);
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'radtech-pixel-profile',
+        JSON.stringify({
+          schema: 8,
+          xp: 6500,
+          coins: 500,
+          unlockedSkills: ['common-swift-scrubs', 'pos-scapula-cue'],
+          hotbarSlots: ['common-swift-scrubs', 'pos-scapula-cue', null, null, null, null],
+        }),
+      );
+    });
+
+    await page.goto('/?scene=DungeonScene&combatV2=1', { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => Boolean(window.__RTPIXEL__?.getDungeonState?.()?.combatV2Active));
+
+    const initial = await page.evaluate(() => window.__RTPIXEL__!.getDungeonState!()!);
+    expect(initial.combatV2Active).toBe(true);
+    expect(initial.dashCharges).toBe(2);
+
+    // Move close & trigger 3-hit primary + dash + hotbar skill
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(320);
+    await page.keyboard.press('ShiftLeft');
+    await page.keyboard.press('Digit2');
+    await page.waitForTimeout(200);
+
+    const updated = await page.evaluate(() => window.__RTPIXEL__!.getDungeonState!()!);
+    expect(updated.dashCharges).toBeLessThan(2);
+    expect(errors).toEqual([]);
+  });
 });

@@ -70,4 +70,42 @@ describe('Phase 4 Progression, Skill Tree DAG, Lessons & Achievements', () => {
     expect(gameStore.getLevelInfo().level).toBe(2);
     expect(gameStore.getProfile().skillPoints).toBe(1);
   });
+
+  it('wires all CT/MRI/RT passive cues and resets specId/secondarySpecId when respecing above Lv.25', () => {
+    gameStore.mutateProfile('skill_change', (d) => {
+      d.xp = 2_000_000; // Lv.75+ dual-spec level
+      d.coins = 5000;
+      d.specId = 'ct';
+      d.secondarySpecId = 'rt';
+      d.skillPoints = 20;
+      d.unlockedSkills = [
+        'ct-renal-scanner',
+        'ct-pitch-compass',
+        'ct-drl-warden',
+        'mri-ferro-wand',
+        'mri-sar-gauge',
+        'mri-zone-interlock',
+        'rt-isocenter-cross',
+        'rt-decay-clock',
+        'rt-uptake-serenity',
+      ];
+    });
+
+    const mods = skillTreeSystem.getModifiers();
+    expect(mods.ctRenalCue).toBe(true);
+    expect(mods.ctPitchCue).toBe(true);
+    expect(mods.ctDrlAlert).toBe(true);
+    expect(mods.mriFerroCue).toBe(true);
+    expect(mods.mriSarCue).toBe(true);
+    expect(mods.mriInterlock).toBe(true);
+    expect(mods.rtLaserCue).toBe(true);
+    expect(mods.rtDecayClock).toBe(true);
+    expect(mods.rtUptakeCue).toBe(true);
+
+    expect(skillTreeSystem.respecSkills(250)).toBe(true);
+    const afterRespec = gameStore.getProfile();
+    expect(afterRespec.specId).toBe('none');
+    expect(afterRespec.secondarySpecId).toBe('none');
+    expect(afterRespec.unlockedSkills).toEqual([]);
+  });
 });

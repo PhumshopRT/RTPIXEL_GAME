@@ -33,6 +33,10 @@ export interface RTTestHooksApi {
     cleared: boolean;
     hitsTaken: number;
     playerX: number;
+    combatV2Active?: boolean;
+    alaraFocus?: number;
+    ultGauge?: number;
+    dashCharges?: number;
   } | null;
   setQuestState: (questId: string, state: QuestLifecycle) => void;
   grantXp: (amount: number) => void;
