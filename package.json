@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "format:check": "prettier --check \"src/**/*.ts\" \"tools/**/*.ts\" \"tests/**/*.ts\"",
     "test": "vitest run",
-    "validate:data": "tsx tools/validate-data.ts && tsx tools/validate-combat-data.ts",
+    "validate:data": "tsx tools/validate-data.ts && tsx tools/validate-combat-data.ts && tsx tools/validate-fx-safety.ts",
     "validate:maps": "tsx tools/validate-maps.ts",
     "e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test && npm run validate:data && npm run validate:maps && npm run build",

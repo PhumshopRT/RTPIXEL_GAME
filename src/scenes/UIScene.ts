@@ -94,12 +94,15 @@ export class UIScene extends Phaser.Scene {
     }
     this.buildFooterNotice();
     this.buildToastOverlay();
-    this.fxManager = new FxManager(this, this.bag);
+    this.fxManager = new FxManager(this, this.bag, 'hud');
 
     this.bag.trackCleanup(
       eventBus.on('fx:play', ({ fxId, x, y, layer, critical, scale }) => {
         if (!this.scene.isActive()) return;
-        this.fxManager?.playBurst(fxId, x, y, { layer, critical, scale });
+        const resolvedLayer = layer ?? (this.mode === 'hospital' ? 'hud_below_modal' : 'world_actor_over');
+        if (resolvedLayer === 'hud_below_modal') {
+          this.fxManager?.playBurst(fxId, x, y, { layer: 'hud_below_modal', critical, scale });
+        }
       }),
     );
 

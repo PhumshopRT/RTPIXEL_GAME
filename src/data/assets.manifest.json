@@ -120,6 +120,27 @@
       "atlasJson": "assets/pixelfx-xray-acquisition.json"
     },
     {
+      "key": "fx-core-ui",
+      "type": "atlas",
+      "preload": true,
+      "path": "assets/pixelfx-core-ui.png",
+      "atlasJson": "assets/pixelfx-core-ui.json"
+    },
+    {
+      "key": "fx-combat-common",
+      "type": "atlas",
+      "preload": false,
+      "path": "assets/pixelfx-combat-common.png",
+      "atlasJson": "assets/pixelfx-combat-common.json"
+    },
+    {
+      "key": "fx-crypt-pack",
+      "type": "atlas",
+      "preload": false,
+      "path": "assets/pixelfx-crypt-pack.png",
+      "atlasJson": "assets/pixelfx-crypt-pack.json"
+    },
+    {
       "key": "xray-room-walls",
       "type": "image",
       "path": "assets/xray-room-walls.png"

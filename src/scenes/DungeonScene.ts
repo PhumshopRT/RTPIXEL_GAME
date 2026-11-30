@@ -10,6 +10,7 @@ import { getFeatureFlags } from '../core/featureFlags';
 import { gameStore } from '../core/GameStore';
 import { AiFellowController } from '../systems/combat/AiFellowController';
 import { CombatCore } from '../systems/combat/CombatCore';
+import { fxBindingRegistry } from '../systems/combat/FxBindings';
 import { LocalPlayerController } from '../systems/combat/LocalPlayerController';
 import type { CombatEntityState } from '../systems/combat/types';
 import { dungeonSystem, type ClinicalBurstDef, type DungeonDef } from '../systems/DungeonSystem';
@@ -17,6 +18,7 @@ import { equipmentSystem } from '../systems/EquipmentSystem';
 import { fellowSystem } from '../systems/FellowSystem';
 import { hotbarSystem } from '../systems/HotbarSystem';
 import { skillTreeSystem } from '../systems/SkillTreeSystem';
+import { FxManager } from '../ui/FxManager';
 
 interface LiveEnemy {
   id: string;
@@ -90,7 +92,7 @@ export class DungeonScene extends Phaser.Scene {
   private aiDebugEnabled = false;
   private aiDebugGraphic?: Phaser.GameObjects.Graphics;
   private aiDebugTexts: Phaser.GameObjects.Text[] = [];
-  private v2TelegraphGraphic?: Phaser.GameObjects.Graphics;
+  private worldFx?: FxManager;
 
   constructor() {
     super('DungeonScene');
@@ -231,8 +233,7 @@ export class DungeonScene extends Phaser.Scene {
       this.hazards = [];
       this.fellowSprites = [];
       this.dollLayers = [];
-      this.v2TelegraphGraphic?.destroy();
-      this.v2TelegraphGraphic = undefined;
+      this.worldFx = undefined;
       this.aiDebugGraphic?.destroy();
       this.aiDebugGraphic = undefined;
       for (const t of this.aiDebugTexts) t.destroy();
@@ -265,6 +266,9 @@ export class DungeonScene extends Phaser.Scene {
     this.cameras.main.setZoom(DUNGEON_ZOOM).setRoundPixels(true).setBounds(0, 0, mapW, mapH).fadeIn(180, 10, 19, 48);
 
     this.buildTileLayers();
+    this.worldFx = new FxManager(this, this.bag, 'world');
+    this.worldFx.preloadGroup('dungeon:common');
+    this.worldFx.preloadGroup('dungeon:scatter_crypt');
     this.spawnPlayerAndFellows();
     this.spawnStageEnemies(0);
     this.rebuildCombatCoreForStage();
@@ -301,10 +305,47 @@ export class DungeonScene extends Phaser.Scene {
       for (const step of this.combatCore.advanceTime(Math.min(250, delta))) {
         this.shield = step.snapshot.shield;
         this.maxShield = step.snapshot.maxShield;
+        const hasSkillCast = step.events.some((e) => e.type === 'combat.skill.cast');
         for (const ev of step.events) {
           if (ev.type === 'combat.hit' || ev.type === 'combat.crit') {
             const targetId = String(ev.payload.targetId ?? '');
+            const sourceId = String(ev.payload.sourceId ?? '');
+            const amount = Number(ev.payload.amount ?? 0);
+            if (targetId === 'player') {
+              this.hitsTaken += 1;
+              this.worldFx?.playBurst('fx.combat.player.hit_normal', this.player.x, this.player.y - 10, { scale: 0.7 });
+              this.spawnFloatingTag(this.player.x, this.player.y - 26, `-${amount}`, '#ef4d65');
+              continue;
+            }
             const enemy = this.liveEnemies.find((e) => e.id === targetId);
+            const pos = ev.payload.pos as { x?: number; y?: number } | undefined;
+            const fxX = enemy?.sprite.x ?? Number(pos?.x ?? this.player.x);
+            const fxY = (enemy?.sprite.y ?? Number(pos?.y ?? this.player.y)) - 10;
+            if (!hasSkillCast) {
+              const srcObj =
+                sourceId === 'player'
+                  ? this.player
+                  : sourceId.startsWith('fellow.')
+                    ? this.fellowSprites.find((f) => f.id === sourceId)?.sprite
+                    : undefined;
+              if (srcObj) {
+                const isPlayerBeam = sourceId === 'player';
+                this.worldFx?.playSegmentedBeam(
+                  srcObj.x,
+                  srcObj.y - 12,
+                  fxX,
+                  fxY,
+                  isPlayerBeam ? 0xd9fbff : 0xa6f7cb,
+                  isPlayerBeam ? 0x52cfff : 0x4ce08a,
+                );
+              }
+            }
+            if (ev.type === 'combat.crit') {
+              this.worldFx?.playBurst('fx.combat.player.hit_crit', fxX, fxY, { critical: true });
+              this.worldFx?.triggerSafeFlash(0.18, 120, [255, 212, 71]);
+            } else {
+              this.worldFx?.playBurst('fx.combat.player.hit_normal', fxX, fxY);
+            }
             if (enemy) {
               const ent = this.combatCore.getEntity(targetId);
               if (ent) enemy.hp = ent.hp;
@@ -313,7 +354,7 @@ export class DungeonScene extends Phaser.Scene {
               this.spawnFloatingTag(
                 enemy.sprite.x,
                 enemy.sprite.y - 22,
-                `${ev.type === 'combat.crit' ? 'CRIT ' : ''}-${Number(ev.payload.amount ?? 0)}`,
+                `${ev.type === 'combat.crit' ? 'CRIT ' : ''}-${amount}`,
                 ev.type === 'combat.crit' ? '#ffd447' : '#88c8ff',
               );
               if (enemy.hp === 0) {
@@ -322,8 +363,49 @@ export class DungeonScene extends Phaser.Scene {
                 enemy.hpFill.setVisible(false);
               }
             }
+          } else if (ev.type === 'combat.skill.cast') {
+            const fxId = String(ev.payload.fxId ?? '');
+            const origin = ev.payload.origin as { x?: number; y?: number } | undefined;
+            const targetPoint = ev.payload.targetPoint as { x?: number; y?: number } | undefined;
+            const binding = fxId ? fxBindingRegistry.get(fxId) : undefined;
+            if (binding?.shapeHint === 'seg_beam' && origin && targetPoint) {
+              this.worldFx?.playSegmentedBeam(
+                Number(origin.x ?? this.player.x),
+                Number(origin.y ?? this.player.y) - 12,
+                Number(targetPoint.x ?? this.player.x),
+                Number(targetPoint.y ?? this.player.y),
+              );
+            } else if (fxId) {
+              const fxX = Number(targetPoint?.x ?? origin?.x ?? this.player.x);
+              const fxY = Number(targetPoint?.y ?? origin?.y ?? this.player.y);
+              this.worldFx?.playBurst(fxId, fxX, fxY);
+            }
+          } else if (ev.type === 'combat.entity.defeated') {
+            const defeatedId = String(ev.payload.entityId ?? '');
+            if (defeatedId === 'player' && !this.cleared) {
+              this.cleared = true;
+              inputManager.setLocked(false);
+              eventBus.emit('toast:show', {
+                message:
+                  getLocale() === 'en'
+                    ? 'Safety Shield depleted — Emergency Triage Warp back to Garden!'
+                    : 'Safety Shield หมด! วาร์ปกลับจุดคัดกรองสวนเรินต์เกนโดยไม่เสียของ',
+                tone: 'warning',
+              });
+              eventBus.emit('scene:navigate', {
+                target: 'HospitalWorldScene',
+                data: { zoneId: this.dungeonDef.returnZone ?? 'zone_garden', spawnName: 'from_crypt' },
+              });
+              break;
+            }
+            const deadEnemy = this.liveEnemies.find((e) => e.id === defeatedId);
+            if (deadEnemy) {
+              this.worldFx?.playBurst('fx.combat.enemy.poof', deadEnemy.sprite.x, deadEnemy.sprite.y - 8);
+              this.worldFx?.playBurst('fx.combat.enemy.loot_drop', deadEnemy.sprite.x, deadEnemy.sprite.y);
+            }
           } else if (ev.type === 'combat.dash') {
             this.player.setPosition(Number(ev.payload.x ?? this.player.x), Number(ev.payload.y ?? this.player.y));
+            this.worldFx?.playBurst('fx.combat.player.dash_wind', this.player.x, this.player.y);
             this.spawnFloatingTag(
               this.player.x,
               this.player.y - 26,
@@ -338,12 +420,28 @@ export class DungeonScene extends Phaser.Scene {
               '#6fe3c1',
             );
           } else if (ev.type === 'combat.boss.phase') {
+            const boss = this.liveEnemies.find((e) => e.boss && e.hp > 0);
+            if (boss) {
+              this.worldFx?.playBurst('fx.boss.lord_scatter.barrier_raise', boss.sprite.x, boss.sprite.y - 8, {
+                critical: true,
+              });
+              this.worldFx?.triggerSafeFlash(0.2, 160, [255, 212, 71]);
+            }
             const bid = String(ev.payload.clinicalBurstId ?? '');
             const bDef = bid ? this.dungeonDef.clinicalBursts.find((b) => b.id === bid) : undefined;
             if (bDef && !this.triggeredBursts.has(bDef.id)) {
               this.triggerClinicalBurst(bDef);
             }
           } else if (ev.type === 'combat.boss.break') {
+            const boss = this.liveEnemies.find((e) => e.boss && e.hp > 0);
+            if (boss) {
+              this.worldFx?.playBurst('fx.ui.combat.counter_ring', boss.sprite.x, boss.sprite.y - 8, {
+                critical: true,
+              });
+              this.worldFx?.playBurst('fx.boss.lord_scatter.barrier_shatter', boss.sprite.x, boss.sprite.y - 8, {
+                critical: true,
+              });
+            }
             eventBus.emit('toast:show', {
               message: getLocale() === 'en' ? 'COUNTER WINDOW! (1.35x DMG)' : 'เกราะแตก! โอกาสโต้กลับ (1.35× DMG)',
               tone: 'success',
@@ -357,7 +455,7 @@ export class DungeonScene extends Phaser.Scene {
         }
       }
 
-      // Sync CombatCore enemy/fellow positions, render V2 telegraphs, & draw optional F1 AI overlay
+      // Sync CombatCore enemy/fellow positions, render V2 telegraphs & status overlays, & draw optional F1 AI overlay
       const v2Snap = this.combatCore.getSnapshot();
       for (const enemy of this.liveEnemies) {
         const ent = this.combatCore.getEntity(enemy.id);
@@ -369,7 +467,8 @@ export class DungeonScene extends Phaser.Scene {
         enemy.hpFill.setPosition(Math.round(ent.x) - barW / 2, barY);
       }
 
-      this.renderV2Telegraphs(v2Snap.telegraphs);
+      this.worldFx?.syncTelegraphs(v2Snap.telegraphs, v2Snap.tick);
+      this.worldFx?.syncStatusOverlays(v2Snap.entities);
       if (import.meta.env.VITE_TEST_HOOKS === '1') {
         this.renderAiDebugOverlay();
       }
@@ -423,8 +522,8 @@ export class DungeonScene extends Phaser.Scene {
       f.sprite.setFrame(f.roleIndex * 16 + this.facing * 4).setDepth(f.sprite.y);
     });
 
-    this.updateStageAdvancement();
     if (!this.combatCore) {
+      this.updateStageAdvancement();
       this.updateEnemiesAndHazards(time);
 
       // Mali <65% auto-heal check (V2 uses AiFellowController inside CombatCore)
@@ -441,49 +540,6 @@ export class DungeonScene extends Phaser.Scene {
     if (this.hudSyncClockMs >= 160) {
       this.hudSyncClockMs = 0;
       this.emitHudSnapshot();
-    }
-  }
-
-  private renderV2Telegraphs(
-    telegraphs: ReadonlyArray<
-      Readonly<{
-        id: string;
-        shape: 'circle' | 'cone' | 'line';
-        x: number;
-        y: number;
-        angleDeg: number;
-        radiusOrLengthPx: number;
-        widthOrAngleDeg: number;
-      }>
-    >,
-  ): void {
-    if (!this.v2TelegraphGraphic) {
-      this.v2TelegraphGraphic = this.add.graphics().setDepth(20);
-    }
-    this.v2TelegraphGraphic.clear();
-    if (telegraphs.length === 0) return;
-
-    this.v2TelegraphGraphic.lineStyle(1.5, 0xef4d65, 0.9);
-    this.v2TelegraphGraphic.fillStyle(0xef4d65, 0.22);
-    for (const tel of telegraphs) {
-      if (tel.shape === 'circle') {
-        this.v2TelegraphGraphic.fillCircle(tel.x, tel.y, tel.radiusOrLengthPx);
-        this.v2TelegraphGraphic.strokeCircle(tel.x, tel.y, tel.radiusOrLengthPx);
-      } else if (tel.shape === 'cone') {
-        const rad = Phaser.Math.DegToRad(tel.angleDeg);
-        const half = Phaser.Math.DegToRad(tel.widthOrAngleDeg / 2);
-        this.v2TelegraphGraphic.beginPath();
-        this.v2TelegraphGraphic.moveTo(tel.x, tel.y);
-        this.v2TelegraphGraphic.arc(tel.x, tel.y, tel.radiusOrLengthPx, rad - half, rad + half, false);
-        this.v2TelegraphGraphic.closePath();
-        this.v2TelegraphGraphic.fillPath();
-        this.v2TelegraphGraphic.strokePath();
-      } else {
-        const rad = Phaser.Math.DegToRad(tel.angleDeg);
-        const ex = tel.x + Math.cos(rad) * tel.radiusOrLengthPx;
-        const ey = tel.y + Math.sin(rad) * tel.radiusOrLengthPx;
-        this.v2TelegraphGraphic.lineBetween(tel.x, tel.y, ex, ey);
-      }
     }
   }
 
@@ -725,10 +781,25 @@ export class DungeonScene extends Phaser.Scene {
         nextAttackAtMs: this.time.now + 1100,
         stunUntilMs: 0,
       });
+      this.worldFx?.playBurst('fx.combat.enemy.spawn_portal', e.x, e.y, { scale: e.boss ? 1.2 : 0.9 });
     }
   }
 
   private bindEvents(): void {
+    this.bag.trackCleanup(
+      eventBus.on('fx:play', (payload) => {
+        if (!this.scene.isActive() || !this.worldFx) return;
+        const binding = fxBindingRegistry.get(payload.fxId);
+        const layer = payload.layer ?? binding?.layer ?? 'world_actor_over';
+        if (layer === 'world_floor' || layer === 'world_actor_over') {
+          this.worldFx.playBurst(payload.fxId, payload.x, payload.y, {
+            layer,
+            scale: payload.scale,
+            critical: payload.critical,
+          });
+        }
+      }),
+    );
     if (import.meta.env.VITE_TEST_HOOKS === '1') {
       this.bag.trackCleanup(
         eventBus.on('debug:toggle-physics', () => {
@@ -863,22 +934,7 @@ export class DungeonScene extends Phaser.Scene {
   }
 
   private animateRayBolt(sx: number, sy: number, ex: number, ey: number): void {
-    const hasTex = this.textures.exists('dungeon-crypt');
-    if (hasTex) {
-      const bolt = this.add
-        .image(sx, sy, 'dungeon-crypt', 'fx-collimator-ray')
-        .setDisplaySize(28, 9)
-        .setRotation(Math.atan2(ey - sy, ex - sx))
-        .setDepth(920);
-      this.tweens.add({
-        targets: bolt,
-        x: ex,
-        y: ey,
-        alpha: 0.15,
-        duration: 150,
-        onComplete: () => bolt.destroy(),
-      });
-    }
+    this.worldFx?.playSegmentedBeam(sx, sy, ex, ey);
   }
 
   private findNearestLivingEnemy(): LiveEnemy | null {

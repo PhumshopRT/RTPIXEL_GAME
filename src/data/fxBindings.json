@@ -1,0 +1,346 @@
+[
+  {
+    "fxId": "fx-gold-sparkle",
+    "atlasKey": "fx-gold-sparkle",
+    "framePrefix": "gold-sparkle",
+    "fps": 15,
+    "layer": "world_actor_over",
+    "dedupeMs": 90,
+    "preloadGroup": "core"
+  },
+  {
+    "fxId": "fx-heart-lost",
+    "atlasKey": "fx-heart-lost",
+    "framePrefix": "heart-lost",
+    "fps": 15,
+    "layer": "hud_below_modal",
+    "dedupeMs": 120,
+    "preloadGroup": "core"
+  },
+  {
+    "fxId": "fx-level-up",
+    "atlasKey": "fx-level-up",
+    "framePrefix": "level-up",
+    "fps": 15,
+    "layer": "hud_below_modal",
+    "dedupeMs": 200,
+    "preloadGroup": "core"
+  },
+  {
+    "fxId": "fx-quest-complete",
+    "atlasKey": "fx-quest-complete",
+    "framePrefix": "quest-complete",
+    "fps": 15,
+    "layer": "hud_below_modal",
+    "dedupeMs": 200,
+    "preloadGroup": "core"
+  },
+  {
+    "fxId": "fx-scanner",
+    "atlasKey": "fx-scanner",
+    "framePrefix": "scanner",
+    "fps": 15,
+    "layer": "world_actor_over",
+    "dedupeMs": 120,
+    "preloadGroup": "core"
+  },
+  {
+    "fxId": "fx-acquisition",
+    "atlasKey": "fx-acquisition",
+    "framePrefix": "xray-acquisition",
+    "fps": 15,
+    "layer": "hud_below_modal",
+    "dedupeMs": 120,
+    "preloadGroup": "core"
+  },
+  {
+    "fxId": "fx.ui.combat.crit_call",
+    "atlasKey": "fx-core-ui",
+    "framePrefix": "ui-crit-call",
+    "fps": 18,
+    "layer": "hud_below_modal",
+    "dedupeMs": 100,
+    "preloadGroup": "core"
+  },
+  {
+    "fxId": "fx.ui.combat.counter_ring",
+    "atlasKey": "fx-core-ui",
+    "framePrefix": "ui-counter-ring",
+    "fps": 15,
+    "layer": "world_actor_over",
+    "dedupeMs": 120,
+    "preloadGroup": "core"
+  },
+  {
+    "fxId": "fx.ui.combat.xp_orb",
+    "atlasKey": "fx-core-ui",
+    "framePrefix": "ui-xp-orb",
+    "fps": 15,
+    "layer": "world_actor_over",
+    "dedupeMs": 100,
+    "preloadGroup": "core"
+  },
+  {
+    "fxId": "fx.dungeon.loot.rare_beam",
+    "atlasKey": "fx-core-ui",
+    "framePrefix": "loot-rare-beam",
+    "fps": 15,
+    "layer": "world_actor_over",
+    "dedupeMs": 120,
+    "preloadGroup": "core"
+  },
+  {
+    "fxId": "fx.dungeon.loot.chest_open",
+    "atlasKey": "fx-core-ui",
+    "framePrefix": "loot-chest-open",
+    "fps": 15,
+    "layer": "world_actor_over",
+    "dedupeMs": 150,
+    "preloadGroup": "core"
+  },
+  {
+    "fxId": "fx.combat.player.collimator_ray",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-hit-normal",
+    "fps": 20,
+    "layer": "world_actor_over",
+    "dedupeMs": 70,
+    "preloadGroup": "dungeon:common",
+    "shapeHint": "seg_beam"
+  },
+  {
+    "fxId": "fx.combat.player.hit_normal",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-hit-normal",
+    "fps": 18,
+    "layer": "world_actor_over",
+    "dedupeMs": 75,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.combat.player.hit_crit",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-hit-crit",
+    "fps": 18,
+    "layer": "world_actor_over",
+    "dedupeMs": 80,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.combat.player.dash_wind",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-hit-normal",
+    "fps": 18,
+    "layer": "world_floor",
+    "dedupeMs": 80,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.skill.common.calm_wave",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-calm-wave",
+    "fps": 15,
+    "layer": "world_floor",
+    "dedupeMs": 100,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.skill.common.alara_ethos",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-lead-dome",
+    "fps": 15,
+    "layer": "world_floor",
+    "dedupeMs": 100,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.skill.xray.lead_dome",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-lead-dome",
+    "fps": 15,
+    "layer": "world_actor_over",
+    "dedupeMs": 100,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.skill.xray.scapula_strike",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-scapula-strike",
+    "fps": 18,
+    "layer": "world_actor_over",
+    "dedupeMs": 80,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.combat.enemy.poof",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-enemy-poof",
+    "fps": 15,
+    "layer": "world_actor_over",
+    "dedupeMs": 80,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.combat.enemy.loot_drop",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-loot-drop",
+    "fps": 15,
+    "layer": "world_floor",
+    "dedupeMs": 100,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.combat.enemy.spawn_portal",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-spawn-portal",
+    "fps": 15,
+    "layer": "world_floor",
+    "dedupeMs": 120,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.skill.ct.helix_sweep",
+    "atlasKey": "fx-crypt-pack",
+    "framePrefix": "crypt-mottle-nova",
+    "fps": 16,
+    "layer": "world_floor",
+    "dedupeMs": 90,
+    "preloadGroup": "dungeon:scatter_crypt"
+  },
+  {
+    "fxId": "fx.skill.ct.bolus_lock",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-hit-crit",
+    "fps": 18,
+    "layer": "world_actor_over",
+    "dedupeMs": 80,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.skill.ct.osmolar_purge",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-calm-wave",
+    "fps": 16,
+    "layer": "world_floor",
+    "dedupeMs": 100,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.skill.ct.bismuth_shield",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-lead-dome",
+    "fps": 15,
+    "layer": "world_actor_over",
+    "dedupeMs": 100,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.skill.ct.iterative_burst",
+    "atlasKey": "fx-crypt-pack",
+    "framePrefix": "crypt-barrier-shatter",
+    "fps": 16,
+    "layer": "world_actor_over",
+    "dedupeMs": 120,
+    "preloadGroup": "dungeon:scatter_crypt"
+  },
+  {
+    "fxId": "fx.skill.mri.gauss_shield",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-lead-dome",
+    "fps": 16,
+    "layer": "world_actor_over",
+    "dedupeMs": 100,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.skill.mri.larmor_pulse",
+    "atlasKey": "fx-crypt-pack",
+    "framePrefix": "crypt-bucky-core",
+    "fps": 16,
+    "layer": "world_actor_over",
+    "dedupeMs": 90,
+    "preloadGroup": "dungeon:scatter_crypt"
+  },
+  {
+    "fxId": "fx.skill.mri.cryo_cool",
+    "atlasKey": "fx-crypt-pack",
+    "framePrefix": "crypt-mottle-nova",
+    "fps": 16,
+    "layer": "world_floor",
+    "dedupeMs": 100,
+    "preloadGroup": "dungeon:scatter_crypt"
+  },
+  {
+    "fxId": "fx.skill.rt.tungsten_wall",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-lead-dome",
+    "fps": 15,
+    "layer": "world_actor_over",
+    "dedupeMs": 100,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.skill.rt.mlc_strike",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-hit-crit",
+    "fps": 18,
+    "layer": "world_actor_over",
+    "dedupeMs": 80,
+    "preloadGroup": "dungeon:common",
+    "shapeHint": "seg_beam"
+  },
+  {
+    "fxId": "fx.skill.rt.isocenter_pillar",
+    "atlasKey": "fx-crypt-pack",
+    "framePrefix": "crypt-barrier-shatter",
+    "fps": 16,
+    "layer": "world_actor_over",
+    "dedupeMs": 120,
+    "preloadGroup": "dungeon:scatter_crypt"
+  },
+  {
+    "fxId": "fx.skill.nuc.spill_cleanse",
+    "atlasKey": "fx-combat-common",
+    "framePrefix": "combat-calm-wave",
+    "fps": 16,
+    "layer": "world_floor",
+    "dedupeMs": 100,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.boss.lord_scatter.scatter_nova",
+    "atlasKey": "fx-crypt-pack",
+    "framePrefix": "crypt-scatter-nova",
+    "fps": 15,
+    "layer": "world_floor",
+    "dedupeMs": 140,
+    "preloadGroup": "dungeon:scatter_crypt"
+  },
+  {
+    "fxId": "fx.boss.lord_scatter.bucky_core",
+    "atlasKey": "fx-crypt-pack",
+    "framePrefix": "crypt-bucky-core",
+    "fps": 15,
+    "layer": "world_actor_over",
+    "dedupeMs": 120,
+    "preloadGroup": "dungeon:scatter_crypt"
+  },
+  {
+    "fxId": "fx.boss.lord_scatter.barrier_raise",
+    "atlasKey": "fx-crypt-pack",
+    "framePrefix": "crypt-boss-barrier",
+    "fps": 15,
+    "layer": "world_actor_over",
+    "dedupeMs": 120,
+    "preloadGroup": "dungeon:scatter_crypt"
+  },
+  {
+    "fxId": "fx.boss.lord_scatter.barrier_shatter",
+    "atlasKey": "fx-crypt-pack",
+    "framePrefix": "crypt-barrier-shatter",
+    "fps": 16,
+    "layer": "world_actor_over",
+    "dedupeMs": 140,
+    "preloadGroup": "dungeon:scatter_crypt"
+  }
+]

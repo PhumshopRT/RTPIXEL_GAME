@@ -47,3 +47,19 @@ export function resolveSafeFlashParams(
     durationMs: Math.min(220, requestedDurationMs),
   };
 }
+
+/** Shared cross-scene flash governor enforcing <=3 screen flashes per rolling 1000ms globally. */
+export const globalFlashGovernor = new FlashGovernor(3, 1000);
+
+/** Prevents noisy duplicate FX playback for identical fxId within `dedupeMs`. */
+export function shouldDedupeFx(
+  lastPlayedMap: Map<string, number>,
+  key: string,
+  dedupeMs: number,
+  nowMs: number,
+): boolean {
+  const prev = lastPlayedMap.get(key) ?? -Infinity;
+  if (nowMs - prev < dedupeMs) return true;
+  lastPlayedMap.set(key, nowMs);
+  return false;
+}
