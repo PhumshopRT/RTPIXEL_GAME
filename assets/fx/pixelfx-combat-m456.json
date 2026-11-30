@@ -1,0 +1,2375 @@
+{
+  "frames": {
+    "boss-phase-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 44,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 114
+      }
+    },
+    "boss-phase-1": {
+      "frame": {
+        "x": 48,
+        "y": 2,
+        "w": 44,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 114
+      }
+    },
+    "char-levelup-1": {
+      "frame": {
+        "x": 94,
+        "y": 2,
+        "w": 98,
+        "h": 112
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 98,
+        "h": 112
+      },
+      "sourceSize": {
+        "w": 98,
+        "h": 112
+      }
+    },
+    "char-levelup-10": {
+      "frame": {
+        "x": 194,
+        "y": 2,
+        "w": 32,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 0,
+        "w": 32,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 98,
+        "h": 112
+      }
+    },
+    "char-levelup-2": {
+      "frame": {
+        "x": 228,
+        "y": 2,
+        "w": 89,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 0,
+        "w": 89,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 98,
+        "h": 112
+      }
+    },
+    "char-levelup-3": {
+      "frame": {
+        "x": 319,
+        "y": 2,
+        "w": 89,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 0,
+        "w": 89,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 98,
+        "h": 112
+      }
+    },
+    "char-levelup-4": {
+      "frame": {
+        "x": 410,
+        "y": 2,
+        "w": 89,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 0,
+        "w": 89,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 98,
+        "h": 112
+      }
+    },
+    "char-levelup-5": {
+      "frame": {
+        "x": 501,
+        "y": 2,
+        "w": 89,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 0,
+        "w": 89,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 98,
+        "h": 112
+      }
+    },
+    "char-levelup-6": {
+      "frame": {
+        "x": 592,
+        "y": 2,
+        "w": 89,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 0,
+        "w": 89,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 98,
+        "h": 112
+      }
+    },
+    "char-levelup-7": {
+      "frame": {
+        "x": 683,
+        "y": 2,
+        "w": 90,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 0,
+        "w": 90,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 98,
+        "h": 112
+      }
+    },
+    "char-levelup-8": {
+      "frame": {
+        "x": 775,
+        "y": 2,
+        "w": 45,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 0,
+        "w": 45,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 98,
+        "h": 112
+      }
+    },
+    "char-levelup-9": {
+      "frame": {
+        "x": 822,
+        "y": 2,
+        "w": 42,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 0,
+        "w": 42,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 98,
+        "h": 112
+      }
+    },
+    "boss-phase-2": {
+      "frame": {
+        "x": 866,
+        "y": 2,
+        "w": 44,
+        "h": 109
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 5,
+        "w": 44,
+        "h": 109
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 114
+      }
+    },
+    "boss-death-11": {
+      "frame": {
+        "x": 912,
+        "y": 2,
+        "w": 81,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 0,
+        "w": 81,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 111
+      }
+    },
+    "boss-phase-4": {
+      "frame": {
+        "x": 995,
+        "y": 2,
+        "w": 44,
+        "h": 99
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 15,
+        "w": 44,
+        "h": 99
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 114
+      }
+    },
+    "boss-phase-7": {
+      "frame": {
+        "x": 1041,
+        "y": 2,
+        "w": 44,
+        "h": 99
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 15,
+        "w": 44,
+        "h": 99
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 114
+      }
+    },
+    "boss-death-4": {
+      "frame": {
+        "x": 1087,
+        "y": 2,
+        "w": 128,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 7,
+        "w": 128,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 111
+      }
+    },
+    "boss-phase-5": {
+      "frame": {
+        "x": 1217,
+        "y": 2,
+        "w": 44,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 16,
+        "w": 44,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 114
+      }
+    },
+    "boss-phase-6": {
+      "frame": {
+        "x": 1263,
+        "y": 2,
+        "w": 44,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 16,
+        "w": 44,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 114
+      }
+    },
+    "boss-death-10": {
+      "frame": {
+        "x": 1309,
+        "y": 2,
+        "w": 106,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 106,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 111
+      }
+    },
+    "boss-death-3": {
+      "frame": {
+        "x": 1417,
+        "y": 2,
+        "w": 117,
+        "h": 95
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 15,
+        "w": 117,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 111
+      }
+    },
+    "boss-phase-3": {
+      "frame": {
+        "x": 1536,
+        "y": 2,
+        "w": 44,
+        "h": 95
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 19,
+        "w": 44,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 114
+      }
+    },
+    "boss-phase-8": {
+      "frame": {
+        "x": 1582,
+        "y": 2,
+        "w": 44,
+        "h": 95
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 19,
+        "w": 44,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 114
+      }
+    },
+    "boss-phase-9": {
+      "frame": {
+        "x": 1628,
+        "y": 2,
+        "w": 43,
+        "h": 95
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 19,
+        "w": 43,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 114
+      }
+    },
+    "boss-death-8": {
+      "frame": {
+        "x": 1673,
+        "y": 2,
+        "w": 106,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 11,
+        "w": 106,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 111
+      }
+    },
+    "char-levelup-11": {
+      "frame": {
+        "x": 1781,
+        "y": 2,
+        "w": 28,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 17,
+        "w": 28,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 98,
+        "h": 112
+      }
+    },
+    "boss-death-6": {
+      "frame": {
+        "x": 1811,
+        "y": 2,
+        "w": 106,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 18,
+        "w": 106,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 111
+      }
+    },
+    "boss-death-5": {
+      "frame": {
+        "x": 2,
+        "y": 118,
+        "w": 106,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 23,
+        "w": 106,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 111
+      }
+    },
+    "loot-drop-rare-2": {
+      "frame": {
+        "x": 110,
+        "y": 118,
+        "w": 18,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 0,
+        "w": 18,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 83
+      }
+    },
+    "loot-drop-rare-3": {
+      "frame": {
+        "x": 130,
+        "y": 118,
+        "w": 24,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 0,
+        "w": 24,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 83
+      }
+    },
+    "loot-drop-rare-0": {
+      "frame": {
+        "x": 156,
+        "y": 118,
+        "w": 20,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 0,
+        "w": 20,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 83
+      }
+    },
+    "loot-drop-rare-7": {
+      "frame": {
+        "x": 178,
+        "y": 118,
+        "w": 18,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 1,
+        "w": 18,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 83
+      }
+    },
+    "loot-drop-rare-6": {
+      "frame": {
+        "x": 198,
+        "y": 118,
+        "w": 18,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 2,
+        "w": 18,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 83
+      }
+    },
+    "boss-death-0": {
+      "frame": {
+        "x": 218,
+        "y": 118,
+        "w": 79,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 35,
+        "w": 79,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 111
+      }
+    },
+    "loot-drop-rare-4": {
+      "frame": {
+        "x": 299,
+        "y": 118,
+        "w": 29,
+        "h": 73
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 10,
+        "w": 29,
+        "h": 73
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 83
+      }
+    },
+    "boss-phase-10": {
+      "frame": {
+        "x": 330,
+        "y": 118,
+        "w": 41,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 37,
+        "w": 41,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 114
+      }
+    },
+    "boss-phase-11": {
+      "frame": {
+        "x": 373,
+        "y": 118,
+        "w": 40,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 37,
+        "w": 40,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 114
+      }
+    },
+    "loot-drop-rare-8": {
+      "frame": {
+        "x": 415,
+        "y": 118,
+        "w": 24,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 10,
+        "w": 24,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 83
+      }
+    },
+    "loot-drop-rare-5": {
+      "frame": {
+        "x": 441,
+        "y": 118,
+        "w": 21,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 10,
+        "w": 21,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 83
+      }
+    },
+    "loot-drop-rare-1": {
+      "frame": {
+        "x": 464,
+        "y": 118,
+        "w": 17,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 12,
+        "w": 17,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 83
+      }
+    },
+    "boss-death-7": {
+      "frame": {
+        "x": 483,
+        "y": 118,
+        "w": 106,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 37,
+        "w": 106,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 111
+      }
+    },
+    "loot-drop-rare-9": {
+      "frame": {
+        "x": 591,
+        "y": 118,
+        "w": 29,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 15,
+        "w": 29,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 83
+      }
+    },
+    "boss-death-1": {
+      "frame": {
+        "x": 622,
+        "y": 118,
+        "w": 75,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 35,
+        "w": 75,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 111
+      }
+    },
+    "boss-death-2": {
+      "frame": {
+        "x": 699,
+        "y": 118,
+        "w": 65,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 42,
+        "w": 65,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 111
+      }
+    },
+    "boss-death-9": {
+      "frame": {
+        "x": 766,
+        "y": 118,
+        "w": 106,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 46,
+        "w": 106,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 111
+      }
+    },
+    "monster-spawn-4": {
+      "frame": {
+        "x": 874,
+        "y": 118,
+        "w": 67,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 0,
+        "w": 67,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 49
+      }
+    },
+    "monster-spawn-3": {
+      "frame": {
+        "x": 943,
+        "y": 118,
+        "w": 38,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 2,
+        "w": 38,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 49
+      }
+    },
+    "monster-death-dissolve-4": {
+      "frame": {
+        "x": 983,
+        "y": 118,
+        "w": 57,
+        "h": 43
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 0,
+        "w": 57,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 44
+      }
+    },
+    "boss-shield-break-5": {
+      "frame": {
+        "x": 1042,
+        "y": 118,
+        "w": 82,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 1,
+        "w": 82,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 43
+      }
+    },
+    "boss-shield-break-6": {
+      "frame": {
+        "x": 1126,
+        "y": 118,
+        "w": 87,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 1,
+        "w": 87,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 43
+      }
+    },
+    "boss-shield-break-8": {
+      "frame": {
+        "x": 1215,
+        "y": 118,
+        "w": 78,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 0,
+        "w": 78,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 43
+      }
+    },
+    "boss-shield-break-7": {
+      "frame": {
+        "x": 1295,
+        "y": 118,
+        "w": 78,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 1,
+        "w": 78,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 43
+      }
+    },
+    "boss-shield-break-4": {
+      "frame": {
+        "x": 1375,
+        "y": 118,
+        "w": 74,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 3,
+        "w": 74,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 43
+      }
+    },
+    "boss-shield-break-9": {
+      "frame": {
+        "x": 1451,
+        "y": 118,
+        "w": 76,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 2,
+        "w": 76,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 43
+      }
+    },
+    "monster-death-poof-5": {
+      "frame": {
+        "x": 1529,
+        "y": 118,
+        "w": 44,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 44,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 43
+      }
+    },
+    "monster-death-poof-6": {
+      "frame": {
+        "x": 1575,
+        "y": 118,
+        "w": 32,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 0,
+        "w": 32,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 43
+      }
+    },
+    "monster-spawn-0": {
+      "frame": {
+        "x": 1609,
+        "y": 118,
+        "w": 59,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 59,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 49
+      }
+    },
+    "monster-spawn-5": {
+      "frame": {
+        "x": 1670,
+        "y": 118,
+        "w": 78,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 9,
+        "w": 78,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 49
+      }
+    },
+    "boss-shield-break-2": {
+      "frame": {
+        "x": 1750,
+        "y": 118,
+        "w": 54,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 5,
+        "w": 54,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 43
+      }
+    },
+    "boss-shield-break-3": {
+      "frame": {
+        "x": 1806,
+        "y": 118,
+        "w": 69,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 5,
+        "w": 69,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 43
+      }
+    },
+    "loot-pickup-7": {
+      "frame": {
+        "x": 1877,
+        "y": 118,
+        "w": 21,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 0,
+        "w": 21,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 39
+      }
+    },
+    "monster-death-dissolve-3": {
+      "frame": {
+        "x": 2,
+        "y": 202,
+        "w": 51,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 51,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 44
+      }
+    },
+    "monster-death-dissolve-5": {
+      "frame": {
+        "x": 55,
+        "y": 202,
+        "w": 55,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 1,
+        "w": 55,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 44
+      }
+    },
+    "loot-pickup-6": {
+      "frame": {
+        "x": 112,
+        "y": 202,
+        "w": 32,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 1,
+        "w": 32,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 39
+      }
+    },
+    "loot-pickup-4": {
+      "frame": {
+        "x": 146,
+        "y": 202,
+        "w": 28,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 3,
+        "w": 28,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 39
+      }
+    },
+    "monster-spawn-2": {
+      "frame": {
+        "x": 176,
+        "y": 202,
+        "w": 68,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 12,
+        "w": 68,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 49
+      }
+    },
+    "boss-shield-break-1": {
+      "frame": {
+        "x": 246,
+        "y": 202,
+        "w": 47,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 8,
+        "w": 47,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 43
+      }
+    },
+    "loot-pickup-5": {
+      "frame": {
+        "x": 295,
+        "y": 202,
+        "w": 32,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 2,
+        "w": 32,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 39
+      }
+    },
+    "monster-death-poof-4": {
+      "frame": {
+        "x": 329,
+        "y": 202,
+        "w": 41,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 4,
+        "w": 41,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 43
+      }
+    },
+    "monster-spawn-6": {
+      "frame": {
+        "x": 372,
+        "y": 202,
+        "w": 78,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 13,
+        "w": 78,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 49
+      }
+    },
+    "monster-death-shatter-1": {
+      "frame": {
+        "x": 452,
+        "y": 202,
+        "w": 49,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 0,
+        "w": 49,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 34
+      }
+    },
+    "monster-spawn-1": {
+      "frame": {
+        "x": 503,
+        "y": 202,
+        "w": 66,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 13,
+        "w": 66,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 49
+      }
+    },
+    "char-levelup-0": {
+      "frame": {
+        "x": 571,
+        "y": 202,
+        "w": 39,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 0,
+        "w": 39,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 98,
+        "h": 112
+      }
+    },
+    "monster-death-dissolve-2": {
+      "frame": {
+        "x": 612,
+        "y": 202,
+        "w": 40,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 10,
+        "w": 40,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 44
+      }
+    },
+    "loot-pickup-9": {
+      "frame": {
+        "x": 654,
+        "y": 202,
+        "w": 15,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 1,
+        "w": 15,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 39
+      }
+    },
+    "monster-death-poof-1": {
+      "frame": {
+        "x": 671,
+        "y": 202,
+        "w": 29,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 11,
+        "w": 29,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 43
+      }
+    },
+    "loot-drop-common-2": {
+      "frame": {
+        "x": 702,
+        "y": 202,
+        "w": 36,
+        "h": 31
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 0,
+        "w": 36,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 36
+      }
+    },
+    "monster-death-poof-3": {
+      "frame": {
+        "x": 740,
+        "y": 202,
+        "w": 37,
+        "h": 31
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 8,
+        "w": 37,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 43
+      }
+    },
+    "monster-death-shatter-2": {
+      "frame": {
+        "x": 779,
+        "y": 202,
+        "w": 59,
+        "h": 31
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 3,
+        "w": 59,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 34
+      }
+    },
+    "loot-pickup-3": {
+      "frame": {
+        "x": 840,
+        "y": 202,
+        "w": 27,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 6,
+        "w": 27,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 39
+      }
+    },
+    "monster-death-dissolve-6": {
+      "frame": {
+        "x": 869,
+        "y": 202,
+        "w": 35,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 10,
+        "w": 35,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 44
+      }
+    },
+    "monster-death-dissolve-9": {
+      "frame": {
+        "x": 906,
+        "y": 202,
+        "w": 48,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 13,
+        "w": 48,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 44
+      }
+    },
+    "monster-death-shatter-0": {
+      "frame": {
+        "x": 956,
+        "y": 202,
+        "w": 40,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 40,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 34
+      }
+    },
+    "monster-death-shatter-5": {
+      "frame": {
+        "x": 998,
+        "y": 202,
+        "w": 75,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 4,
+        "w": 75,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 34
+      }
+    },
+    "monster-death-dissolve-7": {
+      "frame": {
+        "x": 1075,
+        "y": 202,
+        "w": 46,
+        "h": 29
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 14,
+        "w": 46,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 44
+      }
+    },
+    "loot-pickup-2": {
+      "frame": {
+        "x": 1123,
+        "y": 202,
+        "w": 26,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 9,
+        "w": 26,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 39
+      }
+    },
+    "loot-drop-common-1": {
+      "frame": {
+        "x": 1151,
+        "y": 202,
+        "w": 19,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 5,
+        "w": 19,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 36
+      }
+    },
+    "monster-death-dissolve-8": {
+      "frame": {
+        "x": 1172,
+        "y": 202,
+        "w": 41,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 17,
+        "w": 41,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 44
+      }
+    },
+    "boss-shield-break-0": {
+      "frame": {
+        "x": 1215,
+        "y": 202,
+        "w": 35,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 17,
+        "w": 35,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 43
+      }
+    },
+    "monster-death-poof-2": {
+      "frame": {
+        "x": 1252,
+        "y": 202,
+        "w": 33,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 13,
+        "w": 33,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 43
+      }
+    },
+    "monster-death-dissolve-0": {
+      "frame": {
+        "x": 1287,
+        "y": 202,
+        "w": 32,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 14,
+        "w": 32,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 44
+      }
+    },
+    "monster-death-poof-0": {
+      "frame": {
+        "x": 1321,
+        "y": 202,
+        "w": 27,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 14,
+        "w": 27,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 43
+      }
+    },
+    "monster-death-shatter-6": {
+      "frame": {
+        "x": 1350,
+        "y": 202,
+        "w": 84,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 9,
+        "w": 84,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 34
+      }
+    },
+    "monster-death-poof-7": {
+      "frame": {
+        "x": 1436,
+        "y": 202,
+        "w": 32,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 13,
+        "w": 32,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 43
+      }
+    },
+    "monster-spawn-7": {
+      "frame": {
+        "x": 1470,
+        "y": 202,
+        "w": 84,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 23,
+        "w": 84,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 49
+      }
+    },
+    "monster-death-dissolve-1": {
+      "frame": {
+        "x": 1556,
+        "y": 202,
+        "w": 23,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 19,
+        "w": 23,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 44
+      }
+    },
+    "monster-death-poof-8": {
+      "frame": {
+        "x": 1581,
+        "y": 202,
+        "w": 28,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 14,
+        "w": 28,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 43
+      }
+    },
+    "monster-death-shatter-3": {
+      "frame": {
+        "x": 1611,
+        "y": 202,
+        "w": 71,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 13,
+        "w": 71,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 34
+      }
+    },
+    "loot-drop-common-3": {
+      "frame": {
+        "x": 1684,
+        "y": 202,
+        "w": 55,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 14,
+        "w": 55,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 36
+      }
+    },
+    "loot-pickup-1": {
+      "frame": {
+        "x": 1741,
+        "y": 202,
+        "w": 20,
+        "h": 19
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 13,
+        "w": 20,
+        "h": 19
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 39
+      }
+    },
+    "monster-death-shatter-4": {
+      "frame": {
+        "x": 1763,
+        "y": 202,
+        "w": 72,
+        "h": 17
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 17,
+        "w": 72,
+        "h": 17
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 34
+      }
+    },
+    "monster-death-poof-9": {
+      "frame": {
+        "x": 1837,
+        "y": 202,
+        "w": 13,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 17,
+        "w": 13,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 43
+      }
+    },
+    "monster-spawn-9": {
+      "frame": {
+        "x": 1852,
+        "y": 202,
+        "w": 17,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 29,
+        "w": 17,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 49
+      }
+    },
+    "monster-spawn-8": {
+      "frame": {
+        "x": 2,
+        "y": 242,
+        "w": 56,
+        "h": 13
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 30,
+        "w": 56,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 49
+      }
+    },
+    "loot-drop-common-0": {
+      "frame": {
+        "x": 60,
+        "y": 242,
+        "w": 17,
+        "h": 10
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 20,
+        "w": 17,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 36
+      }
+    },
+    "loot-pickup-0": {
+      "frame": {
+        "x": 79,
+        "y": 242,
+        "w": 20,
+        "h": 10
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 20,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 39
+      }
+    },
+    "monster-death-shatter-7": {
+      "frame": {
+        "x": 101,
+        "y": 242,
+        "w": 70,
+        "h": 9
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 25,
+        "w": 70,
+        "h": 9
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 34
+      }
+    },
+    "loot-drop-common-4": {
+      "frame": {
+        "x": 173,
+        "y": 242,
+        "w": 64,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 26,
+        "w": 64,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 36
+      }
+    },
+    "loot-pickup-8": {
+      "frame": {
+        "x": 239,
+        "y": 242,
+        "w": 16,
+        "h": 7
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 26,
+        "w": 16,
+        "h": 7
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 39
+      }
+    },
+    "loot-drop-common-5": {
+      "frame": {
+        "x": 257,
+        "y": 242,
+        "w": 64,
+        "h": 6
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 30,
+        "w": 64,
+        "h": 6
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 36
+      }
+    },
+    "boss-shield-break-10": {
+      "frame": {
+        "x": 323,
+        "y": 242,
+        "w": 39,
+        "h": 5
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 47,
+        "y": 36,
+        "w": 39,
+        "h": 5
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 43
+      }
+    },
+    "monster-death-shatter-8": {
+      "frame": {
+        "x": 364,
+        "y": 242,
+        "w": 70,
+        "h": 5
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 29,
+        "w": 70,
+        "h": 5
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 34
+      }
+    },
+    "loot-drop-common-6": {
+      "frame": {
+        "x": 436,
+        "y": 242,
+        "w": 65,
+        "h": 4
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 31,
+        "w": 65,
+        "h": 4
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 36
+      }
+    },
+    "loot-drop-common-8": {
+      "frame": {
+        "x": 503,
+        "y": 242,
+        "w": 64,
+        "h": 4
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 31,
+        "w": 64,
+        "h": 4
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 36
+      }
+    },
+    "boss-shield-break-11": {
+      "frame": {
+        "x": 569,
+        "y": 242,
+        "w": 38,
+        "h": 3
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 48,
+        "y": 38,
+        "w": 38,
+        "h": 3
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 43
+      }
+    },
+    "loot-drop-common-9": {
+      "frame": {
+        "x": 609,
+        "y": 242,
+        "w": 64,
+        "h": 3
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 31,
+        "w": 64,
+        "h": 3
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 36
+      }
+    },
+    "monster-death-shatter-9": {
+      "frame": {
+        "x": 675,
+        "y": 242,
+        "w": 42,
+        "h": 3
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 43,
+        "y": 30,
+        "w": 42,
+        "h": 3
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 34
+      }
+    },
+    "loot-drop-common-7": {
+      "frame": {
+        "x": 719,
+        "y": 242,
+        "w": 64,
+        "h": 2
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 32,
+        "w": 64,
+        "h": 2
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 36
+      }
+    }
+  },
+  "meta": {
+    "app": "RADTECH-PIXELFX-COMBAT-BAKER",
+    "version": "1.0",
+    "image": "pixelfx-combat-m456.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1919,
+      "h": 257
+    },
+    "scale": "1"
+  }
+}

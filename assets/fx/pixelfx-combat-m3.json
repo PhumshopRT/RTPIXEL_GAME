@@ -1,0 +1,2295 @@
+{
+  "frames": {
+    "skill-xray-overdrive-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 76,
+        "h": 111
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 0,
+        "w": 76,
+        "h": 111
+      },
+      "sourceSize": {
+        "w": 81,
+        "h": 111
+      }
+    },
+    "skill-xray-overdrive-3": {
+      "frame": {
+        "x": 80,
+        "y": 2,
+        "w": 50,
+        "h": 107
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 0,
+        "w": 50,
+        "h": 107
+      },
+      "sourceSize": {
+        "w": 81,
+        "h": 111
+      }
+    },
+    "skill-xray-overdrive-5": {
+      "frame": {
+        "x": 132,
+        "y": 2,
+        "w": 81,
+        "h": 106
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 81,
+        "h": 106
+      },
+      "sourceSize": {
+        "w": 81,
+        "h": 111
+      }
+    },
+    "skill-xray-overdrive-6": {
+      "frame": {
+        "x": 215,
+        "y": 2,
+        "w": 54,
+        "h": 106
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 0,
+        "w": 54,
+        "h": 106
+      },
+      "sourceSize": {
+        "w": 81,
+        "h": 111
+      }
+    },
+    "skill-xray-overdrive-7": {
+      "frame": {
+        "x": 271,
+        "y": 2,
+        "w": 42,
+        "h": 106
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 0,
+        "w": 42,
+        "h": 106
+      },
+      "sourceSize": {
+        "w": 81,
+        "h": 111
+      }
+    },
+    "skill-xray-overdrive-8": {
+      "frame": {
+        "x": 315,
+        "y": 2,
+        "w": 42,
+        "h": 106
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 0,
+        "w": 42,
+        "h": 106
+      },
+      "sourceSize": {
+        "w": 81,
+        "h": 111
+      }
+    },
+    "skill-xray-overdrive-9": {
+      "frame": {
+        "x": 359,
+        "y": 2,
+        "w": 42,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 20,
+        "w": 42,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 81,
+        "h": 111
+      }
+    },
+    "skill-xray-overdrive-10": {
+      "frame": {
+        "x": 403,
+        "y": 2,
+        "w": 42,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 21,
+        "w": 42,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 81,
+        "h": 111
+      }
+    },
+    "skill-xray-overdrive-11": {
+      "frame": {
+        "x": 447,
+        "y": 2,
+        "w": 41,
+        "h": 73
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 33,
+        "w": 41,
+        "h": 73
+      },
+      "sourceSize": {
+        "w": 81,
+        "h": 111
+      }
+    },
+    "skill-resonance-wave-4": {
+      "frame": {
+        "x": 490,
+        "y": 2,
+        "w": 127,
+        "h": 55
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 127,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 55
+      }
+    },
+    "skill-photon-impact-5": {
+      "frame": {
+        "x": 619,
+        "y": 2,
+        "w": 78,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 78,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 83,
+        "h": 53
+      }
+    },
+    "skill-photon-impact-4": {
+      "frame": {
+        "x": 699,
+        "y": 2,
+        "w": 66,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 3,
+        "w": 66,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 83,
+        "h": 53
+      }
+    },
+    "skill-resonance-wave-3": {
+      "frame": {
+        "x": 767,
+        "y": 2,
+        "w": 110,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 5,
+        "w": 110,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 55
+      }
+    },
+    "skill-resonance-wave-6": {
+      "frame": {
+        "x": 879,
+        "y": 2,
+        "w": 127,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 127,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 55
+      }
+    },
+    "skill-photon-impact-6": {
+      "frame": {
+        "x": 1008,
+        "y": 2,
+        "w": 71,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 0,
+        "w": 71,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 83,
+        "h": 53
+      }
+    },
+    "skill-static-field-3": {
+      "frame": {
+        "x": 1081,
+        "y": 2,
+        "w": 59,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 0,
+        "w": 59,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 48
+      }
+    },
+    "skill-photon-impact-9": {
+      "frame": {
+        "x": 1142,
+        "y": 2,
+        "w": 63,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 8,
+        "w": 63,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 83,
+        "h": 53
+      }
+    },
+    "skill-static-field-2": {
+      "frame": {
+        "x": 1207,
+        "y": 2,
+        "w": 59,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 4,
+        "w": 59,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 48
+      }
+    },
+    "skill-resonance-wave-5": {
+      "frame": {
+        "x": 1268,
+        "y": 2,
+        "w": 129,
+        "h": 43
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 7,
+        "w": 129,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 55
+      }
+    },
+    "skill-static-field-11": {
+      "frame": {
+        "x": 1399,
+        "y": 2,
+        "w": 59,
+        "h": 43
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 5,
+        "w": 59,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 48
+      }
+    },
+    "skill-photon-impact-8": {
+      "frame": {
+        "x": 1460,
+        "y": 2,
+        "w": 63,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 9,
+        "w": 63,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 83,
+        "h": 53
+      }
+    },
+    "skill-resonance-wave-8": {
+      "frame": {
+        "x": 1525,
+        "y": 2,
+        "w": 122,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 122,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 55
+      }
+    },
+    "skill-resonance-wave-9": {
+      "frame": {
+        "x": 1649,
+        "y": 2,
+        "w": 126,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 126,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 55
+      }
+    },
+    "skill-static-field-5": {
+      "frame": {
+        "x": 1777,
+        "y": 2,
+        "w": 59,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 6,
+        "w": 59,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 48
+      }
+    },
+    "skill-static-field-7": {
+      "frame": {
+        "x": 1838,
+        "y": 2,
+        "w": 59,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 6,
+        "w": 59,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 48
+      }
+    },
+    "combat-charge-10": {
+      "frame": {
+        "x": 2,
+        "y": 115,
+        "w": 52,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 41
+      }
+    },
+    "skill-static-field-0": {
+      "frame": {
+        "x": 56,
+        "y": 115,
+        "w": 59,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 7,
+        "w": 59,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 48
+      }
+    },
+    "skill-photon-impact-3": {
+      "frame": {
+        "x": 117,
+        "y": 115,
+        "w": 48,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 12,
+        "w": 48,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 83,
+        "h": 53
+      }
+    },
+    "skill-pulse-scan-0": {
+      "frame": {
+        "x": 167,
+        "y": 115,
+        "w": 25,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 0,
+        "w": 25,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 40
+      }
+    },
+    "skill-pulse-scan-10": {
+      "frame": {
+        "x": 194,
+        "y": 115,
+        "w": 27,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 0,
+        "w": 27,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 40
+      }
+    },
+    "skill-pulse-scan-11": {
+      "frame": {
+        "x": 223,
+        "y": 115,
+        "w": 27,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 0,
+        "w": 27,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 40
+      }
+    },
+    "skill-pulse-scan-4": {
+      "frame": {
+        "x": 252,
+        "y": 115,
+        "w": 27,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 0,
+        "w": 27,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 40
+      }
+    },
+    "skill-pulse-scan-5": {
+      "frame": {
+        "x": 281,
+        "y": 115,
+        "w": 27,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 0,
+        "w": 27,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 40
+      }
+    },
+    "skill-pulse-scan-6": {
+      "frame": {
+        "x": 310,
+        "y": 115,
+        "w": 25,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 0,
+        "w": 25,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 40
+      }
+    },
+    "skill-pulse-scan-9": {
+      "frame": {
+        "x": 337,
+        "y": 115,
+        "w": 25,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 0,
+        "w": 25,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 40
+      }
+    },
+    "skill-static-field-1": {
+      "frame": {
+        "x": 364,
+        "y": 115,
+        "w": 59,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 8,
+        "w": 59,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 48
+      }
+    },
+    "skill-static-field-6": {
+      "frame": {
+        "x": 425,
+        "y": 115,
+        "w": 59,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 8,
+        "w": 59,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 48
+      }
+    },
+    "skill-static-field-9": {
+      "frame": {
+        "x": 486,
+        "y": 115,
+        "w": 60,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 8,
+        "w": 60,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 48
+      }
+    },
+    "combat-charge-4": {
+      "frame": {
+        "x": 548,
+        "y": 115,
+        "w": 46,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 1,
+        "w": 46,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 41
+      }
+    },
+    "skill-photon-impact-7": {
+      "frame": {
+        "x": 596,
+        "y": 115,
+        "w": 52,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 9,
+        "w": 52,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 83,
+        "h": 53
+      }
+    },
+    "skill-pulse-scan-1": {
+      "frame": {
+        "x": 650,
+        "y": 115,
+        "w": 26,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 1,
+        "w": 26,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 40
+      }
+    },
+    "skill-pulse-scan-2": {
+      "frame": {
+        "x": 678,
+        "y": 115,
+        "w": 26,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 1,
+        "w": 26,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 40
+      }
+    },
+    "skill-pulse-scan-7": {
+      "frame": {
+        "x": 706,
+        "y": 115,
+        "w": 26,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 1,
+        "w": 26,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 40
+      }
+    },
+    "skill-pulse-scan-8": {
+      "frame": {
+        "x": 734,
+        "y": 115,
+        "w": 27,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 1,
+        "w": 27,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 40
+      }
+    },
+    "skill-static-field-10": {
+      "frame": {
+        "x": 763,
+        "y": 115,
+        "w": 59,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 9,
+        "w": 59,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 48
+      }
+    },
+    "combat-charge-3": {
+      "frame": {
+        "x": 824,
+        "y": 115,
+        "w": 39,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 0,
+        "w": 39,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 41
+      }
+    },
+    "skill-photon-impact-10": {
+      "frame": {
+        "x": 865,
+        "y": 115,
+        "w": 40,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 15,
+        "w": 40,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 83,
+        "h": 53
+      }
+    },
+    "skill-resonance-wave-2": {
+      "frame": {
+        "x": 907,
+        "y": 115,
+        "w": 88,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 15,
+        "w": 88,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 55
+      }
+    },
+    "skill-static-field-4": {
+      "frame": {
+        "x": 997,
+        "y": 115,
+        "w": 59,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 10,
+        "w": 59,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 48
+      }
+    },
+    "skill-static-field-8": {
+      "frame": {
+        "x": 1058,
+        "y": 115,
+        "w": 59,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 10,
+        "w": 59,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 62,
+        "h": 48
+      }
+    },
+    "skill-shield-loop-5": {
+      "frame": {
+        "x": 1119,
+        "y": 115,
+        "w": 73,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 73,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 37
+      }
+    },
+    "skill-photon-impact-11": {
+      "frame": {
+        "x": 1194,
+        "y": 115,
+        "w": 40,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 13,
+        "w": 40,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 83,
+        "h": 53
+      }
+    },
+    "skill-pulse-scan-3": {
+      "frame": {
+        "x": 1236,
+        "y": 115,
+        "w": 20,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 20,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 29,
+        "h": 40
+      }
+    },
+    "skill-shield-break-1": {
+      "frame": {
+        "x": 1258,
+        "y": 115,
+        "w": 43,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 0,
+        "w": 43,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 36
+      }
+    },
+    "skill-shield-hit-3": {
+      "frame": {
+        "x": 1303,
+        "y": 115,
+        "w": 49,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 0,
+        "w": 49,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 53,
+        "h": 35
+      }
+    },
+    "skill-resonance-wave-7": {
+      "frame": {
+        "x": 1354,
+        "y": 115,
+        "w": 124,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 16,
+        "w": 124,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 55
+      }
+    },
+    "combat-charge-1": {
+      "frame": {
+        "x": 1480,
+        "y": 115,
+        "w": 39,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 6,
+        "w": 39,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 41
+      }
+    },
+    "combat-charge-2": {
+      "frame": {
+        "x": 1521,
+        "y": 115,
+        "w": 43,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 7,
+        "w": 43,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 41
+      }
+    },
+    "combat-charge-5": {
+      "frame": {
+        "x": 1566,
+        "y": 115,
+        "w": 37,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 4,
+        "w": 37,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 41
+      }
+    },
+    "combat-charge-6": {
+      "frame": {
+        "x": 1605,
+        "y": 115,
+        "w": 48,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 4,
+        "w": 48,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 41
+      }
+    },
+    "combat-charge-7": {
+      "frame": {
+        "x": 1655,
+        "y": 115,
+        "w": 42,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 42,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 41
+      }
+    },
+    "combat-charge-8": {
+      "frame": {
+        "x": 1699,
+        "y": 115,
+        "w": 36,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 7,
+        "w": 36,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 41
+      }
+    },
+    "skill-shield-loop-4": {
+      "frame": {
+        "x": 1737,
+        "y": 115,
+        "w": 66,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 4,
+        "w": 66,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 37
+      }
+    },
+    "combat-charge-0": {
+      "frame": {
+        "x": 1805,
+        "y": 115,
+        "w": 42,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 6,
+        "w": 42,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 41
+      }
+    },
+    "combat-charge-9": {
+      "frame": {
+        "x": 1849,
+        "y": 115,
+        "w": 44,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 44,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 41
+      }
+    },
+    "skill-photon-impact-0": {
+      "frame": {
+        "x": 2,
+        "y": 158,
+        "w": 41,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 18,
+        "w": 41,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 83,
+        "h": 53
+      }
+    },
+    "skill-shield-break-2": {
+      "frame": {
+        "x": 45,
+        "y": 158,
+        "w": 56,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 4,
+        "w": 56,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 36
+      }
+    },
+    "skill-shield-loop-3": {
+      "frame": {
+        "x": 103,
+        "y": 158,
+        "w": 52,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 5,
+        "w": 52,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 37
+      }
+    },
+    "skill-shield-hit-2": {
+      "frame": {
+        "x": 157,
+        "y": 158,
+        "w": 40,
+        "h": 31
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 4,
+        "w": 40,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 53,
+        "h": 35
+      }
+    },
+    "skill-resonance-wave-11": {
+      "frame": {
+        "x": 199,
+        "y": 158,
+        "w": 91,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 20,
+        "w": 91,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 55
+      }
+    },
+    "combat-charge-11": {
+      "frame": {
+        "x": 292,
+        "y": 158,
+        "w": 46,
+        "h": 29
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 9,
+        "w": 46,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 41
+      }
+    },
+    "skill-shield-break-0": {
+      "frame": {
+        "x": 340,
+        "y": 158,
+        "w": 44,
+        "h": 29
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 7,
+        "w": 44,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 36
+      }
+    },
+    "skill-shield-break-4": {
+      "frame": {
+        "x": 386,
+        "y": 158,
+        "w": 72,
+        "h": 29
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 7,
+        "w": 72,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 36
+      }
+    },
+    "skill-shield-break-5": {
+      "frame": {
+        "x": 460,
+        "y": 158,
+        "w": 81,
+        "h": 29
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 7,
+        "w": 81,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 36
+      }
+    },
+    "skill-photon-impact-2": {
+      "frame": {
+        "x": 543,
+        "y": 158,
+        "w": 28,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 22,
+        "w": 28,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 83,
+        "h": 53
+      }
+    },
+    "skill-resonance-wave-0": {
+      "frame": {
+        "x": 573,
+        "y": 158,
+        "w": 48,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 18,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 55
+      }
+    },
+    "skill-shield-break-3": {
+      "frame": {
+        "x": 623,
+        "y": 158,
+        "w": 71,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 71,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 36
+      }
+    },
+    "skill-shield-hit-7": {
+      "frame": {
+        "x": 696,
+        "y": 158,
+        "w": 16,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 8,
+        "w": 16,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 53,
+        "h": 35
+      }
+    },
+    "skill-photon-impact-1": {
+      "frame": {
+        "x": 714,
+        "y": 158,
+        "w": 40,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 21,
+        "w": 40,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 83,
+        "h": 53
+      }
+    },
+    "skill-resonance-wave-1": {
+      "frame": {
+        "x": 756,
+        "y": 158,
+        "w": 23,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 57,
+        "y": 24,
+        "w": 23,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 55
+      }
+    },
+    "skill-shield-hit-0": {
+      "frame": {
+        "x": 781,
+        "y": 158,
+        "w": 20,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 9,
+        "w": 20,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 53,
+        "h": 35
+      }
+    },
+    "skill-shield-hit-1": {
+      "frame": {
+        "x": 803,
+        "y": 158,
+        "w": 27,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 9,
+        "w": 27,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 53,
+        "h": 35
+      }
+    },
+    "skill-shield-hit-4": {
+      "frame": {
+        "x": 832,
+        "y": 158,
+        "w": 52,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 9,
+        "w": 52,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 53,
+        "h": 35
+      }
+    },
+    "skill-shield-hit-5": {
+      "frame": {
+        "x": 886,
+        "y": 158,
+        "w": 16,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 9,
+        "w": 16,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 53,
+        "h": 35
+      }
+    },
+    "skill-shield-hit-6": {
+      "frame": {
+        "x": 904,
+        "y": 158,
+        "w": 16,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 9,
+        "w": 16,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 53,
+        "h": 35
+      }
+    },
+    "skill-shield-loop-0": {
+      "frame": {
+        "x": 922,
+        "y": 158,
+        "w": 47,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 11,
+        "w": 47,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 37
+      }
+    },
+    "skill-shield-loop-1": {
+      "frame": {
+        "x": 971,
+        "y": 158,
+        "w": 47,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 11,
+        "w": 47,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 37
+      }
+    },
+    "skill-shield-loop-10": {
+      "frame": {
+        "x": 1020,
+        "y": 158,
+        "w": 68,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 11,
+        "w": 68,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 37
+      }
+    },
+    "skill-shield-loop-11": {
+      "frame": {
+        "x": 1090,
+        "y": 158,
+        "w": 64,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 11,
+        "w": 64,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 37
+      }
+    },
+    "skill-shield-loop-2": {
+      "frame": {
+        "x": 1156,
+        "y": 158,
+        "w": 50,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 11,
+        "w": 50,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 37
+      }
+    },
+    "skill-shield-loop-6": {
+      "frame": {
+        "x": 1208,
+        "y": 158,
+        "w": 47,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 11,
+        "w": 47,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 37
+      }
+    },
+    "skill-shield-loop-7": {
+      "frame": {
+        "x": 1257,
+        "y": 158,
+        "w": 47,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 11,
+        "w": 47,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 37
+      }
+    },
+    "skill-shield-loop-8": {
+      "frame": {
+        "x": 1306,
+        "y": 158,
+        "w": 50,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 11,
+        "w": 50,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 37
+      }
+    },
+    "skill-shield-loop-9": {
+      "frame": {
+        "x": 1358,
+        "y": 158,
+        "w": 62,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 11,
+        "w": 62,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 37
+      }
+    },
+    "skill-photon-travel-0": {
+      "frame": {
+        "x": 1422,
+        "y": 158,
+        "w": 43,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 0,
+        "w": 43,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 30
+      }
+    },
+    "skill-shield-hit-8": {
+      "frame": {
+        "x": 1467,
+        "y": 158,
+        "w": 17,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 10,
+        "w": 17,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 53,
+        "h": 35
+      }
+    },
+    "skill-shield-break-6": {
+      "frame": {
+        "x": 1486,
+        "y": 158,
+        "w": 82,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 12,
+        "w": 82,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 36
+      }
+    },
+    "skill-photon-travel-3": {
+      "frame": {
+        "x": 1570,
+        "y": 158,
+        "w": 36,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 8,
+        "w": 36,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 30
+      }
+    },
+    "skill-shield-hit-9": {
+      "frame": {
+        "x": 1608,
+        "y": 158,
+        "w": 15,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 9,
+        "w": 15,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 53,
+        "h": 35
+      }
+    },
+    "skill-xray-overdrive-2": {
+      "frame": {
+        "x": 1625,
+        "y": 158,
+        "w": 42,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 85,
+        "w": 42,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 81,
+        "h": 111
+      }
+    },
+    "skill-photon-travel-2": {
+      "frame": {
+        "x": 1669,
+        "y": 158,
+        "w": 43,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 43,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 30
+      }
+    },
+    "skill-photon-travel-9": {
+      "frame": {
+        "x": 1714,
+        "y": 158,
+        "w": 42,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 2,
+        "w": 42,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 30
+      }
+    },
+    "skill-photon-travel-1": {
+      "frame": {
+        "x": 1758,
+        "y": 158,
+        "w": 38,
+        "h": 17
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 9,
+        "w": 38,
+        "h": 17
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 30
+      }
+    },
+    "skill-photon-travel-5": {
+      "frame": {
+        "x": 1798,
+        "y": 158,
+        "w": 48,
+        "h": 17
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 9,
+        "w": 48,
+        "h": 17
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 30
+      }
+    },
+    "skill-photon-travel-8": {
+      "frame": {
+        "x": 1848,
+        "y": 158,
+        "w": 35,
+        "h": 17
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 4,
+        "w": 35,
+        "h": 17
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 30
+      }
+    },
+    "skill-xray-overdrive-1": {
+      "frame": {
+        "x": 2,
+        "y": 192,
+        "w": 42,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 91,
+        "w": 42,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 81,
+        "h": 111
+      }
+    },
+    "skill-photon-travel-4": {
+      "frame": {
+        "x": 46,
+        "y": 192,
+        "w": 40,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 40,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 30
+      }
+    },
+    "skill-photon-travel-6": {
+      "frame": {
+        "x": 88,
+        "y": 192,
+        "w": 43,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 7,
+        "w": 43,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 30
+      }
+    },
+    "skill-xray-overdrive-0": {
+      "frame": {
+        "x": 133,
+        "y": 192,
+        "w": 42,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 92,
+        "w": 42,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 81,
+        "h": 111
+      }
+    },
+    "skill-photon-travel-7": {
+      "frame": {
+        "x": 177,
+        "y": 192,
+        "w": 47,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 8,
+        "w": 47,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 49,
+        "h": 30
+      }
+    },
+    "skill-resonance-wave-10": {
+      "frame": {
+        "x": 226,
+        "y": 192,
+        "w": 101,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 42,
+        "w": 101,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 55
+      }
+    },
+    "skill-shield-break-7": {
+      "frame": {
+        "x": 329,
+        "y": 192,
+        "w": 58,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 36,
+        "y": 28,
+        "w": 58,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 36
+      }
+    },
+    "skill-shield-break-8": {
+      "frame": {
+        "x": 389,
+        "y": 192,
+        "w": 56,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 39,
+        "y": 28,
+        "w": 56,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 36
+      }
+    },
+    "skill-shield-break-9": {
+      "frame": {
+        "x": 447,
+        "y": 192,
+        "w": 49,
+        "h": 4
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 45,
+        "y": 32,
+        "w": 49,
+        "h": 4
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 36
+      }
+    }
+  },
+  "meta": {
+    "app": "RADTECH-PIXELFX-COMBAT-BAKER",
+    "version": "1.0",
+    "image": "pixelfx-combat-m3.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1899,
+      "h": 209
+    },
+    "scale": "1"
+  }
+}
