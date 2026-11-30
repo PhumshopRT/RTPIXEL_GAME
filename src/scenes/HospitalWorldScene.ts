@@ -220,6 +220,8 @@ export class HospitalWorldScene extends Phaser.Scene {
     // Click / tap ground for A* pathfinding using validate-maps grid (with nearest open-tile fallback when clicking NPC/door/prop)
     const onPointerDown = (pointer: Phaser.Input.Pointer) => {
       if (inputManager.isLocked()) return;
+      // On touchscreens (iPad/mobile), left-half touches drive the floating virtual joystick instead of click-to-walk
+      if (pointer.wasTouch && pointer.x <= 600 && pointer.y >= 112 && pointer.y <= 604) return;
       const worldPt = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
       let goalTile = worldToTile(this.walkGrid, worldPt.x, worldPt.y);
       if (isTileBlocked(this.walkGrid, goalTile.tx, goalTile.ty)) {

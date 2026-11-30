@@ -11,67 +11,127 @@ import { createThaiText } from '../core/ThaiText';
  */
 export class TouchControls {
   private readonly container: Phaser.GameObjects.Container;
+  private readonly stickGroup: Phaser.GameObjects.Container;
+  private readonly ring: Phaser.GameObjects.Arc;
+  private readonly crossH: Phaser.GameObjects.Rectangle;
+  private readonly crossV: Phaser.GameObjects.Rectangle;
   private readonly thumb: Phaser.GameObjects.Arc;
   private readonly interactBtn: Phaser.GameObjects.Arc;
   private readonly interactLabel: Phaser.GameObjects.Text;
-  // Positioned in the clear upper-left margin (below Main Mission y=222 and well above yard signpost y=450 & Dock y=608)
-  private readonly baseX = 88;
-  private readonly baseY = 344;
-  private readonly maxRadius = 40;
+  // Resting visual hint position (clear of top-left cards & bottom-left Dock); dynamically relocates on touch!
+  private readonly restX = 88;
+  private readonly restY = 344;
+  private anchorX = 88;
+  private anchorY = 344;
+  private readonly maxRadius = 44;
+  private readonly followTether = 72;
+  private readonly leftZoneMaxX = 600;
   private activePointerId: number | null = null;
 
   constructor(scene: Phaser.Scene, bag: SceneDisposalBag, mode: 'hospital' | 'dungeon' = 'hospital') {
     this.container = scene.add.container(0, 0).setDepth(40);
     const isCoarse =
       typeof window !== 'undefined' &&
-      (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window || window.innerWidth <= 960);
+      (window.matchMedia?.('(pointer: coarse)').matches ||
+        'ontouchstart' in window ||
+        (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ||
+        window.innerWidth <= 960);
 
-    const ring = scene.add.circle(this.baseX, this.baseY, 48, 0x122658, 0.52).setStrokeStyle(3, 0x8bc6ff, 0.85);
-    const crossH = scene.add.rectangle(this.baseX, this.baseY, 74, 2, 0x8bc6ff, 0.28);
-    const crossV = scene.add.rectangle(this.baseX, this.baseY, 2, 74, 0x8bc6ff, 0.28);
-    this.thumb = scene.add.circle(this.baseX, this.baseY, 20, 0x56c9ff, 0.92).setStrokeStyle(3, 0xe4f5ff);
+    // Ensure multi-touch (left floating joystick + right attack/dash buttons simultaneously on iPad/mobile)
+    if (isCoarse && scene.input.manager.pointersTotal < 4) {
+      scene.input.addPointer(2);
+    }
 
-    ring.setInteractive({ useHandCursor: true });
+    this.ring = scene.add.circle(0, 0, 48, 0x122658, 0.52).setStrokeStyle(3, 0x8bc6ff, 0.88);
+    this.crossH = scene.add.rectangle(0, 0, 74, 2, 0x8bc6ff, 0.28);
+    this.crossV = scene.add.rectangle(0, 0, 2, 74, 0x8bc6ff, 0.28);
+    this.thumb = scene.add.circle(0, 0, 20, 0x56c9ff, 0.94).setStrokeStyle(3, 0xe4f5ff);
+    this.stickGroup = scene.add
+      .container(this.restX, this.restY, [this.ring, this.crossH, this.crossV, this.thumb])
+      .setAlpha(0.36)
+      .setVisible(isCoarse);
+
+    const placeAnchor = (ax: number, ay: number) => {
+      this.anchorX = Phaser.Math.Clamp(ax, 56, this.leftZoneMaxX - 20);
+      this.anchorY = Phaser.Math.Clamp(ay, 128, 600);
+      this.stickGroup.setPosition(this.anchorX, this.anchorY);
+    };
+
     const updateStick = (px: number, py: number) => {
-      const dx = px - this.baseX;
-      const dy = py - this.baseY;
-      const dist = Math.hypot(dx, dy);
+      let dx = px - this.anchorX;
+      let dy = py - this.anchorY;
+      let dist = Math.hypot(dx, dy);
+
+      // Soft dynamic tether follow for wide iPad thumb sweeps
+      if (dist > this.followTether && dist > 0) {
+        const shift = dist - this.followTether;
+        placeAnchor(this.anchorX + (dx / dist) * shift, this.anchorY + (dy / dist) * shift);
+        dx = px - this.anchorX;
+        dy = py - this.anchorY;
+        dist = Math.hypot(dx, dy);
+      }
+
       const clamp = dist > this.maxRadius ? this.maxRadius / dist : 1;
-      this.thumb.setPosition(this.baseX + dx * clamp, this.baseY + dy * clamp);
+      this.thumb.setPosition(dx * clamp, dy * clamp);
       const norm = Math.min(1, dist / this.maxRadius);
-      if (norm < 0.14 || dist === 0) {
+      if (norm < 0.12 || dist === 0) {
         inputManager.setJoystickVector(0, 0);
       } else {
-        const mag = (norm - 0.14) / 0.86;
+        const mag = (norm - 0.12) / 0.88;
         inputManager.setJoystickVector((dx / dist) * mag, (dy / dist) * mag);
       }
     };
 
     const resetStick = () => {
       this.activePointerId = null;
-      this.thumb.setPosition(this.baseX, this.baseY);
+      this.anchorX = this.restX;
+      this.anchorY = this.restY;
+      this.stickGroup.setPosition(this.restX, this.restY).setAlpha(0.36);
+      this.thumb.setPosition(0, 0);
       inputManager.setJoystickVector(0, 0);
     };
 
-    ring.on('pointerdown', (ptr: Phaser.Input.Pointer) => {
+    const onDown = (ptr: Phaser.Input.Pointer, currentlyOver: Phaser.GameObjects.GameObject[]) => {
+      if (!this.container.visible || inputManager.isLocked()) return;
+      if (this.activePointerId !== null) return;
+      if (!isCoarse && !ptr.wasTouch) return;
+      if (currentlyOver.length > 0) return;
+      const minY = 112;
+      const maxY = mode === 'hospital' ? 604 : 618;
+      if (ptr.x > this.leftZoneMaxX || ptr.y < minY || ptr.y > maxY) return;
+
       this.activePointerId = ptr.id;
+      this.stickGroup.setVisible(true).setAlpha(1);
+      placeAnchor(ptr.x, ptr.y);
       updateStick(ptr.x, ptr.y);
-    });
+    };
     const onMove = (ptr: Phaser.Input.Pointer) => {
-      if (this.activePointerId === ptr.id) updateStick(ptr.x, ptr.y);
+      if (this.activePointerId === ptr.id) {
+        if (inputManager.isLocked() || !this.container.visible) {
+          resetStick();
+          return;
+        }
+        updateStick(ptr.x, ptr.y);
+      }
     };
     const onUp = (ptr: Phaser.Input.Pointer) => {
       if (this.activePointerId === ptr.id) resetStick();
     };
+    const onGameOut = () => {
+      if (this.activePointerId !== null) resetStick();
+    };
+    scene.input.on('pointerdown', onDown);
     scene.input.on('pointermove', onMove);
     scene.input.on('pointerup', onUp);
     scene.input.on('pointerupoutside', onUp);
+    scene.input.on('gameout', onGameOut);
 
     bag.trackCleanup(() => {
-      ring.removeAllListeners();
+      scene.input.off('pointerdown', onDown);
       scene.input.off('pointermove', onMove);
       scene.input.off('pointerup', onUp);
       scene.input.off('pointerupoutside', onUp);
+      scene.input.off('gameout', onGameOut);
       resetStick();
     });
 
@@ -118,10 +178,6 @@ export class TouchControls {
       }),
     );
 
-    ring.setVisible(isCoarse);
-    crossH.setVisible(isCoarse);
-    crossV.setVisible(isCoarse);
-    this.thumb.setVisible(isCoarse);
     this.interactBtn.setVisible(isCoarse);
     this.interactLabel.setVisible(isCoarse);
 
@@ -169,6 +225,7 @@ export class TouchControls {
     if (isCoarse) {
       bag.trackCleanup(
         eventBus.on('dialogue:open', () => {
+          resetStick();
           this.container.setVisible(false);
         }),
       );
@@ -179,6 +236,6 @@ export class TouchControls {
       );
     }
 
-    this.container.add([ring, crossH, crossV, this.thumb, this.interactBtn, this.interactLabel, ...extraControls]);
+    this.container.add([this.stickGroup, this.interactBtn, this.interactLabel, ...extraControls]);
   }
 }
