@@ -1,1214 +1,2394 @@
 {
   "frames": {
-    "crypt-barrier-shatter-4": {
+    "crypt-lightning-strike-1": {
       "frame": {
         "x": 2,
         "y": 2,
-        "w": 67,
-        "h": 54
+        "w": 53,
+        "h": 163
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
-        "x": 16,
-        "y": 10,
-        "w": 67,
-        "h": 54
+        "x": 27,
+        "y": 0,
+        "w": 53,
+        "h": 163
       },
       "sourceSize": {
-        "w": 104,
-        "h": 75
+        "w": 111,
+        "h": 163
       }
     },
-    "crypt-bucky-core-2": {
+    "crypt-lightning-strike-2": {
       "frame": {
-        "x": 71,
+        "x": 57,
         "y": 2,
-        "w": 47,
-        "h": 48
+        "w": 57,
+        "h": 162
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
-        "x": 9,
-        "y": 4,
-        "w": 47,
-        "h": 48
+        "x": 28,
+        "y": 0,
+        "w": 57,
+        "h": 162
       },
       "sourceSize": {
-        "w": 62,
-        "h": 55
+        "w": 111,
+        "h": 163
       }
     },
-    "crypt-bucky-core-8": {
+    "crypt-lightning-strike-4": {
       "frame": {
-        "x": 120,
+        "x": 116,
         "y": 2,
-        "w": 47,
-        "h": 48
+        "w": 111,
+        "h": 162
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
-        "x": 9,
-        "y": 4,
-        "w": 47,
-        "h": 48
+        "x": 0,
+        "y": 0,
+        "w": 111,
+        "h": 162
       },
       "sourceSize": {
-        "w": 62,
-        "h": 55
+        "w": 111,
+        "h": 163
+      }
+    },
+    "crypt-lightning-strike-3": {
+      "frame": {
+        "x": 229,
+        "y": 2,
+        "w": 88,
+        "h": 159
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 0,
+        "w": 88,
+        "h": 159
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 163
+      }
+    },
+    "crypt-lightning-strike-5": {
+      "frame": {
+        "x": 319,
+        "y": 2,
+        "w": 81,
+        "h": 159
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 0,
+        "w": 81,
+        "h": 159
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 163
+      }
+    },
+    "crypt-lightning-strike-0": {
+      "frame": {
+        "x": 402,
+        "y": 2,
+        "w": 44,
+        "h": 158
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 2,
+        "w": 44,
+        "h": 158
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 163
+      }
+    },
+    "crypt-lightning-strike-6": {
+      "frame": {
+        "x": 448,
+        "y": 2,
+        "w": 64,
+        "h": 158
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 1,
+        "w": 64,
+        "h": 158
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 163
+      }
+    },
+    "crypt-lightning-strike-7": {
+      "frame": {
+        "x": 514,
+        "y": 2,
+        "w": 64,
+        "h": 157
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 2,
+        "w": 64,
+        "h": 157
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 163
+      }
+    },
+    "crypt-lightning-strike-9": {
+      "frame": {
+        "x": 580,
+        "y": 2,
+        "w": 56,
+        "h": 152
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 7,
+        "w": 56,
+        "h": 152
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 163
+      }
+    },
+    "crypt-lightning-strike-8": {
+      "frame": {
+        "x": 638,
+        "y": 2,
+        "w": 56,
+        "h": 147
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 12,
+        "w": 56,
+        "h": 147
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 163
+      }
+    },
+    "crypt-barrier-shatter-1": {
+      "frame": {
+        "x": 696,
+        "y": 2,
+        "w": 119,
+        "h": 144
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 0,
+        "w": 119,
+        "h": 144
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 144
+      }
+    },
+    "crypt-barrier-shatter-10": {
+      "frame": {
+        "x": 817,
+        "y": 2,
+        "w": 52,
+        "h": 144
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 43,
+        "y": 0,
+        "w": 52,
+        "h": 144
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 144
+      }
+    },
+    "crypt-barrier-shatter-2": {
+      "frame": {
+        "x": 871,
+        "y": 2,
+        "w": 119,
+        "h": 144
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 0,
+        "w": 119,
+        "h": 144
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 144
+      }
+    },
+    "crypt-barrier-shatter-3": {
+      "frame": {
+        "x": 992,
+        "y": 2,
+        "w": 119,
+        "h": 144
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 0,
+        "w": 119,
+        "h": 144
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 144
+      }
+    },
+    "crypt-barrier-shatter-4": {
+      "frame": {
+        "x": 1113,
+        "y": 2,
+        "w": 119,
+        "h": 144
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 0,
+        "w": 119,
+        "h": 144
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 144
       }
     },
     "crypt-barrier-shatter-5": {
       "frame": {
-        "x": 169,
+        "x": 1234,
         "y": 2,
-        "w": 66,
-        "h": 47
+        "w": 119,
+        "h": 144
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 0,
+        "w": 119,
+        "h": 144
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 144
+      }
+    },
+    "crypt-barrier-shatter-6": {
+      "frame": {
+        "x": 1355,
+        "y": 2,
+        "w": 119,
+        "h": 144
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 0,
+        "w": 119,
+        "h": 144
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 144
+      }
+    },
+    "crypt-barrier-shatter-7": {
+      "frame": {
+        "x": 1476,
+        "y": 2,
+        "w": 118,
+        "h": 144
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 0,
+        "w": 118,
+        "h": 144
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 144
+      }
+    },
+    "crypt-barrier-shatter-8": {
+      "frame": {
+        "x": 1596,
+        "y": 2,
+        "w": 60,
+        "h": 144
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 0,
+        "w": 60,
+        "h": 144
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 144
+      }
+    },
+    "crypt-barrier-shatter-9": {
+      "frame": {
+        "x": 1658,
+        "y": 2,
+        "w": 52,
+        "h": 144
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 42,
+        "y": 0,
+        "w": 52,
+        "h": 144
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 144
+      }
+    },
+    "crypt-bucky-core-3": {
+      "frame": {
+        "x": 1712,
+        "y": 2,
+        "w": 54,
+        "h": 139
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 0,
+        "w": 54,
+        "h": 139
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 139
+      }
+    },
+    "crypt-bucky-core-4": {
+      "frame": {
+        "x": 1768,
+        "y": 2,
+        "w": 55,
+        "h": 139
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "h": 139
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 139
+      }
+    },
+    "crypt-bucky-core-2": {
+      "frame": {
+        "x": 1825,
+        "y": 2,
+        "w": 54,
+        "h": 134
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 5,
+        "w": 54,
+        "h": 134
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 139
+      }
+    },
+    "crypt-lightning-strike-10": {
+      "frame": {
+        "x": 2,
+        "y": 167,
+        "w": 56,
+        "h": 130
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 29,
+        "w": 56,
+        "h": 130
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 163
+      }
+    },
+    "crypt-barrier-shatter-11": {
+      "frame": {
+        "x": 60,
+        "y": 167,
+        "w": 52,
+        "h": 127
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 43,
+        "y": 17,
+        "w": 52,
+        "h": 127
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 144
+      }
+    },
+    "crypt-bucky-core-1": {
+      "frame": {
+        "x": 114,
+        "y": 167,
+        "w": 54,
+        "h": 123
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 16,
+        "w": 54,
+        "h": 123
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 139
+      }
+    },
+    "crypt-barrier-shatter-12": {
+      "frame": {
+        "x": 170,
+        "y": 167,
+        "w": 36,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 43,
+        "y": 25,
+        "w": 36,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 144
+      }
+    },
+    "crypt-bucky-core-5": {
+      "frame": {
+        "x": 208,
+        "y": 167,
+        "w": 54,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 20,
+        "w": 54,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 139
+      }
+    },
+    "crypt-bucky-core-6": {
+      "frame": {
+        "x": 264,
+        "y": 167,
+        "w": 54,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 20,
+        "w": 54,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 139
+      }
+    },
+    "crypt-bucky-core-7": {
+      "frame": {
+        "x": 320,
+        "y": 167,
+        "w": 54,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 20,
+        "w": 54,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 139
+      }
+    },
+    "crypt-lightning-strike-11": {
+      "frame": {
+        "x": 376,
+        "y": 167,
+        "w": 56,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 40,
+        "w": 56,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 163
+      }
+    },
+    "crypt-implosion-1": {
+      "frame": {
+        "x": 434,
+        "y": 167,
+        "w": 106,
+        "h": 115
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 0,
+        "w": 106,
+        "h": 115
+      },
+      "sourceSize": {
+        "w": 115,
+        "h": 116
+      }
+    },
+    "crypt-bucky-core-9": {
+      "frame": {
+        "x": 542,
+        "y": 167,
+        "w": 54,
+        "h": 113
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 26,
+        "w": 54,
+        "h": 113
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 139
+      }
+    },
+    "crypt-bucky-core-8": {
+      "frame": {
+        "x": 598,
+        "y": 167,
+        "w": 54,
+        "h": 112
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 27,
+        "w": 54,
+        "h": 112
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 139
+      }
+    },
+    "crypt-implosion-0": {
+      "frame": {
+        "x": 654,
+        "y": 167,
+        "w": 101,
+        "h": 109
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 7,
+        "w": 101,
+        "h": 109
+      },
+      "sourceSize": {
+        "w": 115,
+        "h": 116
+      }
+    },
+    "crypt-implosion-11": {
+      "frame": {
+        "x": 757,
+        "y": 167,
+        "w": 108,
+        "h": 109
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 7,
+        "w": 108,
+        "h": 109
+      },
+      "sourceSize": {
+        "w": 115,
+        "h": 116
+      }
+    },
+    "crypt-implosion-2": {
+      "frame": {
+        "x": 867,
+        "y": 167,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 5,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 115,
+        "h": 116
+      }
+    },
+    "crypt-bucky-core-11": {
+      "frame": {
+        "x": 977,
+        "y": 167,
+        "w": 48,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 33,
+        "w": 48,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 139
+      }
+    },
+    "crypt-implosion-3": {
+      "frame": {
+        "x": 1027,
+        "y": 167,
+        "w": 110,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 10,
+        "w": 110,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 115,
+        "h": 116
+      }
+    },
+    "crypt-bucky-core-10": {
+      "frame": {
+        "x": 1139,
+        "y": 167,
+        "w": 53,
+        "h": 97
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 42,
+        "w": 53,
+        "h": 97
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 139
+      }
+    },
+    "crypt-implosion-4": {
+      "frame": {
+        "x": 1194,
+        "y": 167,
+        "w": 99,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 7,
+        "w": 99,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 115,
+        "h": 116
+      }
+    },
+    "crypt-implosion-10": {
+      "frame": {
+        "x": 1295,
+        "y": 167,
+        "w": 96,
+        "h": 95
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 13,
+        "w": 96,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 115,
+        "h": 116
+      }
+    },
+    "crypt-bucky-core-12": {
+      "frame": {
+        "x": 1393,
+        "y": 167,
+        "w": 27,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 33,
+        "w": 27,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 139
+      }
+    },
+    "crypt-star-fall-2": {
+      "frame": {
+        "x": 1422,
+        "y": 167,
+        "w": 81,
+        "h": 91
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 1,
+        "w": 81,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 105,
+        "h": 94
+      }
+    },
+    "crypt-star-fall-3": {
+      "frame": {
+        "x": 1505,
+        "y": 167,
+        "w": 92,
+        "h": 91
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 1,
+        "w": 92,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 105,
+        "h": 94
+      }
+    },
+    "crypt-star-fall-5": {
+      "frame": {
+        "x": 1599,
+        "y": 167,
+        "w": 104,
+        "h": 91
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 0,
+        "w": 104,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 105,
+        "h": 94
+      }
+    },
+    "crypt-star-fall-8": {
+      "frame": {
+        "x": 1705,
+        "y": 167,
+        "w": 92,
+        "h": 89
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 5,
+        "w": 92,
+        "h": 89
+      },
+      "sourceSize": {
+        "w": 105,
+        "h": 94
+      }
+    },
+    "crypt-star-fall-4": {
+      "frame": {
+        "x": 1799,
+        "y": 167,
+        "w": 95,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 95,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 105,
+        "h": 94
+      }
+    },
+    "crypt-star-fall-6": {
+      "frame": {
+        "x": 2,
+        "y": 299,
+        "w": 90,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 7,
+        "w": 90,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 105,
+        "h": 94
+      }
+    },
+    "crypt-star-fall-7": {
+      "frame": {
+        "x": 94,
+        "y": 299,
+        "w": 89,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 5,
+        "w": 89,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 105,
+        "h": 94
+      }
+    },
+    "crypt-barrier-shatter-0": {
+      "frame": {
+        "x": 185,
+        "y": 299,
+        "w": 125,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 125,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 144
+      }
+    },
+    "crypt-star-fall-9": {
+      "frame": {
+        "x": 312,
+        "y": 299,
+        "w": 93,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 15,
+        "w": 93,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 105,
+        "h": 94
+      }
+    },
+    "crypt-star-fall-1": {
+      "frame": {
+        "x": 407,
+        "y": 299,
+        "w": 70,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 10,
+        "w": 70,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 105,
+        "h": 94
+      }
+    },
+    "crypt-mottle-nova-4": {
+      "frame": {
+        "x": 479,
+        "y": 299,
+        "w": 168,
+        "h": 73
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 73
+      },
+      "sourceSize": {
+        "w": 177,
+        "h": 73
+      }
+    },
+    "crypt-blizzard-vortex-1": {
+      "frame": {
+        "x": 649,
+        "y": 299,
+        "w": 61,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 61,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 70,
+        "h": 72
+      }
+    },
+    "crypt-blizzard-vortex-5": {
+      "frame": {
+        "x": 712,
+        "y": 299,
+        "w": 48,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 1,
+        "w": 48,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 70,
+        "h": 72
+      }
+    },
+    "crypt-blizzard-vortex-6": {
+      "frame": {
+        "x": 762,
+        "y": 299,
+        "w": 50,
+        "h": 71
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
         "x": 19,
-        "y": 15,
-        "w": 66,
-        "h": 47
+        "y": 1,
+        "w": 50,
+        "h": 71
       },
       "sourceSize": {
-        "w": 104,
-        "h": 75
+        "w": 70,
+        "h": 72
       }
     },
-    "crypt-barrier-shatter-9": {
+    "crypt-blizzard-vortex-9": {
       "frame": {
-        "x": 237,
-        "y": 2,
-        "w": 31,
-        "h": 45
+        "x": 814,
+        "y": 299,
+        "w": 57,
+        "h": 71
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
-        "x": 23,
-        "y": 17,
-        "w": 31,
-        "h": 45
+        "x": 5,
+        "y": 1,
+        "w": 57,
+        "h": 71
       },
       "sourceSize": {
-        "w": 104,
-        "h": 75
+        "w": 70,
+        "h": 72
       }
     },
     "crypt-mottle-nova-3": {
       "frame": {
-        "x": 270,
-        "y": 2,
-        "w": 94,
+        "x": 873,
+        "y": 299,
+        "w": 158,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 4,
+        "w": 158,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 177,
+        "h": 73
+      }
+    },
+    "crypt-blizzard-vortex-2": {
+      "frame": {
+        "x": 1033,
+        "y": 299,
+        "w": 56,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 4,
+        "w": 56,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 70,
+        "h": 72
+      }
+    },
+    "crypt-sunburst-9": {
+      "frame": {
+        "x": 1091,
+        "y": 299,
+        "w": 55,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 0,
+        "w": 55,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 69
+      }
+    },
+    "crypt-blizzard-vortex-0": {
+      "frame": {
+        "x": 1148,
+        "y": 299,
+        "w": 66,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 5,
+        "w": 66,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 70,
+        "h": 72
+      }
+    },
+    "crypt-blizzard-vortex-4": {
+      "frame": {
+        "x": 1216,
+        "y": 299,
+        "w": 47,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 47,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 70,
+        "h": 72
+      }
+    },
+    "crypt-blizzard-vortex-3": {
+      "frame": {
+        "x": 1265,
+        "y": 299,
+        "w": 62,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 62,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 70,
+        "h": 72
+      }
+    },
+    "crypt-blizzard-vortex-7": {
+      "frame": {
+        "x": 1329,
+        "y": 299,
+        "w": 56,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 6,
+        "w": 56,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 70,
+        "h": 72
+      }
+    },
+    "crypt-blizzard-vortex-8": {
+      "frame": {
+        "x": 1387,
+        "y": 299,
+        "w": 61,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 6,
+        "w": 61,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 70,
+        "h": 72
+      }
+    },
+    "crypt-sunburst-8": {
+      "frame": {
+        "x": 1450,
+        "y": 299,
+        "w": 56,
+        "h": 65
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 0,
+        "w": 56,
+        "h": 65
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 69
+      }
+    },
+    "crypt-sunburst-0": {
+      "frame": {
+        "x": 1508,
+        "y": 299,
+        "w": 54,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 4,
+        "w": 54,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 69
+      }
+    },
+    "crypt-mottle-nova-2": {
+      "frame": {
+        "x": 1564,
+        "y": 299,
+        "w": 120,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 8,
+        "w": 120,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 177,
+        "h": 73
+      }
+    },
+    "crypt-mottle-nova-5": {
+      "frame": {
+        "x": 1686,
+        "y": 299,
+        "w": 173,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 173,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 177,
+        "h": 73
+      }
+    },
+    "crypt-mottle-nova-6": {
+      "frame": {
+        "x": 2,
+        "y": 388,
+        "w": 170,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 4,
+        "w": 170,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 177,
+        "h": 73
+      }
+    },
+    "crypt-implosion-9": {
+      "frame": {
+        "x": 174,
+        "y": 388,
+        "w": 62,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 30,
+        "w": 62,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 115,
+        "h": 116
+      }
+    },
+    "crypt-sunburst-5": {
+      "frame": {
+        "x": 238,
+        "y": 388,
+        "w": 60,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 8,
+        "w": 60,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 69
+      }
+    },
+    "crypt-mottle-nova-7": {
+      "frame": {
+        "x": 300,
+        "y": 388,
+        "w": 167,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 167,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 177,
+        "h": 73
+      }
+    },
+    "crypt-sunburst-7": {
+      "frame": {
+        "x": 469,
+        "y": 388,
+        "w": 55,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 55,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 69
+      }
+    },
+    "crypt-sunburst-1": {
+      "frame": {
+        "x": 526,
+        "y": 388,
+        "w": 55,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 5,
+        "w": 55,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 69
+      }
+    },
+    "crypt-sunburst-3": {
+      "frame": {
+        "x": 583,
+        "y": 388,
+        "w": 56,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 56,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 69
+      }
+    },
+    "crypt-sunburst-6": {
+      "frame": {
+        "x": 641,
+        "y": 388,
+        "w": 55,
+        "h": 57
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 55,
+        "h": 57
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 69
+      }
+    },
+    "crypt-mottle-nova-8": {
+      "frame": {
+        "x": 698,
+        "y": 388,
+        "w": 170,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 10,
+        "w": 170,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 177,
+        "h": 73
+      }
+    },
+    "crypt-sunburst-4": {
+      "frame": {
+        "x": 870,
+        "y": 388,
+        "w": 60,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 7,
+        "w": 60,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 69
+      }
+    },
+    "crypt-star-fall-0": {
+      "frame": {
+        "x": 932,
+        "y": 388,
+        "w": 32,
+        "h": 55
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 10,
+        "w": 32,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 105,
+        "h": 94
+      }
+    },
+    "crypt-mottle-nova-9": {
+      "frame": {
+        "x": 966,
+        "y": 388,
+        "w": 162,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 12,
+        "w": 162,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 177,
+        "h": 73
+      }
+    },
+    "crypt-implosion-5": {
+      "frame": {
+        "x": 1130,
+        "y": 388,
+        "w": 54,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 34,
+        "w": 54,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 115,
+        "h": 116
+      }
+    },
+    "crypt-sunburst-2": {
+      "frame": {
+        "x": 1186,
+        "y": 388,
+        "w": 59,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 10,
+        "w": 59,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 69
+      }
+    },
+    "crypt-scatter-nova-3": {
+      "frame": {
+        "x": 1247,
+        "y": 388,
+        "w": 111,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 1,
+        "w": 111,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 53
+      }
+    },
+    "crypt-boss-barrier-4": {
+      "frame": {
+        "x": 1360,
+        "y": 388,
+        "w": 74,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 74,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 99,
+        "h": 53
+      }
+    },
+    "crypt-scatter-nova-5": {
+      "frame": {
+        "x": 1436,
+        "y": 388,
+        "w": 86,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 0,
+        "w": 86,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 53
+      }
+    },
+    "crypt-scatter-nova-4": {
+      "frame": {
+        "x": 1524,
+        "y": 388,
+        "w": 85,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 1,
+        "w": 85,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 53
+      }
+    },
+    "crypt-boss-barrier-5": {
+      "frame": {
+        "x": 1611,
+        "y": 388,
+        "w": 83,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 3,
+        "w": 83,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 99,
+        "h": 53
+      }
+    },
+    "crypt-scatter-nova-2": {
+      "frame": {
+        "x": 1696,
+        "y": 388,
+        "w": 77,
         "h": 45
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
         "x": 18,
-        "y": 30,
-        "w": 94,
+        "y": 5,
+        "w": 77,
         "h": 45
       },
       "sourceSize": {
-        "w": 130,
-        "h": 86
+        "w": 111,
+        "h": 53
       }
     },
-    "crypt-barrier-shatter-7": {
+    "crypt-boss-barrier-3": {
       "frame": {
-        "x": 366,
-        "y": 2,
-        "w": 55,
-        "h": 42
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 30,
-        "y": 21,
-        "w": 55,
-        "h": 42
-      },
-      "sourceSize": {
-        "w": 104,
-        "h": 75
-      }
-    },
-    "crypt-barrier-shatter-3": {
-      "frame": {
-        "x": 423,
-        "y": 2,
-        "w": 53,
-        "h": 41
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 25,
-        "y": 21,
-        "w": 53,
-        "h": 41
-      },
-      "sourceSize": {
-        "w": 104,
-        "h": 75
-      }
-    },
-    "crypt-bucky-core-0": {
-      "frame": {
-        "x": 478,
-        "y": 2,
-        "w": 32,
-        "h": 41
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 15,
-        "y": 9,
-        "w": 32,
-        "h": 41
-      },
-      "sourceSize": {
-        "w": 62,
-        "h": 55
-      }
-    },
-    "crypt-bucky-core-5": {
-      "frame": {
-        "x": 512,
-        "y": 2,
-        "w": 32,
-        "h": 41
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 15,
-        "y": 9,
-        "w": 32,
-        "h": 41
-      },
-      "sourceSize": {
-        "w": 62,
-        "h": 55
-      }
-    },
-    "crypt-bucky-core-1": {
-      "frame": {
-        "x": 546,
-        "y": 2,
-        "w": 38,
-        "h": 39
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 12,
-        "y": 9,
-        "w": 38,
-        "h": 39
-      },
-      "sourceSize": {
-        "w": 62,
-        "h": 55
-      }
-    },
-    "crypt-bucky-core-10": {
-      "frame": {
-        "x": 586,
-        "y": 2,
-        "w": 32,
-        "h": 39
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 15,
-        "y": 9,
-        "w": 32,
-        "h": 39
-      },
-      "sourceSize": {
-        "w": 62,
-        "h": 55
-      }
-    },
-    "crypt-bucky-core-11": {
-      "frame": {
-        "x": 620,
-        "y": 2,
-        "w": 32,
-        "h": 39
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 15,
-        "y": 9,
-        "w": 32,
-        "h": 39
-      },
-      "sourceSize": {
-        "w": 62,
-        "h": 55
-      }
-    },
-    "crypt-bucky-core-3": {
-      "frame": {
-        "x": 654,
-        "y": 2,
-        "w": 32,
-        "h": 39
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 15,
-        "y": 9,
-        "w": 32,
-        "h": 39
-      },
-      "sourceSize": {
-        "w": 62,
-        "h": 55
-      }
-    },
-    "crypt-bucky-core-4": {
-      "frame": {
-        "x": 688,
-        "y": 2,
-        "w": 32,
-        "h": 39
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 15,
-        "y": 9,
-        "w": 32,
-        "h": 39
-      },
-      "sourceSize": {
-        "w": 62,
-        "h": 55
-      }
-    },
-    "crypt-bucky-core-6": {
-      "frame": {
-        "x": 722,
-        "y": 2,
-        "w": 32,
-        "h": 39
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 15,
-        "y": 9,
-        "w": 32,
-        "h": 39
-      },
-      "sourceSize": {
-        "w": 62,
-        "h": 55
-      }
-    },
-    "crypt-bucky-core-7": {
-      "frame": {
-        "x": 756,
-        "y": 2,
-        "w": 38,
-        "h": 39
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 12,
-        "y": 9,
-        "w": 38,
-        "h": 39
-      },
-      "sourceSize": {
-        "w": 62,
-        "h": 55
-      }
-    },
-    "crypt-bucky-core-9": {
-      "frame": {
-        "x": 796,
-        "y": 2,
-        "w": 32,
-        "h": 39
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 15,
-        "y": 9,
-        "w": 32,
-        "h": 39
-      },
-      "sourceSize": {
-        "w": 62,
-        "h": 55
-      }
-    },
-    "crypt-barrier-shatter-6": {
-      "frame": {
-        "x": 830,
-        "y": 2,
-        "w": 45,
-        "h": 37
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 31,
-        "y": 21,
-        "w": 45,
-        "h": 37
-      },
-      "sourceSize": {
-        "w": 104,
-        "h": 75
-      }
-    },
-    "crypt-mottle-nova-7": {
-      "frame": {
-        "x": 877,
-        "y": 2,
-        "w": 107,
-        "h": 37
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 14,
-        "y": 33,
-        "w": 107,
-        "h": 37
-      },
-      "sourceSize": {
-        "w": 130,
-        "h": 86
-      }
-    },
-    "crypt-mottle-nova-6": {
-      "frame": {
-        "x": 2,
-        "y": 58,
-        "w": 101,
-        "h": 36
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 17,
-        "y": 34,
-        "w": 101,
-        "h": 36
-      },
-      "sourceSize": {
-        "w": 130,
-        "h": 86
-      }
-    },
-    "crypt-barrier-shatter-2": {
-      "frame": {
-        "x": 105,
-        "y": 58,
-        "w": 26,
-        "h": 35
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 39,
-        "y": 29,
-        "w": 26,
-        "h": 35
-      },
-      "sourceSize": {
-        "w": 104,
-        "h": 75
-      }
-    },
-    "crypt-mottle-nova-4": {
-      "frame": {
-        "x": 133,
-        "y": 58,
-        "w": 105,
-        "h": 35
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 14,
-        "y": 40,
-        "w": 105,
-        "h": 35
-      },
-      "sourceSize": {
-        "w": 130,
-        "h": 86
-      }
-    },
-    "crypt-barrier-shatter-1": {
-      "frame": {
-        "x": 240,
-        "y": 58,
-        "w": 39,
-        "h": 34
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 35,
-        "y": 28,
-        "w": 39,
-        "h": 34
-      },
-      "sourceSize": {
-        "w": 104,
-        "h": 75
-      }
-    },
-    "crypt-boss-barrier-5": {
-      "frame": {
-        "x": 281,
-        "y": 58,
-        "w": 57,
-        "h": 34
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 14,
-        "y": 7,
-        "w": 57,
-        "h": 34
-      },
-      "sourceSize": {
-        "w": 83,
-        "h": 47
-      }
-    },
-    "crypt-mottle-nova-5": {
-      "frame": {
-        "x": 340,
-        "y": 58,
-        "w": 112,
-        "h": 34
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 11,
-        "y": 36,
-        "w": 112,
-        "h": 34
-      },
-      "sourceSize": {
-        "w": 130,
-        "h": 86
-      }
-    },
-    "crypt-scatter-nova-2": {
-      "frame": {
-        "x": 454,
-        "y": 58,
-        "w": 75,
-        "h": 34
+        "x": 1775,
+        "y": 388,
+        "w": 63,
+        "h": 44
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
-        "y": 13,
-        "w": 75,
-        "h": 34
+        "y": 8,
+        "w": 63,
+        "h": 44
       },
       "sourceSize": {
-        "w": 76,
-        "h": 58
+        "w": 99,
+        "h": 53
       }
     },
-    "crypt-barrier-shatter-8": {
-      "frame": {
-        "x": 531,
-        "y": 58,
-        "w": 62,
-        "h": 33
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 26,
-        "y": 29,
-        "w": 62,
-        "h": 33
-      },
-      "sourceSize": {
-        "w": 104,
-        "h": 75
-      }
-    },
-    "crypt-mottle-nova-8": {
-      "frame": {
-        "x": 595,
-        "y": 58,
-        "w": 107,
-        "h": 33
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 15,
-        "y": 37,
-        "w": 107,
-        "h": 33
-      },
-      "sourceSize": {
-        "w": 130,
-        "h": 86
-      }
-    },
-    "crypt-scatter-nova-3": {
-      "frame": {
-        "x": 704,
-        "y": 58,
-        "w": 58,
-        "h": 33
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 9,
-        "y": 13,
-        "w": 58,
-        "h": 33
-      },
-      "sourceSize": {
-        "w": 76,
-        "h": 58
-      }
-    },
-    "crypt-scatter-nova-4": {
-      "frame": {
-        "x": 764,
-        "y": 58,
-        "w": 58,
-        "h": 33
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 9,
-        "y": 13,
-        "w": 58,
-        "h": 33
-      },
-      "sourceSize": {
-        "w": 76,
-        "h": 58
-      }
-    },
-    "crypt-barrier-shatter-10": {
-      "frame": {
-        "x": 824,
-        "y": 58,
-        "w": 24,
-        "h": 32
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 24,
-        "y": 21,
-        "w": 24,
-        "h": 32
-      },
-      "sourceSize": {
-        "w": 104,
-        "h": 75
-      }
-    },
-    "crypt-boss-barrier-4": {
-      "frame": {
-        "x": 850,
-        "y": 58,
-        "w": 52,
-        "h": 31
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 14,
-        "y": 10,
-        "w": 52,
-        "h": 31
-      },
-      "sourceSize": {
-        "w": 83,
-        "h": 47
-      }
-    },
-    "crypt-boss-barrier-3": {
-      "frame": {
-        "x": 904,
-        "y": 58,
-        "w": 42,
-        "h": 28
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 14,
-        "y": 13,
-        "w": 42,
-        "h": 28
-      },
-      "sourceSize": {
-        "w": 83,
-        "h": 47
-      }
-    },
-    "crypt-mottle-nova-2": {
-      "frame": {
-        "x": 948,
-        "y": 58,
-        "w": 47,
-        "h": 26
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 41,
-        "y": 45,
-        "w": 47,
-        "h": 26
-      },
-      "sourceSize": {
-        "w": 130,
-        "h": 86
-      }
-    },
-    "crypt-scatter-nova-6": {
+    "crypt-mottle-nova-10": {
       "frame": {
         "x": 2,
-        "y": 96,
-        "w": 55,
-        "h": 26
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 13,
-        "y": 14,
-        "w": 55,
-        "h": 26
-      },
-      "sourceSize": {
-        "w": 76,
-        "h": 58
-      }
-    },
-    "crypt-scatter-nova-7": {
-      "frame": {
-        "x": 59,
-        "y": 96,
-        "w": 51,
-        "h": 26
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 15,
-        "y": 15,
-        "w": 51,
-        "h": 26
-      },
-      "sourceSize": {
-        "w": 76,
-        "h": 58
-      }
-    },
-    "crypt-scatter-nova-8": {
-      "frame": {
-        "x": 112,
-        "y": 96,
-        "w": 56,
-        "h": 25
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 13,
-        "y": 17,
-        "w": 56,
-        "h": 25
-      },
-      "sourceSize": {
-        "w": 76,
-        "h": 58
-      }
-    },
-    "crypt-boss-barrier-0": {
-      "frame": {
-        "x": 170,
-        "y": 96,
-        "w": 41,
-        "h": 23
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 14,
-        "y": 18,
-        "w": 41,
-        "h": 23
-      },
-      "sourceSize": {
-        "w": 83,
-        "h": 47
-      }
-    },
-    "crypt-boss-barrier-1": {
-      "frame": {
-        "x": 213,
-        "y": 96,
-        "w": 41,
-        "h": 23
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 14,
-        "y": 18,
-        "w": 41,
-        "h": 23
-      },
-      "sourceSize": {
-        "w": 83,
-        "h": 47
-      }
-    },
-    "crypt-boss-barrier-10": {
-      "frame": {
-        "x": 256,
-        "y": 96,
-        "w": 63,
-        "h": 23
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 14,
-        "y": 18,
-        "w": 63,
-        "h": 23
-      },
-      "sourceSize": {
-        "w": 83,
-        "h": 47
-      }
-    },
-    "crypt-boss-barrier-11": {
-      "frame": {
-        "x": 321,
-        "y": 96,
-        "w": 41,
-        "h": 23
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 14,
-        "y": 18,
-        "w": 41,
-        "h": 23
-      },
-      "sourceSize": {
-        "w": 83,
-        "h": 47
-      }
-    },
-    "crypt-boss-barrier-2": {
-      "frame": {
-        "x": 364,
-        "y": 96,
-        "w": 43,
-        "h": 23
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 14,
-        "y": 18,
-        "w": 43,
-        "h": 23
-      },
-      "sourceSize": {
-        "w": 83,
-        "h": 47
-      }
-    },
-    "crypt-boss-barrier-6": {
-      "frame": {
-        "x": 409,
-        "y": 96,
-        "w": 41,
-        "h": 23
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 14,
-        "y": 18,
-        "w": 41,
-        "h": 23
-      },
-      "sourceSize": {
-        "w": 83,
-        "h": 47
-      }
-    },
-    "crypt-boss-barrier-7": {
-      "frame": {
-        "x": 452,
-        "y": 96,
-        "w": 41,
-        "h": 23
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 14,
-        "y": 18,
-        "w": 41,
-        "h": 23
-      },
-      "sourceSize": {
-        "w": 83,
-        "h": 47
-      }
-    },
-    "crypt-boss-barrier-8": {
-      "frame": {
-        "x": 495,
-        "y": 96,
-        "w": 43,
-        "h": 23
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 14,
-        "y": 18,
-        "w": 43,
-        "h": 23
-      },
-      "sourceSize": {
-        "w": 83,
-        "h": 47
-      }
-    },
-    "crypt-boss-barrier-9": {
-      "frame": {
-        "x": 540,
-        "y": 96,
-        "w": 54,
-        "h": 23
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 14,
-        "y": 18,
-        "w": 54,
-        "h": 23
-      },
-      "sourceSize": {
-        "w": 83,
-        "h": 47
-      }
-    },
-    "crypt-mottle-nova-1": {
-      "frame": {
-        "x": 596,
-        "y": 96,
-        "w": 45,
-        "h": 23
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 44,
-        "y": 44,
-        "w": 45,
-        "h": 23
-      },
-      "sourceSize": {
-        "w": 130,
-        "h": 86
-      }
-    },
-    "crypt-scatter-nova-5": {
-      "frame": {
-        "x": 643,
-        "y": 96,
-        "w": 20,
-        "h": 23
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 22,
-        "y": 12,
-        "w": 20,
-        "h": 23
-      },
-      "sourceSize": {
-        "w": 76,
-        "h": 58
-      }
-    },
-    "crypt-scatter-nova-1": {
-      "frame": {
-        "x": 665,
-        "y": 96,
-        "w": 36,
-        "h": 13
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 20,
-        "y": 28,
-        "w": 36,
-        "h": 13
-      },
-      "sourceSize": {
-        "w": 76,
-        "h": 58
-      }
-    },
-    "crypt-scatter-nova-9": {
-      "frame": {
-        "x": 703,
-        "y": 96,
-        "w": 28,
-        "h": 9
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 35,
-        "y": 33,
-        "w": 28,
-        "h": 9
-      },
-      "sourceSize": {
-        "w": 76,
-        "h": 58
-      }
-    },
-    "crypt-mottle-nova-9": {
-      "frame": {
-        "x": 733,
-        "y": 96,
-        "w": 66,
-        "h": 6
+        "y": 452,
+        "w": 122,
+        "h": 43
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
         "x": 29,
-        "y": 64,
-        "w": 66,
-        "h": 6
+        "y": 23,
+        "w": 122,
+        "h": 43
       },
       "sourceSize": {
-        "w": 130,
-        "h": 86
+        "w": 177,
+        "h": 73
       }
     },
-    "crypt-mottle-nova-10": {
+    "crypt-star-fall-10": {
       "frame": {
-        "x": 801,
-        "y": 96,
-        "w": 29,
-        "h": 4
+        "x": 126,
+        "y": 452,
+        "w": 67,
+        "h": 42
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
-        "x": 51,
-        "y": 66,
-        "w": 29,
-        "h": 4
+        "x": 23,
+        "y": 50,
+        "w": 67,
+        "h": 42
       },
       "sourceSize": {
-        "w": 130,
-        "h": 86
+        "w": 105,
+        "h": 94
       }
     },
-    "crypt-barrier-shatter-0": {
+    "crypt-star-fall-11": {
       "frame": {
-        "x": 832,
-        "y": 96,
-        "w": 2,
-        "h": 2
+        "x": 195,
+        "y": 452,
+        "w": 70,
+        "h": 42
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
-        "x": 51,
-        "y": 47,
-        "w": 2,
-        "h": 2
+        "x": 23,
+        "y": 50,
+        "w": 70,
+        "h": 42
       },
       "sourceSize": {
-        "w": 104,
-        "h": 75
+        "w": 105,
+        "h": 94
       }
     },
-    "crypt-scatter-nova-0": {
+    "crypt-mottle-nova-0": {
       "frame": {
-        "x": 836,
-        "y": 96,
-        "w": 2,
-        "h": 2
+        "x": 267,
+        "y": 452,
+        "w": 69,
+        "h": 40
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
-        "x": 37,
-        "y": 37,
-        "w": 2,
-        "h": 2
+        "x": 58,
+        "y": 21,
+        "w": 69,
+        "h": 40
       },
       "sourceSize": {
-        "w": 76,
-        "h": 58
+        "w": 177,
+        "h": 73
+      }
+    },
+    "crypt-scatter-nova-6": {
+      "frame": {
+        "x": 338,
+        "y": 452,
+        "w": 83,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 0,
+        "w": 83,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 53
+      }
+    },
+    "crypt-scatter-nova-7": {
+      "frame": {
+        "x": 423,
+        "y": 452,
+        "w": 78,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 3,
+        "w": 78,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 53
+      }
+    },
+    "crypt-bucky-core-0": {
+      "frame": {
+        "x": 503,
+        "y": 452,
+        "w": 54,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 101,
+        "w": 54,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 139
+      }
+    },
+    "crypt-scatter-nova-8": {
+      "frame": {
+        "x": 559,
+        "y": 452,
+        "w": 85,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 3,
+        "w": 85,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 53
       }
     },
     "crypt-scatter-nova-10": {
       "frame": {
-        "x": 840,
-        "y": 96,
-        "w": 2,
-        "h": 2
+        "x": 646,
+        "y": 452,
+        "w": 83,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 7,
+        "w": 83,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 53
+      }
+    },
+    "crypt-boss-barrier-1": {
+      "frame": {
+        "x": 731,
+        "y": 452,
+        "w": 60,
+        "h": 35
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
-        "y": 0,
-        "w": 2,
-        "h": 2
+        "y": 18,
+        "w": 60,
+        "h": 35
       },
       "sourceSize": {
-        "w": 76,
-        "h": 58
+        "w": 99,
+        "h": 53
       }
     },
-    "crypt-scatter-nova-11": {
+    "crypt-boss-barrier-7": {
       "frame": {
-        "x": 844,
-        "y": 96,
-        "w": 2,
-        "h": 2
+        "x": 793,
+        "y": 452,
+        "w": 99,
+        "h": 35
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
         "x": 0,
-        "y": 0,
-        "w": 2,
-        "h": 2
+        "y": 18,
+        "w": 99,
+        "h": 35
       },
       "sourceSize": {
-        "w": 76,
-        "h": 58
+        "w": 99,
+        "h": 53
       }
     },
-    "crypt-barrier-shatter-11": {
+    "crypt-scatter-nova-9": {
       "frame": {
-        "x": 848,
-        "y": 96,
-        "w": 1,
-        "h": 1
+        "x": 894,
+        "y": 452,
+        "w": 77,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 8,
+        "w": 77,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 53
+      }
+    },
+    "crypt-boss-barrier-0": {
+      "frame": {
+        "x": 973,
+        "y": 452,
+        "w": 61,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 18,
+        "w": 61,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 99,
+        "h": 53
+      }
+    },
+    "crypt-boss-barrier-2": {
+      "frame": {
+        "x": 1036,
+        "y": 452,
+        "w": 63,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 18,
+        "w": 63,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 99,
+        "h": 53
+      }
+    },
+    "crypt-boss-barrier-6": {
+      "frame": {
+        "x": 1101,
+        "y": 452,
+        "w": 61,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 18,
+        "w": 61,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 99,
+        "h": 53
+      }
+    },
+    "crypt-boss-barrier-8": {
+      "frame": {
+        "x": 1164,
+        "y": 452,
+        "w": 64,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 18,
+        "w": 64,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 99,
+        "h": 53
+      }
+    },
+    "crypt-boss-barrier-10": {
+      "frame": {
+        "x": 1230,
+        "y": 452,
+        "w": 92,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 18,
+        "w": 92,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 99,
+        "h": 53
+      }
+    },
+    "crypt-boss-barrier-11": {
+      "frame": {
+        "x": 1324,
+        "y": 452,
+        "w": 60,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 18,
+        "w": 60,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 99,
+        "h": 53
+      }
+    },
+    "crypt-boss-barrier-9": {
+      "frame": {
+        "x": 1386,
+        "y": 452,
+        "w": 81,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 18,
+        "w": 81,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 99,
+        "h": 53
+      }
+    },
+    "crypt-mottle-nova-1": {
+      "frame": {
+        "x": 1469,
+        "y": 452,
+        "w": 60,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 60,
+        "y": 26,
+        "w": 60,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 177,
+        "h": 73
+      }
+    },
+    "crypt-implosion-6": {
+      "frame": {
+        "x": 1531,
+        "y": 452,
+        "w": 22,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 49,
+        "y": 50,
+        "w": 22,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 115,
+        "h": 116
+      }
+    },
+    "crypt-implosion-7": {
+      "frame": {
+        "x": 1555,
+        "y": 452,
+        "w": 20,
+        "h": 19
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 50,
+        "y": 51,
+        "w": 20,
+        "h": 19
+      },
+      "sourceSize": {
+        "w": 115,
+        "h": 116
+      }
+    },
+    "crypt-implosion-8": {
+      "frame": {
+        "x": 1577,
+        "y": 452,
+        "w": 20,
+        "h": 19
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 50,
+        "y": 51,
+        "w": 20,
+        "h": 19
+      },
+      "sourceSize": {
+        "w": 115,
+        "h": 116
+      }
+    },
+    "crypt-scatter-nova-1": {
+      "frame": {
+        "x": 1599,
+        "y": 452,
+        "w": 32,
+        "h": 19
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
         "x": 41,
-        "y": 19,
-        "w": 1,
-        "h": 1
+        "y": 26,
+        "w": 32,
+        "h": 19
       },
       "sourceSize": {
-        "w": 104,
-        "h": 75
+        "w": 111,
+        "h": 53
       }
     },
-    "crypt-mottle-nova-0": {
+    "crypt-scatter-nova-0": {
       "frame": {
-        "x": 851,
-        "y": 96,
-        "w": 1,
-        "h": 1
+        "x": 1633,
+        "y": 452,
+        "w": 33,
+        "h": 14
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
-        "x": 64,
-        "y": 56,
-        "w": 1,
-        "h": 1
+        "x": 43,
+        "y": 28,
+        "w": 33,
+        "h": 14
       },
       "sourceSize": {
-        "w": 130,
-        "h": 86
+        "w": 111,
+        "h": 53
+      }
+    },
+    "crypt-star-fall-12": {
+      "frame": {
+        "x": 1668,
+        "y": 452,
+        "w": 56,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 75,
+        "w": 56,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 105,
+        "h": 94
       }
     },
     "crypt-mottle-nova-11": {
       "frame": {
-        "x": 854,
-        "y": 96,
-        "w": 1,
+        "x": 1726,
+        "y": 452,
+        "w": 48,
+        "h": 9
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 62,
+        "y": 57,
+        "w": 48,
+        "h": 9
+      },
+      "sourceSize": {
+        "w": 177,
+        "h": 73
+      }
+    },
+    "crypt-scatter-nova-11": {
+      "frame": {
+        "x": 1776,
+        "y": 452,
+        "w": 2,
         "h": 1
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
-        "x": 64,
-        "y": 67,
-        "w": 1,
+        "x": 92,
+        "y": 43,
+        "w": 2,
         "h": 1
       },
       "sourceSize": {
-        "w": 130,
-        "h": 86
+        "w": 111,
+        "h": 53
       }
     }
   },
   "meta": {
-    "app": "RADTECH-PIXELFX-PACKER",
-    "version": "1.0",
+    "app": "RADTECH-PIXELFX-EPIC-PACKER",
+    "version": "2.0",
     "image": "pixelfx-crypt-pack.png",
     "format": "RGBA8888",
     "size": {
-      "w": 997,
-      "h": 124
+      "w": 1896,
+      "h": 497
     },
     "scale": "1"
   }
