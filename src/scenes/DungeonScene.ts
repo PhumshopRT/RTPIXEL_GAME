@@ -74,6 +74,8 @@ export class DungeonScene extends Phaser.Scene {
   private lastAiShotMs = 0;
   private lastHealAtMs = 0;
   private leadShieldUntilMs = 0;
+  private lastDashAtMs = -9999;
+  private lockedTargetId: string | null = null;
   private hudSyncClockMs = 0;
 
   constructor() {
@@ -374,8 +376,12 @@ export class DungeonScene extends Phaser.Scene {
     this.bag.trackCleanup(
       eventBus.on('dungeon:combatAction', ({ action }) => {
         if (!this.scene.isActive()) return;
-        if (action === 'shoot' && !this.burstPaused && !this.cleared) {
+        if ((action === 'shoot' || action === 'primaryAttack') && !this.burstPaused && !this.cleared) {
           this.firePlayerCollimatorRay();
+        } else if (action === 'dodge' && !this.burstPaused && !this.cleared) {
+          this.performDash();
+        } else if (action === 'cycleTarget' && !this.burstPaused && !this.cleared) {
+          this.cycleActiveTarget();
         } else if (action === 'retreat') {
           eventBus.emit('scene:navigate', {
             target: 'HospitalWorldScene',
@@ -393,8 +399,18 @@ export class DungeonScene extends Phaser.Scene {
     this.bag.trackCleanup(
       eventBus.on('hotbar:triggerSlot', ({ slotIndex }) => {
         if (!this.scene.isActive() || this.burstPaused || this.cleared) return;
-        const res = hotbarSystem.triggerSlot(slotIndex, this.time.now, { x: this.player.x, y: this.player.y });
-        if (!res.fired || !res.skillId) return;
+        const res = hotbarSystem.triggerSlot(slotIndex, Date.now(), { x: this.player.x, y: this.player.y });
+        if (!res.fired) {
+          if (res.reason === 'on_cooldown' && res.remainingMs) {
+            const sec = (res.remainingMs / 1000).toFixed(1);
+            eventBus.emit('toast:show', {
+              message: getLocale() === 'en' ? `Cooldown: ${sec}s` : `สกิลกำลังคูลดาวน์ (${sec} วิ)`,
+              tone: 'warning',
+            });
+          }
+          return;
+        }
+        if (!res.skillId) return;
         if (res.skillId.includes('calm') || res.skillId.includes('heart')) {
           this.shield = Math.min(this.maxShield, this.shield + 28);
           this.spawnFloatingTag(this.player.x, this.player.y - 28, '+28 SHIELD', '#6fe3c1');
@@ -404,6 +420,7 @@ export class DungeonScene extends Phaser.Scene {
         } else {
           this.firePlayerCollimatorRay(true);
         }
+        this.emitHudSnapshot();
       }),
     );
 
@@ -477,6 +494,13 @@ export class DungeonScene extends Phaser.Scene {
   }
 
   private findNearestLivingEnemy(): LiveEnemy | null {
+    if (this.lockedTargetId) {
+      const locked = this.liveEnemies.find((e) => e.id === this.lockedTargetId && e.hp > 0);
+      if (locked && Math.hypot(locked.sprite.x - this.player.x, locked.sprite.y - this.player.y) <= 320) {
+        return locked;
+      }
+      this.lockedTargetId = null;
+    }
     let best: LiveEnemy | null = null;
     let bestD = 260;
     for (const e of this.liveEnemies) {
@@ -488,6 +512,46 @@ export class DungeonScene extends Phaser.Scene {
       }
     }
     return best;
+  }
+
+  private performDash(): void {
+    const now = this.time.now;
+    if (now - this.lastDashAtMs < 1100) return;
+    this.lastDashAtMs = now;
+    const vec = inputManager.getMovementVector();
+    const dx = vec.x !== 0 || vec.y !== 0 ? vec.x : this.facing === 2 ? -1 : this.facing === 3 ? 1 : 0;
+    const dy = vec.x !== 0 || vec.y !== 0 ? vec.y : this.facing === 1 ? -1 : this.facing === 0 ? 1 : 0;
+    const mag = Math.hypot(dx, dy) || 1;
+    const ux = dx / mag;
+    const uy = dy / mag;
+    let bestX = this.player.x;
+    let bestY = this.player.y;
+    for (const dist of [12, 24, 38]) {
+      const cx = Phaser.Math.Clamp(this.player.x + ux * dist, 24, this.walkGrid.width * this.walkGrid.tileWidth - 24);
+      const cy = Phaser.Math.Clamp(this.player.y + uy * dist, 24, this.walkGrid.height * this.walkGrid.tileHeight - 24);
+      const tx = Math.floor(cx / this.walkGrid.tileWidth);
+      const ty = Math.floor(cy / this.walkGrid.tileHeight);
+      if (this.walkGrid.blocked[ty * this.walkGrid.width + tx] === 1) break;
+      bestX = cx;
+      bestY = cy;
+    }
+    this.player.setPosition(bestX, bestY);
+    this.leadShieldUntilMs = Math.max(this.leadShieldUntilMs, now + 250);
+    eventBus.emit('audio:play', { cue: 'step_ok' });
+    this.spawnFloatingTag(this.player.x, this.player.y - 24, 'DASH', '#8ef8c8');
+  }
+
+  private cycleActiveTarget(): void {
+    const living = this.liveEnemies.filter((e) => e.hp > 0);
+    if (living.length === 0) {
+      this.lockedTargetId = null;
+      return;
+    }
+    const idx = living.findIndex((e) => e.id === this.lockedTargetId);
+    const next = living[(idx + 1) % living.length];
+    this.lockedTargetId = next.id;
+    this.spawnFloatingTag(next.sprite.x, next.sprite.y - 26, '◎ TARGET', '#ffdb72');
+    this.emitHudSnapshot();
   }
 
   private damageEnemy(enemy: LiveEnemy, dmg: number, colorHex: string): void {

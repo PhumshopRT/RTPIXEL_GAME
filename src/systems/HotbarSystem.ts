@@ -43,6 +43,23 @@ export class HotbarSystem {
     return Math.max(0, end - nowMs);
   }
 
+  getSlotCooldownState(
+    slotIndex: number,
+    nowMs = Date.now(),
+  ): { skillId: string | null; remainingMs: number; totalMs: number; ratio: number } {
+    const skillId = gameStore.getProfile().hotbarSlots[slotIndex] ?? null;
+    if (!skillId) return { skillId: null, remainingMs: 0, totalMs: 0, ratio: 0 };
+    const def = skillTreeSystem.getSkill(skillId);
+    const totalMs = def?.cooldownMs ?? 6000;
+    const remainingMs = this.getRemainingCooldownMs(skillId, nowMs);
+    return {
+      skillId,
+      remainingMs,
+      totalMs,
+      ratio: totalMs > 0 ? Math.min(1, remainingMs / totalMs) : 0,
+    };
+  }
+
   triggerSlot(slotIndex: number, nowMs = Date.now(), fxWorldPos = { x: 640, y: 360 }): HotbarTriggerResult {
     if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= 6) {
       return { fired: false, reason: 'invalid_slot' };
@@ -81,6 +98,7 @@ export class HotbarSystem {
       message: `⚡ [${slotIndex + 1}] ${isEn ? def.nameEn : def.nameTh}`,
       tone: 'info',
     });
+    eventBus.emit('hotbar:triggered', { slotIndex, skillId, remainingMs: cd, cooldownMs: cd });
     return { fired: true, skillId };
   }
 }

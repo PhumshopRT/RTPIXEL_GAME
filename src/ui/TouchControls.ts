@@ -20,7 +20,7 @@ export class TouchControls {
   private readonly maxRadius = 40;
   private activePointerId: number | null = null;
 
-  constructor(scene: Phaser.Scene, bag: SceneDisposalBag) {
+  constructor(scene: Phaser.Scene, bag: SceneDisposalBag, mode: 'hospital' | 'dungeon' = 'hospital') {
     this.container = scene.add.container(0, 0).setDepth(40);
     const isCoarse =
       typeof window !== 'undefined' &&
@@ -75,12 +75,12 @@ export class TouchControls {
       resetStick();
     });
 
-    // Always-visible tactile E action button (radius 44 = >=47 CSS px even on 844x390 landscape!)
+    // Always-visible tactile E / Attack action button (radius 44 = >=47 CSS px even on 844x390 landscape!)
     this.interactBtn = scene.add
       .circle(1198, 492, 44, 0xffc845, 0.96)
       .setStrokeStyle(3, 0xfff0a6)
       .setInteractive({ useHandCursor: true });
-    this.interactLabel = createThaiText(scene, 1198, 492, 'E · ใช้', {
+    this.interactLabel = createThaiText(scene, 1198, 492, mode === 'dungeon' ? '⚡ ยิง' : 'E · ใช้', {
       preset: 'hud',
       fontSize: '13px',
       color: '#1b2442',
@@ -90,7 +90,11 @@ export class TouchControls {
 
     this.interactBtn.on('pointerdown', () => {
       this.interactBtn.setScale(0.93);
-      inputManager.triggerVirtualInteract();
+      if (mode === 'dungeon') {
+        eventBus.emit('dungeon:combatAction', { action: 'primaryAttack' });
+      } else {
+        inputManager.triggerVirtualInteract();
+      }
     });
     const releaseBtn = () => this.interactBtn.setScale(1);
     this.interactBtn.on('pointerup', releaseBtn);
@@ -99,7 +103,7 @@ export class TouchControls {
     bag.trackCleanup(() => this.interactBtn.removeAllListeners());
     bag.trackCleanup(
       eventBus.on('player:interact-target', ({ targetId, label }) => {
-        if (!this.interactBtn.active) return;
+        if (!this.interactBtn.active || mode === 'dungeon') return;
         this.interactBtn.setFillStyle(targetId ? 0xffd54f : 0x3b5c99, targetId ? 0.98 : 0.78);
         this.interactBtn.setStrokeStyle(3, targetId ? 0xffffff : 0x7cb5eb);
         this.interactLabel.setColor(targetId ? '#18203c' : '#e6f1ff');
@@ -121,6 +125,47 @@ export class TouchControls {
     this.interactBtn.setVisible(isCoarse);
     this.interactLabel.setVisible(isCoarse);
 
+    const extraControls: Phaser.GameObjects.GameObject[] = [];
+    if (mode === 'dungeon') {
+      const makeCombatPad = (
+        cx: number,
+        cy: number,
+        radius: number,
+        fill: number,
+        stroke: number,
+        text: string,
+        action: 'dodge' | 'cycleTarget',
+      ) => {
+        const pad = scene.add
+          .circle(cx, cy, radius, fill, 0.92)
+          .setStrokeStyle(3, stroke)
+          .setInteractive({ useHandCursor: true })
+          .setVisible(isCoarse);
+        const lbl = createThaiText(scene, cx, cy, text, {
+          preset: 'caption',
+          fontSize: '12px',
+          color: '#f4f8ff',
+          align: 'center',
+          wrapWidth: radius * 1.7,
+        })
+          .setOrigin(0.5)
+          .setVisible(isCoarse);
+        pad.on('pointerdown', () => {
+          pad.setScale(0.93);
+          eventBus.emit('dungeon:combatAction', { action });
+        });
+        const releasePad = () => pad.setScale(1);
+        pad.on('pointerup', releasePad);
+        pad.on('pointerout', releasePad);
+        bag.trackCleanup(() => pad.removeAllListeners());
+        extraControls.push(pad, lbl);
+      };
+
+      // Dash (84px dia = 45.5 CSS px) & Target Cycle (84px dia) clear of center HUD/retreat
+      makeCombatPad(1096, 512, 42, 0x264b8c, 0x8bc6ff, 'หลบ\nShift', 'dodge');
+      makeCombatPad(1198, 386, 42, 0x2a3d72, 0x9bd0ff, 'เป้า\nTab', 'cycleTarget');
+    }
+
     if (isCoarse) {
       bag.trackCleanup(
         eventBus.on('dialogue:open', () => {
@@ -134,6 +179,6 @@ export class TouchControls {
       );
     }
 
-    this.container.add([ring, crossH, crossV, this.thumb, this.interactBtn, this.interactLabel]);
+    this.container.add([ring, crossH, crossV, this.thumb, this.interactBtn, this.interactLabel, ...extraControls]);
   }
 }

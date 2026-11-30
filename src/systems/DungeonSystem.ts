@@ -93,6 +93,16 @@ export class DungeonSystem {
     return DUNGEONS.find((d) => d.id === id);
   }
 
+  canEnterDungeon(
+    dungeonId = 'dungeon.scatter_crypt',
+    level = gameStore.getLevelInfo().level,
+  ): { ok: boolean; minLevel: number; reason?: 'not_found' | 'level_too_low' } {
+    const dg = this.getDungeon(dungeonId);
+    if (!dg) return { ok: false, minLevel: 1, reason: 'not_found' };
+    if (level < dg.minLevel) return { ok: false, minLevel: dg.minLevel, reason: 'level_too_low' };
+    return { ok: true, minLevel: dg.minLevel };
+  }
+
   getPityState(dungeonId = 'dungeon.scatter_crypt'): { clears: number; pity: number } {
     const qp = gameStore.getProfile().questProgress;
     return {

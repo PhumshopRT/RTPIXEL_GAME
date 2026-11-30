@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { TypedEventBus } from '../../src/core/EventBus';
+import { eventBus, TypedEventBus } from '../../src/core/EventBus';
 import { buildWalkGrid, findGridPath, type TiledMapData } from '../../src/core/GridPathfinder';
 import { InputManager } from '../../src/core/InputManager';
 import { SceneDisposalBag } from '../../src/core/SceneRouter';
+import { dungeonSystem } from '../../src/systems/DungeonSystem';
 
 describe('InputManager, SceneDisposalBag & Shared GridPathfinder', () => {
   it('normalizes diagonal keyboard movement magnitude to 1', () => {
@@ -60,5 +61,58 @@ describe('InputManager, SceneDisposalBag & Shared GridPathfinder', () => {
 
     const pathToXray = findGridPath(grid, { x: 248, y: 104 }, { x: 576, y: 192 });
     expect(pathToXray.length).toBeGreaterThan(5);
+  });
+
+  it('blocks KeyP when locked and routes Numpad1..6 + combat actions cleanly', () => {
+    const input = new InputManager();
+    let partyOpened = 0;
+    const slotsFired: number[] = [];
+    const actions: string[] = [];
+
+    const offParty = eventBus.on('party:open', () => partyOpened++);
+    const offSlot = eventBus.on('hotbar:triggerSlot', ({ slotIndex }) => slotsFired.push(slotIndex));
+    const offAct = eventBus.on('dungeon:combatAction', ({ action }) => actions.push(action));
+
+    try {
+      input.setLocked(true);
+      input.dispatchKeyDownForTest('KeyP');
+      expect(partyOpened).toBe(0);
+
+      input.setLocked(false);
+      input.dispatchKeyDownForTest('KeyP');
+      expect(partyOpened).toBe(1);
+
+      input.dispatchKeyDownForTest('Digit1');
+      input.dispatchKeyDownForTest('Numpad6');
+      expect(slotsFired).toEqual([0, 5]);
+
+      let tabPrevented = false;
+      input.dispatchKeyDownForTest('ShiftLeft');
+      input.dispatchKeyDownForTest('Tab', () => {
+        tabPrevented = true;
+      });
+      input.dispatchKeyDownForTest('KeyF');
+      input.dispatchKeyDownForTest('KeyQ');
+      expect(tabPrevented).toBe(true);
+      expect(actions).toEqual(['dodge', 'cycleTarget', 'primaryAttack', 'cycleTarget']);
+    } finally {
+      offParty();
+      offSlot();
+      offAct();
+    }
+  });
+
+  it('enforces dungeon minLevel requirements for entry gates', () => {
+    expect(dungeonSystem.canEnterDungeon('dungeon.scatter_crypt', 1)).toEqual({
+      ok: false,
+      minLevel: 12,
+      reason: 'level_too_low',
+    });
+    expect(dungeonSystem.canEnterDungeon('dungeon.scatter_crypt', 12)).toEqual({
+      ok: true,
+      minLevel: 12,
+    });
+    expect(dungeonSystem.canEnterDungeon('dungeon.isotope_vault', 61).ok).toBe(false);
+    expect(dungeonSystem.canEnterDungeon('dungeon.isotope_vault', 62).ok).toBe(true);
   });
 });

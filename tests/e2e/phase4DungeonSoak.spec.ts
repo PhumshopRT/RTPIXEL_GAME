@@ -44,7 +44,17 @@ test.describe('Phase 4 Scatter Phantom Crypt, AI Fellows, Bursts & MVP Gate E2E'
     await page.waitForTimeout(240);
     await page.screenshot({ path: 'test-results/e2e-screenshots/p4-guild-fellows-1280x720.png' });
 
-    // Launch Scatter Phantom Crypt straight from Guild Party Board CTA (920, 584)
+    // Verify Lv.1 gate prevents entering Lv.12 Scatter Crypt from Guild Party Board
+    await clickCanvas(page, 920, 584);
+    await page.waitForTimeout(180);
+    expect(await page.evaluate(() => window.__RTPIXEL__!.getState().activeScene)).toBe('HospitalWorldScene');
+
+    // Grant Lv.12+ XP -> Close & reopen Party Board (Key P) -> Launch Scatter Phantom Crypt
+    await page.evaluate(() => window.__RTPIXEL__!.grantXp(6000));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    await page.keyboard.press('KeyP');
+    await page.waitForTimeout(200);
     await clickCanvas(page, 920, 584);
     await page.waitForFunction(() => window.__RTPIXEL__?.getState().activeScene === 'DungeonScene');
     await page.waitForFunction(() => Boolean(window.__RTPIXEL__?.getDungeonState?.()));

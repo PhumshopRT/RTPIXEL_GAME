@@ -2,10 +2,11 @@ import Phaser from 'phaser';
 import { attachDevReferenceOverlay } from '../core/devHooks';
 import { eventBus, type MenuId } from '../core/EventBus';
 import { gameStore } from '../core/GameStore';
-import { t } from '../core/i18n';
+import { t, getLocale } from '../core/i18n';
 import { inputManager } from '../core/InputManager';
 import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
+import { truncateThaiGraphemes } from '../core/thaiWrap';
 import { hotbarSystem } from '../systems/HotbarSystem';
 import { questSystem } from '../systems/QuestSystem';
 import { procedureSystem } from '../systems/ProcedureSystem';
@@ -59,6 +60,7 @@ export class UIScene extends Phaser.Scene {
   private mainMissionLabel?: Phaser.GameObjects.Text;
   private dockLabels: Phaser.GameObjects.Text[] = [];
   private hotbarContainer?: Phaser.GameObjects.Container;
+  private hotbarCooldownTimer?: Phaser.Time.TimerEvent;
   private lastKnownLevel = 1;
 
   constructor() {
@@ -85,7 +87,7 @@ export class UIScene extends Phaser.Scene {
       new DialogueBox(this, this.bag);
     } else if (this.mode === 'dungeon') {
       this.buildDungeonHud();
-      new TouchControls(this, this.bag);
+      new TouchControls(this, this.bag, 'dungeon');
       this.dungeonOverlay = new DungeonOverlayView(this);
     } else {
       this.xrayHud = new XRayHudView(this, this.bag);
@@ -105,8 +107,21 @@ export class UIScene extends Phaser.Scene {
       eventBus.on('hotbar:triggerSlot', ({ slotIndex }) => {
         if (!this.scene.isActive() || this.mode !== 'hospital') return;
         const pos = gameStore.getProfile().worldPositions.hospital ?? { x: 640, y: 360 };
-        hotbarSystem.triggerSlot(slotIndex, this.time.now, { x: 640, y: 360 });
-        void pos;
+        const res = hotbarSystem.triggerSlot(slotIndex, Date.now(), pos);
+        if (!res.fired && res.reason === 'on_cooldown' && res.remainingMs) {
+          const sec = (res.remainingMs / 1000).toFixed(1);
+          eventBus.emit('toast:show', {
+            message: getLocale() === 'en' ? `Cooldown: ${sec}s` : `สกิลกำลังคูลดาวน์ (${sec} วิ)`,
+            tone: 'warning',
+          });
+        }
+      }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('hotbar:triggered', () => {
+        if (!this.scene.isActive()) return;
+        this.refreshHotbarStrip();
       }),
     );
 
@@ -308,15 +323,15 @@ export class UIScene extends Phaser.Scene {
       color: '#ffffff',
     });
 
-    createThaiText(this, 102, 42, 'EXP', { preset: 'badge', fontSize: '11px', color: '#7dd7ff' });
-    this.expText = createThaiText(this, 374, 42, '0 / 100', {
+    createThaiText(this, 102, 45, 'EXP', { preset: 'badge', fontSize: '12px', color: '#7dd7ff' });
+    this.expText = createThaiText(this, 374, 45, '0 / 100', {
       preset: 'badge',
-      fontSize: '11px',
+      fontSize: '12px',
       color: '#d9ecff',
     }).setOrigin(1, 0);
 
-    this.add.rectangle(102, 78, 270, 10, 0x0b1736).setOrigin(0, 0.5).setStrokeStyle(1, 0x4b70aa);
-    this.expFill = this.add.rectangle(104, 78, 0, 6, 0x3ec8ff).setOrigin(0, 0.5);
+    this.add.rectangle(102, 80, 270, 10, 0x0b1736).setOrigin(0, 0.5).setStrokeStyle(1, 0x4b70aa);
+    this.expFill = this.add.rectangle(104, 80, 0, 6, 0x3ec8ff).setOrigin(0, 0.5);
 
     // Top-right Hearts (942,17 - 1052,65), Coins (1064,17 - 1183,65), Gear (1198,15 - 1263,73)
     createNineSlicePanel(this, 942, 17, 110, 48, 'navy');
@@ -460,14 +475,14 @@ export class UIScene extends Phaser.Scene {
     this.add.rectangle(430, 76, 420, 12, 0x0b152a).setOrigin(0, 0.5).setStrokeStyle(1, 0x4b70aa);
     this.dungeonTargetFill = this.add.rectangle(430, 76, 420, 10, 0xef4d65).setOrigin(0, 0.5);
 
-    // Left AI Clinical Fellows Card (14, 114, width 340, height 68)
-    createNineSlicePanel(this, 14, 114, 340, 68, 'navy');
-    this.dungeonFellowText = createThaiText(this, 28, 126, 'AI Fellows Ready', {
+    // Left AI Clinical Fellows Card (14, 114, width 340, height 88)
+    createNineSlicePanel(this, 14, 114, 340, 88, 'navy');
+    this.dungeonFellowText = createThaiText(this, 28, 122, 'AI Fellows Ready', {
       preset: 'caption',
       fontSize: '11px',
       color: '#8ef8c8',
       wrapWidth: 312,
-      lineSpacing: 4,
+      lineSpacing: 3,
     });
 
     // Bottom Center Primary Fire Button + Top-Right Retreat
@@ -600,43 +615,97 @@ export class UIScene extends Phaser.Scene {
   }
 
   private refreshHotbarStrip(): void {
+    this.hotbarCooldownTimer?.remove(false);
+    this.hotbarCooldownTimer = undefined;
     this.hotbarContainer?.destroy(true);
     this.hotbarContainer = undefined;
     const slots = gameStore.getProfile().hotbarSlots;
     if (!slots.some((s) => Boolean(s))) return;
 
+    const isCoarse =
+      typeof window !== 'undefined' &&
+      (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window || window.innerWidth <= 960);
+    const isEn = getLocale() === 'en';
+    const slotSize = isCoarse ? 82 : 44;
+    const stride = isCoarse ? 88 : 50;
+    const nowMs = Date.now();
+    let anyOnCooldown = false;
+
     const objs: Phaser.GameObjects.GameObject[] = [];
-    const baseX = this.mode === 'dungeon' ? 32 : 478;
-    const baseY = 640;
     for (let i = 0; i < 6; i++) {
-      const sx = baseX + i * 50;
+      let sx: number;
+      let sy: number;
+      if (isCoarse) {
+        if (this.mode === 'dungeon') {
+          sx = 180 + (i % 3) * stride;
+          sy = 524 + Math.floor(i / 3) * stride;
+        } else {
+          sx = 706 + i * stride;
+          sy = 610;
+        }
+      } else {
+        sx = (this.mode === 'dungeon' ? 32 : 478) + i * stride;
+        sy = 640;
+      }
+
       const skillId = slots[i];
       const def = skillId ? skillTreeSystem.getSkill(skillId) : undefined;
-      const panel = createNineSlicePanel(this, sx, baseY, 44, 44, {
-        variant: def ? 'gold' : 'navy',
+      const cd = hotbarSystem.getSlotCooldownState(i, nowMs);
+      if (cd.remainingMs > 0) anyOnCooldown = true;
+
+      const panel = createNineSlicePanel(this, sx, sy, slotSize, slotSize, {
+        variant: def && cd.remainingMs === 0 ? 'gold' : 'navy',
         onClick: () => {
           eventBus.emit('audio:play', { cue: 'ui_click' });
-          hotbarSystem.triggerSlot(i, this.time.now, { x: 640, y: 360 });
+          eventBus.emit('hotbar:triggerSlot', { slotIndex: i, skillId: skillId ?? '' });
         },
       });
       objs.push(panel);
+
       objs.push(
-        createThaiText(this, sx + 22, baseY + 12, `${i + 1}`, {
+        createThaiText(this, sx + slotSize / 2, sy + (isCoarse ? 20 : 12), `${i + 1}`, {
           preset: 'badge',
-          fontSize: '10px',
-          color: def ? '#19223d' : '#7ea8dc',
+          fontSize: isCoarse ? '14px' : '10px',
+          color: def && cd.remainingMs === 0 ? '#19223d' : '#7ea8dc',
         }).setOrigin(0.5),
       );
+
       if (def) {
+        const rawName = isEn ? def.nameEn : def.nameTh;
+        const shortName = truncateThaiGraphemes(rawName, isCoarse ? 7 : 5);
         objs.push(
-          createThaiText(this, sx + 22, baseY + 30, def.nameEn.slice(0, 5), {
+          createThaiText(this, sx + slotSize / 2, sy + (isCoarse ? 52 : 30), shortName, {
             preset: 'caption',
-            fontSize: '8px',
-            color: '#19223d',
+            fontSize: isCoarse ? '12px' : '8px',
+            color: cd.remainingMs > 0 ? '#b7cfff' : '#19223d',
+          }).setOrigin(0.5),
+        );
+      }
+
+      if (cd.remainingMs > 0) {
+        const shadeH = Math.max(8, Math.round((slotSize - 4) * cd.ratio));
+        objs.push(this.add.rectangle(sx + 2, sy + slotSize - 2, slotSize - 4, shadeH, 0x09132c, 0.72).setOrigin(0, 1));
+        objs.push(
+          createThaiText(this, sx + slotSize / 2, sy + slotSize / 2, `${Math.ceil(cd.remainingMs / 1000)}s`, {
+            preset: 'badge',
+            fontSize: isCoarse ? '16px' : '12px',
+            color: '#ffd54f',
+            stroke: '#0b142c',
+            strokeThickness: 3,
           }).setOrigin(0.5),
         );
       }
     }
+
     this.hotbarContainer = this.add.container(0, 0, objs).setDepth(32);
+
+    if (anyOnCooldown) {
+      this.hotbarCooldownTimer = this.time.delayedCall(250, () => {
+        if (this.scene.isActive() && (this.mode === 'hospital' || this.mode === 'dungeon')) {
+          this.refreshHotbarStrip();
+        }
+      });
+      this.bag.trackTimer(this.hotbarCooldownTimer);
+    }
   }
 }

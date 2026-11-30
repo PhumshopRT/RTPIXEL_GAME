@@ -24,6 +24,12 @@ const HOTBAR_DIGIT_MAP: Record<string, number> = {
   Digit4: 3,
   Digit5: 4,
   Digit6: 5,
+  Numpad1: 0,
+  Numpad2: 1,
+  Numpad3: 2,
+  Numpad4: 3,
+  Numpad5: 4,
+  Numpad6: 5,
 };
 
 /**
@@ -54,11 +60,6 @@ export class InputManager {
       return;
     }
 
-    if (code === 'KeyP') {
-      eventBus.emit('party:open');
-      return;
-    }
-
     if (code === 'F1' && import.meta.env.VITE_TEST_HOOKS === '1') {
       e.preventDefault();
       eventBus.emit('debug:toggle-physics', { enabled: true });
@@ -69,6 +70,11 @@ export class InputManager {
       if (code === 'KeyE' || code === 'Space' || code === 'Enter') {
         eventBus.emit('player:interact-trigger');
       }
+      return;
+    }
+
+    if (code === 'KeyP') {
+      eventBus.emit('party:open');
       return;
     }
 
@@ -83,11 +89,38 @@ export class InputManager {
       return;
     }
 
+    if (code === 'ShiftLeft' || code === 'ShiftRight') {
+      eventBus.emit('dungeon:combatAction', { action: 'dodge' });
+      return;
+    }
+
+    if (code === 'Tab' || code === 'KeyQ') {
+      if (code === 'Tab') e.preventDefault?.();
+      eventBus.emit('dungeon:combatAction', { action: 'cycleTarget' });
+      return;
+    }
+
+    if (code === 'KeyF') {
+      eventBus.emit('dungeon:combatAction', { action: 'primaryAttack' });
+      return;
+    }
+
+    if (code === 'KeyR') {
+      eventBus.emit('dungeon:combatAction', { action: 'ult' });
+      return;
+    }
+
     if (code === 'KeyE' || code === 'Space' || code === 'Enter') {
       this.interactQueued = true;
       eventBus.emit('player:interact-trigger');
     }
   };
+
+  /** Simulates a keyboard keydown event deterministically in Node/Vitest without DOM focus. */
+  dispatchKeyDownForTest(code: string, preventDefault: () => void = () => undefined): void {
+    this.onKeyDown({ code, preventDefault } as KeyboardEvent);
+    this.heldCodes.delete(code);
+  }
 
   private readonly onKeyUp = (e: KeyboardEvent): void => {
     this.heldCodes.delete(e.code);

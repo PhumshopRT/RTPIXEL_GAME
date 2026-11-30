@@ -2,9 +2,10 @@ import Phaser from 'phaser';
 import { audioManager } from '../core/AudioManager';
 import { eventBus, type SceneId } from '../core/EventBus';
 import { gameStore } from '../core/GameStore';
-import { t } from '../core/i18n';
+import { getLocale, t } from '../core/i18n';
 import { inputManager } from '../core/InputManager';
 import { sceneRouter } from '../core/SceneRouter';
+import { dungeonSystem } from '../systems/DungeonSystem';
 
 /** Initializes core singletons and coordinates scene routing before preloading assets. */
 export class BootScene extends Phaser.Scene {
@@ -56,6 +57,18 @@ export class BootScene extends Phaser.Scene {
     });
 
     eventBus.on('dungeon:enter', ({ dungeonId }) => {
+      const check = dungeonSystem.canEnterDungeon(dungeonId);
+      if (!check.ok) {
+        eventBus.emit('audio:play', { cue: 'error' });
+        eventBus.emit('toast:show', {
+          message:
+            getLocale() === 'en'
+              ? `Requires Lv.${check.minLevel}+ to enter this dungeon.`
+              : `ต้องมีเลเวล Lv.${check.minLevel}+ เพื่อเข้าสู่ดันเจี้ยนนี้`,
+          tone: 'warning',
+        });
+        return;
+      }
       sceneRouter.goTo('DungeonScene', { dungeonId });
     });
 

@@ -36,8 +36,8 @@ test.describe('Phase 5 Multiplayer Channels, Quick-Chat, PDPA Shield & Save v8 E
     await clickCanvas(page, 876, 141);
     await page.waitForTimeout(180);
 
-    // Select "20+ yrs" tier (mx+46+616+147 = 949, my+150+23 = 247)
-    await clickCanvas(page, 949, 247);
+    // Select "20+ yrs" tier (mx+46+616+147 = 949, my+170+22 = 266)
+    await clickCanvas(page, 949, 266);
     await page.waitForTimeout(160);
 
     // Accept PDPA Consent toggle (mx+46+220 = 406, my+228+24 = 326)

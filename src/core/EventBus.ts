@@ -36,6 +36,7 @@ export interface AppEvents {
   'pose:jointChanged': { jointId: string; angleDeg: number };
   'skill:respecCompleted': { refundSp: number; coinCost: number };
   'hotbar:triggerSlot': { slotIndex: number; skillId: string };
+  'hotbar:triggered': { slotIndex: number; skillId: string; remainingMs: number; cooldownMs: number };
   'zone:transferRequested': { targetZone: string; targetSpawn: string; viaPorter: boolean };
   'shop:open': { shopId: string };
   'craft:open': { workbenchId?: string };
@@ -66,7 +67,9 @@ export interface AppEvents {
     timerSec: number;
   };
   'dungeon:burstAnswer': { choiceIndex: number; timedOut?: boolean };
-  'dungeon:combatAction': { action: 'shoot' | 'retreat' | 'replay' };
+  'dungeon:combatAction': {
+    action: 'shoot' | 'retreat' | 'replay' | 'dodge' | 'cycleTarget' | 'primaryAttack' | 'ult' | 'interact';
+  };
   'dungeon:debrief': {
     runScore: number;
     grade: 'S' | 'A' | 'B' | 'C';

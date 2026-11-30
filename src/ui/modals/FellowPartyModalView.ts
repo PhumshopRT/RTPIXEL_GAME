@@ -101,6 +101,7 @@ export class FellowPartyModalView {
     tabs.forEach((tb, idx) => {
       makeBtn(mx + 26 + idx * 286, my + 52, 276, 30, tb.label, this.activeTab === tb.id ? 'gold' : 'navy', () => {
         this.activeTab = tb.id;
+        this.lastStatusBanner = '';
         this.render();
       });
     });
@@ -247,17 +248,35 @@ export class FellowPartyModalView {
     });
 
     const dgShortTitle = selectedDg.nameEn.split(' (')[0];
+    const canEnterSelected = lv >= selectedDg.minLevel;
     makeBtn(
       rx + 20,
       ry + rh - 64,
       rw - 40,
       48,
-      isEn ? `✦ Enter ${dgShortTitle}` : `✦ เข้าลุย ${dgShortTitle} ทันที`,
-      'gold',
+      canEnterSelected
+        ? isEn
+          ? `✦ Enter ${dgShortTitle}`
+          : `✦ เข้าลุย ${dgShortTitle} ทันที`
+        : isEn
+          ? `🔒 Requires Lv.${selectedDg.minLevel} (You: Lv.${lv})`
+          : `🔒 ต้องใช้ Lv.${selectedDg.minLevel}+ (ตอนนี้ Lv.${lv})`,
+      canEnterSelected ? 'gold' : 'navy',
       () => {
+        if (!canEnterSelected) {
+          eventBus.emit('audio:play', { cue: 'error' });
+          const msg = isEn
+            ? `Requires Lv.${selectedDg.minLevel} to enter ${dgShortTitle}`
+            : `ต้องมี Lv.${selectedDg.minLevel}+ เพื่อเข้า ${dgShortTitle}`;
+          this.lastStatusBanner = msg;
+          eventBus.emit('toast:show', { message: msg, tone: 'warning' });
+          this.render();
+          return;
+        }
         this.onCloseCallback();
-        eventBus.emit('scene:navigate', { target: 'DungeonScene', data: { dungeonId: selectedDg.id } });
+        eventBus.emit('dungeon:enter', { dungeonId: selectedDg.id });
       },
+      canEnterSelected ? '#19223d' : '#9eb3dc',
     );
   }
 
@@ -449,11 +468,11 @@ export class FellowPartyModalView {
       createThaiText(
         this.scene,
         mx + 46,
-        my + 118,
+        my + 96,
         isEn
           ? 'Thai PDPA B.E. 2562 Protection & Zero-PHI Online Profile (Save Schema v8)'
           : 'การคุ้มครองข้อมูลส่วนบุคคล (พ.ร.บ. PDPA พ.ศ. 2562 ม.20 / ม.26) & Save v8',
-        { preset: 'heading', fontSize: '16px', color: '#ffdb72' },
+        { preset: 'heading', fontSize: '15px', color: '#ffdb72' },
       ),
     );
 
@@ -461,22 +480,22 @@ export class FellowPartyModalView {
       createThaiText(
         this.scene,
         mx + 46,
-        my + 154,
+        my + 122,
         isEn
           ? `Online Alias: ${profile.onlineHandle}  ·  Age Tier: ${pdpa.ageGroup}  ·  Quick-Chat Only: ${pdpa.quickChatOnly}\nRule (Sec. 26): Never enter real patient names, Citizen IDs (13 digits), or real clinical HN.`
           : `นามแฝงออนไลน์: ${profile.onlineHandle}  ·  ช่วงอายุ: ${pdpa.ageGroup}  ·  ล็อกเฉพาะ Quick-Chat: ${pdpa.quickChatOnly ? 'เปิดล็อกปลอดภัย' : 'แชทปาร์ตี้พร้อมตัวกรอง'}\nข้อห้าม (ม.26): ห้ามกรอกชื่อผู้ป่วยจริง เลขบัตรประชาชน 13 หลัก หรือ HN โรงพยาบาลจริง`,
-        { preset: 'body', fontSize: '12px', color: '#cfe3ff', wrapWidth: mw - 92, lineSpacing: 5 },
+        { preset: 'body', fontSize: '11px', color: '#cfe3ff', wrapWidth: mw - 92, lineSpacing: 2 },
       ),
     );
 
-    // 3 Age Group Buttons cleanly aligned at by = 224 (my + 150)
+    // 3 Age Group Buttons cleanly aligned below PDPA notice text at my + 170 (center y=266)
     const ages: Array<{ id: 'under10' | '10to20' | 'adult'; label: string }> = [
       { id: 'under10', label: isEn ? '< 10 yrs (Safe Lock)' : 'อายุ < 10 ปี (ล็อก Quick-Chat)' },
       { id: '10to20', label: isEn ? '10–20 yrs (Student Notice)' : 'อายุ 10–20 ปี (นักศึกษา)' },
       { id: 'adult', label: isEn ? '20+ yrs (Adult Trainee)' : 'อายุ 20+ ปี (บุคลากร/ทั่วไป)' },
     ];
     ages.forEach((a, idx) => {
-      makeBtn(mx + 46 + idx * 308, my + 150, 294, 46, a.label, pdpa.ageGroup === a.id ? 'gold' : 'navy', () => {
+      makeBtn(mx + 46 + idx * 308, my + 170, 294, 44, a.label, pdpa.ageGroup === a.id ? 'gold' : 'navy', () => {
         pdpaSafetySystem.setAgeGroupAndConsent(a.id, pdpa.consented);
         this.lastStatusBanner = `Updated Age Tier: ${a.id}`;
         this.render();

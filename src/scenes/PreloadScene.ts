@@ -64,7 +64,12 @@ export class PreloadScene extends Phaser.Scene {
     if (import.meta.env.VITE_TEST_HOOKS === '1' && typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const override = params.get('scene');
-      if (override === 'HospitalWorldScene' || override === 'XRayRoomScene' || override === 'TitleScene') {
+      if (
+        override === 'HospitalWorldScene' ||
+        override === 'XRayRoomScene' ||
+        override === 'DungeonScene' ||
+        override === 'TitleScene'
+      ) {
         target = override;
       }
     }

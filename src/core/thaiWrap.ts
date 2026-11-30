@@ -65,3 +65,20 @@ export function wrapThaiWords(text: string, maxWidthPx: number, measureWidth: (s
 
   return wrappedLines;
 }
+
+/** Truncates text cleanly on Thai grapheme clusters so combining vowels/tone marks never orphan. */
+export function truncateThaiGraphemes(text: string, maxClusters: number): string {
+  if (!text || maxClusters <= 0) return '';
+  const intlAny = Intl as unknown as {
+    Segmenter?: new (
+      locale: string,
+      opts: { granularity: 'word' | 'grapheme' },
+    ) => { segment(input: string): Iterable<{ segment: string }> };
+  };
+  if (typeof intlAny?.Segmenter === 'function') {
+    const segmenter = new intlAny.Segmenter('th', { granularity: 'grapheme' });
+    const clusters = [...segmenter.segment(text)].map((p) => p.segment);
+    return clusters.slice(0, maxClusters).join('');
+  }
+  return Array.from(text).slice(0, maxClusters).join('');
+}
