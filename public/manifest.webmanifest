@@ -1,13 +1,16 @@
 {
   "name": "RADTECH PIXEL — The X-Ray Chronicles",
-  "short_name": "RADTECH PIXEL",
+  "short_name": "RTPIXEL",
   "description": "A fictional radiography learning simulation for students.",
   "lang": "th",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#101735",
-  "theme_color": "#101b4a",
-  "icons": [{"src":"icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "background_color": "#031e55",
+  "theme_color": "#031e55",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
 }
