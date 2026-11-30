@@ -27,6 +27,9 @@ export interface ItemDef {
   paperDollLayer?: string;
   priceCoins?: number;
   staminaRestore?: number;
+  hpRestorePct?: number;
+  energyRestore?: number;
+  cooldownMs?: number;
   descriptionTh: string;
   descriptionEn: string;
   iconKey: string;

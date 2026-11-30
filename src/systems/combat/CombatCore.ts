@@ -1,7 +1,13 @@
 import { AttackTokenPool } from './AttackTokenPool';
 import { BossScript } from './BossScript';
 import { EffectRegistry } from './EffectRegistry';
-import { computeCombatStats, computePlayerDamageTaken } from './ModifierAggregator';
+import {
+  computeCombatStats,
+  computePlayerDamageTaken,
+  computeSkillDamage,
+  ENERGY_ON_BASIC_HIT,
+  MAX_COMBAT_ENERGY,
+} from './ModifierAggregator';
 import { getAffixSpec, getMonsterSpec, MonsterAI } from './MonsterAI';
 import { SeededRng } from './SeededRng';
 import { FIXED_TICK_MS, StatusSystem } from './StatusSystem';
@@ -16,15 +22,19 @@ import type {
   CombatStats,
   CombatStepResult,
   EffectSpec,
+  GroundZoneInstance,
+  GroundZoneSpec,
   IActorController,
+  SummonSpec,
   TelegraphInstance,
 } from './types';
 
-const GCD_TICKS = Math.round(600 / FIXED_TICK_MS); // 600ms Global Cooldown
-const BUFFER_TICKS = Math.round(120 / FIXED_TICK_MS); // 120ms input buffer
+const GCD_TICKS = Math.round(250 / FIXED_TICK_MS); // 250ms Global Cooldown
+const BUFFER_TICKS = Math.ceil(120 / FIXED_TICK_MS); // 120ms input buffer (3 ticks @ 50ms)
 const DASH_RECHARGE_TICKS = Math.round(4000 / FIXED_TICK_MS); // 4s per dash charge
 const DASH_IFRAME_TICKS = Math.round(250 / FIXED_TICK_MS); // 250ms i-frame
 const COMBO_RESET_TICKS = Math.round(1200 / FIXED_TICK_MS); // 1.2s combo decay
+const COMBAT_IDLE_TICKS = Math.round(5000 / FIXED_TICK_MS); // 5s OOC transition
 
 /**
  * Pure-TS, framework-agnostic 20 Hz deterministic Combat Simulation Core.
@@ -45,16 +55,23 @@ export class CombatCore {
   private config: CombatSessionConfig;
   private entities: CombatEntityState[] = [];
   private telegraphs: TelegraphInstance[] = [];
+  private groundZones: GroundZoneInstance[] = [];
   private pendingIntents: ActorIntent[] = [];
   private replayLog: ActorIntent[] = [];
+  private bufferedPrimaryIntent: { intent: ActorIntent; expiresAtTick: number } | null = null;
   private bufferedSkillIntent: { intent: ActorIntent; expiresAtTick: number } | null = null;
 
   private tickCount = 0;
   private accumulatorMs = 0;
   private eventSeq = 0;
+  private zoneCounter = 0;
+  private summonCounter = 0;
   private frameEvents: CombatEvent[] = [];
 
   private readonly playerId: string;
+  private energy = MAX_COMBAT_ENERGY;
+  private maxEnergy = MAX_COMBAT_ENERGY;
+  private lastCombatTick = -9999;
   private alaraFocus = 60;
   private ultGauge = 0;
   private dashCharges = 2;
@@ -65,13 +82,14 @@ export class CombatCore {
   private readonly primaryCooldownByActor = new Map<string, number>();
   private gcdEndsAtTick = 0;
   private lockedTargetId: string | null = null;
+  private playerDefeatedEmitted = false;
   private readonly skillCooldownByActor = new Map<string, Map<string, number>>();
 
   constructor(config: CombatSessionConfig) {
     this.config = config;
     this.playerId = config.playerId ?? 'player';
     this.rng = new SeededRng(config.seed);
-    this.tokenPool = new AttackTokenPool(config.maxAttackTokens ?? 2);
+    this.tokenPool = new AttackTokenPool(config.maxAttackTokens ?? 3);
     this.entities = config.entities.map((e) => ({
       ...e,
       weaknessTags: [...e.weaknessTags],
@@ -82,19 +100,30 @@ export class CombatCore {
     if (config.enableMonsterAi) {
       for (const ent of this.entities) {
         if (ent.team !== 'enemy') continue;
-        const affixId = config.mobAffixes?.[ent.id];
-        const affix = affixId ? getAffixSpec(affixId) : undefined;
-        if (affix) {
-          ent.maxHp = Math.round(ent.maxHp * affix.hpMult);
-          ent.hp = ent.maxHp;
-          ent.armor += affix.armorAdd;
-        }
-        const spec = getMonsterSpec(ent.kind);
-        if (spec?.startsStealthed) ent.stealthed = true;
-        this.monsterAI.registerMob(ent, affixId);
+        this.hydrateEnemyDefaults(ent, config.mobAffixes?.[ent.id]);
+        this.monsterAI.registerMob(ent, config.mobAffixes?.[ent.id]);
         if (ent.isBoss) this.bossScript.registerBoss(ent.id, 0);
       }
     }
+  }
+
+  private hydrateEnemyDefaults(ent: CombatEntityState, affixId?: string): void {
+    const affix = affixId ? getAffixSpec(affixId) : undefined;
+    if (affix) {
+      ent.maxHp = Math.round(ent.maxHp * affix.hpMult);
+      ent.hp = ent.maxHp;
+      ent.armor += affix.armorAdd;
+    }
+    if (this.config.advanced) {
+      ent.maxHp = Math.round(ent.maxHp * 1.4);
+      ent.hp = ent.maxHp;
+    }
+    const spec = getMonsterSpec(ent.kind);
+    if (spec?.startsStealthed) ent.stealthed = true;
+    if (spec?.isElite) ent.isElite = true;
+    if (spec?.knockbackImmune) ent.knockbackImmune = true;
+    if (spec?.sizeTier) ent.sizeTier = spec.sizeTier;
+    if (ent.kind === 'boss.noise_king') ent.staggerMax = 150;
   }
 
   attachController(controller: IActorController): void {
@@ -104,6 +133,7 @@ export class CombatCore {
   /** Swaps next stage's enemy encounter cleanly while preserving player gauges, dash charges, & cooldowns. */
   loadStageEnemies(nextEnemies: CombatEntityState[], mobAffixes?: Record<string, string>): void {
     this.telegraphs = [];
+    this.groundZones = [];
     this.tokenPool.clear();
     this.monsterAI.clear();
     this.bossScript.clear();
@@ -120,14 +150,7 @@ export class CombatCore {
     if (this.config.enableMonsterAi) {
       for (const ent of clonedEnemies) {
         const affixId = mobAffixes?.[ent.id];
-        const affix = affixId ? getAffixSpec(affixId) : undefined;
-        if (affix) {
-          ent.maxHp = Math.round(ent.maxHp * affix.hpMult);
-          ent.hp = ent.maxHp;
-          ent.armor += affix.armorAdd;
-        }
-        const spec = getMonsterSpec(ent.kind);
-        if (spec?.startsStealthed) ent.stealthed = true;
+        this.hydrateEnemyDefaults(ent, affixId);
         this.monsterAI.registerMob(ent, affixId);
         if (ent.isBoss) this.bossScript.registerBoss(ent.id, this.tickCount);
       }
@@ -136,6 +159,14 @@ export class CombatCore {
   }
 
   private readonly nextSeq = (): number => ++this.eventSeq;
+
+  getTick(): number {
+    return this.tickCount;
+  }
+
+  getBossPhase(bossId: string): number | undefined {
+    return this.bossScript.getState(bossId)?.currentPhase;
+  }
 
   getEntities(): readonly CombatEntityState[] {
     return this.entities;
@@ -171,6 +202,12 @@ export class CombatCore {
       startsAtTick: this.tickCount,
     };
     this.telegraphs.push(full);
+    if (full.patternId === 'pat.noise_king.noise_nova_outer' || full.patternId === 'pat.noise_king.noise_nova_inner') {
+      const boss = this.getEntity(full.sourceId);
+      if (boss && boss.hp > 0) {
+        boss.counterWindowUntilTick = Math.max(boss.counterWindowUntilTick, full.endsAtTick);
+      }
+    }
     this.frameEvents.push({
       seq: this.nextSeq(),
       tick: this.tickCount,
@@ -199,7 +236,7 @@ export class CombatCore {
     player.maxHp = stats.maxShield;
     if (player.hp > player.maxHp) player.hp = player.maxHp;
 
-    // 1. Recharge Dash & Decay Attack Combo
+    // 1. Recharge Dash, Decay Attack Combo & Regenerate Energy (4/s combat, 8/s OOC)
     if (this.dashCharges < this.maxDashCharges && this.tickCount >= this.dashRechargeAtTick) {
       this.dashCharges += 1;
       if (this.dashCharges < this.maxDashCharges) {
@@ -209,8 +246,20 @@ export class CombatCore {
     if (this.comboStep !== 1 && this.tickCount > this.comboExpiresAtTick) {
       this.comboStep = 1;
     }
+    const inCombat = this.isPlayerInCombat(player);
+    const prevEnergy = this.energy;
+    const regenRate = inCombat ? stats.energyRegenCombat : stats.energyRegenOoc;
+    this.adjustEnergy(regenRate * (FIXED_TICK_MS / 1000));
+    if (Math.floor(this.energy) !== Math.floor(prevEnergy)) {
+      this.frameEvents.push({
+        seq: this.nextSeq(),
+        tick: this.tickCount,
+        type: 'combat.energy.changed',
+        payload: { energy: Math.round(this.energy * 10) / 10, maxEnergy: this.maxEnergy, inCombat },
+      });
+    }
 
-    // 2. Tick Statuses on all entities
+    // 2. Tick Statuses & Impulse Knockback Physics (velocity + drag, integer px)
     for (const entity of this.entities) {
       this.statusSystem.tickEntity(entity, this.tickCount, this.frameEvents, this.nextSeq);
       if (entity.counterWindowUntilTick > 0 && this.tickCount >= entity.counterWindowUntilTick) {
@@ -219,9 +268,30 @@ export class CombatCore {
       if (entity.exposedUntilTick > 0 && this.tickCount >= entity.exposedUntilTick) {
         entity.exposedUntilTick = 0;
       }
+      if (entity.phased && (entity.phasedUntilTick ?? 0) <= this.tickCount) {
+        entity.phased = false;
+        entity.phasedUntilTick = 0;
+      }
+      if ((entity.spawnInvulnUntilTick ?? 0) > 0 && this.tickCount >= entity.spawnInvulnUntilTick!) {
+        entity.spawnInvulnUntilTick = 0;
+      }
+      this.stepEntityKnockback(entity);
     }
 
-    // 3. Process Buffered Skill Intent if GCD just cleared
+    // 2b. Tick Persistent Ground Zones
+    this.tickGroundZones();
+
+    // 3. Process Buffered Primary / Skill Intents if cooldown/GCD just cleared
+    if (this.bufferedPrimaryIntent) {
+      const cdEnd = this.primaryCooldownByActor.get(this.bufferedPrimaryIntent.intent.actorId) ?? 0;
+      if (this.tickCount > this.bufferedPrimaryIntent.expiresAtTick) {
+        this.bufferedPrimaryIntent = null;
+      } else if (this.tickCount >= cdEnd) {
+        const queued = this.bufferedPrimaryIntent.intent;
+        this.bufferedPrimaryIntent = null;
+        this.processIntent(queued, stats);
+      }
+    }
     if (this.bufferedSkillIntent) {
       if (this.tickCount > this.bufferedSkillIntent.expiresAtTick) {
         this.bufferedSkillIntent = null;
@@ -247,6 +317,14 @@ export class CombatCore {
       this.processIntent(intent, stats);
     }
 
+    // 4a. Hybrid Targeting Auto-Retarget at 1.5x range
+    if (this.lockedTargetId) {
+      const nextTarget = this.targeting.resolveAutoRetarget(player, this.lockedTargetId, this.entities, 200);
+      if (nextTarget !== this.lockedTargetId) {
+        this.setLockedTargetInternal(nextTarget);
+      }
+    }
+
     // 4b. Tick Boss Phase Scripts & Monster HFSM AI
     if (this.config.enableMonsterAi) {
       for (const enemy of this.entities) {
@@ -255,6 +333,10 @@ export class CombatCore {
         if (!spec) continue;
 
         if (enemy.isBoss) {
+          if (enemy.kind === 'boss.noise_king') {
+            enemy.staggerMax = 150;
+            this.bossScript.tickStaggerDecay(enemy, this.tickCount);
+          }
           const bossRes = this.bossScript.evaluateTick(enemy, spec, this.tickCount);
           if (bossRes.transition) {
             this.frameEvents.push({
@@ -271,6 +353,9 @@ export class CombatCore {
               type: 'combat.boss.enrage',
               payload: { bossId: enemy.id },
             });
+          }
+          if (enemy.kind === 'boss.noise_king') {
+            this.tickNoiseKingMechanics(enemy, bossRes.transition?.toPhase);
           }
         }
 
@@ -291,6 +376,10 @@ export class CombatCore {
 
     // 5. Resolve Active Telegraphs whose windup reached endsAtTick
     this.resolveTelegraphs(player, stats);
+
+    if (player.hp <= 0) {
+      this.emitAllyDefeatedIfZero(player, 'hazard');
+    }
 
     const events = this.frameEvents.splice(0, this.frameEvents.length);
     return {
@@ -319,7 +408,12 @@ export class CombatCore {
     if (!actor || actor.hp <= 0) return;
 
     const actorMods = this.statusSystem.getAggregatedMods(actor);
-    if (actorMods.locked && intent.action !== 'cycle_target') {
+    if (
+      actorMods.locked &&
+      intent.action !== 'cycle_target' &&
+      intent.action !== 'set_target' &&
+      intent.action !== 'clear_target'
+    ) {
       if (intent.action === 'skill_slot' || intent.action === 'ult' || intent.action === 'primary_attack') {
         this.frameEvents.push({
           seq: this.nextSeq(),
@@ -332,7 +426,23 @@ export class CombatCore {
     }
 
     if (intent.action === 'cycle_target') {
-      this.lockedTargetId = this.targeting.cycleManualTarget(this.lockedTargetId, this.entities);
+      const next = this.targeting.cycleManualTarget(this.lockedTargetId, this.entities, intent.direction ?? 1);
+      this.setLockedTargetInternal(next);
+      return;
+    }
+
+    if (intent.action === 'set_target') {
+      const candidate = intent.targetId
+        ? this.entities.find(
+            (e) => e.id === intent.targetId && e.team === 'enemy' && e.hp > 0 && !e.stealthed && !e.phased,
+          )
+        : undefined;
+      this.setLockedTargetInternal(candidate?.id ?? null);
+      return;
+    }
+
+    if (intent.action === 'clear_target') {
+      this.setLockedTargetInternal(null);
       return;
     }
 
@@ -382,9 +492,14 @@ export class CombatCore {
     }
 
     if (intent.action === 'primary_attack') {
-      const cdEnd = this.primaryCooldownByActor.get(actor.id) ?? 0;
-      if (this.tickCount < cdEnd) return;
       const isHuman = actor.id === this.playerId;
+      const cdEnd = this.primaryCooldownByActor.get(actor.id) ?? 0;
+      if (this.tickCount < cdEnd) {
+        if (isHuman && cdEnd - this.tickCount <= BUFFER_TICKS) {
+          this.bufferedPrimaryIntent = { intent, expiresAtTick: this.tickCount + BUFFER_TICKS };
+        }
+        return;
+      }
       const specId = isHuman ? `eff.core.basic_hit${this.comboStep}` : 'eff.core.basic_hit1';
       const spec = this.effects.getEffect(specId);
       if (!spec) return;
@@ -403,8 +518,18 @@ export class CombatCore {
         this.tickCount + Math.max(2, Math.round(spec.cooldownMs / FIXED_TICK_MS)),
       );
       if (isHuman) {
-        if (res.hitCount > 0 && this.comboStep === 3) {
-          this.adjustUlt(5);
+        if (res.hitCount > 0) {
+          this.lastCombatTick = this.tickCount;
+          this.adjustEnergy(ENERGY_ON_BASIC_HIT * res.hitCount);
+          this.frameEvents.push({
+            seq: this.nextSeq(),
+            tick: this.tickCount,
+            type: 'combat.energy.changed',
+            payload: { energy: Math.round(this.energy * 10) / 10, maxEnergy: this.maxEnergy, inCombat: true },
+          });
+          if (this.comboStep === 3) {
+            this.adjustUlt(5);
+          }
         }
         this.comboStep = this.comboStep === 1 ? 2 : this.comboStep === 2 ? 3 : 1;
         this.comboExpiresAtTick = this.tickCount + COMBO_RESET_TICKS;
@@ -431,8 +556,16 @@ export class CombatCore {
       }
       const spec = specs[0];
 
+      const skillLevel = isHuman ? Math.max(1, this.config.skillLevels?.[slotSkillId] ?? 1) : 1;
+      const effectiveEnCost =
+        spec.energyCost && spec.energyCost > 0 ? Math.max(0, spec.energyCost - (skillLevel >= 4 ? 3 : 0)) : 0;
+
       if (isHuman && spec.ultCost && this.ultGauge < spec.ultCost) {
         this.emitRejected(actor.id, slotSkillId, 'insufficient_gauge', spec.ultCost - this.ultGauge);
+        return;
+      }
+      if (isHuman && effectiveEnCost > 0 && this.energy < effectiveEnCost) {
+        this.emitRejected(actor.id, slotSkillId, 'insufficient_energy', effectiveEnCost - this.energy);
         return;
       }
 
@@ -484,13 +617,24 @@ export class CombatCore {
       if (isHuman && spec.ultCost) {
         this.ultGauge = Math.max(0, this.ultGauge - spec.ultCost);
       }
-      const effectiveCdMs = Math.round(spec.cooldownMs * (1 - Math.min(0.4, stats.cdrPct / 100)));
+      if (isHuman && effectiveEnCost > 0) {
+        this.adjustEnergy(-effectiveEnCost);
+        this.frameEvents.push({
+          seq: this.nextSeq(),
+          tick: this.tickCount,
+          type: 'combat.energy.changed',
+          payload: { energy: Math.round(this.energy * 10) / 10, maxEnergy: this.maxEnergy, inCombat: true },
+        });
+      }
+      if (isHuman) this.lastCombatTick = this.tickCount;
+      const rankCdMult = Math.max(0.75, 1 - (skillLevel - 1) * 0.05);
+      const effectiveCdMs = Math.round(spec.cooldownMs * rankCdMult * (1 - Math.min(0.4, stats.cdrPct / 100)));
       actorCds.set(slotSkillId, this.tickCount + Math.max(1, Math.round(effectiveCdMs / FIXED_TICK_MS)));
       if (isHuman && !spec.bypassGcd) {
         this.gcdEndsAtTick = this.tickCount + GCD_TICKS;
       }
       actor.facingDeg = aim;
-      this.executeSpec(actor, stats, spec, aim, slotSkillId);
+      this.executeSpec(actor, stats, spec, aim, slotSkillId, skillLevel);
     }
   }
 
@@ -500,7 +644,10 @@ export class CombatCore {
     spec: EffectSpec,
     aimAngleDeg: number,
     skillId = spec.skillIds[0],
+    skillLevel = 1,
   ): { hitCount: number; targetPoint: { x: number; y: number } } {
+    let firstTargetId: string | null = null;
+    let hadCrit = false;
     const res = this.effects.execute(
       {
         nowTick: this.tickCount,
@@ -518,12 +665,33 @@ export class CombatCore {
         events: this.frameEvents,
         onAlaraDelta: (d) => this.adjustAlara(d),
         onUltDelta: (d) => this.adjustUlt(d),
-        onDamageEnemy: (enemy, amount, isCrit, poiseDmg) =>
-          this.applyDamageToEnemy(actor.id, enemy, amount, isCrit, poiseDmg),
+        onDamageEnemy: (enemy, amount, isCrit, poiseDmg, damageSpec) => {
+          if (!firstTargetId) firstTargetId = enemy.id;
+          if (isCrit) hadCrit = true;
+          this.applyDamageToEnemy(actor.id, enemy, amount, isCrit, poiseDmg, damageSpec, skillId);
+        },
+        onKnockback: (target, dirX, dirY, distPx) => this.applyKnockback(target, dirX, dirY, distPx),
+        onSpawnGroundZone: (caster, gx, gy, effectSpec, zone) => this.spawnGroundZone(caster, gx, gy, effectSpec, zone),
+        onSummon: (caster, sx, sy, effectSpec, summon) =>
+          this.spawnSummonedEntities(caster, sx, sy, effectSpec, summon),
         isAlaraPrecision: this.alaraFocus >= 80,
+        skillLevel,
       },
       spec,
     );
+
+    if (res.hitCount > 0 && firstTargetId) {
+      const baseHitStop = spec.timings.hitStopMs;
+      const hitStopMs = hadCrit ? 100 : baseHitStop >= 70 ? 70 : baseHitStop > 0 ? 40 : spec.ultCost ? 100 : 0;
+      if (hitStopMs > 0) {
+        this.frameEvents.push({
+          seq: this.nextSeq(),
+          tick: this.tickCount,
+          type: 'combat.hitstop',
+          payload: { attackerId: actor.id, targetId: firstTargetId, durationMs: hitStopMs },
+        });
+      }
+    }
 
     this.frameEvents.push({
       seq: this.nextSeq(),
@@ -542,35 +710,176 @@ export class CombatCore {
     return res;
   }
 
+  private tickNoiseKingMechanics(boss: CombatEntityState, toPhase?: 1 | 2 | 3): void {
+    const rt = this.bossScript.getState(boss.id);
+    if (!rt) return;
+
+    // P1 (<=85% HP): summon 3 Noise Slimes once (+1 in Advanced)
+    if (!rt.p1SummonDone && boss.hp <= boss.maxHp * 0.85) {
+      rt.p1SummonDone = true;
+      this.spawnMonsterKind(boss, 'enemy.noise_slime', this.config.advanced ? 4 : 3);
+    }
+
+    // P2 Entry (<=70% HP): 1.5s invuln + 80% Noise Shield + 3 Pylons (150 HP) + 2 Phantoms (+1 in Advanced)
+    if ((toPhase === 2 || rt.currentPhase >= 2) && !rt.p2SetupDone) {
+      rt.p2SetupDone = true;
+      boss.spawnInvulnUntilTick = this.tickCount + Math.round(1500 / FIXED_TICK_MS);
+      this.telegraphs = this.telegraphs.filter((t) => t.sourceId !== boss.id);
+      this.bossScript.setActiveWindup(boss.id, null);
+      this.monsterAI.cancelWindup(boss.id);
+      this.tokenPool.releaseToken(boss.id);
+
+      const pylonCount = this.config.advanced ? 4 : 3;
+      const phantomCount = this.config.advanced ? 3 : 2;
+      this.spawnMonsterKind(boss, 'enemy.noise_pylon', pylonCount, 110);
+      this.spawnMonsterKind(boss, 'enemy.motion_phantom', phantomCount, 130);
+      const pylons = this.entities.filter((e) => e.team === 'enemy' && e.kind === 'enemy.noise_pylon' && e.hp > 0);
+      boss.shieldMaxHp = pylons.reduce((acc, p) => acc + p.maxHp, 0);
+      boss.shieldHp = boss.shieldMaxHp;
+    }
+
+    // P2 Shield Break Check: killing all Pylons shatters Noise Shield -> 4s stun + 50% dmg
+    if (rt.p2SetupDone && !rt.shieldBroken) {
+      const pylons = this.entities.filter((e) => e.team === 'enemy' && e.kind === 'enemy.noise_pylon' && e.hp > 0);
+      boss.shieldHp = pylons.reduce((acc, p) => acc + p.hp, 0);
+      if (pylons.length === 0) {
+        rt.shieldBroken = true;
+        boss.shieldHp = 0;
+        const stunTicks = Math.round(4000 / FIXED_TICK_MS);
+        boss.stunnedUntilTick = Math.max(boss.stunnedUntilTick, this.tickCount + stunTicks);
+        boss.exposedUntilTick = Math.max(boss.exposedUntilTick, this.tickCount + stunTicks);
+        boss.counterWindowUntilTick = Math.max(boss.counterWindowUntilTick, this.tickCount + stunTicks);
+        this.statusSystem.apply(boss, 'status.enemy.stunned', this.playerId, this.tickCount, 0, 4000);
+        this.frameEvents.push({
+          seq: this.nextSeq(),
+          tick: this.tickCount,
+          type: 'combat.boss.break',
+          payload: { bossId: boss.id, counterDurationMs: 4000, reason: 'shield_break' },
+        });
+      }
+    }
+
+    // P3 Entry & periodic 20s slime spawn (+1 in Advanced)
+    if (toPhase === 3) {
+      rt.p3NextSummonTick = this.tickCount + Math.round(20_000 / FIXED_TICK_MS);
+    }
+    if (rt.currentPhase >= 3 && rt.p3NextSummonTick > 0 && this.tickCount >= rt.p3NextSummonTick) {
+      rt.p3NextSummonTick = this.tickCount + Math.round(20_000 / FIXED_TICK_MS);
+      this.spawnMonsterKind(boss, 'enemy.noise_slime', this.config.advanced ? 3 : 2, 100);
+    }
+  }
+
   private applyDamageToEnemy(
     sourceId: string,
     enemy: CombatEntityState,
     amount: number,
     isCrit: boolean,
     poiseDamage: number,
+    damageSpec?: EffectSpec,
+    skillId?: string,
   ): void {
     if (enemy.hp <= 0) return;
-    enemy.hp = Math.max(0, enemy.hp - amount);
+    if ((enemy.spawnInvulnUntilTick ?? 0) > this.tickCount) return;
+
+    let effectiveAmount =
+      enemy.phased && (enemy.phasedUntilTick ?? 0) > this.tickCount ? Math.max(1, Math.round(amount * 0.3)) : amount;
+    if ((enemy.shieldHp ?? 0) > 0) {
+      effectiveAmount = Math.max(1, Math.round(effectiveAmount * 0.2));
+    }
+
+    this.lastCombatTick = this.tickCount;
+    enemy.lastHitTick = this.tickCount;
+    enemy.hp = Math.max(0, enemy.hp - effectiveAmount);
     const attacker = this.getEntity(sourceId);
-    const roleMult = attacker?.kind.includes('sompong') ? 1.5 : 1.0;
-    this.threatTable.addThreat(enemy.id, sourceId, amount, roleMult);
+    const roleMult = attacker?.kind === 'fellow.sompong' ? 1.5 : 1.0;
+    this.threatTable.addThreat(enemy.id, sourceId, effectiveAmount, roleMult);
 
     this.frameEvents.push({
       seq: this.nextSeq(),
       tick: this.tickCount,
       type: isCrit ? 'combat.crit' : 'combat.hit',
-      payload: { sourceId, targetId: enemy.id, amount, pos: { x: enemy.x, y: enemy.y } },
+      payload: { sourceId, targetId: enemy.id, amount: effectiveAmount, pos: { x: enemy.x, y: enemy.y } },
     });
 
     if (enemy.hp === 0) {
       this.tokenPool.releaseToken(enemy.id);
       this.threatTable.clearMob(enemy.id);
+      this.monsterAI.markDead(enemy.id);
       this.frameEvents.push({
         seq: this.nextSeq(),
         tick: this.tickCount,
         type: 'combat.entity.defeated',
         payload: { entityId: enemy.id, kind: enemy.kind, isBoss: enemy.isBoss, killerId: sourceId },
       });
+      return;
+    }
+
+    if (enemy.kind === 'enemy.noise_slime' && !enemy.splitDone && enemy.hp <= enemy.maxHp * 0.3) {
+      enemy.splitDone = true;
+      this.spawnMonsterKind(enemy, 'enemy.mini_noise_slime', 2);
+    } else if (enemy.kind === 'enemy.elite_noise_slime' && !enemy.summon50Done && enemy.hp <= enemy.maxHp * 0.5) {
+      enemy.summon50Done = true;
+      this.spawnMonsterKind(enemy, 'enemy.noise_slime', 3);
+    }
+
+    if (enemy.kind === 'boss.noise_king') {
+      const isNova = this.bossScript.isNoiseNovaWindup(enemy.id);
+      const powerVal = damageSpec
+        ? typeof damageSpec.powerPct === 'number'
+          ? damageSpec.powerPct * 100
+          : damageSpec.power
+        : 100;
+      let nkStagger =
+        skillId === 'skill.combat.resonance_wave'
+          ? 20
+          : skillId === 'skill.combat.xray_overdrive'
+            ? 40
+            : Math.max(1, Math.round(powerVal / 20));
+      if (isNova) nkStagger *= 2;
+
+      this.bossScript.recordStaggerHit(enemy.id, this.tickCount);
+      enemy.breakGauge = Math.min(150, enemy.breakGauge + nkStagger);
+      const broken = enemy.breakGauge >= 150;
+      this.frameEvents.push({
+        seq: this.nextSeq(),
+        tick: this.tickCount,
+        type: 'combat.boss.stagger',
+        payload: { bossId: enemy.id, gauge: enemy.breakGauge, maxGauge: 150, stunned: broken },
+      });
+
+      if (broken) {
+        enemy.breakGauge = 0;
+        const stunTicks = Math.round(3000 / FIXED_TICK_MS);
+        enemy.stunnedUntilTick = Math.max(enemy.stunnedUntilTick, this.tickCount + stunTicks);
+        enemy.exposedUntilTick = Math.max(enemy.exposedUntilTick, this.tickCount + stunTicks);
+        enemy.counterWindowUntilTick = Math.max(enemy.counterWindowUntilTick, this.tickCount + stunTicks);
+        this.statusSystem.apply(enemy, 'status.enemy.stunned', sourceId, this.tickCount, 0, 3000);
+        if (isNova) {
+          this.telegraphs = this.telegraphs.filter((t) => {
+            const drop =
+              t.sourceId === enemy.id &&
+              (t.patternId === 'pat.noise_king.noise_nova_outer' || t.patternId === 'pat.noise_king.noise_nova_inner');
+            if (drop) {
+              this.frameEvents.push({
+                seq: this.nextSeq(),
+                tick: this.tickCount,
+                type: 'combat.telegraph.end',
+                payload: { telegraphId: t.id, dodged: true, cancelled: true, actorId: this.playerId },
+              });
+            }
+            return !drop;
+          });
+          this.bossScript.setActiveWindup(enemy.id, null);
+          this.monsterAI.cancelWindup(enemy.id);
+          this.tokenPool.releaseToken(enemy.id);
+        }
+        this.frameEvents.push({
+          seq: this.nextSeq(),
+          tick: this.tickCount,
+          type: 'combat.boss.break',
+          payload: { bossId: enemy.id, counterDurationMs: 3000, counterCancelled: isNova },
+        });
+      }
       return;
     }
 
@@ -594,9 +903,72 @@ export class CombatCore {
       enemy.poise += poiseAdd;
       if (enemy.poise >= enemy.maxPoise) {
         enemy.poise = 0;
-        this.statusSystem.apply(enemy, 'status.enemy.stunned', sourceId, this.tickCount);
+        const stunMs = enemy.isElite ? 2000 : undefined;
+        this.statusSystem.apply(enemy, 'status.enemy.stunned', sourceId, this.tickCount, 0, stunMs);
+        if (enemy.isElite) {
+          enemy.stunnedUntilTick = Math.max(enemy.stunnedUntilTick, this.tickCount + Math.round(2000 / FIXED_TICK_MS));
+        }
       }
     }
+  }
+
+  private spawnMonsterKind(caster: CombatEntityState, kind: string, count: number, ringRadiusPx = 36): void {
+    const spec = getMonsterSpec(kind);
+    const bounds = this.config.bounds ?? { minX: 48, maxX: 880, minY: 48, maxY: 432 };
+    const spawnedIds: string[] = [];
+    for (let i = 0; i < count; i++) {
+      const id = `sum-${++this.summonCounter}`;
+      const angle = (Math.PI * 2 * i) / Math.max(1, count);
+      const sx = Math.max(bounds.minX, Math.min(bounds.maxX, Math.round(caster.x + Math.cos(angle) * ringRadiusPx)));
+      const sy = Math.max(
+        bounds.minY,
+        Math.min(bounds.maxY, Math.round(caster.y + Math.sin(angle) * (ringRadiusPx * 0.65))),
+      );
+      const baseHp = spec?.maxHp ?? 80;
+      const scaledHp = this.config.advanced ? Math.round(baseHp * 1.4) : baseHp;
+      const ent: CombatEntityState = {
+        id,
+        kind,
+        name: spec?.nameEn ?? kind,
+        team: caster.team,
+        isBoss: false,
+        isElite: Boolean(spec?.isElite),
+        knockbackImmune: Boolean(spec?.knockbackImmune),
+        sizeTier: spec?.sizeTier ?? 'mob_32',
+        x: sx,
+        y: sy,
+        facingDeg: caster.facingDeg,
+        radiusPx: spec?.sizeTier === 'miniboss_48' ? 18 : 11,
+        hp: scaledHp,
+        maxHp: scaledHp,
+        tempShield: 0,
+        armor: spec?.armor ?? 6,
+        poise: 0,
+        maxPoise: spec?.maxPoise ?? 20,
+        breakGauge: 0,
+        usesBreakGauge: Boolean(spec?.usesBreakGauge),
+        stealthed: Boolean(spec?.startsStealthed),
+        exposedUntilTick: 0,
+        iframeUntilTick: 0,
+        counterWindowUntilTick: 0,
+        stunnedUntilTick: 0,
+        weaknessTags: [...(spec?.weaknessTags ?? [])],
+        resistTags: [...(spec?.resistTags ?? [])],
+        statusImmunities: [...(spec?.statusImmunities ?? [])],
+        statuses: [],
+      };
+      this.entities.push(ent);
+      if (ent.team === 'enemy' && this.config.enableMonsterAi) {
+        this.monsterAI.registerMob(ent);
+      }
+      spawnedIds.push(id);
+    }
+    this.frameEvents.push({
+      seq: this.nextSeq(),
+      tick: this.tickCount,
+      type: 'combat.summon',
+      payload: { sourceId: caster.id, kind, entityIds: spawnedIds },
+    });
   }
 
   private resolveTelegraphs(player: CombatEntityState, stats: CombatStats): void {
@@ -606,60 +978,116 @@ export class CombatCore {
         active.push(tel);
         continue;
       }
-      const inside = this.isPointInsideTelegraph(player.x, player.y, tel);
-      if (inside) {
-        const res = computePlayerDamageTaken({
-          rawDamage: tel.damage,
-          stats,
-          target: player,
-          statusSystem: this.statusSystem,
-          nowTick: this.tickCount,
-        });
-        if (res.dodgedByIframe) {
-          this.adjustAlara(6);
-          this.adjustUlt(12);
-          this.frameEvents.push({
-            seq: this.nextSeq(),
-            tick: this.tickCount,
-            type: 'combat.telegraph.end',
-            payload: { telegraphId: tel.id, dodged: true, actorId: player.id },
+
+      if (tel.groundZone) {
+        const caster = this.getEntity(tel.sourceId) ?? {
+          ...player,
+          id: tel.sourceId,
+          team: 'enemy' as const,
+        };
+        const dummySpec: EffectSpec = {
+          id: `eff.mob.zone.${tel.id}`,
+          skillIds: [],
+          type: 'ground',
+          power: 0,
+          potencyRatio: 0,
+          poiseDamage: 0,
+          rangePx: tel.groundZone.radiusPx,
+          shape: { kind: 'circle', radiusPx: tel.groundZone.radiusPx },
+          targeting: 'ground',
+          durationMs: tel.groundZone.durationMs,
+          cooldownMs: 0,
+          tags: ['ground'],
+          fx: { loop: 'fx.telegraph.aoe' },
+          sfx: '',
+          timings: { windupMs: 0, impactMs: 0, hitStopMs: 0, recoveryMs: 0, cancelAfterMs: 0 },
+        };
+        this.spawnGroundZone(caster, tel.x, tel.y, dummySpec, tel.groundZone);
+      }
+
+      const targets = this.entities.filter((e) => e.team === 'player' && e.hp > 0 && !e.isOarNode);
+      for (const target of targets) {
+        const isHuman = target.id === player.id;
+        const inside = this.isPointInsideTelegraph(target.x, target.y, tel);
+        if (inside) {
+          const res = computePlayerDamageTaken({
+            rawDamage: tel.damage,
+            stats,
+            target,
+            statusSystem: this.statusSystem,
+            nowTick: this.tickCount,
           });
-        } else {
-          player.hp = Math.max(0, player.hp - res.finalDamage);
-          this.adjustAlara(-8);
-          if (tel.applyStatusId) {
-            this.statusSystem.apply(player, tel.applyStatusId, tel.sourceId, this.tickCount, stats.flashResistPct);
+          if (res.dodgedByIframe) {
+            if (isHuman) {
+              this.adjustAlara(6);
+              this.adjustUlt(12);
+              this.frameEvents.push({
+                seq: this.nextSeq(),
+                tick: this.tickCount,
+                type: 'combat.telegraph.end',
+                payload: { telegraphId: tel.id, dodged: true, actorId: target.id },
+              });
+            }
+          } else {
+            this.lastCombatTick = this.tickCount;
+            target.hp = Math.max(0, target.hp - res.finalDamage);
+            if (isHuman) this.adjustAlara(-8);
+            if (tel.applyStatusId) {
+              this.statusSystem.apply(target, tel.applyStatusId, tel.sourceId, this.tickCount, stats.flashResistPct);
+            }
+            if ((tel.knockbackPx ?? 0) > 0) {
+              this.applyKnockback(target, target.x - tel.x, target.y - tel.y, tel.knockbackPx!);
+            }
+            this.frameEvents.push({
+              seq: this.nextSeq(),
+              tick: this.tickCount,
+              type: 'combat.hit',
+              payload: {
+                sourceId: tel.sourceId,
+                targetId: target.id,
+                amount: res.finalDamage,
+                blockedByTempShield: res.blockedByTempShield,
+                pos: { x: target.x, y: target.y },
+              },
+            });
+            if (isHuman) {
+              this.frameEvents.push({
+                seq: this.nextSeq(),
+                tick: this.tickCount,
+                type: 'combat.telegraph.end',
+                payload: { telegraphId: tel.id, dodged: false, actorId: target.id },
+              });
+            }
+            if (target.hp <= 0) {
+              this.emitAllyDefeatedIfZero(target, tel.sourceId);
+            }
           }
-          this.frameEvents.push({
-            seq: this.nextSeq(),
-            tick: this.tickCount,
-            type: 'combat.hit',
-            payload: {
-              sourceId: tel.sourceId,
-              targetId: player.id,
-              amount: res.finalDamage,
-              blockedByTempShield: res.blockedByTempShield,
-              pos: { x: player.x, y: player.y },
-            },
-          });
+        } else if (isHuman) {
+          this.adjustAlara(4);
           this.frameEvents.push({
             seq: this.nextSeq(),
             tick: this.tickCount,
             type: 'combat.telegraph.end',
-            payload: { telegraphId: tel.id, dodged: false, actorId: player.id },
+            payload: { telegraphId: tel.id, dodged: true, actorId: target.id },
           });
         }
-      } else {
-        this.adjustAlara(4);
-        this.frameEvents.push({
-          seq: this.nextSeq(),
-          tick: this.tickCount,
-          type: 'combat.telegraph.end',
-          payload: { telegraphId: tel.id, dodged: true, actorId: player.id },
-        });
       }
     }
     this.telegraphs = active;
+  }
+
+  private emitAllyDefeatedIfZero(target: CombatEntityState, sourceId: string): void {
+    if (target.hp > 0) return;
+    if (target.id === this.playerId) {
+      if (this.playerDefeatedEmitted) return;
+      this.playerDefeatedEmitted = true;
+    }
+    this.frameEvents.push({
+      seq: this.nextSeq(),
+      tick: this.tickCount,
+      type: 'combat.entity.defeated',
+      payload: { entityId: target.id, kind: target.kind, isBoss: false, killerId: sourceId },
+    });
   }
 
   private isPointInsideAnyTelegraph(x: number, y: number): boolean {
@@ -672,6 +1100,22 @@ export class CombatCore {
     const dist = Math.hypot(dx, dy);
     if (tel.shape === 'circle') {
       return dist <= tel.radiusOrLengthPx;
+    }
+    if (tel.shape === 'donut') {
+      const inner = Math.max(0, tel.innerRadiusPx ?? 0);
+      return dist >= inner && dist <= tel.radiusOrLengthPx;
+    }
+    if (tel.shape === 'cross') {
+      const rad = (tel.angleDeg * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const rx = dx * cos + dy * sin;
+      const ry = -dx * sin + dy * cos;
+      const halfThick = Math.max(10, tel.widthOrAngleDeg / 2);
+      const halfLen = tel.radiusOrLengthPx;
+      const inArmA = Math.abs(rx) <= halfLen && Math.abs(ry) <= halfThick;
+      const inArmB = Math.abs(ry) <= halfLen && Math.abs(rx) <= halfThick;
+      return inArmA || inArmB;
     }
     if (tel.shape === 'cone') {
       if (dist > tel.radiusOrLengthPx) return false;
@@ -723,6 +1167,329 @@ export class CombatCore {
     }
   }
 
+  private isPlayerInCombat(player: CombatEntityState): boolean {
+    if (this.tickCount - this.lastCombatTick <= COMBAT_IDLE_TICKS) return true;
+    if (this.telegraphs.length > 0) return true;
+    return this.entities.some(
+      (e) => e.team === 'enemy' && e.hp > 0 && Math.hypot(e.x - player.x, e.y - player.y) <= 220,
+    );
+  }
+
+  private adjustEnergy(delta: number): void {
+    this.energy = Math.max(0, Math.min(this.maxEnergy, this.energy + delta));
+  }
+
+  private setLockedTargetInternal(nextId: string | null): void {
+    if (this.lockedTargetId === nextId) return;
+    this.lockedTargetId = nextId;
+    const tgt = nextId ? this.getEntity(nextId) : undefined;
+    this.frameEvents.push({
+      seq: this.nextSeq(),
+      tick: this.tickCount,
+      type: 'combat.target.changed',
+      payload: {
+        targetId: nextId,
+        targetName: tgt?.name,
+        hp: tgt?.hp,
+        maxHp: tgt?.maxHp,
+        isBoss: tgt?.isBoss,
+        isElite: tgt?.isElite,
+      },
+    });
+  }
+
+  private applyKnockback(target: CombatEntityState, dirX: number, dirY: number, distancePx: number): void {
+    if (target.hp <= 0 || distancePx <= 0) return;
+    if (target.isBoss || target.isElite || target.knockbackImmune) {
+      const staggerAdd = Math.max(4, Math.round(distancePx * 0.6));
+      if (target.usesBreakGauge) {
+        target.breakGauge = Math.min(100, target.breakGauge + staggerAdd);
+        if (target.breakGauge >= 100) {
+          target.breakGauge = 0;
+          target.counterWindowUntilTick = this.tickCount + Math.round(1200 / FIXED_TICK_MS);
+          this.statusSystem.apply(target, 'status.enemy.stunned', this.playerId, this.tickCount);
+          this.frameEvents.push({
+            seq: this.nextSeq(),
+            tick: this.tickCount,
+            type: 'combat.boss.break',
+            payload: { bossId: target.id, counterDurationMs: 1200 },
+          });
+        }
+      } else if (target.maxPoise > 0) {
+        target.poise += staggerAdd;
+        if (target.poise >= target.maxPoise) {
+          target.poise = 0;
+          this.statusSystem.apply(target, 'status.enemy.stunned', this.playerId, this.tickCount);
+        }
+      }
+      this.frameEvents.push({
+        seq: this.nextSeq(),
+        tick: this.tickCount,
+        type: 'combat.knockback',
+        payload: { targetId: target.id, dx: 0, dy: 0, immune: true, staggerAdded: staggerAdd },
+      });
+      return;
+    }
+
+    const mag = Math.hypot(dirX, dirY) || 1;
+    const ux = dirX / mag;
+    const uy = dirY / mag;
+    target.kbVx = ux * distancePx * 0.42;
+    target.kbVy = uy * distancePx * 0.42;
+    this.frameEvents.push({
+      seq: this.nextSeq(),
+      tick: this.tickCount,
+      type: 'combat.knockback',
+      payload: {
+        targetId: target.id,
+        dx: Math.round(ux * distancePx),
+        dy: Math.round(uy * distancePx),
+        immune: false,
+        staggerAdded: 0,
+      },
+    });
+  }
+
+  private stepEntityKnockback(entity: CombatEntityState): void {
+    const vx = entity.kbVx ?? 0;
+    const vy = entity.kbVy ?? 0;
+    if (Math.abs(vx) < 0.4 && Math.abs(vy) < 0.4) {
+      entity.kbVx = 0;
+      entity.kbVy = 0;
+      return;
+    }
+    const stepX = Math.round(vx);
+    const stepY = Math.round(vy);
+    const dist = Math.hypot(stepX, stepY);
+    if (dist > 0) {
+      this.moveDistanceAlongWalkGrid(entity, stepX / dist, stepY / dist, dist);
+      entity.x = Math.round(entity.x);
+      entity.y = Math.round(entity.y);
+    }
+    entity.kbVx = vx * 0.65;
+    entity.kbVy = vy * 0.65;
+  }
+
+  private spawnGroundZone(
+    caster: CombatEntityState,
+    x: number,
+    y: number,
+    spec: EffectSpec,
+    zone: GroundZoneSpec,
+  ): void {
+    const id = `gz-${++this.zoneCounter}`;
+    const durTicks = Math.max(1, Math.round(zone.durationMs / FIXED_TICK_MS));
+    const intervalTicks = Math.max(1, Math.round(zone.tickIntervalMs / FIXED_TICK_MS));
+    const inst: GroundZoneInstance = {
+      id,
+      sourceId: caster.id,
+      team: caster.team,
+      x: Math.round(x),
+      y: Math.round(y),
+      radiusPx: zone.radiusPx,
+      startsAtTick: this.tickCount,
+      endsAtTick: this.tickCount + durTicks,
+      tickIntervalTicks: intervalTicks,
+      nextTickAtTick: this.tickCount + intervalTicks,
+      damagePerTick: zone.damagePerTick ?? 0,
+      applyStatusId: zone.applyStatusId,
+      fxId: spec.fx.loop ?? spec.fx.cast,
+    };
+    this.groundZones.push(inst);
+    this.frameEvents.push({
+      seq: this.nextSeq(),
+      tick: this.tickCount,
+      type: 'combat.ground.spawn',
+      payload: { ...inst },
+    });
+  }
+
+  private tickGroundZones(): void {
+    const active: GroundZoneInstance[] = [];
+    for (const gz of this.groundZones) {
+      if (this.tickCount >= gz.endsAtTick) {
+        this.frameEvents.push({
+          seq: this.nextSeq(),
+          tick: this.tickCount,
+          type: 'combat.ground.end',
+          payload: { id: gz.id },
+        });
+        continue;
+      }
+      if (this.tickCount >= gz.nextTickAtTick) {
+        gz.nextTickAtTick = this.tickCount + gz.tickIntervalTicks;
+        const targets = this.entities.filter(
+          (e) =>
+            e.hp > 0 &&
+            e.team !== gz.team &&
+            !e.isOarNode &&
+            Math.hypot(e.x - gz.x, e.y - gz.y) <= gz.radiusPx + e.radiusPx,
+        );
+        for (const t of targets) {
+          if (gz.damagePerTick > 0) {
+            if (t.team === 'enemy') {
+              const dummySpec: EffectSpec = {
+                id: `eff.zone.${gz.id}`,
+                skillIds: [],
+                type: 'ground',
+                power: gz.damagePerTick,
+                potencyRatio: 0,
+                poiseDamage: 2,
+                rangePx: gz.radiusPx,
+                shape: { kind: 'circle', radiusPx: gz.radiusPx },
+                targeting: 'ground',
+                durationMs: 0,
+                cooldownMs: 0,
+                tags: ['ground'],
+                fx: {},
+                sfx: '',
+                timings: { windupMs: 0, impactMs: 0, hitStopMs: 0, recoveryMs: 0, cancelAfterMs: 0 },
+              };
+              const caster = this.getEntity(gz.sourceId) ?? this.getPlayer();
+              const dmgRes = computeSkillDamage({
+                spec: dummySpec,
+                casterStats: this.getStats(),
+                caster,
+                target: t,
+                statusSystem: this.statusSystem,
+                rng: this.rng,
+              });
+              this.applyDamageToEnemy(gz.sourceId, t, dmgRes.damage, dmgRes.isCrit, 2);
+            } else {
+              const res = computePlayerDamageTaken({
+                rawDamage: gz.damagePerTick,
+                stats: this.getStats(),
+                target: t,
+                statusSystem: this.statusSystem,
+                nowTick: this.tickCount,
+              });
+              if (!res.dodgedByIframe) {
+                t.hp = Math.max(0, t.hp - res.finalDamage);
+                if (t.hp <= 0) {
+                  this.emitAllyDefeatedIfZero(t, gz.sourceId);
+                }
+              }
+            }
+          }
+          if (gz.applyStatusId && t.hp > 0) {
+            this.statusSystem.apply(t, gz.applyStatusId, gz.sourceId, this.tickCount);
+          }
+        }
+        this.frameEvents.push({
+          seq: this.nextSeq(),
+          tick: this.tickCount,
+          type: 'combat.ground.tick',
+          payload: { id: gz.id, hitCount: targets.length },
+        });
+      }
+      active.push(gz);
+    }
+    this.groundZones = active;
+  }
+
+  private spawnSummonedEntities(
+    caster: CombatEntityState,
+    x: number,
+    y: number,
+    spec: EffectSpec,
+    summon: SummonSpec,
+  ): void {
+    const spawnedIds: string[] = [];
+    for (let i = 0; i < summon.count; i++) {
+      const id = `sum-${++this.summonCounter}`;
+      const offset = (i - (summon.count - 1) / 2) * 20;
+      const ent: CombatEntityState = {
+        id,
+        kind: summon.kind,
+        name: summon.kind,
+        team: caster.team,
+        isBoss: false,
+        x: Math.round(x + offset),
+        y: Math.round(y + (i % 2 === 0 ? -8 : 8)),
+        facingDeg: caster.facingDeg,
+        radiusPx: 10,
+        hp: summon.hp ?? 80,
+        maxHp: summon.hp ?? 80,
+        tempShield: 0,
+        armor: 10,
+        poise: 0,
+        maxPoise: 20,
+        breakGauge: 0,
+        usesBreakGauge: false,
+        stealthed: false,
+        exposedUntilTick: 0,
+        iframeUntilTick: 0,
+        counterWindowUntilTick: 0,
+        stunnedUntilTick: 0,
+        weaknessTags: [],
+        resistTags: [],
+        statusImmunities: [],
+        statuses: [],
+      };
+      this.entities.push(ent);
+      if (ent.team === 'enemy' && this.config.enableMonsterAi) {
+        this.monsterAI.registerMob(ent);
+      }
+      spawnedIds.push(id);
+    }
+    this.frameEvents.push({
+      seq: this.nextSeq(),
+      tick: this.tickCount,
+      type: 'combat.summon',
+      payload: { sourceId: caster.id, effectId: spec.id, kind: summon.kind, entityIds: spawnedIds },
+    });
+  }
+
+  setPlayerHpEn(hp: number, en?: number): void {
+    const player = this.getPlayer();
+    player.hp = Math.max(0, Math.min(player.maxHp, Math.round(hp)));
+    if (player.hp > 0) this.playerDefeatedEmitted = false;
+    if (typeof en === 'number' && Number.isFinite(en)) {
+      this.energy = Math.max(0, Math.min(this.maxEnergy, en));
+    }
+  }
+
+  resetCooldowns(): void {
+    this.primaryCooldownByActor.clear();
+    this.skillCooldownByActor.clear();
+    this.gcdEndsAtTick = 0;
+    this.dashCharges = this.maxDashCharges;
+  }
+
+  setSeed(seed: number): void {
+    this.rng.reseed(seed);
+  }
+
+  setLockedTarget(targetId: string | null): void {
+    this.setLockedTargetInternal(targetId);
+  }
+
+  addEnemyEntity(ent: CombatEntityState): void {
+    const clone: CombatEntityState = {
+      ...ent,
+      weaknessTags: [...ent.weaknessTags],
+      resistTags: [...ent.resistTags],
+      statusImmunities: [...ent.statusImmunities],
+      statuses: ent.statuses.map((s) => ({ ...s })),
+    };
+    this.hydrateEnemyDefaults(clone);
+    this.entities.push(clone);
+    if (this.config.enableMonsterAi) {
+      this.monsterAI.registerMob(clone);
+      if (clone.isBoss) this.bossScript.registerBoss(clone.id, this.tickCount);
+    }
+  }
+
+  grantWaveBreakEnergyBonus(): void {
+    this.adjustEnergy(this.maxEnergy * 0.25);
+    this.frameEvents.push({
+      seq: this.nextSeq(),
+      tick: this.tickCount,
+      type: 'combat.energy.changed',
+      payload: { energy: Math.round(this.energy * 10) / 10, maxEnergy: this.maxEnergy, inCombat: false },
+    });
+  }
+
   private adjustAlara(delta: number): void {
     this.alaraFocus = Math.max(0, Math.min(100, this.alaraFocus + delta));
   }
@@ -749,6 +1516,9 @@ export class CombatCore {
       shield: player.hp,
       maxShield: player.maxHp,
       tempShield: player.tempShield,
+      energy: Math.round(this.energy * 10) / 10,
+      maxEnergy: this.maxEnergy,
+      inCombat: this.isPlayerInCombat(player),
       alaraFocus: this.alaraFocus,
       ultGauge: this.ultGauge,
       dashCharges: this.dashCharges,
@@ -758,6 +1528,7 @@ export class CombatCore {
       lockedTargetId: this.lockedTargetId,
       entities: this.entities.map((e) => ({ ...e, statuses: [...e.statuses] })),
       telegraphs: this.telegraphs.map((t) => ({ ...t })),
+      groundZones: this.groundZones.map((g) => ({ ...g })),
       stats: this.getStats(player),
     };
   }

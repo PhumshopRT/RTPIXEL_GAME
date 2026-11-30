@@ -18,8 +18,8 @@ function makeMemoryStorage(initial: Record<string, string> = {}): StorageLike & 
 }
 
 describe('Save Schema v9 Migration Matrix (v5 / v6 / v7 / v8 -> v9)', () => {
-  it('migrates save-v5 (schema5.json), save-v6.json, save-v7.json, and save-v8.json cleanly to SAVE_SCHEMA=9', () => {
-    expect(SAVE_SCHEMA).toBe(9);
+  it('migrates save-v5 (schema5.json), save-v6.json, save-v7.json, and save-v8.json cleanly to SAVE_SCHEMA=10', () => {
+    expect(SAVE_SCHEMA).toBe(10);
 
     const fixtures = [
       { file: 'tests/fixtures/schema5.json', expectedSchema: 5 },
@@ -36,17 +36,17 @@ describe('Save Schema v9 Migration Matrix (v5 / v6 / v7 / v8 -> v9)', () => {
       const storage = makeMemoryStorage({ [SAVE_KEY]: rawText });
       const res = loadProfile(storage);
       expect(res.status).toBe('migrated');
-      expect(res.profile.schema).toBe(9);
+      expect(res.profile.schema).toBe(SAVE_SCHEMA);
       expect(Array.isArray(res.profile.dungeonBestiarySeen)).toBe(true);
       expect(res.profile.legacyState).toBeDefined();
     }
   });
 
-  it('preserves v8 clearedDungeons, dutyTokens, PDPA, dual spec, and relationships intact in v9', () => {
+  it('preserves v8 clearedDungeons, dutyTokens, PDPA, dual spec, and relationships intact in v10', () => {
     const v8Raw = JSON.parse(readFileSync(resolve('tests/fixtures/save-v8.json'), 'utf8'));
     const migrated = migrateProfile(v8Raw);
     expect(migrated).not.toBeNull();
-    expect(migrated!.schema).toBe(9);
+    expect(migrated!.schema).toBe(SAVE_SCHEMA);
     expect(migrated!.dutyTokens).toBe(7);
     expect(migrated!.secondarySpecId).toBe('ct');
     expect(migrated!.clearedDungeons['dungeon.scatter_crypt']).toEqual({

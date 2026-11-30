@@ -1,6 +1,7 @@
 import { eventBus } from '../core/EventBus';
 import { gameStore } from '../core/GameStore';
 import { getLocale } from '../core/i18n';
+import { tryAddInventoryWithBagProtection } from '../core/SaveManager';
 import dungeonsData from '../data/dungeons.json';
 import { achievementSystem } from './AchievementSystem';
 import { equipmentSystem } from './EquipmentSystem';
@@ -47,6 +48,7 @@ export interface DungeonDef {
   nameEn: string;
   minLevel: number;
   advisoryOnly: boolean;
+  difficulties?: Array<'normal' | 'advanced'>;
   stages: DungeonStageDef[];
   clinicalBursts: ClinicalBurstDef[];
   rewards: {
@@ -63,6 +65,9 @@ export interface DungeonRunMetrics {
   burstTotal: number;
   hitsTaken: number;
   elapsedSec: number;
+  difficulty?: 'normal' | 'advanced';
+  wavesCleared?: number;
+  rareRoll?: number;
 }
 
 export interface DungeonScoreReport {
@@ -74,6 +79,8 @@ export interface DungeonScoreReport {
   tokensAwarded: number;
   rareItemDropped: string | null;
   codexCardDropped: string | null;
+  firstClearReward?: string | null;
+  guaranteedCoreQty?: number;
   pityCounter: number;
   totalClears: number;
 }
@@ -133,37 +140,83 @@ export class DungeonSystem {
     const evalRes = this.evaluateRunScore(metrics);
     const eq = equipmentSystem.getSummary();
 
-    const rawCoins = Math.round(dg.rewards.baseCoins * (evalRes.alaraPerfection ? 1.15 : 1.0) * (1 + eq.extraCoinMult));
-    const xpAwarded = Math.round(dg.rewards.baseXp * (1 + eq.extraXpMult));
-    const tokensAwarded = dg.rewards.guaranteedDutyTokens + (evalRes.alaraPerfection ? 1 : 0);
+    const diffMult = metrics.difficulty === 'advanced' ? 1.5 : 1.0;
+    const waveBonusCoins =
+      typeof metrics.wavesCleared === 'number'
+        ? Math.max(0, metrics.wavesCleared) * 20
+        : dg.id === 'dungeon.noise_lab'
+          ? dg.stages.length * 20
+          : 0;
+    const rawCoins = Math.round(
+      (dg.rewards.baseCoins + waveBonusCoins) *
+        diffMult *
+        (evalRes.alaraPerfection ? 1.15 : 1.0) *
+        (1 + eq.extraCoinMult),
+    );
+    const xpAwarded = Math.round(dg.rewards.baseXp * diffMult * (1 + eq.extraXpMult));
+    const tokensAwarded = Math.round(dg.rewards.guaranteedDutyTokens * diffMult) + (evalRes.alaraPerfection ? 1 : 0);
 
     let finalClears = 0;
     let nextPity = 0;
     let rareDropped: string | null = null;
     let cardDropped: string | null = null;
+    let firstClearReward: string | null = null;
+    let guaranteedCoreQty = 0;
 
     gameStore.mutateProfile('case_complete', (draft) => {
       const clearKey = `dg:${dg.id}:clears`;
       const pityKey = `dg:${dg.id}:pity`;
       finalClears = (draft.questProgress[clearKey] ?? 0) + 1;
       const curPity = (draft.questProgress[pityKey] ?? 0) + 1;
+      const pityCap = dg.id === 'dungeon.noise_lab' ? 5 : 6;
+      const rolled10Pct =
+        dg.id === 'dungeon.noise_lab' &&
+        (typeof metrics.rareRoll === 'number' ? metrics.rareRoll : Math.random()) < 0.1;
 
       const dropByPerfectFirstOrStreak =
         forceRareDropForTest ||
-        curPity >= 6 ||
+        curPity >= pityCap ||
+        rolled10Pct ||
         (evalRes.grade === 'S' && metrics.hitsTaken === 0 && finalClears % 2 === 1);
       if (dropByPerfectFirstOrStreak && dg.rewards.rarePool.length > 0) {
         rareDropped = dg.rewards.rarePool[(finalClears - 1) % dg.rewards.rarePool.length];
-        draft.inventory[rareDropped] = (draft.inventory[rareDropped] ?? 0) + 1;
+        tryAddInventoryWithBagProtection(draft.inventory, rareDropped, 1);
         nextPity = 0;
       } else {
         nextPity = curPity;
       }
 
+      if (dg.id === 'dungeon.noise_lab') {
+        const coreQty = metrics.difficulty === 'advanced' ? 2 : 1;
+        const coreRes = tryAddInventoryWithBagProtection(draft.inventory, 'mat-noise-king-core', coreQty);
+        guaranteedCoreQty = coreRes.added;
+        if (finalClears === 1) {
+          firstClearReward = 'title-noise-breaker';
+          tryAddInventoryWithBagProtection(draft.inventory, 'title-noise-breaker', 1);
+          draft.skillPoints += 2;
+        }
+        draft.combatRecords = {
+          ...(draft.combatRecords ?? {}),
+          noiseLabClears: (draft.combatRecords?.noiseLabClears ?? 0) + 1,
+          noiseLabAdvancedClears:
+            (draft.combatRecords?.noiseLabAdvancedClears ?? 0) + (metrics.difficulty === 'advanced' ? 1 : 0),
+          noiseLabBestSec:
+            typeof draft.combatRecords?.noiseLabBestSec === 'number'
+              ? Math.min(draft.combatRecords.noiseLabBestSec, Math.max(1, metrics.elapsedSec))
+              : Math.max(1, metrics.elapsedSec),
+          totalBossDefeats: (draft.combatRecords?.totalBossDefeats ?? 0) + 1,
+        };
+      } else {
+        draft.combatRecords = {
+          ...(draft.combatRecords ?? {}),
+          totalBossDefeats: (draft.combatRecords?.totalBossDefeats ?? 0) + 1,
+        };
+      }
+
       if (dg.rewards.codexCardId && (evalRes.grade !== 'C' || finalClears >= 2)) {
         cardDropped = dg.rewards.codexCardId;
         if ((draft.inventory[cardDropped] ?? 0) === 0) {
-          draft.inventory[cardDropped] = 1;
+          tryAddInventoryWithBagProtection(draft.inventory, cardDropped, 1);
         }
         if (!draft.codexCards.includes(cardDropped)) {
           draft.codexCards.push(cardDropped);
@@ -213,6 +266,8 @@ export class DungeonSystem {
       tokensAwarded,
       rareItemDropped: rareDropped,
       codexCardDropped: cardDropped,
+      firstClearReward,
+      guaranteedCoreQty,
       pityCounter: nextPity,
       totalClears: finalClears,
     };

@@ -5,7 +5,7 @@ import type { AttackTokenPool } from './AttackTokenPool';
 import type { BossScript } from './BossScript';
 import { FIXED_TICK_MS } from './StatusSystem';
 import type { ThreatTable } from './ThreatTable';
-import type { CombatEntityState, TelegraphInstance } from './types';
+import type { CombatEntityState, GroundZoneSpec, TelegraphInstance } from './types';
 
 export type HfsmState =
   | 'idle'
@@ -17,6 +17,8 @@ export type HfsmState =
   | 'attack'
   | 'recover'
   | 'staggered'
+  | 'enraged'
+  | 'dead'
   | 'leash_reset';
 
 export interface MonsterPatternDef {
@@ -26,10 +28,16 @@ export interface MonsterPatternDef {
   attackTokenCost: 1 | 2;
   damage: number;
   applyStatusId?: string;
+  knockbackPx?: number;
+  lungeDistancePx?: number;
+  phaseAfterMs?: number;
+  customRecoverMs?: number;
+  groundZone?: GroundZoneSpec;
   telegraph: {
     id: string;
-    shape: 'circle' | 'cone' | 'line';
+    shape: 'circle' | 'cone' | 'line' | 'cross' | 'donut';
     radiusOrLengthPx: number;
+    innerRadiusPx?: number;
     widthOrAngleDeg: number;
     windupMs: number;
     lingerMs: number;
@@ -52,6 +60,9 @@ export interface MonsterSpec {
   nameEn: string;
   archetype: string;
   sizeTier: 'mob_32' | 'miniboss_48' | 'boss_64';
+  visualScale?: number;
+  isElite?: boolean;
+  knockbackImmune?: boolean;
   spriteKey: string;
   framePrefix: string;
   pivot: { x: number; y: number };
@@ -181,6 +192,22 @@ export class MonsterAI {
     this.runtimes.clear();
   }
 
+  markDead(entityId: string): void {
+    const rt = this.runtimes.get(entityId);
+    if (rt) {
+      rt.state = 'dead';
+      rt.activePattern = null;
+    }
+  }
+
+  cancelWindup(entityId: string): void {
+    const rt = this.runtimes.get(entityId);
+    if (rt && rt.state === 'windup') {
+      rt.state = 'staggered';
+      rt.activePattern = null;
+    }
+  }
+
   tickMob(params: {
     mob: CombatEntityState;
     entities: readonly CombatEntityState[];
@@ -207,6 +234,11 @@ export class MonsterAI {
     } = params;
 
     if (mob.hp <= 0) {
+      const deadRt = this.runtimes.get(mob.id);
+      if (deadRt) {
+        deadRt.state = 'dead';
+        deadRt.activePattern = null;
+      }
       tokenPool.releaseToken(mob.id);
       return;
     }
@@ -228,6 +260,7 @@ export class MonsterAI {
         rt.state = 'staggered';
         rt.stateEnteredAtTick = nowTick;
         rt.activePattern = null;
+        bossScript?.setActiveWindup(mob.id, null);
         tokenPool.releaseToken(mob.id);
       }
       return;
@@ -308,21 +341,32 @@ export class MonsterAI {
       if (nowTick >= rt.windupEndsAtTick) {
         rt.state = 'attack';
         rt.stateEnteredAtTick = nowTick;
+        if ((rt.activePattern.lungeDistancePx ?? 0) > 0) {
+          const rad = (mob.facingDeg * Math.PI) / 180;
+          moveAlongGrid(mob, Math.cos(rad), Math.sin(rad), rt.activePattern.lungeDistancePx!);
+        }
+        if ((rt.activePattern.phaseAfterMs ?? 0) > 0) {
+          mob.phased = true;
+          mob.phasedUntilTick = nowTick + Math.max(1, Math.round(rt.activePattern.phaseAfterMs! / FIXED_TICK_MS));
+        }
       }
       return;
     }
 
     if (rt.state === 'attack') {
+      const recoverMs = rt.activePattern?.customRecoverMs ?? 400;
       rt.state = 'recover';
       rt.stateEnteredAtTick = nowTick;
-      rt.recoverEndsAtTick = nowTick + 8; // 400ms recovery
+      rt.recoverEndsAtTick = nowTick + Math.max(2, Math.round(recoverMs / FIXED_TICK_MS));
+      bossScript?.setActiveWindup(mob.id, null);
       tokenPool.releaseToken(mob.id);
       return;
     }
 
     if (rt.state === 'recover') {
       if (nowTick >= rt.recoverEndsAtTick) {
-        rt.state = 'reposition';
+        const isEnraged = Boolean(bossScript?.getState(mob.id)?.enraged);
+        rt.state = isEnraged ? 'enraged' : 'reposition';
         rt.stateEnteredAtTick = nowTick;
       }
       return;
@@ -345,14 +389,18 @@ export class MonsterAI {
       const candidatePatterns = bossMods.unlockedPatternIds
         ? spec.patterns.filter((p) => bossMods.unlockedPatternIds!.includes(p.id))
         : spec.patterns;
-      const pattern = candidatePatterns[rt.patternCursor % Math.max(1, candidatePatterns.length)] ?? spec.patterns[0];
+      const pattern =
+        bossScript?.pickPattern(mob.id, candidatePatterns, rt.patternCursor) ??
+        candidatePatterns[rt.patternCursor % Math.max(1, candidatePatterns.length)] ??
+        spec.patterns[0];
       if (pattern && tokenPool.requestToken(mob.id, pattern.attackTokenCost, nowTick, 45)) {
         rt.patternCursor += 1;
         rt.activePattern = pattern;
         rt.state = 'windup';
         rt.stateEnteredAtTick = nowTick;
+        bossScript?.setActiveWindup(mob.id, pattern.id);
         const windupTicks = Math.max(
-          Math.round(750 / FIXED_TICK_MS),
+          Math.round(400 / FIXED_TICK_MS),
           Math.round(pattern.telegraph.windupMs / FIXED_TICK_MS),
         );
         rt.windupEndsAtTick = nowTick + windupTicks;
@@ -365,15 +413,19 @@ export class MonsterAI {
         spawnTelegraph({
           id: `${mob.id}-tel-${nowTick}`,
           sourceId: mob.id,
+          patternId: pattern.id,
           shape: pattern.telegraph.shape,
           x: mob.x,
           y: mob.y,
           angleDeg: aimDeg,
           radiusOrLengthPx: pattern.telegraph.radiusOrLengthPx,
+          innerRadiusPx: pattern.telegraph.innerRadiusPx,
           widthOrAngleDeg: pattern.telegraph.widthOrAngleDeg,
           endsAtTick: rt.windupEndsAtTick,
           damage: Math.round(pattern.damage * dmgScale),
           applyStatusId: pattern.applyStatusId,
+          knockbackPx: pattern.knockbackPx,
+          groundZone: pattern.groundZone,
         });
         return;
       }

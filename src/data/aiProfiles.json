@@ -71,5 +71,33 @@
     "aggroRadiusPx": 280,
     "strafeWeight": 0.45,
     "patternRotation": "phase_driven"
+  },
+  {
+    "id": "ai.noise_slime",
+    "archetype": "melee_leaper",
+    "preferredRangePx": { "min": 18, "max": 58 },
+    "moveSpeedPx": 88,
+    "aggroRadiusPx": 260,
+    "strafeWeight": 0.15,
+    "patternRotation": "sequential"
+  },
+  {
+    "id": "ai.motion_phantom",
+    "archetype": "ranged_kiter",
+    "preferredRangePx": { "min": 96, "max": 160 },
+    "moveSpeedPx": 102,
+    "aggroRadiusPx": 300,
+    "strafeWeight": 0.45,
+    "retreatOnLowHpPct": 40,
+    "patternRotation": "sequential"
+  },
+  {
+    "id": "ai.elite_slime",
+    "archetype": "elite_bruiser",
+    "preferredRangePx": { "min": 24, "max": 76 },
+    "moveSpeedPx": 68,
+    "aggroRadiusPx": 320,
+    "strafeWeight": 0.1,
+    "patternRotation": "sequential"
   }
 ]

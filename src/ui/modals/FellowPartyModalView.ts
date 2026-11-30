@@ -23,6 +23,7 @@ export class FellowPartyModalView {
   private container?: Phaser.GameObjects.Container;
   private activeTab: PartyModalTab = 'fellows';
   private selectedDungeonId = 'dungeon.scatter_crypt';
+  private selectedDifficulty: 'normal' | 'advanced' = 'normal';
   private quickChatPage = 0;
   private lastStatusBanner = '';
   private readonly onCloseCallback: () => void;
@@ -214,32 +215,49 @@ export class FellowPartyModalView {
     const sum = fellowSystem.getTeamSummary();
     const lv = gameStore.getLevelInfo().level;
     const allDungeons = dungeonSystem.getAllDungeons();
-    const selectedDg = allDungeons.find((d) => d.id === this.selectedDungeonId) ?? allDungeons[0];
+    const selectedDg =
+      allDungeons.find((d) => d.id === this.selectedDungeonId) ??
+      allDungeons.find((d) => d.id === 'dungeon.noise_lab') ??
+      allDungeons[0];
     items.push(
       createThaiText(
         this.scene,
         rx + 20,
-        ry + 260,
+        ry + 254,
         isEn
-          ? `Team Buff: +${sum.scatterResPct}% Scatter Res · +${sum.dpsBonus} AI DPS\nCrypt Clears: ${pity.clears} · Pity: ${pity.pity}/6`
-          : `โบนัสทีม AI: ต้าน Scatter +${sum.scatterResPct}% · พลังยิง AI +${sum.dpsBonus}\nผ่าน Crypt: ${pity.clears} รอบ · Pity: ${pity.pity}/6 (${allDungeons.length} ดันเจี้ยน)`,
-        { preset: 'caption', fontSize: '11px', color: '#cfe3ff', lineSpacing: 5 },
+          ? `Team Buff: +${sum.scatterResPct}% Scatter Res · +${sum.dpsBonus} AI DPS\nClears: ${pity.clears} · Pity: ${pity.pity}/6 (${allDungeons.length} Dungeons)`
+          : `โบนัสทีม AI: ต้าน Scatter +${sum.scatterResPct}% · พลังยิง AI +${sum.dpsBonus}\nเคลียร์สะสม: ${pity.clears} รอบ · Pity: ${pity.pity}/6 (${allDungeons.length} ดันเจี้ยน)`,
+        { preset: 'caption', fontSize: '11px', color: '#cfe3ff', lineSpacing: 4 },
       ),
     );
 
-    const pillShort = ['Crypt', 'CT', 'MRI', 'RT', 'PET'];
+    const pillById: Record<string, string> = {
+      'dungeon.noise_lab': 'Noise Lab',
+      'dungeon.scatter_crypt': 'Crypt',
+      'dungeon.helix_vortex': 'CT',
+      'dungeon.tesla_quench': 'MRI',
+      'dungeon.bunker_isocenter': 'RT',
+      'dungeon.isotope_vault': 'PET',
+    };
+    const cols = allDungeons.length > 5 ? 3 : allDungeons.length;
+    const pillW = allDungeons.length > 5 ? 114 : 66;
+    const pillH = allDungeons.length > 5 ? 30 : 36;
+    const pillGapX = allDungeons.length > 5 ? 122 : 70;
     allDungeons.forEach((dg, idx) => {
       const unlocked = lv >= dg.minLevel;
       const pickedDg = selectedDg.id === dg.id;
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const px = rx + 20 + col * pillGapX;
+      const py = (allDungeons.length > 5 ? ry + 302 : ry + 334) + row * 34;
       makeBtn(
-        rx + 20 + idx * 70,
-        ry + 334,
-        66,
-        36,
-        unlocked ? (pillShort[idx] ?? `D${idx + 1}`) : `🔒${dg.minLevel}`,
+        px,
+        py,
+        pillW,
+        pillH,
+        unlocked ? (pillById[dg.id] ?? `D${idx + 1}`) : `🔒Lv.${dg.minLevel}`,
         pickedDg ? 'gold' : 'navy',
         () => {
-          if (!unlocked) return;
           this.selectedDungeonId = dg.id;
           this.render();
         },
@@ -247,17 +265,43 @@ export class FellowPartyModalView {
       );
     });
 
+    // Normal vs Advanced Difficulty Toggle
+    makeBtn(
+      rx + 20,
+      ry + 372,
+      174,
+      26,
+      isEn ? 'Normal (1.0×)' : 'ปกติ Normal (1.0×)',
+      this.selectedDifficulty === 'normal' ? 'gold' : 'navy',
+      () => {
+        this.selectedDifficulty = 'normal';
+        this.render();
+      },
+    );
+    makeBtn(
+      rx + 204,
+      ry + 372,
+      174,
+      26,
+      isEn ? 'Advanced (+40% HP · 1.5×)' : 'ขั้นสูง Advanced (1.5×)',
+      this.selectedDifficulty === 'advanced' ? 'gold' : 'navy',
+      () => {
+        this.selectedDifficulty = 'advanced';
+        this.render();
+      },
+    );
+
     const dgShortTitle = selectedDg.nameEn.split(' (')[0];
     const canEnterSelected = lv >= selectedDg.minLevel;
     makeBtn(
       rx + 20,
-      ry + rh - 64,
+      ry + rh - 54,
       rw - 40,
-      48,
+      44,
       canEnterSelected
         ? isEn
-          ? `✦ Enter ${dgShortTitle}`
-          : `✦ เข้าลุย ${dgShortTitle} ทันที`
+          ? `✦ Enter ${dgShortTitle} (${this.selectedDifficulty === 'advanced' ? 'ADV' : 'Normal'})`
+          : `✦ เข้าลุย ${dgShortTitle} (${this.selectedDifficulty === 'advanced' ? 'ขั้นสูง' : 'ปกติ'})`
         : isEn
           ? `🔒 Requires Lv.${selectedDg.minLevel} (You: Lv.${lv})`
           : `🔒 ต้องใช้ Lv.${selectedDg.minLevel}+ (ตอนนี้ Lv.${lv})`,
@@ -274,7 +318,11 @@ export class FellowPartyModalView {
           return;
         }
         this.onCloseCallback();
-        eventBus.emit('dungeon:enter', { dungeonId: selectedDg.id });
+        const payload = {
+          dungeonId: selectedDg.id,
+          difficulty: this.selectedDifficulty,
+        } as { dungeonId: string };
+        eventBus.emit('dungeon:enter', payload);
       },
       canEnterSelected ? '#19223d' : '#9eb3dc',
     );

@@ -56,7 +56,7 @@ export class BootScene extends Phaser.Scene {
       sceneRouter.goTo('HospitalWorldScene', { zoneId: targetZone, spawnName: targetSpawn });
     });
 
-    eventBus.on('dungeon:enter', ({ dungeonId }) => {
+    eventBus.on('dungeon:enter', ({ dungeonId, difficulty }) => {
       const check = dungeonSystem.canEnterDungeon(dungeonId);
       if (!check.ok) {
         eventBus.emit('audio:play', { cue: 'error' });
@@ -69,7 +69,7 @@ export class BootScene extends Phaser.Scene {
         });
         return;
       }
-      sceneRouter.goTo('DungeonScene', { dungeonId });
+      sceneRouter.goTo('DungeonScene', { dungeonId, difficulty });
     });
 
     this.scene.start('PreloadScene');

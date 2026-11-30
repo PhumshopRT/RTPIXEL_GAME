@@ -18,6 +18,7 @@ const MATRIX_VIEWPORTS = [
   { name: '1920x1080', width: 1920, height: 1080, touch: false },
   { name: '1366x768', width: 1366, height: 768, touch: false },
   { name: '1280x720', width: 1280, height: 720, touch: false },
+  { name: '1180x820', width: 1180, height: 820, touch: true },
   { name: '844x390', width: 844, height: 390, touch: true },
 ] as const;
 

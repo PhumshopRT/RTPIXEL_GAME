@@ -6,7 +6,7 @@ export class AttackTokenPool {
   private maxTokens: number;
   private readonly leases = new Map<string, { cost: number; expiresAtTick: number }>();
 
-  constructor(maxTokens = 2) {
+  constructor(maxTokens = 3) {
     this.maxTokens = Math.max(1, maxTokens);
   }
 

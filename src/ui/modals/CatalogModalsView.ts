@@ -1,8 +1,10 @@
+import Phaser from 'phaser';
 import { eventBus } from '../../core/EventBus';
 import { gameStore } from '../../core/GameStore';
 import { getLocale } from '../../core/i18n';
 import type { SpecId } from '../../core/SaveManager';
 import { createThaiText } from '../../core/ThaiText';
+import { truncateThaiGraphemes } from '../../core/thaiWrap';
 import itemsData from '../../data/items.json';
 import { achievementSystem } from '../../systems/AchievementSystem';
 import { CODEX_CARDS, collectionSystem, DEPARTMENT_MENTORS, getMentorRankLabel } from '../../systems/CollectionSystem';
@@ -16,6 +18,7 @@ import {
   type TreeTabId,
 } from '../../systems/SkillTreeSystem';
 import { createNineSlicePanel } from '../Panel9Slice';
+import type { ExtendedSkillNodeDef } from '../SkillTooltipView';
 import type { ModalRenderContext } from './ModalShared';
 
 const ITEMS = itemsData as ItemDef[];
@@ -58,12 +61,85 @@ const OVERVIEW_IDS = new Set([
   'rp-alara-bonus',
 ]);
 
+const COMBAT_SKILL_ICONS: Record<string, string> = {
+  'skill.combat.pulse_scan': 'icon-skill-pulse-scan',
+  'skill.combat.photon_burst': 'icon-skill-photon-burst',
+  'skill.combat.shield_barrier': 'icon-skill-shield-barrier',
+  'skill.combat.static_field': 'icon-skill-static-field',
+  'skill.combat.resonance_wave': 'icon-skill-resonance-wave',
+  'skill.combat.xray_overdrive': 'icon-skill-xray-overdrive',
+};
+
 export function renderSkillTreeContent(ctx: ModalRenderContext, state: CatalogModalState): void {
   const { scene, items, mx, my, mh, makeBtn, reRender } = ctx;
   const profile = gameStore.getProfile();
   const lv = gameStore.getLevelInfo().level;
   const isEn = getLocale() === 'en';
   const allSkills = skillTreeSystem.getAllSkills();
+
+  // Drag-and-drop state scoped to this render and cleaned up on modal destroy
+  let dragState: { skillId: string; fromSlot?: number; ghost: Phaser.GameObjects.Container } | null = null;
+  const slotDropZones: Array<{ slotIndex: number; x: number; y: number; w: number; h: number }> = [];
+
+  const clearDrag = () => {
+    if (dragState) {
+      dragState.ghost.destroy(true);
+      dragState = null;
+    }
+  };
+
+  const startSkillDrag = (skillId: string, px: number, py: number, fromSlot?: number) => {
+    clearDrag();
+    const def = skillTreeSystem.getSkill(skillId);
+    if (!def) return;
+    const ghostBg = createNineSlicePanel(scene, -44, -18, 88, 36, 'gold');
+    const ghostLbl = createThaiText(scene, 0, 0, truncateThaiGraphemes(isEn ? def.nameEn : def.nameTh, 7), {
+      preset: 'badge',
+      fontSize: '10px',
+      color: '#19223d',
+    }).setOrigin(0.5);
+    const ghost = scene.add.container(px, py, [ghostBg, ghostLbl]).setDepth(120);
+    dragState = { skillId, fromSlot, ghost };
+  };
+
+  const onDragMove = (ptr: Phaser.Input.Pointer) => {
+    if (dragState?.ghost.scene) {
+      dragState.ghost.setPosition(ptr.x, ptr.y);
+    }
+  };
+
+  const onDragUp = (ptr: Phaser.Input.Pointer) => {
+    if (!dragState) return;
+    const { skillId, fromSlot } = dragState;
+    clearDrag();
+
+    const hitZone = slotDropZones.find((z) => ptr.x >= z.x && ptr.x <= z.x + z.w && ptr.y >= z.y && ptr.y <= z.y + z.h);
+    if (hitZone) {
+      if (fromSlot !== undefined && fromSlot !== hitZone.slotIndex) {
+        const targetSkill = gameStore.getProfile().hotbarSlots[hitZone.slotIndex] ?? null;
+        hotbarSystem.assignSlot(hitZone.slotIndex, skillId);
+        if (targetSkill) hotbarSystem.assignSlot(fromSlot, targetSkill);
+      } else {
+        hotbarSystem.assignSlot(hitZone.slotIndex, skillId);
+      }
+      eventBus.emit('audio:play', { cue: 'step_ok' });
+      reRender('skills');
+    } else if (fromSlot !== undefined) {
+      hotbarSystem.assignSlot(fromSlot, null);
+      eventBus.emit('audio:play', { cue: 'ui_click' });
+      reRender('skills');
+    }
+  };
+
+  scene.input.on('pointermove', onDragMove);
+  scene.input.on('pointerup', onDragUp);
+  const modalAnchor = scene.add.rectangle(mx, my, 1, 1, 0, 0).setOrigin(0);
+  modalAnchor.once(Phaser.GameObjects.Events.DESTROY, () => {
+    scene.input.off('pointermove', onDragMove);
+    scene.input.off('pointerup', onDragUp);
+    clearDrag();
+  });
+  items.push(modalAnchor);
 
   // Top Branch & Specialization Tab Strip (y = my + 48..74 -> cleanly above Overview grid)
   const tabs: Array<{ id: SkillModalTab; label: string }> = [
@@ -249,19 +325,52 @@ export function renderSkillTreeContent(ctx: ModalRenderContext, state: CatalogMo
           reRender('skills');
         },
       });
-      items.push(card);
+      if (learned && s.kind === 'active_dungeon') {
+        const dragProxy = scene.add.rectangle(nx, ny, 316, 102, 0, 0).setOrigin(0).setInteractive({
+          useHandCursor: true,
+        });
+        let downX = 0;
+        let downY = 0;
+        let dragging = false;
+        dragProxy.on('pointerdown', (ptr: Phaser.Input.Pointer) => {
+          downX = ptr.x;
+          downY = ptr.y;
+          dragging = false;
+        });
+        dragProxy.on('pointermove', (ptr: Phaser.Input.Pointer) => {
+          if (ptr.isDown && !dragging && Math.hypot(ptr.x - downX, ptr.y - downY) > 10) {
+            dragging = true;
+            startSkillDrag(s.id, ptr.x, ptr.y);
+          }
+        });
+        dragProxy.on('pointerup', () => {
+          if (!dragging) {
+            eventBus.emit('audio:play', { cue: 'ui_click' });
+            state.selectedSkillId = s.id;
+            reRender('skills');
+          }
+        });
+        items.push(card, dragProxy);
+      } else {
+        items.push(card);
+      }
       if (selected) {
         items.push(scene.add.rectangle(nx + 158, ny + 51, 322, 108).setStrokeStyle(3, 0xffffff, 0.95));
       }
 
       const kindBadge =
         s.kind === 'active_dungeon' ? `⚡ ACTIVE ${Math.round((s.cooldownMs ?? 6000) / 1000)}s` : 'UX / PASSIVE';
+      const iconFrame = COMBAT_SKILL_ICONS[s.id] ?? (s.icon.startsWith('icon-skill-') ? s.icon : undefined);
+      const hasCombatIcon = Boolean(iconFrame && scene.textures.exists('combat-icons'));
+      if (hasCombatIcon && iconFrame) {
+        items.push(scene.add.image(nx + 24, ny + 22, 'combat-icons', iconFrame).setDisplaySize(24, 24));
+      }
       items.push(
-        createThaiText(scene, nx + 14, ny + 10, isEn ? s.nameEn : s.nameTh, {
+        createThaiText(scene, nx + (hasCombatIcon ? 42 : 14), ny + 10, isEn ? s.nameEn : s.nameTh, {
           preset: 'hud',
           fontSize: '13px',
           color: learned ? '#18223d' : '#ffdb72',
-          wrapWidth: 288,
+          wrapWidth: hasCombatIcon ? 260 : 288,
         }),
       );
       items.push(
@@ -296,50 +405,150 @@ export function renderSkillTreeContent(ctx: ModalRenderContext, state: CatalogMo
     }
   }
 
+  // Interactive Bottom Hotbar Loadout Strip (Drag/Drop/Swap/Clear across slots 1-6)
+  const barX = mx + 340;
+  const barY = my + mh - 56;
+  items.push(
+    createThaiText(
+      scene,
+      barX,
+      barY - 14,
+      isEn ? 'Hotbar Loadout (Drag to assign/swap, drag off to clear):' : 'แถบ Hotbar (ลากวาง/สลับช่อง หรือลากออกเพื่อล้าง):',
+      {
+        preset: 'caption',
+        fontSize: '10px',
+        color: '#9ee7ff',
+      },
+    ),
+  );
+  for (let slotIdx = 0; slotIdx < 6; slotIdx++) {
+    const sx = barX + slotIdx * 58;
+    const sw = 54;
+    const sh = 42;
+    slotDropZones.push({ slotIndex: slotIdx, x: sx, y: barY, w: sw, h: sh });
+    const assignedId = profile.hotbarSlots[slotIdx];
+    const assignedDef = assignedId ? skillTreeSystem.getSkill(assignedId) : undefined;
+    const slotPanel = createNineSlicePanel(scene, sx, barY, sw, sh, assignedDef ? 'gold' : 'navy');
+    items.push(slotPanel);
+    items.push(
+      createThaiText(scene, sx + 4, barY + 2, slotIdx === 5 ? 'Ult' : `${slotIdx + 1}`, {
+        preset: 'badge',
+        fontSize: '8px',
+        color: assignedDef ? '#19223d' : '#7ea8dc',
+      }),
+    );
+    items.push(
+      createThaiText(
+        scene,
+        sx + sw / 2,
+        barY + 24,
+        assignedDef ? truncateThaiGraphemes(isEn ? assignedDef.nameEn : assignedDef.nameTh, 5) : '+',
+        {
+          preset: 'caption',
+          fontSize: '8px',
+          color: assignedDef ? '#19223d' : '#7a96c6',
+        },
+      ).setOrigin(0.5),
+    );
+    if (assignedDef) {
+      const slotHit = scene.add
+        .rectangle(sx, barY, sw - 14, sh, 0, 0)
+        .setOrigin(0)
+        .setInteractive({
+          useHandCursor: true,
+        });
+      slotHit.on('pointerdown', (ptr: Phaser.Input.Pointer) => {
+        startSkillDrag(assignedDef.id, ptr.x, ptr.y, slotIdx);
+      });
+      const clearHit = scene.add
+        .rectangle(sx + sw - 15, barY, 15, 16, 0, 0)
+        .setOrigin(0)
+        .setInteractive({
+          useHandCursor: true,
+        });
+      clearHit.on('pointerdown', () => {
+        hotbarSystem.assignSlot(slotIdx, null);
+        eventBus.emit('audio:play', { cue: 'ui_click' });
+        reRender('skills');
+      });
+      items.push(
+        slotHit,
+        clearHit,
+        createThaiText(scene, sx + sw - 4, barY + 1, '×', {
+          preset: 'badge',
+          fontSize: '10px',
+          color: '#7a192a',
+        }).setOrigin(1, 0),
+      );
+    }
+  }
+
   // Right Inspector Panel (preserves Unlock button at exact (986, 481)!)
   const ix = mx + 716;
   const iy = my + 82;
   items.push(createNineSlicePanel(scene, ix, iy, 260, mh - 112, 'navy'));
 
-  const sel = skillTreeSystem.getSkill(state.selectedSkillId) ?? allSkills[0];
+  const sel = (skillTreeSystem.getSkill(state.selectedSkillId) ?? allSkills[0]) as ExtendedSkillNodeDef;
   const selLearned = profile.unlockedSkills.includes(sel.id);
   const selCan = skillTreeSystem.canLearn(sel.id, profile);
+  const selLevel = Math.max(1, skillTreeSystem.getSkillLevel(sel.id, profile));
+  const selMaxLevel = skillTreeSystem.getSkillMaxLevel(sel);
   const prereqNames =
     sel.prereqs
       .map((pid) => (isEn ? skillTreeSystem.getSkill(pid)?.nameEn : skillTreeSystem.getSkill(pid)?.nameTh) ?? pid)
       .join(', ') || (isEn ? 'None (Tier 1)' : 'ไม่มี (ทักษะขั้นต้น)');
 
   items.push(
-    createThaiText(scene, ix + 18, iy + 18, isEn ? sel.nameEn : sel.nameTh, {
-      preset: 'hud',
-      fontSize: '14px',
-      color: '#ffdb72',
-      wrapWidth: 224,
-    }),
+    createThaiText(
+      scene,
+      ix + 18,
+      iy + 16,
+      selLearned && sel.kind === 'active_dungeon'
+        ? `${isEn ? sel.nameEn : sel.nameTh} (Lv.${selLevel}/${selMaxLevel})`
+        : isEn
+          ? sel.nameEn
+          : sel.nameTh,
+      {
+        preset: 'hud',
+        fontSize: '13px',
+        color: '#ffdb72',
+        wrapWidth: 224,
+      },
+    ),
   );
+  const realityLine = (isEn ? sel.realityEn : sel.realityTh) ?? '';
+  const curScale = skillTreeSystem.getSkillRankScaling(sel.id, selLevel);
+  const nextScale = selLevel < selMaxLevel ? skillTreeSystem.getSkillRankScaling(sel.id, selLevel + 1) : null;
+  const rankPreviewLine =
+    selLearned && sel.kind === 'active_dungeon' && nextScale
+      ? isEn
+        ? `\n• Rank: ${Math.round(curScale.damageMult * 100)}% → ${Math.round(nextScale.damageMult * 100)}% DMG | CD ×${nextScale.cooldownMult.toFixed(2)}`
+        : `\n• อัปขั้น: พลัง ${Math.round(curScale.damageMult * 100)}% → ${Math.round(nextScale.damageMult * 100)}% | CD ×${nextScale.cooldownMult.toFixed(2)}`
+      : '';
   items.push(
     createThaiText(
       scene,
       ix + 18,
-      iy + 60,
+      iy + 54,
       isEn
-        ? `${sel.descEn}\n\n• Tier ${sel.tier} · Cost: ${sel.cost} SP\n• Prereq: ${prereqNames}\n• Spec: ${(sel.specRequired ?? 'none').toUpperCase()}\n\nNote (SIM): Skills aid UX/dungeons only; never alter physics.`
-        : `${sel.descTh}\n\n• Tier ${sel.tier} · ใช้ ${sel.cost} SP\n• เงื่อนไข: ${prereqNames}\n• สาย: ${(sel.specRequired ?? 'none').toUpperCase()}\n\nหมายเหตุ (SIM): ทักษะไม่แก้กฎฟิสิกส์มาตรฐาน`,
-      { preset: 'body', fontSize: '11px', color: '#e5f1ff', wrapWidth: 224, lineSpacing: 4 },
+        ? `${sel.descEn}\n\n• Tier ${sel.tier} · Cost: ${sel.cost} SP\n• Prereq: ${prereqNames}\n• Spec: ${(sel.specRequired ?? 'none').toUpperCase()}${rankPreviewLine}${realityLine ? `\n• ${realityLine}` : ''}\n\nNote (SIM): Skills aid UX/dungeons only; never alter physics.`
+        : `${sel.descTh}\n\n• Tier ${sel.tier} · ใช้ ${sel.cost} SP\n• เงื่อนไข: ${prereqNames}\n• สาย: ${(sel.specRequired ?? 'none').toUpperCase()}${rankPreviewLine}${realityLine ? `\n• ${realityLine}` : ''}\n\nหมายเหตุ (SIM): ทักษะไม่แก้กฎฟิสิกส์มาตรฐาน`,
+      { preset: 'body', fontSize: '11px', color: '#e5f1ff', wrapWidth: 224, lineSpacing: 3 },
     ),
   );
 
+  let hasUpgradeBtn = false;
   if (selLearned) {
     items.push(
-      createThaiText(scene, ix + 130, iy + 276, isEn ? '✔ LEARNED' : '✔ ปลดล็อกใช้งานแล้ว', {
+      createThaiText(scene, ix + 130, iy + 262, isEn ? '✔ LEARNED' : '✔ ปลดล็อกใช้งานแล้ว', {
         preset: 'hud',
-        fontSize: '13px',
+        fontSize: '12px',
         color: '#52eb94',
       }).setOrigin(0.5),
     );
     if (sel.kind === 'active_dungeon') {
       items.push(
-        createThaiText(scene, ix + 130, iy + 298, isEn ? 'Assign Active Hotbar Slot:' : 'ใส่ช่อง Hotbar (Key 1–6):', {
+        createThaiText(scene, ix + 130, iy + 282, isEn ? 'Assign Active Hotbar Slot:' : 'ใส่ช่อง Hotbar (Key 1–6):', {
           preset: 'caption',
           fontSize: '11px',
           color: '#ffdb72',
@@ -347,10 +556,78 @@ export function renderSkillTreeContent(ctx: ModalRenderContext, state: CatalogMo
       );
       for (let slotIdx = 0; slotIdx < 6; slotIdx++) {
         const assigned = profile.hotbarSlots[slotIdx] === sel.id;
-        makeBtn(ix + 16 + slotIdx * 38, iy + 314, 34, 28, `${slotIdx + 1}`, assigned ? 'gold' : 'navy', () => {
+        makeBtn(ix + 16 + slotIdx * 38, iy + 298, 34, 28, `${slotIdx + 1}`, assigned ? 'gold' : 'navy', () => {
           hotbarSystem.assignSlot(slotIdx, assigned ? null : sel.id);
           reRender('skills');
         });
+      }
+
+      // M3 Skill Rank Upgrade UI (Lv.2-5 / Ult Lv.2-3) wired directly to SkillTreeSystem
+      const nextLv = selLevel + 1;
+      const costRow = skillTreeSystem.getUpgradeCost(sel, nextLv);
+      if (selLevel < selMaxLevel && costRow) {
+        hasUpgradeBtn = true;
+        const upgCheck = skillTreeSystem.canUpgradeSkill(sel.id, profile);
+        const missingCoins = profile.coins < costRow.coins;
+        const missingMat = costRow.mats.find((m) => (profile.inventory[m.id] ?? 0) < m.qty);
+        const canUpgrade = upgCheck.ok;
+        const matTxt = costRow.mats
+          .map((m) => {
+            const it = equipmentSystem.getItem(m.id);
+            const nm = isEn ? (it?.nameEn ?? m.id) : (it?.nameTh ?? m.id);
+            return `${m.qty}×${nm.split(' ')[0]}`;
+          })
+          .join(' ');
+        const btnLabel = canUpgrade
+          ? isEn
+            ? `▲ Upgrade Lv.${selLevel}→${nextLv} (${costRow.coins}G)`
+            : `▲ อัปเกรด Lv.${selLevel}→${nextLv} (${costRow.coins}G)`
+          : isEn
+            ? `Lv.${nextLv}: ${costRow.coins}G + ${matTxt}`
+            : `Lv.${nextLv}: ${costRow.coins}G + ${matTxt}`;
+
+        makeBtn(
+          ix + 24,
+          iy + 334,
+          212,
+          44,
+          btnLabel,
+          canUpgrade ? 'gold' : 'navy',
+          () => {
+            if (canUpgrade && skillTreeSystem.upgradeSkill(sel.id)) {
+              eventBus.emit('toast:show', {
+                message: isEn ? `Upgraded to Lv.${nextLv}!` : `อัปเกรดสกิลเป็น Lv.${nextLv} สำเร็จ!`,
+                tone: 'success',
+              });
+              reRender('skills');
+            } else {
+              const matDef = missingMat ? equipmentSystem.getItem(missingMat.id) : undefined;
+              const matName = matDef ? (isEn ? matDef.nameEn : matDef.nameTh) : (missingMat?.id ?? '');
+              const reason = missingCoins
+                ? isEn
+                  ? `Need ${costRow.coins} Coins`
+                  : `เหรียญไม่พอ (ต้องการ ${costRow.coins} G)`
+                : missingMat
+                  ? isEn
+                    ? `Need ${missingMat.qty}× ${matName}`
+                    : `วัตถุดิบไม่พอ (${matName} ×${missingMat.qty})`
+                  : isEn
+                    ? 'Cannot upgrade skill right now'
+                    : 'ยังไม่สามารถอัปเกรดสกิลได้';
+              eventBus.emit('audio:play', { cue: 'error' });
+              eventBus.emit('toast:show', { message: reason, tone: 'warning' });
+            }
+          },
+          canUpgrade ? '#19223d' : '#ff96a3',
+        );
+      } else if (selLevel >= selMaxLevel) {
+        items.push(
+          createThaiText(scene, ix + 130, iy + 344, isEn ? '★ MAX RANK' : '★ ระดับสูงสุดแล้ว', {
+            preset: 'badge',
+            fontSize: '11px',
+            color: '#ffd447',
+          }).setOrigin(0.5),
+        );
       }
     }
   } else if (selCan.ok) {
@@ -402,7 +679,7 @@ export function renderSkillTreeContent(ctx: ModalRenderContext, state: CatalogMo
           : `รีเซ็ตสกิล (${respecCost} เหรียญ)`;
     makeBtn(
       ix + 24,
-      iy + 372,
+      iy + (hasUpgradeBtn ? 390 : 372),
       212,
       46,
       respecLabel,
@@ -518,6 +795,25 @@ export function renderBagContent(ctx: ModalRenderContext, state: CatalogModalSta
       'gold',
       () => {
         equipmentSystem.useConsumable(active.id);
+        reRender('bag');
+      },
+    );
+    const assignedUtility = profile.hotbarSlots[6] === active.id;
+    makeBtn(
+      mx + 654,
+      my + 464,
+      296,
+      40,
+      assignedUtility
+        ? isEn
+          ? '✔ Equipped in Utility Slot (Q)'
+          : '✔ ติดตั้งในช่อง Utility (Q) แล้ว'
+        : isEn
+          ? '⚡ Assign to Utility Slot (Q)'
+          : '⚡ ใส่ช่อง Utility ดันเจี้ยน (Q)',
+      assignedUtility ? 'gold' : 'navy',
+      () => {
+        hotbarSystem.assignSlot(6, assignedUtility ? null : active.id);
         reRender('bag');
       },
     );

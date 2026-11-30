@@ -14,7 +14,12 @@
     "descTh": "ไฮไลต์ข้อมูลใบส่งตรวจกับป้ายข้อมือที่ไม่ตรงกันในขั้นตอน Verify Patient",
     "descEn": "Highlights mismatched fields between the order form and wristband during Verify Patient.",
     "icon": "verify-badge",
-    "effect": { "type": "highlight_mismatch", "value": 1 }
+    "effect": {
+      "type": "highlight_mismatch",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: การตรวจสอบชื่อ-นามสกุลและ HN ของผู้ป่วยอย่างน้อย 2 ตัวบ่งชี้ก่อนตรวจช่วยป้องกันการถ่ายภาพผิดคน (Wrong Patient)",
+    "realityEn": "In reality: Verifying two patient identifiers (name + HN/DOB) before imaging prevents wrong-patient radiation exposure."
   },
   {
     "id": "pc-metal-alert",
@@ -25,13 +30,20 @@
     "kind": "passive_ux",
     "tier": 1,
     "cost": 1,
-    "prereqs": ["pc-identifier-highlight"],
+    "prereqs": [
+      "pc-identifier-highlight"
+    ],
     "nameTh": "สังเกตวัตถุแปลกปลอม",
     "nameEn": "Artifact Alert",
     "descTh": "แสดงคำใบ้เตือนเมื่อผู้ป่วยยังมีเครื่องประดับหรือโลหะบริเวณที่ตรวจ",
     "descEn": "Shows an advisory cue when simulated metallic items remain in the scan region.",
     "icon": "necklace-warn",
-    "effect": { "type": "highlight_metal", "value": 1 }
+    "effect": {
+      "type": "highlight_metal",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: การถอดโลหะ ซิป หรือเครื่องประดับออกก่อนถ่ายเอกซเรย์ช่วยป้องกัน Artifact บดบังรอยโรคสำคัญ",
+    "realityEn": "In reality: Removing metallic zippers or jewelry prior to exposure prevents radiopaque artifacts from obscuring anatomy."
   },
   {
     "id": "rp-alara-heart",
@@ -48,7 +60,12 @@
     "descTh": "เพิ่มโควตาหัวใจถ่ายซ้ำในห้อง X-Ray จาก 3 ดวง เป็น 4 ดวงเพื่อโอกาสแก้ไขเพิ่ม",
     "descEn": "Increases X-Ray Room ALARA retake quota from 3 hearts to 4 hearts.",
     "icon": "heart-plus",
-    "effect": { "type": "extra_retake_heart", "value": 1 }
+    "effect": {
+      "type": "extra_retake_heart",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: การตรวจเช็กความถูกต้องก่อนกดฉายรังสี (Pre-exposure Check) ลดอัตราการถ่ายซ้ำ (Reject/Retake) และลดโดสรังสีผู้ป่วย",
+    "realityEn": "In reality: Performing a pre-exposure checklist lowers repeat/reject rates and keeps patient radiation dose ALARA."
   },
   {
     "id": "exp-di-meter",
@@ -59,13 +76,20 @@
     "kind": "passive_ux",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["exp-tech-chart"],
+    "prereqs": [
+      "exp-tech-chart"
+    ],
     "nameTh": "มาตรวัดค่า DI ล่วงหน้า",
     "nameEn": "Pre-Expose DI Predictor",
     "descTh": "แสดงแถบคาดการณ์ Deviation Index (AAPM TG-116 SIM) ก่อนกดปุ่ม EXPOSE",
     "descEn": "Displays predicted Deviation Index band (-3..+3) prior to pressing EXPOSE.",
     "icon": "di-meter",
-    "effect": { "type": "show_di_preview", "value": 1 }
+    "effect": {
+      "type": "show_di_preview",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: ค่า Deviation Index (DI) ตามมาตรฐาน AAPM TG-116 บอกว่าปริมาณรังสีที่ตัวรับภาพเหมาะสมหรือสูง/ต่ำเกินไป",
+    "realityEn": "In reality: The AAPM TG-116 Deviation Index (DI) indicates whether detector exposure is on target or over/under-exposed."
   },
   {
     "id": "pc-calm-breath",
@@ -78,13 +102,20 @@
     "fxId": "fx-quest-complete",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["pc-metal-alert"],
+    "prereqs": [
+      "pc-metal-alert"
+    ],
     "nameTh": "จังหวะคำสั่งหายใจ / Calming Wave",
     "nameEn": "Breathing Coach / Calming Wave",
     "descTh": "คลินิก: ขยายหน้าต่างหายใจ +20% · Active (CD 10s): คลื่นฟื้นฟู +40 Safety Stamina",
     "descEn": "Clinic: +20% breath-hold window · Active (10s CD): Calming Wave restores +40 Safety Stamina.",
     "icon": "lungs-cue",
-    "effect": { "type": "breath_window_bonus", "value": 0.2 }
+    "effect": {
+      "type": "breath_window_bonus",
+      "value": 0.2
+    },
+    "realityTh": "ในความจริง: การสั่งให้ผู้ป่วยกลั้นหายใจเต็มที่ (Full Inspiration) ขณะถ่าย Chest PA ทำให้ปอดขยายตัวเต็มที่และภาพไม่เบลอจากการเคลื่อนไหว",
+    "realityEn": "In reality: Coaching a full suspended inspiration during Chest PA expands lung fields and eliminates respiratory motion blur."
   },
   {
     "id": "common-swift-scrubs",
@@ -97,13 +128,20 @@
     "fxId": "fx-gold-sparkle",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["pc-metal-alert"],
+    "prereqs": [
+      "pc-metal-alert"
+    ],
     "nameTh": "ก้าวฉับไวคลินิก (Triage Dash)",
     "nameEn": "Triage Dash (Swift Scrubs)",
     "descTh": "Active (CD 6s): พุ่งตัวหลบฉับไวและเพิ่มความเร็วเดินชั่วคราว +15% ไม่แก้ฟิสิกส์รังสี",
     "descEn": "Active (6s CD): Quick triage step burst +15% temporary movement speed; zero clinical physics edit.",
     "icon": "verify-badge",
-    "effect": { "type": "triage_dash", "value": 110 }
+    "effect": {
+      "type": "triage_dash",
+      "value": 110
+    },
+    "realityTh": "ในความจริง: การจัดเตรียมห้องตรวจและการเคลื่อนย้ายผู้ป่วยอย่างคล่องแคล่วและปลอดภัยช่วยลดเวลารอคอยและลดความผิดพลาดทางคลินิก",
+    "realityEn": "In reality: Efficient, safe room setup and patient workflow reduces turnaround time and prevents clinical bottlenecks."
   },
   {
     "id": "pos-t7-guide",
@@ -120,7 +158,12 @@
     "descTh": "แสดงจุดอ้างอิงกายวิภาค (T7, C4, 3rd MCP, Patella) บนหุ่นผู้ป่วย",
     "descEn": "Displays T7/C4/extremity landmark overlay guides on the patient rig.",
     "icon": "crosshair-t7",
-    "effect": { "type": "show_t7_guide", "value": 1 }
+    "effect": {
+      "type": "show_t7_guide",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: เส้นนำศูนย์กลางกายวิภาค (T7 / C4) เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: Anatomic Centering Guide applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "exp-tech-chart",
@@ -137,7 +180,12 @@
     "descTh": "เปิดแถบคำแนะนำช่วง kVp / mAs / SID ที่เหมาะสมสำหรับทุก Projection",
     "descEn": "Shows reference SIM kVp/mAs/SID range hints adapted to each projection.",
     "icon": "tech-chart",
-    "effect": { "type": "show_technique_chart", "value": 1 }
+    "effect": {
+      "type": "show_technique_chart",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: ตารางเทคนิคมาตรฐาน เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: Technique Reference Chart applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "pos-scapula-cue",
@@ -150,13 +198,20 @@
     "fxId": "fx-acquisition",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["pos-t7-guide"],
+    "prereqs": [
+      "pos-t7-guide"
+    ],
     "nameTh": "จัดสะบักพ้นปอด / Scapula Strike",
     "nameEn": "Scapula Clearance / Strike",
     "descTh": "คลินิก: เตือนท่าห่อไหล่/ดึงไหล่ลง · Active (CD 5s): โจมตีเจาะเกราะ Scatter 125 DMG",
     "descEn": "Clinic: Scapula/shoulder posture alert · Active (5s CD): Focused 125 DMG strike.",
     "icon": "scapula-icon",
-    "effect": { "type": "show_scapula_cue", "value": 1 }
+    "effect": {
+      "type": "show_scapula_cue",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: จัดสะบักพ้นปอด / Scapula Strike เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: Scapula Clearance / Strike applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "pos-rotation-snap",
@@ -169,13 +224,20 @@
     "fxId": "fx-scanner",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["pos-scapula-cue"],
+    "prereqs": [
+      "pos-scapula-cue"
+    ],
     "nameTh": "ล็อกมุมละ 2° / Collimator Ray",
     "nameEn": "Fine 2° Snap / Collimator Ray",
     "descTh": "คลินิก: ปรับละเอียด ±2° + แถบสมมาตร · Active (CD 8s): ยิงลำแสง Collimator 180 DMG",
     "descEn": "Clinic: ±2° precision rotation gauge · Active (8s CD): Focused Collimator Ray (180 DMG).",
     "icon": "spine-balance",
-    "effect": { "type": "show_rotation_gauge", "value": 1 }
+    "effect": {
+      "type": "show_rotation_gauge",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: ล็อกมุมละ 2° / Collimator Ray เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: Fine 2° Snap / Collimator Ray applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "exp-15pct-helper",
@@ -186,13 +248,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["exp-di-meter"],
+    "prereqs": [
+      "exp-di-meter"
+    ],
     "nameTh": "ผู้ช่วยกฎ 15%",
     "nameEn": "15% Rule Calculator",
     "descTh": "แสดงตัวอย่างการชดเชย mAs อัตโนมัติเมื่อปรับ kVp เปลี่ยน 15%",
     "descEn": "Displays informational mAs compensation readout when applying the 15% rule.",
     "icon": "rule-15",
-    "effect": { "type": "show_15pct_hint", "value": 1 }
+    "effect": {
+      "type": "show_15pct_hint",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: ผู้ช่วยกฎ 15% เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: 15% Rule Calculator applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "rp-alara-bonus",
@@ -205,13 +274,20 @@
     "fxId": "fx-level-up",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["pos-rotation-snap"],
+    "prereqs": [
+      "pos-rotation-snap"
+    ],
     "nameTh": "โดม ALARA สูงสุด (Capstone)",
     "nameEn": "Supreme ALARA Dome",
     "descTh": "รับเหรียญโบนัส +25% เมื่อผ่านเคส Zero-Retake · Active (CD 20s): กางโดม Shield ดูดซับรังสี",
     "descEn": "+25% coins on Zero-Retake DI ±1 · Active (20s CD): Protective ALARA Dome shield.",
     "icon": "shield-gold",
-    "effect": { "type": "low_dose_coin_bonus", "value": 0.25 }
+    "effect": {
+      "type": "low_dose_coin_bonus",
+      "value": 0.25
+    },
+    "realityTh": "ในความจริง: โดม ALARA สูงสุด (Capstone) เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: Supreme ALARA Dome applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "ct-renal-scanner",
@@ -222,13 +298,20 @@
     "kind": "passive_ux",
     "tier": 1,
     "cost": 1,
-    "prereqs": ["pc-identifier-highlight"],
+    "prereqs": [
+      "pc-identifier-highlight"
+    ],
     "nameTh": "สแกนค่าไต eGFR / Metformin",
     "nameEn": "Renal eGFR Scanner",
     "descTh": "ไฮไลต์ค่า eGFR และประวัติยา Metformin ก่อนฉีดสารทึบรังสี (Lv.25 CT)",
     "descEn": "Highlights eGFR & Metformin history ahead of IV contrast review (Lv.25 CT Spec).",
     "icon": "verify-badge",
-    "effect": { "type": "ct_renal_cue", "value": 1 }
+    "effect": {
+      "type": "ct_renal_cue",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: สแกนค่าไต eGFR / Metformin ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: Renal eGFR Scanner reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "ct-pitch-compass",
@@ -239,13 +322,20 @@
     "kind": "passive_ux",
     "tier": 1,
     "cost": 1,
-    "prereqs": ["ct-renal-scanner"],
+    "prereqs": [
+      "ct-renal-scanner"
+    ],
     "nameTh": "เข็มทิศ Helical Pitch",
     "nameEn": "Helical Pitch Compass",
     "descTh": "แสดงตัวชี้สมดุล Pitch vs Scan Time (ไม่แก้ไขสูตรคำนวณ CTDIvol จริง)",
     "descEn": "Displays Pitch vs Motion trade-off telemetry (never alters dose physics).",
     "icon": "tech-chart",
-    "effect": { "type": "ct_pitch_cue", "value": 1 }
+    "effect": {
+      "type": "ct_pitch_cue",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: เข็มทิศ Helical Pitch ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: Helical Pitch Compass reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "ct-helix-sweep",
@@ -258,13 +348,20 @@
     "fxId": "fx-scanner",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["ct-pitch-compass"],
+    "prereqs": [
+      "ct-pitch-compass"
+    ],
     "nameTh": "เกลียว Helical Sweep",
     "nameEn": "Helical Ring Sweep",
     "descTh": "Active (CD 7s): คลื่นวงแหวน 360° ผลักศัตรูและลดความเร็วรอบตัวในดันเจี้ยน",
     "descEn": "Active (7s CD): 360° helical AoE ring wave slowing nearby hazards.",
     "icon": "xray-lens",
-    "effect": { "type": "ct_helix_sweep", "value": 150 }
+    "effect": {
+      "type": "ct_helix_sweep",
+      "value": 150
+    },
+    "realityTh": "ในความจริง: เกลียว Helical Sweep ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: Helical Ring Sweep reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "ct-extravasation-aid",
@@ -277,13 +374,20 @@
     "fxId": "fx-quest-complete",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["ct-helix-sweep"],
+    "prereqs": [
+      "ct-helix-sweep"
+    ],
     "nameTh": "กู้ชีพ Extravasation Purge",
     "nameEn": "Osmolarity Purge",
     "descTh": "Active (CD 12s): ล้างดีบัฟพิษ/บวมน้ำของทีมพร้อมฟื้น Stamina +45",
     "descEn": "Active (12s CD): Cleanses osmolar toxicity debuffs and heals +45 Stamina.",
     "icon": "lungs-cue",
-    "effect": { "type": "ct_purge", "value": 45 }
+    "effect": {
+      "type": "ct_purge",
+      "value": 45
+    },
+    "realityTh": "ในความจริง: กู้ชีพ Extravasation Purge ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: Osmolarity Purge reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "ct-drl-warden",
@@ -294,13 +398,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["ct-pitch-compass"],
+    "prereqs": [
+      "ct-pitch-compass"
+    ],
     "nameTh": "ผู้พิทักษ์ DRL 75th",
     "nameEn": "ICRP-135 DRL Warden",
     "descTh": "แจ้งเตือนเมื่อ DLP สะสมเข้าใกล้ระดับ 85% ของค่า DRL อ้างอิง",
     "descEn": "Alerts when projected DLP nears 85% of the ICRP 135 75th-percentile DRL.",
     "icon": "dose-gauge",
-    "effect": { "type": "ct_drl_alert", "value": 1 }
+    "effect": {
+      "type": "ct_drl_alert",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: ผู้พิทักษ์ DRL 75th ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: ICRP-135 DRL Warden reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "ct-cone-reconstruction",
@@ -313,13 +424,20 @@
     "fxId": "fx-acquisition",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["ct-extravasation-aid"],
+    "prereqs": [
+      "ct-extravasation-aid"
+    ],
     "nameTh": "การสร้างภาพ Iterative Burst",
     "nameEn": "Iterative Reconstruction Burst",
     "descTh": "Active Capstone (CD 16s): ลดโทษ Dose สะสมในห้องบอสชั่วคราว + AoE 220 DMG",
     "descEn": "Capstone Active (16s CD): Mitigates boss dose fog while dealing 220 AoE DMG.",
     "icon": "di-meter",
-    "effect": { "type": "ct_ir_burst", "value": 220 }
+    "effect": {
+      "type": "ct_ir_burst",
+      "value": 220
+    },
+    "realityTh": "ในความจริง: การสร้างภาพ Iterative Burst ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: Iterative Reconstruction Burst reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "mri-ferro-wand",
@@ -330,13 +448,20 @@
     "kind": "passive_ux",
     "tier": 1,
     "cost": 1,
-    "prereqs": ["pc-metal-alert"],
+    "prereqs": [
+      "pc-metal-alert"
+    ],
     "nameTh": "ไม้ตรวจโลหะ Ferromagnetic",
     "nameEn": "Ferromagnetic Screening Wand",
     "descTh": "ตรวจจับวัตถุเฟอร์โรแมกเนติกแฝงก่อนเข้าประตู Zone III–IV (Lv.25 MRI)",
     "descEn": "Flags hidden ferromagnetic hazards prior to MRI Zone III–IV entry (Lv.25 Spec).",
     "icon": "necklace-warn",
-    "effect": { "type": "mri_ferro_cue", "value": 1 }
+    "effect": {
+      "type": "mri_ferro_cue",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: ไม้ตรวจโลหะ Ferromagnetic ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: Ferromagnetic Screening Wand enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "mri-sar-gauge",
@@ -347,13 +472,20 @@
     "kind": "passive_ux",
     "tier": 1,
     "cost": 1,
-    "prereqs": ["mri-ferro-wand"],
+    "prereqs": [
+      "mri-ferro-wand"
+    ],
     "nameTh": "มาตรวัดความร้อน SAR",
     "nameEn": "Thermal SAR Indicator",
     "descTh": "แสดงแถบขีดจำกัด Normal vs First-Level SAR Mode แบบเรียลไทม์",
     "descEn": "Visualizes Normal vs First-Level Controlled thermal SAR operating bands.",
     "icon": "dose-gauge",
-    "effect": { "type": "mri_sar_cue", "value": 1 }
+    "effect": {
+      "type": "mri_sar_cue",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: มาตรวัดความร้อน SAR ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: Thermal SAR Indicator enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "mri-gauss-shield",
@@ -366,13 +498,20 @@
     "fxId": "fx-acquisition",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["mri-sar-gauge"],
+    "prereqs": [
+      "mri-sar-gauge"
+    ],
     "nameTh": "บาเรียเส้นขอบเขต 5-Gauss",
     "nameEn": "5-Gauss Containment Shield",
     "descTh": "Active (CD 9s): สร้างเกราะแม่เหล็กผลัก Projectile และมอนสเตอร์ออกจากทีม",
     "descEn": "Active (9s CD): Magnetic zone barrier knocking back projectiles and hazards.",
     "icon": "marker-guard",
-    "effect": { "type": "mri_gauss_shield", "value": 120 }
+    "effect": {
+      "type": "mri_gauss_shield",
+      "value": 120
+    },
+    "realityTh": "ในความจริง: บาเรียเส้นขอบเขต 5-Gauss ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: 5-Gauss Containment Shield enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "mri-cryo-coolant",
@@ -385,13 +524,20 @@
     "fxId": "fx-scanner",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["mri-gauss-shield"],
+    "prereqs": [
+      "mri-gauss-shield"
+    ],
     "nameTh": "ไอเย็นลด SAR (Cryo Mist)",
     "nameEn": "Cryo Mist Coolant",
     "descTh": "Active (CD 11s): ระบายความร้อนล้างดีบัฟ Burn/SAR Spike ให้เพื่อนทั้งปาร์ตี้",
     "descEn": "Active (11s CD): Thermal relief mist cleansing SAR/Burn stacks party-wide.",
     "icon": "lungs-cue",
-    "effect": { "type": "mri_cryo_cool", "value": 50 }
+    "effect": {
+      "type": "mri_cryo_cool",
+      "value": 50
+    },
+    "realityTh": "ในความจริง: ไอเย็นลด SAR (Cryo Mist) ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: Cryo Mist Coolant enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "mri-zone-interlock",
@@ -402,13 +548,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["mri-sar-gauge"],
+    "prereqs": [
+      "mri-sar-gauge"
+    ],
     "nameTh": "ระบบล็อกนิรภัย Zone IV",
     "nameEn": "Zone IV Safety Interlock",
     "descTh": "ขึ้นหน้าต่างยืนยันความปลอดภัยเมื่อพยายามเข้าห้องแม่เหล็กพร้อมไอเทมต้องห้าม",
     "descEn": "Prompts safety interlock warning before MRI room access while carrying ferrous gear.",
     "icon": "marker-guard",
-    "effect": { "type": "mri_interlock", "value": 1 }
+    "effect": {
+      "type": "mri_interlock",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: ระบบล็อกนิรภัย Zone IV ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: Zone IV Safety Interlock enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "mri-quench-wall",
@@ -421,13 +574,20 @@
     "fxId": "fx-gold-sparkle",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["mri-cryo-coolant"],
+    "prereqs": [
+      "mri-cryo-coolant"
+    ],
     "nameTh": "โดมนิรภัย Magnet Quench",
     "nameEn": "Cryogen Exhaust Dome",
     "descTh": "Active Capstone (CD 18s): ต้าน Quench AoE ของบอสและปลดสถานะ Stun ให้ปาร์ตี้",
     "descEn": "Capstone Active (18s CD): Protects party against Quench waves and clears Stun.",
     "icon": "shield-gold",
-    "effect": { "type": "mri_quench_wall", "value": 2 }
+    "effect": {
+      "type": "mri_quench_wall",
+      "value": 2
+    },
+    "realityTh": "ในความจริง: โดมนิรภัย Magnet Quench ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: Cryogen Exhaust Dome enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "rt-isocenter-cross",
@@ -438,13 +598,20 @@
     "kind": "passive_ux",
     "tier": 1,
     "cost": 1,
-    "prereqs": ["pos-t7-guide"],
+    "prereqs": [
+      "pos-t7-guide"
+    ],
     "nameTh": "เลเซอร์จุดศูนย์กลาง ±2mm (TG-142)",
     "nameEn": "Isocenter Crosshair ±2mm",
     "descTh": "แสดงเส้นเลเซอร์ Isocenter แม่นยำ ±2mm สำหรับห้อง RT Simulator (Lv.25)",
     "descEn": "Overlays ±2mm LINAC room laser crosshairs during RT setup (Lv.25 Spec).",
     "icon": "crosshair-t7",
-    "effect": { "type": "rt_laser_cue", "value": 1 }
+    "effect": {
+      "type": "rt_laser_cue",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: เลเซอร์จุดศูนย์กลาง ±2mm (TG-142) เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: Isocenter Crosshair ±2mm upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "rt-decay-clock",
@@ -455,13 +622,20 @@
     "kind": "passive_ux",
     "tier": 1,
     "cost": 1,
-    "prereqs": ["rt-isocenter-cross"],
+    "prereqs": [
+      "rt-isocenter-cross"
+    ],
     "nameTh": "นาฬิกา Half-Life (F-18 / Tc-99m)",
     "nameEn": "Isotope Decay Clock",
     "descTh": "แสดงตัวจับเวลาคำนวณความแรงรังสีเทียบครึ่งชีวิตและตัวเตือน Glucose (SIM)",
     "descEn": "Displays simulated F-18/Tc-99m decay clock & glucose reminder readout.",
     "icon": "tech-chart",
-    "effect": { "type": "rt_decay_clock", "value": 1 }
+    "effect": {
+      "type": "rt_decay_clock",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: นาฬิกา Half-Life (F-18 / Tc-99m) เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: Isotope Decay Clock upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "rt-tungsten-wall",
@@ -474,13 +648,20 @@
     "fxId": "fx-level-up",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["rt-decay-clock"],
+    "prereqs": [
+      "rt-decay-clock"
+    ],
     "nameTh": "กำแพงทังสเตนกันแกมมา",
     "nameEn": "Tungsten Apron Barrier",
     "descTh": "Active (CD 8s): กางโล่ทังสเตนสะท้อนกระสุนรังสีแกมมา/อิเล็กตรอนในดันเจี้ยน",
     "descEn": "Active (8s CD): Tungsten shielding barrier reflecting isotope projectiles.",
     "icon": "shield-gold",
-    "effect": { "type": "rt_tungsten_wall", "value": 140 }
+    "effect": {
+      "type": "rt_tungsten_wall",
+      "value": 140
+    },
+    "realityTh": "ในความจริง: กำแพงทังสเตนกันแกมมา เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: Tungsten Apron Barrier upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "rt-imrt-beamlet",
@@ -493,13 +674,20 @@
     "fxId": "fx-scanner",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["rt-tungsten-wall"],
+    "prereqs": [
+      "rt-tungsten-wall"
+    ],
     "nameTh": "ลำแสง MLC Precision Strike",
     "nameEn": "MLC Sculpted Strike",
     "descTh": "Active (CD 10s): ยิงลำแสง IMRT โฟกัสเฉพาะมอนสเตอร์โดยปกป้องพันธมิตร OAR",
     "descEn": "Active (10s CD): Sculpted IMRT beamlet strike sparing allied OAR targets.",
     "icon": "xray-lens",
-    "effect": { "type": "rt_mlc_strike", "value": 190 }
+    "effect": {
+      "type": "rt_mlc_strike",
+      "value": 190
+    },
+    "realityTh": "ในความจริง: ลำแสง MLC Precision Strike เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: MLC Sculpted Strike upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "rt-uptake-serenity",
@@ -510,13 +698,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["rt-decay-clock"],
+    "prereqs": [
+      "rt-decay-clock"
+    ],
     "nameTh": "เตือนช่วง Uptake 55–65 นาที",
     "nameEn": "FDG Uptake Window Cue",
     "descTh": "แสดงแจ้งเตือนสภาวะพักสงบของผู้ป่วยในช่วง Uptake ก่อนสแกน PET/CT",
     "descEn": "Highlights patient resting status & 55–65 min FDG uptake readiness window.",
     "icon": "star-heart",
-    "effect": { "type": "rt_uptake_cue", "value": 1 }
+    "effect": {
+      "type": "rt_uptake_cue",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: เตือนช่วง Uptake 55–65 นาที เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: FDG Uptake Window Cue upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "rt-bragg-convergence",
@@ -529,13 +724,20 @@
     "fxId": "fx-quest-complete",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["rt-imrt-beamlet"],
+    "prereqs": [
+      "rt-imrt-beamlet"
+    ],
     "nameTh": "รวมศูนย์ Isocenter Convergence",
     "nameEn": "Isocenter Convergence",
     "descTh": "Active Capstone (CD 20s): รวมลำแสงฟื้นฟูทีม + ทำดาเมจสูงที่จุดเลเซอร์ 250 DMG",
     "descEn": "Capstone Active (20s CD): Converges healing aura & 250 DMG at target laser cross.",
     "icon": "shield-gold",
-    "effect": { "type": "rt_bragg_burst", "value": 250 }
+    "effect": {
+      "type": "rt_bragg_burst",
+      "value": 250
+    },
+    "realityTh": "ในความจริง: รวมศูนย์ Isocenter Convergence เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: Isocenter Convergence upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "pc-empathy-coins",
@@ -546,13 +748,20 @@
     "kind": "passive_ux",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["pc-calm-breath"],
+    "prereqs": [
+      "pc-calm-breath"
+    ],
     "nameTh": "สื่อสารอย่างมืออาชีพ",
     "nameEn": "Clinical Empathy",
     "descTh": "ได้รับ EXP เพิ่ม +15% เมื่อผ่านการตรวจระบุตัวตนและคำแนะนำผู้ป่วยครบถ้วน",
     "descEn": "Grants +15% bonus EXP on full verification and clear patient instruction.",
     "icon": "star-heart",
-    "effect": { "type": "verify_xp_mult", "value": 0.15 }
+    "effect": {
+      "type": "verify_xp_mult",
+      "value": 0.15
+    },
+    "realityTh": "ในความจริง: สื่อสารอย่างมืออาชีพ ช่วยยกระดับความปลอดภัยของผู้ป่วย การสื่อสาร SBAR และการป้องกันรังสีตามหลัก ALARA ในแผนกรังสีวิทยา",
+    "realityEn": "In reality: Clinical Empathy strengthens patient safety, SBAR clinical communication, and occupational ALARA practices."
   },
   {
     "id": "pos-collimate-snap",
@@ -563,13 +772,20 @@
     "kind": "passive_ux",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["pos-rotation-snap"],
+    "prereqs": [
+      "pos-rotation-snap"
+    ],
     "nameTh": "ขอบเขตลำแสงแม่นยำ",
     "nameEn": "Collimation Assist",
     "descTh": "เพิ่มเส้นไกด์ apex–costophrenic angle และ snap นุ่มนวลรอบขอบเขตพอดี",
     "descEn": "Adds apex-to-costophrenic light-field guides and gentle snap near optimal bounds.",
     "icon": "collimate-box",
-    "effect": { "type": "collimation_snap", "value": 1 }
+    "effect": {
+      "type": "collimation_snap",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: ขอบเขตลำแสงแม่นยำ เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: Collimation Assist applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "exp-review-xray-layers",
@@ -580,13 +796,20 @@
     "kind": "passive_ux",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["exp-15pct-helper"],
+    "prereqs": [
+      "exp-15pct-helper"
+    ],
     "nameTh": "นักวิเคราะห์ภาพรังสี",
     "nameEn": "Critique Breakdown Pro",
     "descTh": "แสดงตัวชี้จุดข้อบกพร่องบน Image Preview อย่างละเอียดหลังถ่ายภาพ",
     "descEn": "Adds itemized anatomical landmark overlays on Image Review feedback.",
     "icon": "xray-lens",
-    "effect": { "type": "detailed_review_overlay", "value": 1 }
+    "effect": {
+      "type": "detailed_review_overlay",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: นักวิเคราะห์ภาพรังสี เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: Critique Breakdown Pro applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "rp-dose-meter",
@@ -597,13 +820,20 @@
     "kind": "passive_ux",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["rp-alara-heart"],
+    "prereqs": [
+      "rp-alara-heart"
+    ],
     "nameTh": "จับตามอง Dose Proxy",
     "nameEn": "Relative Dose Monitor",
     "descTh": "แสดงตัวเลข Relative Dose สัมพัทธ์สดบนคอนโซลขณะปรับค่าเทคนิค",
     "descEn": "Shows live relative Dose Proxy indicator while dialing technique values.",
     "icon": "dose-gauge",
-    "effect": { "type": "show_dose_proxy", "value": 1 }
+    "effect": {
+      "type": "show_dose_proxy",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: จับตามอง Dose Proxy ช่วยยกระดับความปลอดภัยของผู้ป่วย การสื่อสาร SBAR และการป้องกันรังสีตามหลัก ALARA ในแผนกรังสีวิทยา",
+    "realityEn": "In reality: Relative Dose Monitor strengthens patient safety, SBAR clinical communication, and occupational ALARA practices."
   },
   {
     "id": "rp-marker-remind",
@@ -614,13 +844,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["rp-dose-meter"],
+    "prereqs": [
+      "rp-dose-meter"
+    ],
     "nameTh": "เตือนติด R/L Marker",
     "nameEn": "Anatomic Marker Guard",
     "descTh": "เตือนบนหน้าจอคอนโซลหากลืมวางเครื่องหมาย R หรือ L ก่อนกด EXPOSE",
     "descEn": "Prompts on the console if the R/L anatomic marker is still unplaced.",
     "icon": "marker-guard",
-    "effect": { "type": "marker_reminder", "value": 1 }
+    "effect": {
+      "type": "marker_reminder",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: เตือนติด R/L Marker เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: Anatomic Marker Guard applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "com-handover-checklist",
@@ -631,13 +868,20 @@
     "kind": "passive_ux",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["pc-identifier-highlight"],
+    "prereqs": [
+      "pc-identifier-highlight"
+    ],
     "nameTh": "ใบตรวจรับส่งต่อ SBAR",
     "nameEn": "SBAR Clinical Handoff",
     "descTh": "เพิ่ม EXP +10% เมื่อยืนยันตัวตนครบ 2 ตัวบ่งชี้และระบุคำสั่งตรวจตรง",
     "descEn": "Grants +10% EXP bonus upon completing full SBAR/ID verification.",
     "icon": "verify-badge",
-    "effect": { "type": "verify_xp_mult", "value": 0.1 }
+    "effect": {
+      "type": "verify_xp_mult",
+      "value": 0.1
+    },
+    "realityTh": "ในความจริง: ใบตรวจรับส่งต่อ SBAR ช่วยยกระดับความปลอดภัยของผู้ป่วย การสื่อสาร SBAR และการป้องกันรังสีตามหลัก ALARA ในแผนกรังสีวิทยา",
+    "realityEn": "In reality: SBAR Clinical Handoff strengthens patient safety, SBAR clinical communication, and occupational ALARA practices."
   },
   {
     "id": "com-calm-guidance",
@@ -648,13 +892,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["pc-calm-breath"],
+    "prereqs": [
+      "pc-calm-breath"
+    ],
     "nameTh": "สื่อสารคลายกังวล",
     "nameEn": "Calm Voice Guidance",
     "descTh": "ขยายหน้าต่างจังหวะกลั้นหายใจใน HUD อีก +5% สำหรับผู้ป่วยฝึกซ้อม",
     "descEn": "Widens breath-hold UI indicator margin by +5% cleanly.",
     "icon": "lungs-cue",
-    "effect": { "type": "breath_window_bonus", "value": 0.05 }
+    "effect": {
+      "type": "breath_window_bonus",
+      "value": 0.05
+    },
+    "realityTh": "ในความจริง: สื่อสารคลายกังวล ช่วยยกระดับความปลอดภัยของผู้ป่วย การสื่อสาร SBAR และการป้องกันรังสีตามหลัก ALARA ในแผนกรังสีวิทยา",
+    "realityEn": "In reality: Calm Voice Guidance strengthens patient safety, SBAR clinical communication, and occupational ALARA practices."
   },
   {
     "id": "com-lead-integrity",
@@ -665,13 +916,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["rp-dose-meter"],
+    "prereqs": [
+      "rp-dose-meter"
+    ],
     "nameTh": "ตรวจสอบรอยร้าวเสื้อตะกั่ว",
     "nameEn": "Lead Apron QC Check",
     "descTh": "เพิ่มหัวใจสำรอง ALARA +1 ดวงในห้องตรวจมาตรฐาน (ไม่แก้กฎฟิสิกส์)",
     "descEn": "Grants +1 ALARA retake safety heart during practice cases.",
     "icon": "shield-gold",
-    "effect": { "type": "extra_retake_heart", "value": 1 }
+    "effect": {
+      "type": "extra_retake_heart",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: ตรวจสอบรอยร้าวเสื้อตะกั่ว ช่วยยกระดับความปลอดภัยของผู้ป่วย การสื่อสาร SBAR และการป้องกันรังสีตามหลัก ALARA ในแผนกรังสีวิทยา",
+    "realityEn": "In reality: Lead Apron QC Check strengthens patient safety, SBAR clinical communication, and occupational ALARA practices."
   },
   {
     "id": "com-alara-ethos",
@@ -684,13 +942,20 @@
     "fxId": "fx-gold-sparkle",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["com-lead-integrity"],
+    "prereqs": [
+      "com-lead-integrity"
+    ],
     "nameTh": "คำปฏิญาณ ICRP Pulse",
     "nameEn": "ICRP Time-Distance Pulse",
     "descTh": "Active (CD 14s): ฟื้นฟูเกราะทีม +40 Shield และปัดเป่ารังสีกระเจิงในดันเจี้ยน",
     "descEn": "Active (14s CD): Restores +40 Shield & clears scatter mist in dungeons.",
     "icon": "shield-gold",
-    "effect": { "type": "low_dose_coin_bonus", "value": 0.05 }
+    "effect": {
+      "type": "low_dose_coin_bonus",
+      "value": 0.05
+    },
+    "realityTh": "ในความจริง: คำปฏิญาณ ICRP Pulse ช่วยยกระดับความปลอดภัยของผู้ป่วย การสื่อสาร SBAR และการป้องกันรังสีตามหลัก ALARA ในแผนกรังสีวิทยา",
+    "realityEn": "In reality: ICRP Time-Distance Pulse strengthens patient safety, SBAR clinical communication, and occupational ALARA practices."
   },
   {
     "id": "xr-sid-telemeter",
@@ -701,13 +966,20 @@
     "kind": "passive_ux",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["pos-t7-guide"],
+    "prereqs": [
+      "pos-t7-guide"
+    ],
     "nameTh": "เทปวัดระยะ SID 100/180 cm",
     "nameEn": "Optical SID Telemeter",
     "descTh": "ไฮไลต์ระยะ SID อุดมคติ (100 vs 180 cm) บนสถานีหลอดเอกซเรย์",
     "descEn": "Highlights ideal 100 cm tabletop vs 180 cm erect SID preset cues.",
     "icon": "crosshair-t7",
-    "effect": { "type": "show_t7_guide", "value": 1 }
+    "effect": {
+      "type": "show_t7_guide",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: เทปวัดระยะ SID 100/180 cm เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: Optical SID Telemeter applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "xr-grid-alignment",
@@ -718,13 +990,20 @@
     "kind": "passive_ux",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["exp-tech-chart"],
+    "prereqs": [
+      "exp-tech-chart"
+    ],
     "nameTh": "ศูนย์กริดกัน Cutoff (Grid Line)",
     "nameEn": "Anti-Grid Cutoff Align",
     "descTh": "แสดงคำแนะนำ Bucky Grid vs Non-Grid Tabletop สำหรับท่า Hand/Wrist",
     "descEn": "Shows Grid vs Non-Grid Bucky alignment cues cleanly in X-Ray UI.",
     "icon": "tech-chart",
-    "effect": { "type": "show_technique_chart", "value": 1 }
+    "effect": {
+      "type": "show_technique_chart",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: ศูนย์กริดกัน Cutoff (Grid Line) เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: Anti-Grid Cutoff Align applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "xr-cr-caudad-arc",
@@ -735,13 +1014,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["xr-sid-telemeter"],
+    "prereqs": [
+      "xr-sid-telemeter"
+    ],
     "nameTh": "มาตรวัดมุมหลอด CR Caudad",
     "nameEn": "CR Caudad/Cephalad Arc",
     "descTh": "ช่วยบอกองศามุมหลอดแม่นยำสำหรับท่า Skull Caldwell (-15°) และ C-Spine",
     "descEn": "Guides ±15° CR tube angulation presets for Skull Caldwell & Trauma.",
     "icon": "spine-balance",
-    "effect": { "type": "show_rotation_gauge", "value": 1 }
+    "effect": {
+      "type": "show_rotation_gauge",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: มาตรวัดมุมหลอด CR Caudad เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: CR Caudad/Cephalad Arc applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "xr-inverse-square",
@@ -752,13 +1038,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["exp-15pct-helper"],
+    "prereqs": [
+      "exp-15pct-helper"
+    ],
     "nameTh": "กฎกำลังสองผกผัน (SID Rule)",
     "nameEn": "Inverse-Square Law Aid",
     "descTh": "แสดงข้อมูลเทียบระยะ SID (100↔180 cm) บนหน้าจอคอนโซลเพื่อการเรียนรู้",
     "descEn": "Shows Inverse-Square intensity ratio guidance when switching SID.",
     "icon": "rule-15",
-    "effect": { "type": "show_15pct_hint", "value": 1 }
+    "effect": {
+      "type": "show_15pct_hint",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: กฎกำลังสองผกผัน (SID Rule) เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: Inverse-Square Law Aid applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "xr-scatter-buster",
@@ -771,13 +1064,20 @@
     "fxId": "fx-scanner",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["rp-marker-remind"],
+    "prereqs": [
+      "rp-marker-remind"
+    ],
     "nameTh": "ลำแสง Focal Spot Focus",
     "nameEn": "Dual Focal Spot Beam",
     "descTh": "Active (CD 9s): ยิงลำแสง X-Ray ความคมสูง 175 DMG เจาะเกราะมอนสเตอร์",
     "descEn": "Active (9s CD): Fine-focus collimator shot dealing 175 piercing DMG.",
     "icon": "xray-lens",
-    "effect": { "type": "ct_helix_sweep", "value": 175 }
+    "effect": {
+      "type": "ct_helix_sweep",
+      "value": 175
+    },
+    "realityTh": "ในความจริง: ลำแสง Focal Spot Focus เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: Dual Focal Spot Beam applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "xr-lordosis-flex",
@@ -788,13 +1088,20 @@
     "kind": "passive_ux",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["xr-cr-caudad-arc"],
+    "prereqs": [
+      "xr-cr-caudad-arc"
+    ],
     "nameTh": "หนุนเข่าลด Lordosis (L-Spine)",
     "nameEn": "Lumbar Support Cushion",
     "descTh": "แนะนำการงอเข่าเปิดช่องหมอนรองกระดูก L-Spine AP + EXP +10%",
     "descEn": "Guides knee flexion for Lumbar AP intervertebral disc opening +10% EXP.",
     "icon": "star-heart",
-    "effect": { "type": "verify_xp_mult", "value": 0.1 }
+    "effect": {
+      "type": "verify_xp_mult",
+      "value": 0.1
+    },
+    "realityTh": "ในความจริง: หนุนเข่าลด Lordosis (L-Spine) เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: Lumbar Support Cushion applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "xr-grand-radiograph",
@@ -807,13 +1114,20 @@
     "fxId": "fx-quest-complete",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["exp-review-xray-layers"],
+    "prereqs": [
+      "exp-review-xray-layers"
+    ],
     "nameTh": "แฟลช Roentgen Masterburst",
     "nameEn": "Roentgen Nova Burst",
     "descTh": "Active Capstone (CD 18s): ปลดปล่อยคลื่นวินิจฉัย 240 DMG รอบห้องบอส",
     "descEn": "Capstone Active (18s CD): Diagnostic AoE flash striking all enemies for 240 DMG.",
     "icon": "xray-lens",
-    "effect": { "type": "ct_ir_burst", "value": 240 }
+    "effect": {
+      "type": "ct_ir_burst",
+      "value": 240
+    },
+    "realityTh": "ในความจริง: แฟลช Roentgen Masterburst เป็นหลักการจัดท่าและควบคุมคุณภาพลำรังสี (Collimation/SID/kVp/mAs) เพื่อให้ได้ภาพวินิจฉัยคมชัดโดยไม่เพิ่มโดสเกินจำเป็น",
+    "realityEn": "In reality: Roentgen Nova Burst applies radiographic positioning and exposure control to optimize diagnostic clarity while upholding ALARA."
   },
   {
     "id": "ct-dual-energy",
@@ -824,13 +1138,20 @@
     "kind": "passive_ux",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["ct-pitch-compass"],
+    "prereqs": [
+      "ct-pitch-compass"
+    ],
     "nameTh": "สเปกตรัม Dual-Energy keV",
     "nameEn": "Dual-Energy Spectral Cue",
     "descTh": "ช่วยลด Metal Streak Artifact จากข้อเทียมในห้องบอส CT",
     "descEn": "Displays monochromatic MAR guidance against prosthetic streak artifacts.",
     "icon": "di-meter",
-    "effect": { "type": "ct_pitch_cue", "value": 1 }
+    "effect": {
+      "type": "ct_pitch_cue",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: สเปกตรัม Dual-Energy keV ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: Dual-Energy Spectral Cue reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "ct-bolus-tracker",
@@ -843,13 +1164,20 @@
     "fxId": "fx-scanner",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["ct-renal-scanner"],
+    "prereqs": [
+      "ct-renal-scanner"
+    ],
     "nameTh": "จับเวลา Bolus Tracking",
     "nameEn": "SmartPrep Bolus Strike",
     "descTh": "Active (CD 7.5s): ล็อกเป้าหมายบอสด้วย ROI Trigger + ทำดาเมจ 165 DMG",
     "descEn": "Active (7.5s CD): ROI Bolus trigger beam locking boss for 165 DMG.",
     "icon": "crosshair-t7",
-    "effect": { "type": "ct_helix_sweep", "value": 165 }
+    "effect": {
+      "type": "ct_helix_sweep",
+      "value": 165
+    },
+    "realityTh": "ในความจริง: จับเวลา Bolus Tracking ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: SmartPrep Bolus Strike reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "ct-calcium-score",
@@ -860,13 +1188,20 @@
     "kind": "passive_ux",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["ct-pitch-compass"],
+    "prereqs": [
+      "ct-pitch-compass"
+    ],
     "nameTh": "ECG Prospective Gating",
     "nameEn": "Prospective Cardiac Gate",
     "descTh": "สอนวิธีลด Dose CT หัวใจเมื่อเทียบ Step-and-Shoot vs Retrospective",
     "descEn": "Teaches low-dose diastolic cardiac CT gating windows cleanly.",
     "icon": "tech-chart",
-    "effect": { "type": "ct_drl_alert", "value": 1 }
+    "effect": {
+      "type": "ct_drl_alert",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: ECG Prospective Gating ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: Prospective Cardiac Gate reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "ct-care-dose",
@@ -877,13 +1212,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["ct-drl-warden"],
+    "prereqs": [
+      "ct-drl-warden"
+    ],
     "nameTh": "ปรับกระแสหลอด ATCM 3D",
     "nameEn": "Automatic Tube Modulation",
     "descTh": "ปรับมุม mAs อัตโนมัติตามความหนาอวัยวะ ลด CTDIvol + เพิ่มเหรียญ +10%",
     "descEn": "ATCM thickness guidance + +10% low-dose reward bonus.",
     "icon": "dose-gauge",
-    "effect": { "type": "low_dose_coin_bonus", "value": 0.1 }
+    "effect": {
+      "type": "low_dose_coin_bonus",
+      "value": 0.1
+    },
+    "realityTh": "ในความจริง: ปรับกระแสหลอด ATCM 3D ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: Automatic Tube Modulation reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "ct-bismuth-shield",
@@ -896,13 +1238,20 @@
     "fxId": "fx-level-up",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["ct-drl-warden"],
+    "prereqs": [
+      "ct-drl-warden"
+    ],
     "nameTh": "โล่ป้องกันเลนส์ตา/ไทรอยด์",
     "nameEn": "Organ-Sparing CT Shield",
     "descTh": "Active (CD 11s): ลดความเสียหายรังสีกระเจิง 35% ชั่วคราวในดันเจี้ยน CT",
     "descEn": "Active (11s CD): Organ-sparing shield barrier inside CT dungeons.",
     "icon": "shield-gold",
-    "effect": { "type": "low_dose_coin_bonus", "value": 0.05 }
+    "effect": {
+      "type": "low_dose_coin_bonus",
+      "value": 0.05
+    },
+    "realityTh": "ในความจริง: โล่ป้องกันเลนส์ตา/ไทรอยด์ ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: Organ-Sparing CT Shield reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "ct-air-calibration",
@@ -913,13 +1262,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["ct-dual-energy"],
+    "prereqs": [
+      "ct-dual-energy"
+    ],
     "nameTh": "สอบเทียบ Ring Artifact",
     "nameEn": "Daily Air Calibration QC",
     "descTh": "ตรวจสอบ Detector Gain ช่องสแกนป้องกัน Ring Artifact 0 HU Water",
     "descEn": "Monitors 0 HU water phantom QA to prevent CT Ring artifacts.",
     "icon": "di-meter",
-    "effect": { "type": "show_dose_proxy", "value": 1 }
+    "effect": {
+      "type": "show_dose_proxy",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: สอบเทียบ Ring Artifact ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: Daily Air Calibration QC reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "ct-pediatric-preset",
@@ -930,13 +1286,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["ct-renal-scanner"],
+    "prereqs": [
+      "ct-renal-scanner"
+    ],
     "nameTh": "มาตรฐาน Image Gently CT",
     "nameEn": "Image Gently Size Band",
     "descTh": "แนะนำลด kVp/mAs ตามน้ำหนักตัวผู้ป่วยเด็ก (Color-Coded Broselow)",
     "descEn": "Highlights pediatric size-adjusted kVp/mAs safety presets.",
     "icon": "star-heart",
-    "effect": { "type": "ct_renal_cue", "value": 1 }
+    "effect": {
+      "type": "ct_renal_cue",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: มาตรฐาน Image Gently CT ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: Image Gently Size Band reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "ct-perfusion-aura",
@@ -949,13 +1312,20 @@
     "fxId": "fx-quest-complete",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["ct-extravasation-aid"],
+    "prereqs": [
+      "ct-extravasation-aid"
+    ],
     "nameTh": "กอบกู้ Stroke CT Perfusion",
     "nameEn": "Fast-Track Stroke Pulse",
     "descTh": "Active (CD 14s): ฟื้นฟูทีม +50 Shield และเร่งความเร็วท่าไม้ตาย",
     "descEn": "Active (14s CD): Rapidly restores +50 party Shield in Boss fights.",
     "icon": "lungs-cue",
-    "effect": { "type": "ct_purge", "value": 50 }
+    "effect": {
+      "type": "ct_purge",
+      "value": 50
+    },
+    "realityTh": "ในความจริง: กอบกู้ Stroke CT Perfusion ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: Fast-Track Stroke Pulse reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "ct-ssde-oracle",
@@ -966,13 +1336,20 @@
     "kind": "passive_ux",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["ct-care-dose"],
+    "prereqs": [
+      "ct-care-dose"
+    ],
     "nameTh": "คำนวณขนาดจริง SSDE",
     "nameEn": "AAPM SSDE Index Advisor",
     "descTh": "แสดงการแปลง CTDIvol ด้วยตัวประกอบขนาดร่างกาย (TG-204) + EXP +10%",
     "descEn": "Shows body-size SSDE conversion reference + +10% clinical EXP.",
     "icon": "dose-gauge",
-    "effect": { "type": "verify_xp_mult", "value": 0.1 }
+    "effect": {
+      "type": "verify_xp_mult",
+      "value": 0.1
+    },
+    "realityTh": "ในความจริง: คำนวณขนาดจริง SSDE ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: AAPM SSDE Index Advisor reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "ct-grand-helical",
@@ -985,13 +1362,20 @@
     "fxId": "fx-gold-sparkle",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["ct-cone-reconstruction"],
+    "prereqs": [
+      "ct-cone-reconstruction"
+    ],
     "nameTh": "สุดยอดคลื่น Multi-Slice 640",
     "nameEn": "640-Slice Volumetric Ray",
     "descTh": "Capstone Lv.75+ (CD 20s): คลื่น 640-Slice AoE ทำดาเมจ 280 DMG!",
     "descEn": "Endgame Capstone (20s CD): 640-Slice volumetric blast dealing 280 DMG.",
     "icon": "shield-gold",
-    "effect": { "type": "ct_ir_burst", "value": 280 }
+    "effect": {
+      "type": "ct_ir_burst",
+      "value": 280
+    },
+    "realityTh": "ในความจริง: สุดยอดคลื่น Multi-Slice 640 ช่วยควบคุมคุณภาพภาพ CT และค่า CTDIvol/DLP รวมถึงความปลอดภัยของสารทึบรังสีตามแนวทาง ICRP 135",
+    "realityEn": "In reality: 640-Slice Volumetric Ray reinforces CT dose optimization (CTDIvol/DLP), image noise control, and contrast safety per ICRP 135."
   },
   {
     "id": "mri-zone-gatekeeper",
@@ -1002,13 +1386,20 @@
     "kind": "passive_ux",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["mri-ferro-wand"],
+    "prereqs": [
+      "mri-ferro-wand"
+    ],
     "nameTh": "คัดกรอง ACR Zone I–IV",
     "nameEn": "ACR 4-Zone Screening",
     "descTh": "เน้นย้ำจุดตรวจประวัติก่อนข้ามโซน II สู่ Zone III/IV สนามแม่เหล็กสูง",
     "descEn": "Highlights Zone II->III screening checkpoints cleanly.",
     "icon": "verify-badge",
-    "effect": { "type": "mri_ferro_cue", "value": 1 }
+    "effect": {
+      "type": "mri_ferro_cue",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: คัดกรอง ACR Zone I–IV ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: ACR 4-Zone Screening enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "mri-kspace-pulse",
@@ -1021,13 +1412,20 @@
     "fxId": "fx-scanner",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["mri-sar-gauge"],
+    "prereqs": [
+      "mri-sar-gauge"
+    ],
     "nameTh": "ลำแสงคลื่นความถี่ Larmor RF",
     "nameEn": "Larmor RF Resonance",
     "descTh": "Active (CD 8s): ส่งคลื่นความถี่ 42.58 MHz/T ทำดาเมจ 165 DMG ระยะไกล",
     "descEn": "Active (8s CD): 42.58 MHz/T proton pulse dealing 165 DMG.",
     "icon": "xray-lens",
-    "effect": { "type": "mri_gauss_shield", "value": 165 }
+    "effect": {
+      "type": "mri_gauss_shield",
+      "value": 165
+    },
+    "realityTh": "ในความจริง: ลำแสงคลื่นความถี่ Larmor RF ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: Larmor RF Resonance enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "mri-shim-tuning",
@@ -1038,13 +1436,20 @@
     "kind": "passive_ux",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["mri-ferro-wand"],
+    "prereqs": [
+      "mri-ferro-wand"
+    ],
     "nameTh": "จูนสนามแม่เหล็ก Shimming",
     "nameEn": "B0 Field Shimming Guide",
     "descTh": "จัดศูนย์ Coil Isocenter ลดการบิดเบี้ยวขอบภาพ + EXP +10%",
     "descEn": "Guides B0 magnet center coil alignment for +10% verification EXP.",
     "icon": "crosshair-t7",
-    "effect": { "type": "verify_xp_mult", "value": 0.1 }
+    "effect": {
+      "type": "verify_xp_mult",
+      "value": 0.1
+    },
+    "realityTh": "ในความจริง: จูนสนามแม่เหล็ก Shimming ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: B0 Field Shimming Guide enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "mri-gadolinium-check",
@@ -1055,13 +1460,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["mri-zone-gatekeeper"],
+    "prereqs": [
+      "mri-zone-gatekeeper"
+    ],
     "nameTh": "คัดกรอง GBCA & NSF Safety",
     "nameEn": "Macrocyclic GBCA Guard",
     "descTh": "เตือนตรวจการทำงานไตและอาการแพ้ Gadolinium กลุ่ม Macrocyclic (SIM)",
     "descEn": "Highlights renal screening notes prior to GBCA MRI administration.",
     "icon": "star-heart",
-    "effect": { "type": "mri_interlock", "value": 1 }
+    "effect": {
+      "type": "mri_interlock",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: คัดกรอง GBCA & NSF Safety ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: Macrocyclic GBCA Guard enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "mri-implant-lookup",
@@ -1072,13 +1484,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["mri-zone-interlock"],
+    "prereqs": [
+      "mri-zone-interlock"
+    ],
     "nameTh": "คู่มือ MR Conditional",
     "nameEn": "MR Conditional Scanner",
     "descTh": "แยกอุปกรณ์ MR Safe / MR Conditional / MR Unsafe อย่างถูกต้อง",
     "descEn": "Distinguishes ASTM MR Safe, Conditional & Unsafe device tags.",
     "icon": "marker-guard",
-    "effect": { "type": "mri_interlock", "value": 1 }
+    "effect": {
+      "type": "mri_interlock",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: คู่มือ MR Conditional ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: MR Conditional Scanner enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "mri-parallel-sense",
@@ -1089,13 +1508,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["mri-kspace-pulse"],
+    "prereqs": [
+      "mri-kspace-pulse"
+    ],
     "nameTh": "เร่งความเร็ว SENSE / GRAPPA",
     "nameEn": "Parallel Imaging Speedup",
     "descTh": "ย่อเวลาจำลอง Multi-Coil K-Space + โบนัสเหรียญ +10%",
     "descEn": "Explains K-space parallel reduction factor & +10% coin bonus.",
     "icon": "tech-chart",
-    "effect": { "type": "low_dose_coin_bonus", "value": 0.1 }
+    "effect": {
+      "type": "low_dose_coin_bonus",
+      "value": 0.1
+    },
+    "realityTh": "ในความจริง: เร่งความเร็ว SENSE / GRAPPA ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: Parallel Imaging Speedup enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "mri-acoustic-care",
@@ -1106,13 +1532,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["mri-gadolinium-check"],
+    "prereqs": [
+      "mri-gadolinium-check"
+    ],
     "nameTh": "ปกป้องการได้ยิน & Squeeze Ball",
     "nameEn": "Hearing & Panic Ball Prep",
     "descTh": "เสริมหัวใจ ALARA +1 ดวงจากการเตรียม Earplug & สายบีบฉุกเฉินครบ",
     "descEn": "Grants +1 ALARA safety heart through thorough MRI patient prep.",
     "icon": "lungs-cue",
-    "effect": { "type": "extra_retake_heart", "value": 1 }
+    "effect": {
+      "type": "extra_retake_heart",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: ปกป้องการได้ยิน & Squeeze Ball ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: Hearing & Panic Ball Prep enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "mri-dwi-radar",
@@ -1125,13 +1558,20 @@
     "fxId": "fx-acquisition",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["mri-parallel-sense"],
+    "prereqs": [
+      "mri-parallel-sense"
+    ],
     "nameTh": "สะท้อนคลื่น Diffusion ADC",
     "nameEn": "Diffusion ADC Echo",
     "descTh": "Active (CD 12s): จับจุดอ่อนมอนสเตอร์ที่แฝงตัว พร้อม AoE 200 DMG",
     "descEn": "Active (12s CD): Maps hidden phantom weak spots & hits for 200 DMG.",
     "icon": "xray-lens",
-    "effect": { "type": "mri_gauss_shield", "value": 200 }
+    "effect": {
+      "type": "mri_gauss_shield",
+      "value": 200
+    },
+    "realityTh": "ในความจริง: สะท้อนคลื่น Diffusion ADC ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: Diffusion ADC Echo enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "mri-faraday-bastion",
@@ -1142,13 +1582,20 @@
     "kind": "passive_ux",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["mri-implant-lookup"],
+    "prereqs": [
+      "mri-implant-lookup"
+    ],
     "nameTh": "กรงฟาราเดย์กันคลื่นแทรก",
     "nameEn": "RF Faraday RF Cage QC",
     "descTh": "ปิดประตู RF Latch แน่นสนิทป้องกัน Zipper Artifact ในภาพ MRI",
     "descEn": "Prevents RF door leak Zipper artifacts cleanly.",
     "icon": "shield-gold",
-    "effect": { "type": "mri_sar_cue", "value": 1 }
+    "effect": {
+      "type": "mri_sar_cue",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: กรงฟาราเดย์กันคลื่นแทรก ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: RF Faraday RF Cage QC enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "mri-superconduct-nova",
@@ -1161,13 +1608,20 @@
     "fxId": "fx-gold-sparkle",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["mri-quench-wall"],
+    "prereqs": [
+      "mri-quench-wall"
+    ],
     "nameTh": "มหาปราการ 3.0 Tesla Zenith",
     "nameEn": "3.0T Superconducting Zenith",
     "descTh": "Capstone Lv.75+ (CD 20s): โล่ควันไครโอเจนปกป้องทีม + 280 DMG",
     "descEn": "Endgame Capstone (20s CD): Full Cryogen Sanctuary + 280 DMG.",
     "icon": "shield-gold",
-    "effect": { "type": "rt_bragg_burst", "value": 280 }
+    "effect": {
+      "type": "rt_bragg_burst",
+      "value": 280
+    },
+    "realityTh": "ในความจริง: มหาปราการ 3.0 Tesla Zenith ช่วยป้องกันอันตรายจากสนามแม่เหล็กแรงสูง 1.5T–3.0T ความร้อนคลื่นวิทยุ (SAR) และการคัดกรอง Zone I–IV ตามมาตรฐาน ACR",
+    "realityEn": "In reality: 3.0T Superconducting Zenith enforces ACR Zone I-IV ferromagnetic screening, SAR thermal limits, and superconducting magnet safety."
   },
   {
     "id": "rt-igrt-cbct",
@@ -1178,13 +1632,20 @@
     "kind": "passive_ux",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["rt-isocenter-cross"],
+    "prereqs": [
+      "rt-isocenter-cross"
+    ],
     "nameTh": "ทวนตำแหน่ง CBCT IGRT",
     "nameEn": "Daily CBCT Bone Match",
     "descTh": "ตรวจภาพ 3D CBCT เทียบ Planning CT ก่อนฉายรังสี ±2mm",
     "descEn": "Guides daily 6-DoF CBCT vs Planning CT bony match verification.",
     "icon": "crosshair-t7",
-    "effect": { "type": "rt_laser_cue", "value": 1 }
+    "effect": {
+      "type": "rt_laser_cue",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: ทวนตำแหน่ง CBCT IGRT เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: Daily CBCT Bone Match upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "rt-dvh-oar-guard",
@@ -1195,13 +1656,20 @@
     "kind": "passive_ux",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["rt-decay-clock"],
+    "prereqs": [
+      "rt-decay-clock"
+    ],
     "nameTh": "ปกป้องอวัยวะเสี่ยง (OAR)",
     "nameEn": "Spinal Cord OAR Guard",
     "descTh": "เฝ้าระวัง QUANTEC Dose Limit ของไขสันหลังและ Parotid Gland",
     "descEn": "Displays simulated QUANTEC Organ-at-Risk dose protection checklist.",
     "icon": "star-heart",
-    "effect": { "type": "rt_uptake_cue", "value": 1 }
+    "effect": {
+      "type": "rt_uptake_cue",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: ปกป้องอวัยวะเสี่ยง (OAR) เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: Spinal Cord OAR Guard upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "rt-surface-sgrt",
@@ -1212,13 +1680,20 @@
     "kind": "passive_ux",
     "tier": 2,
     "cost": 1,
-    "prereqs": ["rt-igrt-cbct"],
+    "prereqs": [
+      "rt-igrt-cbct"
+    ],
     "nameTh": "กล้องพื้นผิว 3D SGRT & DIBH",
     "nameEn": "SGRT Optical DIBH Gate",
     "descTh": "ซิงก์ Deep Inspiration Breath Hold ป้องกันหัวใจในการฉายทรวงอกซ้าย",
     "descEn": "Widens breath gating comfort band by +6% during simulated DIBH.",
     "icon": "lungs-cue",
-    "effect": { "type": "breath_window_bonus", "value": 0.06 }
+    "effect": {
+      "type": "breath_window_bonus",
+      "value": 0.06
+    },
+    "realityTh": "ในความจริง: กล้องพื้นผิว 3D SGRT & DIBH เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: SGRT Optical DIBH Gate upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "rt-vmat-arc",
@@ -1231,13 +1706,20 @@
     "fxId": "fx-scanner",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["rt-imrt-beamlet"],
+    "prereqs": [
+      "rt-imrt-beamlet"
+    ],
     "nameTh": "วงโคจร RapidArc VMAT",
     "nameEn": "360° VMAT Arc Sweep",
     "descTh": "Active (CD 9s): หมุนหัวฉาย VMAT รอบบอสทำดาเมจ 205 DMG",
     "descEn": "Active (9s CD): Dynamic continuous MLC arc striking bosses for 205 DMG.",
     "icon": "xray-lens",
-    "effect": { "type": "rt_mlc_strike", "value": 205 }
+    "effect": {
+      "type": "rt_mlc_strike",
+      "value": 205
+    },
+    "realityTh": "ในความจริง: วงโคจร RapidArc VMAT เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: 360° VMAT Arc Sweep upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "nuc-dose-calibrator",
@@ -1248,13 +1730,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["rt-decay-clock"],
+    "prereqs": [
+      "rt-decay-clock"
+    ],
     "nameTh": "สอบเทียบ Ion Chamber MBq",
     "nameEn": "Hot-Lab Dose Calibrator",
     "descTh": "ตรวจ Constancy & Linearity ของ Dose Calibrator ±5% (SIM)",
     "descEn": "Reminds daily ±5% hot-lab dose calibrator constancy check.",
     "icon": "dose-gauge",
-    "effect": { "type": "rt_decay_clock", "value": 1 }
+    "effect": {
+      "type": "rt_decay_clock",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: สอบเทียบ Ion Chamber MBq เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: Hot-Lab Dose Calibrator upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "nuc-fdg-glucose",
@@ -1265,13 +1754,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["rt-uptake-serenity"],
+    "prereqs": [
+      "rt-uptake-serenity"
+    ],
     "nameTh": "คัดกรอง Glucose < 180 mg/dL",
     "nameEn": "FDG Fasting & Glucose Gate",
     "descTh": "งดอาหาร 4–6 ชม. ตรวจน้ำตาลไม่เกินเกณฑ์ก่อนฉีด 18F-FDG + EXP +12%",
     "descEn": "Reinforces 4–6h fasting & blood glucose gate prior to FDG (+12% EXP).",
     "icon": "verify-badge",
-    "effect": { "type": "verify_xp_mult", "value": 0.12 }
+    "effect": {
+      "type": "verify_xp_mult",
+      "value": 0.12
+    },
+    "realityTh": "ในความจริง: คัดกรอง Glucose < 180 mg/dL เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: FDG Fasting & Glucose Gate upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "nuc-tungsten-lblock",
@@ -1282,13 +1778,20 @@
     "kind": "passive_ux",
     "tier": 3,
     "cost": 1,
-    "prereqs": ["rt-tungsten-wall"],
+    "prereqs": [
+      "rt-tungsten-wall"
+    ],
     "nameTh": "ฉากทังสเตน L-Block & คีมยาว",
     "nameEn": "Tungsten L-Block & Forceps",
     "descTh": "ลดรังสีสัมผัสที่ปลายนิ้วใน Hot Lab ด้วยระยะทางและกำบังทังสเตน",
     "descEn": "Teaches extremity ALARA via long forceps & high-Z L-block shielding.",
     "icon": "shield-gold",
-    "effect": { "type": "low_dose_coin_bonus", "value": 0.1 }
+    "effect": {
+      "type": "low_dose_coin_bonus",
+      "value": 0.1
+    },
+    "realityTh": "ในความจริง: ฉากทังสเตน L-Block & คีมยาว เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: Tungsten L-Block & Forceps upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "nuc-suv-clarity",
@@ -1299,13 +1802,20 @@
     "kind": "passive_ux",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["nuc-dose-calibrator"],
+    "prereqs": [
+      "nuc-dose-calibrator"
+    ],
     "nameTh": "คำนวณ TOF PET/CT SUVmax",
     "nameEn": "Time-of-Flight SUV Resolution",
     "descTh": "อธิบายการจับคู่ Coincidence 511 keV ปรับ SNR ใน PET/CT",
     "descEn": "Explains 511 keV TOF PET coincidence timing resolution cleanly.",
     "icon": "tech-chart",
-    "effect": { "type": "rt_decay_clock", "value": 1 }
+    "effect": {
+      "type": "rt_decay_clock",
+      "value": 1
+    },
+    "realityTh": "ในความจริง: คำนวณ TOF PET/CT SUVmax เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: Time-of-Flight SUV Resolution upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "nuc-spill-kit",
@@ -1318,13 +1828,20 @@
     "fxId": "fx-level-up",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["nuc-tungsten-lblock"],
+    "prereqs": [
+      "nuc-tungsten-lblock"
+    ],
     "nameTh": "ชุดเก็บกู้ Decontamination",
     "nameEn": "Spill Containment Cleanse",
     "descTh": "Active (CD 14s): ล้างโซนปนเปื้อนกัมมันตรังสี + ฟื้น Shield ทีม +45",
     "descEn": "Active (14s CD): Decontaminates hazard puddles & restores +45 Shield.",
     "icon": "marker-guard",
-    "effect": { "type": "ct_purge", "value": 45 }
+    "effect": {
+      "type": "ct_purge",
+      "value": 45
+    },
+    "realityTh": "ในความจริง: ชุดเก็บกู้ Decontamination เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: Spill Containment Cleanse upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
   },
   {
     "id": "rt-photon-apotheosis",
@@ -1337,12 +1854,187 @@
     "fxId": "fx-quest-complete",
     "tier": 4,
     "cost": 2,
-    "prereqs": ["rt-bragg-convergence"],
+    "prereqs": [
+      "rt-bragg-convergence"
+    ],
     "nameTh": "มหาลำแสง SRS / Coincidence Nova",
     "nameEn": "SRS 511-keV Master Convergence",
     "descTh": "Capstone Lv.75+ (CD 22s): ประสานพลัง RT + PET ทำดาเมจสูงสุด 300 DMG!",
     "descEn": "Ultimate Endgame Active (22s CD): Dual RT/PET convergence for 300 DMG!",
     "icon": "shield-gold",
-    "effect": { "type": "rt_bragg_burst", "value": 300 }
+    "effect": {
+      "type": "rt_bragg_burst",
+      "value": 300
+    },
+    "realityTh": "ในความจริง: มหาลำแสง SRS / Coincidence Nova เน้นความแม่นยำระดับมิลลิเมตร (TG-142/IGRT) การถนอมอวัยวะข้างเคียง (OAR) และความปลอดภัยทางรังสีนิวเคลียร์ใน Hot Lab",
+    "realityEn": "In reality: SRS 511-keV Master Convergence upholds TG-142/IGRT geometric precision, OAR sparing, and Hot-Lab radiation safety (Time, Distance, Shielding)."
+  },
+  {
+    "id": "skill.combat.photon_burst",
+    "branch": "exposure_physics",
+    "treeTab": "common",
+    "specRequired": "none",
+    "mvpV1": false,
+    "kind": "active_dungeon",
+    "cooldownMs": 4000,
+    "energyCost": 18,
+    "maxLevel": 5,
+    "fxId": "fx.combat.skill.photon_burst.impact",
+    "tier": 1,
+    "cost": 1,
+    "prereqs": [],
+    "nameTh": "ลำแสงโฟตอนบีบขอบ (Photon Burst)",
+    "nameEn": "Photon Burst",
+    "descTh": "Active (EN 18, CD 4s): รวมลำแสงโฟตอนโจมตีเป้าหมายแนวตรง 185% ATK + กระแทกถอยเล็กน้อย",
+    "descEn": "Active (18 EN, 4s CD): Fires a collimated photon bolt dealing 185% ATK damage with light knockback.",
+    "realityTh": "ในความจริง: การบีบขอบลำแสง (Collimation) พอดีบริเวณ ROI ช่วยเพิ่มความคมชัดของภาพและลดรังสีกระเจิงสู่ผู้ป่วย",
+    "realityEn": "In reality: Tight beam collimation to the ROI sharpens contrast and reduces scattered dose to adjacent tissues.",
+    "icon": "icon-skill-photon-burst",
+    "effect": {
+      "type": "combat_photon_burst",
+      "value": 185
+    }
+  },
+  {
+    "id": "skill.combat.pulse_scan",
+    "branch": "positioning",
+    "treeTab": "common",
+    "specRequired": "none",
+    "mvpV1": false,
+    "kind": "active_dungeon",
+    "cooldownMs": 7000,
+    "energyCost": 15,
+    "maxLevel": 5,
+    "fxId": "fx.combat.skill.pulse_scan",
+    "tier": 2,
+    "cost": 1,
+    "prereqs": [
+      "skill.combat.photon_burst"
+    ],
+    "nameTh": "สแกนเปิดโปงสัญญาณลวง (Pulse Scan)",
+    "nameEn": "Pulse Scan",
+    "descTh": "Active (EN 15, CD 7s): กวาดคลื่นสแกนรอบตัว 115% ATK เปิดโปงศัตรูพรางตัว (Revealed) และติดเป้ารับดาเมจเพิ่ม",
+    "descEn": "Active (15 EN, 7s CD): Sweeps 115% ATK scan pulse, revealing phased/stealthed foes and marking ROI.",
+    "realityTh": "ในความจริง: การสแกนตรวจหา Artifact และสิ่งแปลกปลอมล่วงหน้าช่วยให้แยกภาพลวงออกจากพยาธิสภาพจริงได้แม่นยำ",
+    "realityEn": "In reality: Pre-scan artifact checks reveal motion or metallic interference before misreading true pathology.",
+    "icon": "icon-skill-pulse-scan",
+    "effect": {
+      "type": "combat_pulse_scan",
+      "value": 115
+    }
+  },
+  {
+    "id": "skill.combat.shield_barrier",
+    "branch": "radiation_protection",
+    "treeTab": "common",
+    "specRequired": "none",
+    "mvpV1": false,
+    "kind": "active_dungeon",
+    "cooldownMs": 11000,
+    "energyCost": 22,
+    "maxLevel": 5,
+    "fxId": "fx.combat.skill.shield_barrier.loop",
+    "tier": 2,
+    "cost": 1,
+    "prereqs": [
+      "skill.combat.photon_burst"
+    ],
+    "nameTh": "ม่านตะกั่วกำบัง (Shield Barrier)",
+    "nameEn": "Shield Barrier",
+    "descTh": "Active (EN 22, CD 11s): กางโล่ตะกั่ว ALARA ดูดซับดาเมจ 35% Max HP + ลดความเสียหายที่ได้รับ 35% นาน 4.5 วิ",
+    "descEn": "Active (22 EN, 11s CD): Raises a 35% Max HP barrier and reduces incoming damage by 35% for 4.5s.",
+    "realityTh": "ในความจริง: ฉากกำบังตะกั่ว (Pb) และเสื้อกันรังสี 0.5mm Pb ช่วยลดการรับรังสีกระเจิงของผู้ปฏิบัติงานตามหลัก ALARA",
+    "realityEn": "In reality: Mobile lead shields and 0.5mm Pb aprons attenuate stray scatter radiation to keep staff dose ALARA.",
+    "icon": "icon-skill-shield-barrier",
+    "effect": {
+      "type": "combat_shield_barrier",
+      "value": 35
+    }
+  },
+  {
+    "id": "skill.combat.static_field",
+    "branch": "exposure_physics",
+    "treeTab": "common",
+    "specRequired": "none",
+    "mvpV1": false,
+    "kind": "active_dungeon",
+    "cooldownMs": 12000,
+    "energyCost": 25,
+    "maxLevel": 5,
+    "fxId": "fx.combat.skill.static_field.loop",
+    "tier": 3,
+    "cost": 1,
+    "prereqs": [
+      "skill.combat.pulse_scan"
+    ],
+    "nameTh": "สนามกรองสัญญาณรบกวน (Static Field)",
+    "nameEn": "Static Field",
+    "descTh": "Active (EN 25, CD 12s): สร้างโซนสนามสถิตบนพื้นนาน 4 วิ ทำดาเมจต่อเนื่องและหน่วงความเร็วศัตรู -30%",
+    "descEn": "Active (25 EN, 12s CD): Deploys a 4s ground zone dealing periodic pulse damage and slowing foes by 30%.",
+    "realityTh": "ในความจริง: การกรองสัญญาณรบกวนสถิต (Noise Filtering) และการชดเชยเทคนิคที่เหมาะสมช่วยรักษาความคมชัดของภาพดิจิทัล",
+    "realityEn": "In reality: Spatial frequency filtering and calibrated exposure factors suppress static noise across digital detectors.",
+    "icon": "icon-skill-static-field",
+    "effect": {
+      "type": "combat_static_field",
+      "value": 80
+    }
+  },
+  {
+    "id": "skill.combat.resonance_wave",
+    "branch": "patient_care",
+    "treeTab": "common",
+    "specRequired": "none",
+    "mvpV1": false,
+    "kind": "active_dungeon",
+    "cooldownMs": 9000,
+    "energyCost": 24,
+    "maxLevel": 5,
+    "fxId": "fx.combat.skill.resonance_wave",
+    "tier": 3,
+    "cost": 1,
+    "prereqs": [
+      "skill.combat.shield_barrier"
+    ],
+    "nameTh": "คลื่นเรโซแนนซ์ผลักดัน (Resonance Wave)",
+    "nameEn": "Resonance Wave",
+    "descTh": "Active (EN 24, CD 9s): ปลดปล่อยคลื่นวงกว้าง 155% ATK ผลักศัตรูถอยและเพิ่ม Stagger บอส +20",
+    "descEn": "Active (24 EN, 9s CD): Unleashes a 155% ATK shockwave with strong knockback and +20 Boss Stagger.",
+    "realityTh": "ในความจริง: คลื่นความถี่เรโซแนนซ์และ Gradient ในงานถ่ายภาพช่วยแยกสัญญาณเนื้อเยื่อได้อย่างปลอดภัยโดยไม่ใช้รังสีไอออไนซ์",
+    "realityEn": "In reality: Resonant RF gradients differentiate soft-tissue contrast cleanly without ionizing radiation.",
+    "icon": "icon-skill-resonance-wave",
+    "effect": {
+      "type": "combat_resonance_wave",
+      "value": 155
+    }
+  },
+  {
+    "id": "skill.combat.xray_overdrive",
+    "branch": "exposure_physics",
+    "treeTab": "common",
+    "specRequired": "none",
+    "mvpV1": false,
+    "kind": "active_dungeon",
+    "cooldownMs": 18000,
+    "energyCost": 0,
+    "maxLevel": 3,
+    "isUltimate": true,
+    "fxId": "fx.combat.skill.xray_overdrive",
+    "tier": 4,
+    "cost": 1,
+    "prereqs": [
+      "skill.combat.static_field",
+      "skill.combat.resonance_wave"
+    ],
+    "nameTh": "โอเวอร์ไดรฟ์เร่งพลังงาน (X-Ray Overdrive)",
+    "nameEn": "X-Ray Overdrive (Ultimate)",
+    "descTh": "Ultimate (ULT 100%, CD 18s): ปลดปล่อยพลัง 320% ATK รอบพื้นที่ ทำลายเกราะ +20% และเพิ่ม Stagger บอส +40!",
+    "descEn": "Ultimate (100% ULT, 18s CD): Massive 320% ATK burst cracking armor and dealing +40 Boss Stagger!",
+    "realityTh": "ในความจริง: การใช้กำลังหลอดสูงสุดในเวลาที่สั้นที่สุด (High mA / Short Time) ช่วยหยุดภาพอวัยวะที่เคลื่อนไหวได้คมชัด",
+    "realityEn": "In reality: High tube output with minimal exposure time freezes physiological motion blur cleanly.",
+    "icon": "icon-skill-xray-overdrive",
+    "effect": {
+      "type": "combat_xray_overdrive",
+      "value": 320
+    }
   }
 ]

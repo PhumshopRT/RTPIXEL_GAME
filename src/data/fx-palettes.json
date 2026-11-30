@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "paletteSource": "art/palette/radtech.palette.json",
+  "notes": "5 canonical dark-to-light PixelFX color ramps strictly locked to RADTECH PIXEL 51-color palette. PURPLE maps to nearest cool indigo-slate ramp (#141A33 -> #243056 -> #4E5773 -> #9EB0D1 -> #EAF0FA -> #FFFFFF).",
+  "ramps": {
+    "CYAN": [
+      "#1A4096",
+      "#2587D1",
+      "#52CFFF",
+      "#CFF5FF",
+      "#D9FBFF",
+      "#FFFFFF"
+    ],
+    "BLUE": [
+      "#10214E",
+      "#1A4096",
+      "#2566D4",
+      "#5FB5FF",
+      "#88C8FF",
+      "#FFFFFF"
+    ],
+    "PURPLE": [
+      "#141A33",
+      "#243056",
+      "#4E5773",
+      "#9EB0D1",
+      "#EAF0FA",
+      "#FFFFFF"
+    ],
+    "WHITE": [
+      "#9EB0D1",
+      "#BAC7DF",
+      "#D3DDF0",
+      "#EAF0FA",
+      "#F3F6FC",
+      "#FFFFFF"
+    ],
+    "GOLD": [
+      "#E88E1F",
+      "#FFC94A",
+      "#FFD447",
+      "#FFF0A6",
+      "#FFFFFF"
+    ]
+  }
+}

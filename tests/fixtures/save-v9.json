@@ -1,0 +1,106 @@
+{
+  "schema": 9,
+  "xp": 24500,
+  "coins": 4100,
+  "worldStamina": 135,
+  "maxWorldStamina": 150,
+  "chapter": 4,
+  "missions": 18,
+  "completedCases": ["chest-pa", "chest-lateral", "dungeon.scatter_crypt"],
+  "bestScores": { "chest-pa": 100, "dungeon.scatter_crypt": 95 },
+  "skillPoints": 4,
+  "unlockedSkills": ["skill.combat.photon_burst", "skill.combat.pulse_scan", "skill.combat.shield_barrier"],
+  "skillLevels": {
+    "skill.combat.photon_burst": 3,
+    "skill.combat.pulse_scan": 2
+  },
+  "tutorialCombatSkillGranted": true,
+  "specId": "xray",
+  "secondarySpecId": "ct",
+  "hotbarSlots": [
+    "skill.combat.photon_burst",
+    "skill.combat.pulse_scan",
+    "skill.combat.shield_barrier",
+    null,
+    null,
+    null,
+    "item-hospital-corn-soup"
+  ],
+  "hotbarOverflowBackup": [],
+  "hotbarMigrationNoticePending": false,
+  "questStates": {
+    "q1-first-day": "completed",
+    "q2-chest-pa": "completed",
+    "q3-debrief-skills": "completed"
+  },
+  "questProgress": {
+    "dg:dungeon.scatter_crypt:clears": 4,
+    "dg:dungeon.scatter_crypt:pity": 2
+  },
+  "inventory": {
+    "student-id": 1,
+    "apron-alara-plus": 1,
+    "item-hospital-corn-soup": 2,
+    "mat-noise-crystal": 6,
+    "mat-phantom-shard": 3
+  },
+  "equipped": ["apron-alara-plus"],
+  "equippedSlots": {
+    "uniform": "uniform-intern-scrubs",
+    "apron": "apron-alara-plus",
+    "dosimeter": null,
+    "markers": null,
+    "eyewear": null,
+    "footwear": null,
+    "tool_main": null,
+    "badge_aura": null,
+    "headwear": null,
+    "title": "title-xray-specialist"
+  },
+  "achievements": ["first-exposure", "scatter-crypt-clear"],
+  "completedLessons": ["lesson-alara"],
+  "lessonScores": { "lesson-alara": 100 },
+  "hiddenFinds": ["find-garden-marker"],
+  "visitedZones": ["hospital", "zone_garden", "zone_ward_qa"],
+  "unlockedZones": ["hospital", "zone_garden", "zone_ward_qa"],
+  "unlockedPorters": ["porter-guild"],
+  "dutyTokens": 9,
+  "mentorshipRep": { "mentor-maya": 80 },
+  "currentZone": "zone_ward_qa",
+  "worldPositions": { "zone_ward_qa": { "x": 180, "y": 144 } },
+  "pdpa": {
+    "consented": true,
+    "ageGroup": "adult",
+    "quickChatOnly": false,
+    "consentTimestamp": 1732800000000
+  },
+  "onlineHandle": "RadTech-V9",
+  "activeFellowIds": ["fellow.sompong", "fellow.mali", "fellow.dr_keng"],
+  "clearedDungeons": {
+    "dungeon.scatter_crypt": { "clears": 4, "bestScore": 95, "pityCounter": 2 }
+  },
+  "codexCards": ["card-scattered-photon"],
+  "dungeonBestiarySeen": ["enemy.noise_slime"],
+  "mutedPlayers": [],
+  "cloudLastSyncAt": 1732800010000,
+  "settings": {
+    "bgmVolume": 0.4,
+    "sfxVolume": 0.7,
+    "locale": "th",
+    "textSpeed": "normal",
+    "fontScale": "normal",
+    "showHints": true,
+    "reducedMotion": false,
+    "screenShake": true,
+    "damageNumbers": true,
+    "overheadSkillNames": true,
+    "autoLoot": true
+  },
+  "legacyState": {
+    "relationships": { "mentor-maya": 80 },
+    "defeatedMonsters": ["enemy.mottle_slime", "boss.lord_scatter"],
+    "dailyClaimDate": "2026-11-30",
+    "dailyStartMissions": 5
+  },
+  "customV9Extra": { "preservedTag": "ok", "count": 42 }
+}

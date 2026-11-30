@@ -1,5 +1,6 @@
 import { gameStore } from '../core/GameStore';
 import { getLocale } from '../core/i18n';
+import { tryAddInventoryWithBagProtection } from '../core/SaveManager';
 import monstersData from '../data/monsters.json';
 import { dungeonSystem, type DungeonRunMetrics, type DungeonScoreReport } from './DungeonSystem';
 import { equipmentSystem, type ItemRarity } from './EquipmentSystem';
@@ -36,6 +37,12 @@ interface MonsterMeta {
 
 const MONSTER_MAP = new Map<string, MonsterMeta>((monstersData.monsters as MonsterMeta[]).map((m) => [m.id, m]));
 
+export interface DropTableEntry {
+  itemId: string;
+  qty: number;
+  rate: number;
+}
+
 const MATERIAL_BY_MONSTER: Record<string, string> = {
   'enemy.mottle_slime': 'mat-phantom-wax',
   'enemy.artifact_mimic': 'mat-phantom-wax',
@@ -43,12 +50,36 @@ const MATERIAL_BY_MONSTER: Record<string, string> = {
   'enemy.lead_baffle_golem': 'mat-lead-plate',
   'enemy.collimator_drone': 'mat-quartz-lens',
   'enemy.ferro_imp': 'mat-quartz-lens',
+  'enemy.noise_slime': 'mat-noise-crystal',
+  'enemy.mini_noise_slime': 'mat-noise-crystal',
+  'enemy.motion_phantom': 'mat-phantom-shard',
+  'enemy.elite_noise_slime': 'mat-phantom-shard',
+  'enemy.noise_pylon': 'mat-noise-crystal',
   'boss.fog_wraith': 'mat-quartz-lens',
   'boss.lord_scatter': 'mat-lead-plate',
   'boss.dr_dose_creep': 'mat-lead-plate',
   'boss.tesla_poltergeist': 'mat-tungsten-foil',
   'boss.phantom_linac': 'mat-tungsten-foil',
   'boss.halflife_chimera': 'mat-tungsten-foil',
+  'boss.noise_king': 'mat-noise-king-core',
+};
+
+const DROP_RATE_TABLE: Record<string, DropTableEntry> = {
+  'enemy.noise_slime': { itemId: 'mat-noise-crystal', qty: 1, rate: 1 },
+  'enemy.mini_noise_slime': { itemId: 'mat-noise-crystal', qty: 1, rate: 0.5 },
+  'enemy.motion_phantom': { itemId: 'mat-phantom-shard', qty: 1, rate: 1 },
+  'enemy.elite_noise_slime': { itemId: 'mat-phantom-shard', qty: 2, rate: 1 },
+  'enemy.noise_pylon': { itemId: 'mat-noise-crystal', qty: 1, rate: 1 },
+  'boss.noise_king': { itemId: 'mat-noise-king-core', qty: 1, rate: 1 },
+};
+
+const CONSUMABLE_BY_MONSTER: Record<string, string> = {
+  'enemy.mottle_slime': 'item-hospital-corn-soup',
+  'enemy.scatter_bat': 'item-honey-lime-electrolyte',
+  'enemy.elite_noise_slime': 'item-hospital-corn-soup',
+  'boss.fog_wraith': 'item-honey-lime-electrolyte',
+  'boss.lord_scatter': 'item-hospital-corn-soup',
+  'boss.noise_king': 'item-honey-lime-electrolyte',
 };
 
 /**
@@ -58,15 +89,37 @@ const MATERIAL_BY_MONSTER: Record<string, string> = {
  * - Wraps DungeonSystem clear evaluation with rarity, ALARA Sentinel set bonus, & party summary
  */
 export class LootSystem {
-  recordMonsterDefeat(kind: string): string | null {
-    const matId = MATERIAL_BY_MONSTER[kind] ?? 'mat-lead-plate';
+  getDropTableEntry(kind: string): DropTableEntry {
+    const explicit = DROP_RATE_TABLE[kind];
+    if (explicit) return explicit;
+    return { itemId: MATERIAL_BY_MONSTER[kind] ?? 'mat-lead-plate', qty: 1, rate: 1 };
+  }
+
+  recordMonsterDefeat(kind: string, difficulty: 'normal' | 'advanced' = 'normal'): string | null {
+    return this.recordMonsterDefeatDetailed(kind, difficulty).itemId;
+  }
+
+  recordMonsterDefeatDetailed(
+    kind: string,
+    difficulty: 'normal' | 'advanced' = 'normal',
+  ): { itemId: string | null; qty: number; bagFull: boolean } {
+    const entry = this.getDropTableEntry(kind);
+    const qty = difficulty === 'advanced' ? Math.max(1, Math.round(entry.qty * 1.5)) : entry.qty;
+    const consumableId = CONSUMABLE_BY_MONSTER[kind];
+    let added = 0;
+    let bagFull = false;
     gameStore.mutateProfile('case_complete', (draft) => {
-      draft.inventory[matId] = (draft.inventory[matId] ?? 0) + 1;
+      const matRes = tryAddInventoryWithBagProtection(draft.inventory, entry.itemId, qty);
+      added = matRes.added;
+      bagFull = matRes.bagFull;
+      if (consumableId) {
+        tryAddInventoryWithBagProtection(draft.inventory, consumableId, 1);
+      }
       if (!draft.dungeonBestiarySeen.includes(kind)) {
         draft.dungeonBestiarySeen.push(kind);
       }
     });
-    return matId;
+    return { itemId: added > 0 ? entry.itemId : null, qty: added, bagFull };
   }
 
   getBestiaryNotes(kinds: readonly string[]): MonsterBestiaryNote[] {

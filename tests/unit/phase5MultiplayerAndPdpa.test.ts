@@ -23,17 +23,17 @@ describe('Phase 5 Authoritative Multiplayer Contracts, 20Hz Interpolation, Save 
     pdpaSafetySystem.resetCooldownsForTest();
   });
 
-  it('migrates v7/v8 saves seamlessly into Schema v9 while keeping v5/v6 migration compatibility', () => {
+  it('migrates v7/v8 saves seamlessly into current SAVE_SCHEMA while keeping v5/v6 migration compatibility', () => {
     const def = createDefaultProfile();
     expect(def.schema).toBe(SAVE_SCHEMA);
-    expect(def.schema).toBe(9);
+    expect(def.schema).toBe(10);
     expect(def.pdpa.quickChatOnly).toBe(true);
     expect(def.activeFellowIds).toEqual(['fellow.sompong', 'fellow.mali', 'fellow.dr_keng']);
 
     const mockV7 = { ...def, schema: 7, coins: 999, xp: 400 };
     const upgraded = migrateProfile(mockV7);
     expect(upgraded).not.toBeNull();
-    expect(upgraded?.schema).toBe(9);
+    expect(upgraded?.schema).toBe(SAVE_SCHEMA);
     expect(upgraded?.coins).toBe(999);
     expect(upgraded?.xp).toBe(400);
   });

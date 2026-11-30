@@ -22,7 +22,7 @@ export class LocalPlayerController implements IActorController {
 
   queueAction(
     action: Exclude<ActorActionType, 'move'>,
-    opts: { slotIndex?: number; skillId?: string; aimAngleDeg?: number; targetId?: string } = {},
+    opts: { slotIndex?: number; skillId?: string; aimAngleDeg?: number; targetId?: string; direction?: 1 | -1 } = {},
   ): ActorIntent {
     const intent: ActorIntent = {
       actorId: this.actorId,
@@ -32,9 +32,17 @@ export class LocalPlayerController implements IActorController {
       slotIndex: opts.slotIndex,
       skillId: opts.skillId,
       targetId: opts.targetId,
+      direction: opts.direction,
     };
     this.queuedActions.push(intent);
     return intent;
+  }
+
+  pollQueuedActions(tick: number): ActorIntent[] {
+    if (this.queuedActions.length === 0) return [];
+    const out = this.queuedActions.slice(0, 8).map((next) => ({ ...next, tick }));
+    this.queuedActions.splice(0, out.length);
+    return out;
   }
 
   pollIntent(tick: number, _simView: CombatSnapshot): ActorIntent | null {

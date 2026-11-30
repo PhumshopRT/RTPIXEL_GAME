@@ -71,7 +71,7 @@ test.describe('Phase 4 MVP Vertical Slice — Scatter Crypt & 5-Viewport QA', ()
     await page.screenshot({ path: 'test-results/e2e-screenshots/p4-mvp-debrief.png' });
 
     const finalState = await page.evaluate(() => window.__RTPIXEL__!.getState());
-    expect(finalState.profile.schema).toBe(9);
+    expect(finalState.profile.schema).toBe(10);
     expect(finalState.profile.dungeonBestiarySeen.length).toBeGreaterThanOrEqual(4);
     expect(finalState.profile.clearedDungeons['dungeon.scatter_crypt']?.clears).toBeGreaterThanOrEqual(1);
     expect(finalState.actualFps).toBeGreaterThanOrEqual(30);

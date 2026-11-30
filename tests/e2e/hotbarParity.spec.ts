@@ -142,7 +142,7 @@ test.describe('Hotbar Parity, KeyP Lock, MinLevel Gate & Mobile Touch Targets', 
     const initial = await page.evaluate(() => window.__RTPIXEL__!.getDungeonState!()!);
     expect(initial.combatV2Active).toBe(true);
     expect(initial.dashCharges).toBe(2);
-    expect(initial.tokensMax).toBe(2);
+    expect(initial.tokensMax).toBe(3);
     expect(initial.aiStates?.length).toBeGreaterThanOrEqual(1);
 
     // Toggle F1 Dev AI Overlay + move/attack/dash/skill cleanly

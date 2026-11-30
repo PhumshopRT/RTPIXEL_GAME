@@ -495,5 +495,74 @@
       "rarePool": ["emblem-golden-ray", "tool-collimator-pointer"],
       "codexCardId": "card-halflife-chimera"
     }
+  },
+  {
+    "id": "dungeon.noise_lab",
+    "returnZone": "zone_ward_qa",
+    "mapPath": "maps/dungeon_arena_classic.json",
+    "nameTh": "ห้องปฏิบัติการ Noise Lab (SIM)",
+    "nameEn": "Noise Laboratory (SIM)",
+    "minLevel": 1,
+    "advisoryOnly": true,
+    "difficulties": ["normal", "advanced"],
+    "stages": [
+      {
+        "stage": 1,
+        "titleTh": "Wave 1 · กองทัพ Noise Slime",
+        "titleEn": "Wave 1 · Noise Slime Swarm",
+        "arenaBounds": { "minX": 32, "maxX": 896 },
+        "enemies": [
+          { "id": "nl-w1-1", "kind": "enemy.noise_slime", "nameTh": "Noise Slime A", "nameEn": "Noise Slime A", "sprite": "enemy-noise-slime", "maxHp": 110, "x": 360, "y": 144, "scatterRateMs": 2200, "boss": false },
+          { "id": "nl-w1-2", "kind": "enemy.noise_slime", "nameTh": "Noise Slime B", "nameEn": "Noise Slime B", "sprite": "enemy-noise-slime", "maxHp": 110, "x": 420, "y": 240, "scatterRateMs": 2200, "boss": false },
+          { "id": "nl-w1-3", "kind": "enemy.noise_slime", "nameTh": "Noise Slime C", "nameEn": "Noise Slime C", "sprite": "enemy-noise-slime", "maxHp": 110, "x": 480, "y": 160, "scatterRateMs": 2200, "boss": false },
+          { "id": "nl-w1-4", "kind": "enemy.noise_slime", "nameTh": "Noise Slime D", "nameEn": "Noise Slime D", "sprite": "enemy-noise-slime", "maxHp": 110, "x": 540, "y": 288, "scatterRateMs": 2200, "boss": false },
+          { "id": "nl-w1-5", "kind": "enemy.noise_slime", "nameTh": "Noise Slime E", "nameEn": "Noise Slime E", "sprite": "enemy-noise-slime", "maxHp": 110, "x": 620, "y": 176, "scatterRateMs": 2200, "boss": false },
+          { "id": "nl-w1-6", "kind": "enemy.noise_slime", "nameTh": "Noise Slime F", "nameEn": "Noise Slime F", "sprite": "enemy-noise-slime", "maxHp": 110, "x": 680, "y": 256, "scatterRateMs": 2200, "boss": false }
+        ]
+      },
+      {
+        "stage": 2,
+        "titleTh": "Wave 2 · เงา Motion Phantom",
+        "titleEn": "Wave 2 · Motion Phantoms",
+        "arenaBounds": { "minX": 32, "maxX": 896 },
+        "enemies": [
+          { "id": "nl-w2-1", "kind": "enemy.noise_slime", "nameTh": "Noise Slime A", "nameEn": "Noise Slime A", "sprite": "enemy-noise-slime", "maxHp": 110, "x": 380, "y": 144, "scatterRateMs": 2200, "boss": false },
+          { "id": "nl-w2-2", "kind": "enemy.noise_slime", "nameTh": "Noise Slime B", "nameEn": "Noise Slime B", "sprite": "enemy-noise-slime", "maxHp": 110, "x": 420, "y": 240, "scatterRateMs": 2200, "boss": false },
+          { "id": "nl-w2-3", "kind": "enemy.noise_slime", "nameTh": "Noise Slime C", "nameEn": "Noise Slime C", "sprite": "enemy-noise-slime", "maxHp": 110, "x": 470, "y": 304, "scatterRateMs": 2200, "boss": false },
+          { "id": "nl-w2-4", "kind": "enemy.noise_slime", "nameTh": "Noise Slime D", "nameEn": "Noise Slime D", "sprite": "enemy-noise-slime", "maxHp": 110, "x": 520, "y": 160, "scatterRateMs": 2200, "boss": false },
+          { "id": "nl-w2-5", "kind": "enemy.noise_slime", "nameTh": "Noise Slime E", "nameEn": "Noise Slime E", "sprite": "enemy-noise-slime", "maxHp": 110, "x": 580, "y": 272, "scatterRateMs": 2200, "boss": false },
+          { "id": "nl-w2-6", "kind": "enemy.motion_phantom", "nameTh": "Motion Phantom A", "nameEn": "Motion Phantom A", "sprite": "enemy-motion-phantom", "maxHp": 135, "x": 640, "y": 144, "scatterRateMs": 2400, "boss": false },
+          { "id": "nl-w2-7", "kind": "enemy.motion_phantom", "nameTh": "Motion Phantom B", "nameEn": "Motion Phantom B", "sprite": "enemy-motion-phantom", "maxHp": 135, "x": 680, "y": 224, "scatterRateMs": 2400, "boss": false },
+          { "id": "nl-w2-8", "kind": "enemy.motion_phantom", "nameTh": "Motion Phantom C", "nameEn": "Motion Phantom C", "sprite": "enemy-motion-phantom", "maxHp": 135, "x": 720, "y": 288, "scatterRateMs": 2400, "boss": false }
+        ]
+      },
+      {
+        "stage": 3,
+        "titleTh": "Wave 3 · จ่าฝูง Elite Noise Slime",
+        "titleEn": "Wave 3 · Elite Noise Slime",
+        "arenaBounds": { "minX": 32, "maxX": 896 },
+        "enemies": [
+          { "id": "nl-w3-elite", "kind": "enemy.elite_noise_slime", "nameTh": "Elite Noise Slime", "nameEn": "Elite Noise Slime", "sprite": "enemy-elite-noise-slime", "maxHp": 460, "x": 520, "y": 224, "scatterRateMs": 2600, "boss": false },
+          { "id": "nl-w3-p1", "kind": "enemy.motion_phantom", "nameTh": "Motion Phantom A", "nameEn": "Motion Phantom A", "sprite": "enemy-motion-phantom", "maxHp": 135, "x": 640, "y": 144, "scatterRateMs": 2400, "boss": false },
+          { "id": "nl-w3-p2", "kind": "enemy.motion_phantom", "nameTh": "Motion Phantom B", "nameEn": "Motion Phantom B", "sprite": "enemy-motion-phantom", "maxHp": 135, "x": 640, "y": 288, "scatterRateMs": 2400, "boss": false }
+        ]
+      },
+      {
+        "stage": 4,
+        "titleTh": "Boss · ราชันสัญญาณรบกวน Noise King",
+        "titleEn": "Boss · Noise King",
+        "arenaBounds": { "minX": 32, "maxX": 896 },
+        "enemies": [
+          { "id": "nl-boss-king", "kind": "boss.noise_king", "nameTh": "ราชันสัญญาณรบกวน Noise King", "nameEn": "Noise King", "sprite": "boss-noise-king", "maxHp": 5000, "x": 580, "y": 224, "scatterRateMs": 2400, "boss": true }
+        ]
+      }
+    ],
+    "clinicalBursts": [],
+    "rewards": {
+      "baseCoins": 180,
+      "baseXp": 420,
+      "guaranteedDutyTokens": 2,
+      "rarePool": ["mat-noise-king-core", "mat-phantom-shard", "tool-collimator-pointer"]
+    }
   }
 ]

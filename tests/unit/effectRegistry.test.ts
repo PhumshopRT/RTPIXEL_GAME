@@ -9,15 +9,15 @@ import { skillTreeSystem } from '../../src/systems/SkillTreeSystem';
 import { validateCombatData } from '../../tools/validate-combat-data';
 
 describe('EffectRegistry & Active Skill Data Contracts', () => {
-  it('passes static combat data validation (all 27 active skills covered, 0 Phaser imports)', () => {
+  it('passes static combat data validation (all 33 active skills covered, 0 Phaser imports)', () => {
     expect(validateCombatData()).toEqual([]);
   });
 
-  it('resolves all 27 active_dungeon skills and excludes allies/OAR on RT beamlet/arc', () => {
+  it('resolves all 33 active_dungeon skills and excludes allies/OAR on RT beamlet/arc', () => {
     const registry = new EffectRegistry();
     const statuses = new StatusSystem();
     const activeSkills = (skillsData as Array<{ id: string; kind: string }>).filter((s) => s.kind === 'active_dungeon');
-    expect(activeSkills.length).toBe(27);
+    expect(activeSkills.length).toBe(33);
 
     for (const sk of activeSkills) {
       const specs = registry.resolveSkillEffects(sk.id);

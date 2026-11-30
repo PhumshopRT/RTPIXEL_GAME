@@ -45,10 +45,10 @@ test.describe('Post-Deploy Bug Hunt Regressions & Pure Organic Playthrough', () 
     await clickCanvas(page, 1230, 44); // Gear
     await page.waitForFunction(() => window.__RTPIXEL__?.getState().activeMenu === 'settings');
     await page.waitForTimeout(120);
-    // Reset Save btn: mx(140)+40=180..540, my(74)+440=514..562 -> center (360, 538)
-    await clickCanvas(page, 360, 538);
+    // Reset Save btn: mx(140)+40=180..540, my(74)+486=560..606 -> center (360, 583)
+    await clickCanvas(page, 360, 583);
     await page.waitForTimeout(120);
-    await clickCanvas(page, 360, 538); // 2nd confirm step
+    await clickCanvas(page, 360, 583); // 2nd confirm step
     await page.waitForFunction(() => window.__RTPIXEL__?.getState().activeScene === 'TitleScene');
     const wiped = await page.evaluate(() => window.__RTPIXEL__!.getState().profile);
     expect(wiped.xp).toBe(0);

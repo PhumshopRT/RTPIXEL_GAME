@@ -86,8 +86,8 @@ test.describe('Phase 4 Progression, Skill Tree DAG, Menus & Schema-5 E2E', () =>
     await clickCanvas(page, 1230, 44);
     await page.waitForFunction(() => window.__RTPIXEL__?.getState().activeMenu === 'settings');
     await page.waitForTimeout(150);
-    // English button at mx(140)+530=670, my(74)+194=268, 100x44 -> center (720, 290)
-    await clickCanvas(page, 720, 290);
+    // English button at mx(140)+530=670, my(74)+166=240, 100x40 -> center (720, 260)
+    await clickCanvas(page, 720, 260);
     await page.waitForTimeout(180);
     expect(await page.evaluate(() => window.__RTPIXEL__!.getState().profile.settings.locale)).toBe('en');
     await page.keyboard.press('Escape');
@@ -126,7 +126,7 @@ test.describe('Phase 4 Progression, Skill Tree DAG, Menus & Schema-5 E2E', () =>
     await page.waitForTimeout(300);
 
     const migrated = await page.evaluate(() => window.__RTPIXEL__!.getState());
-    expect(migrated.profile.schema).toBe(9);
+    expect(migrated.profile.schema).toBe(10);
     expect(migrated.profile.xp).toBe(140);
     expect(migrated.profile.coins).toBe(680);
     expect(migrated.profile.skillPoints).toBe(3); // 1 + 2 refunded legacy skills

@@ -1,4 +1,4 @@
-import type { MonsterSpec } from './MonsterAI';
+import type { MonsterPatternDef, MonsterSpec } from './MonsterAI';
 import { FIXED_TICK_MS } from './StatusSystem';
 import type { CombatEntityState } from './types';
 
@@ -8,6 +8,14 @@ export interface BossRuntimeState {
   triggeredBurstIds: Set<string>;
   startedAtTick: number;
   enraged: boolean;
+  p1SummonDone: boolean;
+  p2SetupDone: boolean;
+  p3NextSummonTick: number;
+  lastNovaVariant: 'outer' | 'inner';
+  activeWindupPatternId: string | null;
+  lastStaggerTick: number;
+  staggerDecayAcc: number;
+  shieldBroken: boolean;
 }
 
 export interface BossPhaseTransitionEvent {
@@ -34,12 +42,68 @@ export class BossScript {
         triggeredBurstIds: new Set(),
         startedAtTick: nowTick,
         enraged: false,
+        p1SummonDone: false,
+        p2SetupDone: false,
+        p3NextSummonTick: 0,
+        lastNovaVariant: 'inner',
+        activeWindupPatternId: null,
+        lastStaggerTick: -999,
+        staggerDecayAcc: 0,
+        shieldBroken: false,
       });
     }
   }
 
   getState(bossId: string): BossRuntimeState | undefined {
     return this.bosses.get(bossId);
+  }
+
+  pickPattern(bossId: string, candidates: readonly MonsterPatternDef[], cursor: number): MonsterPatternDef | undefined {
+    if (candidates.length === 0) return undefined;
+    const rt = this.bosses.get(bossId);
+    const chosen = candidates[cursor % candidates.length] ?? candidates[0];
+    if (!rt) return chosen;
+    if (chosen.id === 'pat.noise_king.noise_nova_outer' || chosen.id === 'pat.noise_king.noise_nova_inner') {
+      const nextVar: 'outer' | 'inner' = rt.lastNovaVariant === 'outer' ? 'inner' : 'outer';
+      const targetId = nextVar === 'outer' ? 'pat.noise_king.noise_nova_outer' : 'pat.noise_king.noise_nova_inner';
+      const alt = candidates.find((c) => c.id === targetId);
+      if (alt) {
+        rt.lastNovaVariant = nextVar;
+        return alt;
+      }
+    }
+    return chosen;
+  }
+
+  setActiveWindup(bossId: string, patternId: string | null): void {
+    const rt = this.bosses.get(bossId);
+    if (rt) rt.activeWindupPatternId = patternId;
+  }
+
+  isNoiseNovaWindup(bossId: string): boolean {
+    const id = this.bosses.get(bossId)?.activeWindupPatternId;
+    return id === 'pat.noise_king.noise_nova_outer' || id === 'pat.noise_king.noise_nova_inner';
+  }
+
+  recordStaggerHit(bossId: string, nowTick: number): void {
+    const rt = this.bosses.get(bossId);
+    if (rt) {
+      rt.lastStaggerTick = nowTick;
+      rt.staggerDecayAcc = 0;
+    }
+  }
+
+  tickStaggerDecay(boss: CombatEntityState, nowTick: number): void {
+    const rt = this.bosses.get(boss.id);
+    if (!rt || boss.hp <= 0 || boss.breakGauge <= 0 || boss.stunnedUntilTick > nowTick) return;
+    if (nowTick - rt.lastStaggerTick < Math.round(3000 / FIXED_TICK_MS)) return;
+    // -10 stagger per second at 20 Hz = -0.5 per tick
+    rt.staggerDecayAcc += 10 * (FIXED_TICK_MS / 1000);
+    if (rt.staggerDecayAcc >= 1) {
+      const drop = Math.floor(rt.staggerDecayAcc);
+      rt.staggerDecayAcc -= drop;
+      boss.breakGauge = Math.max(0, boss.breakGauge - drop);
+    }
   }
 
   evaluateTick(

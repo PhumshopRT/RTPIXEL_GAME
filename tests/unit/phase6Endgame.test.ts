@@ -33,11 +33,11 @@ describe('Phase 6 Endgame: 76 Skills, 5 Dungeons, 8 Clinical Cases, 13 Zones, Co
     gameStore.resetSave();
   });
 
-  it('provides exact 76 acyclic skills (12 Common + 4x16 Spec) & Lv.75 Dual Spec with Truth Guard', () => {
+  it('provides exact 82 acyclic skills (18 Common incl. 6 Combat + 4x16 Spec) & Lv.75 Dual Spec with Truth Guard', () => {
     const all = skillTreeSystem.getAllSkills();
-    expect(all).toHaveLength(76);
+    expect(all).toHaveLength(82);
     expect(skillTreeSystem.getV1Skills()).toHaveLength(30);
-    expect(skillTreeSystem.getAllSkillsByTree('common')).toHaveLength(12);
+    expect(skillTreeSystem.getAllSkillsByTree('common')).toHaveLength(18);
     expect(skillTreeSystem.getAllSkillsByTree('xray')).toHaveLength(16);
     expect(skillTreeSystem.getAllSkillsByTree('ct')).toHaveLength(16);
     expect(skillTreeSystem.getAllSkillsByTree('mri')).toHaveLength(16);
@@ -119,9 +119,9 @@ describe('Phase 6 Endgame: 76 Skills, 5 Dungeons, 8 Clinical Cases, 13 Zones, Co
     expect(evalWithSkills.physics.deviationIndex).toBe(evalWithoutSkills.physics.deviationIndex);
   });
 
-  it('clears all 5 dungeons, collects all 5 Codex Cards, tracks Mentorship Rep & all-5 achievement', () => {
+  it('clears all dungeons, collects all 5 Codex Cards, tracks Mentorship Rep & all-5 achievement', () => {
     const dungeons = dungeonSystem.getAllDungeons();
-    expect(dungeons).toHaveLength(5);
+    expect(dungeons).toHaveLength(6);
     expect(CODEX_CARDS).toHaveLength(5);
     expect(DEPARTMENT_MENTORS).toHaveLength(4);
 
@@ -133,7 +133,9 @@ describe('Phase 6 Endgame: 76 Skills, 5 Dungeons, 8 Clinical Cases, 13 Zones, Co
         elapsedSec: 55,
       });
       expect(report.grade).toBe('S');
-      expect(report.codexCardDropped).toBe(dg.rewards.codexCardId);
+      if (dg.rewards.codexCardId) {
+        expect(report.codexCardDropped).toBe(dg.rewards.codexCardId);
+      }
     }
 
     expect(collectionSystem.getCollectedCount()).toBe(5);

@@ -42,6 +42,7 @@ export class StatusSystem {
     sourceId: string,
     nowTick: number,
     flashResistPct = 0,
+    overrideDurationMs?: number,
   ): { applied: boolean; reason?: 'unknown' | 'immune' | 'dr_immune'; durationMs?: number } {
     const def = this.getDef(statusId);
     if (!def) return { applied: false, reason: 'unknown' };
@@ -58,7 +59,7 @@ export class StatusSystem {
       return { applied: false, reason: 'immune' };
     }
 
-    let durationMs = def.durationMs;
+    let durationMs = overrideDurationMs ?? def.durationMs;
     if (def.cleanseTag === 'blind' && flashResistPct > 0) {
       durationMs = Math.max(400, Math.round(durationMs * (1 - Math.min(0.6, flashResistPct / 100))));
     }

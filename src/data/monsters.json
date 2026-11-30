@@ -499,6 +499,424 @@
       "realConceptTh": "ในความจริง กฎ +15% kVp ลด mAs ลงครึ่งหนึ่ง ร่วมกับการบีบ Collimation และฉากตะกั่ว คือหัวใจของ ALARA",
       "realConceptEn": "Applying the 15% kVp rule with tight collimation and lead barriers lowers patient and staff radiation dose.",
       "srcIds": ["src.combat.rad.iaea-radiography", "src.combat.rad.icrp-103-alara"]
+    },
+    {
+      "id": "enemy.noise_slime",
+      "nameTh": "สไลม์สัญญาณรบกวน (Noise Slime)",
+      "nameEn": "Noise Slime",
+      "archetype": "melee_leaper",
+      "sizeTier": "mob_32",
+      "spriteKey": "dungeon-noise-lab",
+      "framePrefix": "enemy-noise-slime",
+      "pivot": { "x": 16, "y": 28 },
+      "maxHp": 110,
+      "armor": 6,
+      "maxPoise": 24,
+      "usesBreakGauge": false,
+      "moveSpeedPx": 88,
+      "attackRangePx": 76,
+      "attackCooldownMs": 2200,
+      "attackDamage": 16,
+      "aggroRadiusPx": 260,
+      "leashRadiusPx": 320,
+      "attackTokenCost": 1,
+      "weaknessTags": ["collimation", "xray"],
+      "resistTags": [],
+      "statusImmunities": [],
+      "aiProfileId": "ai.noise_slime",
+      "patterns": [
+        {
+          "id": "pat.noise_slime.jump",
+          "nameTh": "กระโดดสาด Mottle",
+          "cooldownMs": 2200,
+          "attackTokenCost": 1,
+          "damage": 16,
+          "lungeDistancePx": 48,
+          "telegraph": {
+            "id": "tel.noise_slime.jump",
+            "shape": "circle",
+            "radiusOrLengthPx": 44,
+            "widthOrAngleDeg": 360,
+            "windupMs": 500,
+            "lingerMs": 200
+          }
+        }
+      ],
+      "realConceptTh": "ในความจริง: Quantum Mottle (Noise) เกิดจากจำนวนโฟตอน mAs ไม่เพียงพอ ทำให้ภาพเอกซเรย์เป็นเม็ดหยาบและความคมชัดลดลง",
+      "realConceptEn": "In reality: Quantum mottle noise occurs when insufficient mAs reaches the detector, degrading low-contrast detail.",
+      "srcIds": ["src.combat.rad.iaea-radiography", "src.combat.rad.icrp-103-alara"]
+    },
+    {
+      "id": "enemy.mini_noise_slime",
+      "nameTh": "มินิสไลม์รบกวน (Mini Noise Slime)",
+      "nameEn": "Mini Noise Slime",
+      "archetype": "melee_swarm",
+      "sizeTier": "mob_32",
+      "spriteKey": "dungeon-noise-lab",
+      "framePrefix": "enemy-mini-slime",
+      "pivot": { "x": 12, "y": 20 },
+      "maxHp": 45,
+      "armor": 2,
+      "maxPoise": 12,
+      "usesBreakGauge": false,
+      "moveSpeedPx": 104,
+      "attackRangePx": 48,
+      "attackCooldownMs": 1800,
+      "attackDamage": 9,
+      "aggroRadiusPx": 260,
+      "leashRadiusPx": 320,
+      "attackTokenCost": 1,
+      "weaknessTags": ["collimation", "xray"],
+      "resistTags": [],
+      "statusImmunities": [],
+      "aiProfileId": "ai.noise_slime",
+      "patterns": [
+        {
+          "id": "pat.mini_slime.bump",
+          "nameTh": "กระแทก Micro-Noise",
+          "cooldownMs": 1800,
+          "attackTokenCost": 1,
+          "damage": 9,
+          "lungeDistancePx": 24,
+          "telegraph": {
+            "id": "tel.mini_slime.bump",
+            "shape": "circle",
+            "radiusOrLengthPx": 34,
+            "widthOrAngleDeg": 360,
+            "windupMs": 450,
+            "lingerMs": 150
+          }
+        }
+      ],
+      "realConceptTh": "ในความจริง: เศษสัญญาณรบกวนย่อย (Micro-Mottle) เกิดขึ้นพร้อมกันเมื่อปริมาณรังสีต่ำกว่าเกณฑ์ ต้องปรับ mAs ให้เหมาะสม",
+      "realConceptEn": "In reality: Clustered micro-mottle speckles degrade edge sharpness when receptor exposure drops below target DI.",
+      "srcIds": ["src.combat.rad.iaea-radiography"]
+    },
+    {
+      "id": "enemy.motion_phantom",
+      "nameTh": "ภูตภาพสั่นไหว (Motion Phantom)",
+      "nameEn": "Motion Phantom",
+      "archetype": "ranged_kiter",
+      "sizeTier": "mob_32",
+      "spriteKey": "dungeon-noise-lab",
+      "framePrefix": "enemy-motion-phantom",
+      "pivot": { "x": 16, "y": 28 },
+      "maxHp": 135,
+      "armor": 8,
+      "maxPoise": 26,
+      "usesBreakGauge": false,
+      "moveSpeedPx": 102,
+      "attackRangePx": 192,
+      "attackCooldownMs": 2600,
+      "attackDamage": 18,
+      "aggroRadiusPx": 300,
+      "leashRadiusPx": 340,
+      "attackTokenCost": 1,
+      "weaknessTags": ["reveal", "mri"],
+      "resistTags": ["scatter"],
+      "statusImmunities": [],
+      "aiProfileId": "ai.motion_phantom",
+      "patterns": [
+        {
+          "id": "pat.phantom.blur_dash",
+          "nameTh": "พุ่งพร่าเฟส (Blur Dash)",
+          "cooldownMs": 4200,
+          "attackTokenCost": 1,
+          "damage": 20,
+          "lungeDistancePx": 192,
+          "phaseAfterMs": 2000,
+          "customRecoverMs": 800,
+          "telegraph": {
+            "id": "tel.phantom.blur_dash",
+            "shape": "line",
+            "radiusOrLengthPx": 192,
+            "widthOrAngleDeg": 28,
+            "windupMs": 700,
+            "lingerMs": 250
+          }
+        },
+        {
+          "id": "pat.phantom.kspace_bolt",
+          "nameTh": "เส้นรบกวน K-Space",
+          "cooldownMs": 2400,
+          "attackTokenCost": 1,
+          "damage": 14,
+          "telegraph": {
+            "id": "tel.phantom.kspace_bolt",
+            "shape": "line",
+            "radiusOrLengthPx": 165,
+            "widthOrAngleDeg": 22,
+            "windupMs": 550,
+            "lingerMs": 200
+          }
+        }
+      ],
+      "realConceptTh": "ในความจริง: การขยับของผู้ป่วย (Motion Artifact) ทำให้ขอบภาพเบลอและซ้อนเป็นเงา วิธีแก้คือลดเวลาถ่ายภาพ (Short Time) และกลั้นหายใจ",
+      "realConceptEn": "In reality: Patient motion blurs anatomical borders and creates ghosting artifacts; use short exposure times and clear breath-hold coaching.",
+      "srcIds": ["src.combat.rad.iaea-radiography", "src.combat.rad.icrp-103-alara"]
+    },
+    {
+      "id": "enemy.elite_noise_slime",
+      "nameTh": "จ่าฝูงสไลม์สัญญาณรบกวน (Elite Noise Slime)",
+      "nameEn": "Elite Noise Slime",
+      "archetype": "elite_bruiser",
+      "sizeTier": "miniboss_48",
+      "visualScale": 2,
+      "isElite": true,
+      "knockbackImmune": true,
+      "spriteKey": "dungeon-noise-lab",
+      "framePrefix": "enemy-elite-noise-slime",
+      "pivot": { "x": 24, "y": 42 },
+      "maxHp": 460,
+      "armor": 16,
+      "maxPoise": 60,
+      "usesBreakGauge": false,
+      "moveSpeedPx": 68,
+      "attackRangePx": 88,
+      "attackCooldownMs": 3200,
+      "attackDamage": 28,
+      "aggroRadiusPx": 320,
+      "leashRadiusPx": 360,
+      "attackTokenCost": 2,
+      "weaknessTags": ["collimation", "xray"],
+      "resistTags": ["scatter"],
+      "statusImmunities": [],
+      "aiProfileId": "ai.elite_slime",
+      "patterns": [
+        {
+          "id": "pat.elite_slime.heavy_slam",
+          "nameTh": "ทุบคลื่นรบกวน 2.5 ช่อง",
+          "cooldownMs": 3600,
+          "attackTokenCost": 2,
+          "damage": 28,
+          "knockbackPx": 28,
+          "telegraph": {
+            "id": "tel.elite_slime.heavy_slam",
+            "shape": "circle",
+            "radiusOrLengthPx": 80,
+            "widthOrAngleDeg": 360,
+            "windupMs": 900,
+            "lingerMs": 300
+          }
+        },
+        {
+          "id": "pat.elite_slime.slow_pool",
+          "nameTh": "บ่อเมือกหน่วงสัญญาณ",
+          "cooldownMs": 8000,
+          "attackTokenCost": 1,
+          "damage": 14,
+          "applyStatusId": "status.player.scatter_slow",
+          "groundZone": {
+            "radiusPx": 72,
+            "durationMs": 3000,
+            "tickIntervalMs": 500,
+            "damagePerTick": 6,
+            "applyStatusId": "status.player.scatter_slow",
+            "slowPct": 0.35
+          },
+          "telegraph": {
+            "id": "tel.elite_slime.slow_pool",
+            "shape": "circle",
+            "radiusOrLengthPx": 80,
+            "widthOrAngleDeg": 360,
+            "windupMs": 800,
+            "lingerMs": 300
+          }
+        }
+      ],
+      "realConceptTh": "ในความจริง: Noise สะสมระดับสูง (Severe Quantum Mottle) บดบังรอยโรคจริง ต้องปรับ kVp/mAs และ Grid ให้เหมาะกับความหนาผู้ป่วย",
+      "realConceptEn": "In reality: Severe cumulative quantum noise obscures diagnostic pathology and requires appropriate kVp/mAs and anti-scatter grid ratio.",
+      "srcIds": ["src.combat.rad.iaea-radiography", "src.combat.rad.icrp-103-alara"]
+    },
+    {
+      "id": "enemy.noise_pylon",
+      "nameTh": "เสาสัญญาณรบกวน (Noise Pylon)",
+      "nameEn": "Noise Pylon",
+      "archetype": "turret_pylon",
+      "sizeTier": "mob_32",
+      "knockbackImmune": true,
+      "spriteKey": "dungeon-noise-lab",
+      "framePrefix": "prop-noise-pylon",
+      "pivot": { "x": 16, "y": 28 },
+      "maxHp": 150,
+      "armor": 5,
+      "maxPoise": 0,
+      "usesBreakGauge": false,
+      "moveSpeedPx": 0,
+      "attackRangePx": 320,
+      "attackCooldownMs": 2800,
+      "attackDamage": 22,
+      "aggroRadiusPx": 420,
+      "leashRadiusPx": 999,
+      "attackTokenCost": 1,
+      "weaknessTags": ["collimation", "xray"],
+      "resistTags": [],
+      "statusImmunities": ["stun"],
+      "aiProfileId": "ai.controller_drone",
+      "patterns": [
+        {
+          "id": "pat.noise_pylon.laser",
+          "nameTh": "ลำแสงคลื่นแทรก RF Laser",
+          "cooldownMs": 2800,
+          "attackTokenCost": 1,
+          "damage": 22,
+          "telegraph": {
+            "id": "tel.pylon.laser",
+            "shape": "line",
+            "radiusOrLengthPx": 260,
+            "widthOrAngleDeg": 20,
+            "windupMs": 800,
+            "lingerMs": 250
+          }
+        }
+      ],
+      "realConceptTh": "ในความจริง: แหล่งกำเนิดคลื่นรบกวนไฟฟ้า (RF / Electronic Noise) รบกวนตัวรับสัญญาณต้องถูกตัดแหล่งจ่ายจึงจะคืนความคมชัดของภาพ",
+      "realConceptEn": "In reality: Electronic RF interference sources corrupt detector readout until isolated or powered down.",
+      "srcIds": ["src.combat.rad.iaea-radiography", "src.combat.rad.icrp-103-alara"]
+    },
+    {
+      "id": "boss.noise_king",
+      "nameTh": "ราชันสัญญาณรบกวน (Noise King)",
+      "nameEn": "Noise King",
+      "archetype": "final_boss",
+      "sizeTier": "boss_64",
+      "knockbackImmune": true,
+      "spriteKey": "dungeon-noise-lab",
+      "framePrefix": "boss-noise-king",
+      "pivot": { "x": 32, "y": 56 },
+      "maxHp": 5000,
+      "armor": 22,
+      "maxPoise": 150,
+      "usesBreakGauge": true,
+      "moveSpeedPx": 72,
+      "attackRangePx": 260,
+      "attackCooldownMs": 2400,
+      "attackDamage": 34,
+      "aggroRadiusPx": 460,
+      "leashRadiusPx": 999,
+      "attackTokenCost": 2,
+      "weaknessTags": ["collimation", "xray", "reveal"],
+      "resistTags": ["scatter"],
+      "statusImmunities": ["status.enemy.chilled"],
+      "aiProfileId": "ai.boss_lord_scatter",
+      "enrageAfterSec": 180,
+      "counterDamageMult": 1.5,
+      "patterns": [
+        {
+          "id": "pat.noise_king.static_slam",
+          "nameTh": "ทุบคลื่นสถิต Static Slam",
+          "cooldownMs": 2600,
+          "attackTokenCost": 2,
+          "damage": 34,
+          "knockbackPx": 24,
+          "telegraph": {
+            "id": "tel.nk.static_slam",
+            "shape": "circle",
+            "radiusOrLengthPx": 96,
+            "widthOrAngleDeg": 360,
+            "windupMs": 850,
+            "lingerMs": 250
+          }
+        },
+        {
+          "id": "pat.noise_king.grain_rain",
+          "nameTh": "ฝนเม็ด Noise Grain Rain",
+          "cooldownMs": 3800,
+          "attackTokenCost": 1,
+          "damage": 24,
+          "applyStatusId": "status.player.scatter_slow",
+          "groundZone": {
+            "radiusPx": 76,
+            "durationMs": 3000,
+            "tickIntervalMs": 500,
+            "damagePerTick": 8,
+            "applyStatusId": "status.player.scatter_slow",
+            "slowPct": 0.3
+          },
+          "telegraph": {
+            "id": "tel.nk.grain_rain",
+            "shape": "circle",
+            "radiusOrLengthPx": 130,
+            "widthOrAngleDeg": 360,
+            "windupMs": 900,
+            "lingerMs": 250
+          }
+        },
+        {
+          "id": "pat.noise_king.static_cross",
+          "nameTh": "กากบาทสัญญาณสถิต Static Cross",
+          "cooldownMs": 3400,
+          "attackTokenCost": 2,
+          "damage": 38,
+          "knockbackPx": 20,
+          "telegraph": {
+            "id": "tel.nk.static_cross",
+            "shape": "cross",
+            "radiusOrLengthPx": 220,
+            "widthOrAngleDeg": 28,
+            "windupMs": 1100,
+            "lingerMs": 300
+          }
+        },
+        {
+          "id": "pat.noise_king.noise_nova_outer",
+          "nameTh": "ซูเปอร์โนวา Noise วงนอก (ยืนชิดบอส!)",
+          "cooldownMs": 4200,
+          "attackTokenCost": 2,
+          "damage": 46,
+          "telegraph": {
+            "id": "tel.nk.nova_outer",
+            "shape": "donut",
+            "innerRadiusPx": 90,
+            "radiusOrLengthPx": 260,
+            "widthOrAngleDeg": 360,
+            "windupMs": 1300,
+            "lingerMs": 350
+          }
+        },
+        {
+          "id": "pat.noise_king.noise_nova_inner",
+          "nameTh": "ซูเปอร์โนวา Noise วงใน (ถอยห่างบอส!)",
+          "cooldownMs": 4200,
+          "attackTokenCost": 2,
+          "damage": 46,
+          "telegraph": {
+            "id": "tel.nk.nova_inner",
+            "shape": "circle",
+            "radiusOrLengthPx": 115,
+            "widthOrAngleDeg": 360,
+            "windupMs": 1300,
+            "lingerMs": 350
+          }
+        }
+      ],
+      "phases": [
+        {
+          "phaseIndex": 1,
+          "enterAtHpPct": 100,
+          "speedMult": 1,
+          "cooldownMult": 1,
+          "unlockedPatternIds": ["pat.noise_king.static_slam", "pat.noise_king.grain_rain"]
+        },
+        {
+          "phaseIndex": 2,
+          "enterAtHpPct": 70,
+          "speedMult": 1.05,
+          "cooldownMult": 0.9,
+          "unlockedPatternIds": ["pat.noise_king.static_cross", "pat.noise_king.static_slam", "pat.noise_king.grain_rain"]
+        },
+        {
+          "phaseIndex": 3,
+          "enterAtHpPct": 35,
+          "speedMult": 1.25,
+          "cooldownMult": 0.78,
+          "unlockedPatternIds": ["pat.noise_king.noise_nova_outer", "pat.noise_king.noise_nova_inner", "pat.noise_king.static_cross"],
+          "counterWindowMs": 1300
+        }
+      ],
+      "realConceptTh": "ในความจริง: Noise King เป็นตัวแทนของ Quantum Mottle + Electronic Noise + Artifact สะสม ต้องลด Noise ด้วยเทคนิค mAs/kVp ที่เหมาะสมและการกำบังสัญญาณรบกวน",
+      "realConceptEn": "In reality: Noise King embodies cumulative quantum mottle, electronic noise, and motion artifacts overcome through proper mAs/kVp selection and shielding.",
+      "srcIds": ["src.combat.rad.iaea-radiography", "src.combat.rad.icrp-103-alara"]
     }
   ]
 }

@@ -141,6 +141,46 @@
       "atlasJson": "assets/pixelfx-crypt-pack.json"
     },
     {
+      "key": "fx-combat-m1",
+      "type": "atlas",
+      "preload": false,
+      "path": "assets/fx/pixelfx-combat-m1.png",
+      "atlasJson": "assets/fx/pixelfx-combat-m1.json"
+    },
+    {
+      "key": "fx-combat-m3",
+      "type": "atlas",
+      "preload": false,
+      "path": "assets/fx/pixelfx-combat-m3.png",
+      "atlasJson": "assets/fx/pixelfx-combat-m3.json"
+    },
+    {
+      "key": "fx-combat-m456",
+      "type": "atlas",
+      "preload": false,
+      "path": "assets/fx/pixelfx-combat-m456.png",
+      "atlasJson": "assets/fx/pixelfx-combat-m456.json"
+    },
+    {
+      "key": "combat-icons",
+      "type": "atlas",
+      "preload": true,
+      "path": "assets/combat-icons.png",
+      "atlasJson": "assets/combat-icons.json"
+    },
+    {
+      "key": "dungeon-noise-lab",
+      "type": "atlas",
+      "path": "assets/dungeon-noise-lab.png",
+      "atlasJson": "assets/dungeon-noise-lab.json"
+    },
+    {
+      "key": "player-combat-actions",
+      "type": "atlas",
+      "path": "assets/player-combat-actions.png",
+      "atlasJson": "assets/player-combat-actions.json"
+    },
+    {
       "key": "xray-room-walls",
       "type": "image",
       "path": "assets/xray-room-walls.png"

@@ -20,7 +20,7 @@ export class ThreatTable {
   seedInitialThreat(mobId: string, allies: readonly CombatEntityState[]): void {
     for (const ally of allies) {
       if (ally.team !== 'player' || ally.hp <= 0 || ally.isOarNode) continue;
-      const mult = ally.kind.includes('sompong') ? 1.5 : 1.0;
+      const mult = ally.kind === 'fellow.sompong' ? 1.5 : 1.0;
       this.addThreat(mobId, ally.id, 10, mult);
     }
   }

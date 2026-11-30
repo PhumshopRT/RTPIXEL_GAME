@@ -1,13 +1,46 @@
 import Phaser from 'phaser';
 import { eventBus } from '../core/EventBus';
+import { gameStore } from '../core/GameStore';
+import { getLocale } from '../core/i18n';
 import { inputManager } from '../core/InputManager';
 import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
+import itemsData from '../data/items.json';
+import type { ItemDef } from '../systems/EquipmentSystem';
+import { attachSkillTooltipTrigger, SkillTooltipView } from './SkillTooltipView';
+
+const ITEMS = itemsData as ItemDef[];
+const UTILITY_ITEM_CANDIDATES = [
+  'item-hospital-corn-soup',
+  'item-honey-lime-electrolyte',
+  'item-hospital-ration',
+  'item-electrolyte-drink',
+  'consumable-hospital-bento',
+  'consumable-electrolyte',
+];
+
+function getUtilityStock(): { itemId: string | null; count: number } {
+  const profile = gameStore.getProfile();
+  const slotSix = profile.hotbarSlots[6];
+  if (slotSix && (profile.inventory[slotSix] ?? 0) > 0) {
+    return { itemId: slotSix, count: profile.inventory[slotSix] ?? 0 };
+  }
+  for (const id of UTILITY_ITEM_CANDIDATES) {
+    const qty = profile.inventory[id] ?? 0;
+    if (qty > 0) return { itemId: id, count: qty };
+  }
+  const anyHeal = ITEMS.find((it) => it.category === 'consumable' && (profile.inventory[it.id] ?? 0) > 0);
+  if (anyHeal) return { itemId: anyHeal.id, count: profile.inventory[anyHeal.id] ?? 0 };
+  return { itemId: slotSix ?? null, count: 0 };
+}
 
 /**
- * Tactile analog virtual joystick + E interact button built directly inside UIScene (zoom=1).
- * Carefully positioned clear of Main Mission (top-left), Dock (bottom-left), and Dialogue (bottom-right)
- * so touch devices & 844x390 landscape phones have zero overlap.
+ * Tactile analog virtual joystick + right-side combat/interact cluster built inside UIScene (zoom=1).
+ * Sized so on 844x390 landscape (scale 0.5417):
+ * - Attack >= 72 CSS px (r=68, dia=136 -> 73.7 CSS px)
+ * - Ult >= 60 CSS px (r=58, dia=116 -> 62.8 CSS px)
+ * - Utility, Cycle Target, Dodge >= 44 CSS px (r=44, dia=88 -> 47.7 CSS px)
+ * Positioned clear of left joystick, top HUD, and mobile 1-5 skill buttons.
  */
 export class TouchControls {
   private readonly container: Phaser.GameObjects.Container;
@@ -18,18 +51,23 @@ export class TouchControls {
   private readonly thumb: Phaser.GameObjects.Arc;
   private readonly interactBtn: Phaser.GameObjects.Arc;
   private readonly interactLabel: Phaser.GameObjects.Text;
-  // Resting visual hint position (clear of top-left cards & bottom-left Dock); dynamically relocates on touch!
-  private readonly restX = 88;
-  private readonly restY = 344;
-  private anchorX = 88;
-  private anchorY = 344;
+  private readonly tooltip: SkillTooltipView;
+
+  private readonly restX: number;
+  private readonly restY: number;
+  private anchorX: number;
+  private anchorY: number;
   private readonly maxRadius = 44;
   private readonly followTether = 72;
-  private readonly leftZoneMaxX = 600;
+  private readonly leftZoneMaxX: number;
   private activePointerId: number | null = null;
+  private attackHoldTimer?: Phaser.Time.TimerEvent;
+  private utilityLabel?: Phaser.GameObjects.Text;
 
   constructor(scene: Phaser.Scene, bag: SceneDisposalBag, mode: 'hospital' | 'dungeon' = 'hospital') {
     this.container = scene.add.container(0, 0).setDepth(40);
+    this.tooltip = new SkillTooltipView(scene, bag);
+
     const isCoarse =
       typeof window !== 'undefined' &&
       (window.matchMedia?.('(pointer: coarse)').matches ||
@@ -37,10 +75,15 @@ export class TouchControls {
         (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ||
         window.innerWidth <= 960);
 
-    // Ensure multi-touch (left floating joystick + right attack/dash buttons simultaneously on iPad/mobile)
     if (isCoarse && scene.input.manager.pointersTotal < 4) {
       scene.input.addPointer(2);
     }
+
+    this.restX = mode === 'dungeon' ? 104 : 88;
+    this.restY = mode === 'dungeon' ? 520 : 344;
+    this.anchorX = this.restX;
+    this.anchorY = this.restY;
+    this.leftZoneMaxX = mode === 'dungeon' ? 480 : 600;
 
     this.ring = scene.add.circle(0, 0, 48, 0x122658, 0.52).setStrokeStyle(3, 0x8bc6ff, 0.88);
     this.crossH = scene.add.rectangle(0, 0, 74, 2, 0x8bc6ff, 0.28);
@@ -53,7 +96,7 @@ export class TouchControls {
 
     const placeAnchor = (ax: number, ay: number) => {
       this.anchorX = Phaser.Math.Clamp(ax, 56, this.leftZoneMaxX - 20);
-      this.anchorY = Phaser.Math.Clamp(ay, 128, 600);
+      this.anchorY = Phaser.Math.Clamp(ay, 150, mode === 'dungeon' ? 640 : 600);
       this.stickGroup.setPosition(this.anchorX, this.anchorY);
     };
 
@@ -62,7 +105,6 @@ export class TouchControls {
       let dy = py - this.anchorY;
       let dist = Math.hypot(dx, dy);
 
-      // Soft dynamic tether follow for wide iPad thumb sweeps
       if (dist > this.followTether && dist > 0) {
         const shift = dist - this.followTether;
         placeAnchor(this.anchorX + (dx / dist) * shift, this.anchorY + (dy / dist) * shift);
@@ -96,8 +138,8 @@ export class TouchControls {
       if (this.activePointerId !== null) return;
       if (!isCoarse && !ptr.wasTouch) return;
       if (currentlyOver.length > 0) return;
-      const minY = 112;
-      const maxY = mode === 'hospital' ? 604 : 618;
+      const minY = mode === 'dungeon' ? 148 : 112;
+      const maxY = mode === 'hospital' ? 604 : 680;
       if (ptr.x > this.leftZoneMaxX || ptr.y < minY || ptr.y > maxY) return;
 
       this.activePointerId = ptr.id;
@@ -119,6 +161,7 @@ export class TouchControls {
     };
     const onGameOut = () => {
       if (this.activePointerId !== null) resetStick();
+      this.stopAttackHold();
     };
     scene.input.on('pointerdown', onDown);
     scene.input.on('pointermove', onMove);
@@ -132,33 +175,60 @@ export class TouchControls {
       scene.input.off('pointerup', onUp);
       scene.input.off('pointerupoutside', onUp);
       scene.input.off('gameout', onGameOut);
+      this.stopAttackHold();
       resetStick();
     });
 
-    // Always-visible tactile E / Attack action button (radius 44 = >=47 CSS px even on 844x390 landscape!)
+    const isEn = getLocale() === 'en';
+
+    // Primary Button: Attack in dungeon (r=68, dia=136 -> 73.7 CSS px >= 72), Interact in hospital (r=44)
+    const primaryX = mode === 'dungeon' ? 1184 : 1198;
+    const primaryY = mode === 'dungeon' ? 596 : 492;
+    const primaryR = mode === 'dungeon' ? 68 : 44;
+
     this.interactBtn = scene.add
-      .circle(1198, 492, 44, 0xffc845, 0.96)
+      .circle(primaryX, primaryY, primaryR, 0xffc845, 0.96)
       .setStrokeStyle(3, 0xfff0a6)
       .setInteractive({ useHandCursor: true });
-    this.interactLabel = createThaiText(scene, 1198, 492, mode === 'dungeon' ? '⚡ ยิง' : 'E · ใช้', {
-      preset: 'hud',
-      fontSize: '13px',
-      color: '#1b2442',
-      align: 'center',
-      wrapWidth: 74,
-    }).setOrigin(0.5);
+    this.interactLabel = createThaiText(
+      scene,
+      primaryX,
+      primaryY,
+      mode === 'dungeon' ? (isEn ? '⚡ ATK' : '⚡ โจมตี') : 'E · ใช้',
+      {
+        preset: 'hud',
+        fontSize: mode === 'dungeon' ? '18px' : '13px',
+        color: '#1b2442',
+        align: 'center',
+        wrapWidth: primaryR * 1.6,
+      },
+    ).setOrigin(0.5);
 
     this.interactBtn.on('pointerdown', () => {
-      this.interactBtn.setScale(0.93);
+      this.interactBtn.setScale(0.94);
       if (mode === 'dungeon') {
         eventBus.emit('dungeon:combatAction', { action: 'primaryAttack' });
+        this.stopAttackHold();
+        this.attackHoldTimer = scene.time.addEvent({
+          delay: 240,
+          loop: true,
+          callback: () => {
+            if (!inputManager.isLocked() && this.container.visible) {
+              eventBus.emit('dungeon:combatAction', { action: 'primaryAttack' });
+            }
+          },
+        });
+        bag.trackTimer(this.attackHoldTimer);
       } else {
         inputManager.triggerVirtualInteract();
       }
     });
-    const releaseBtn = () => this.interactBtn.setScale(1);
-    this.interactBtn.on('pointerup', releaseBtn);
-    this.interactBtn.on('pointerout', releaseBtn);
+    const releasePrimary = () => {
+      this.interactBtn.setScale(1);
+      this.stopAttackHold();
+    };
+    this.interactBtn.on('pointerup', releasePrimary);
+    this.interactBtn.on('pointerout', releasePrimary);
 
     bag.trackCleanup(() => this.interactBtn.removeAllListeners());
     bag.trackCleanup(
@@ -183,49 +253,133 @@ export class TouchControls {
 
     const extraControls: Phaser.GameObjects.GameObject[] = [];
     if (mode === 'dungeon') {
-      const makeCombatPad = (
-        cx: number,
-        cy: number,
-        radius: number,
-        fill: number,
-        stroke: number,
-        text: string,
-        action: 'dodge' | 'cycleTarget',
-      ) => {
-        const pad = scene.add
-          .circle(cx, cy, radius, fill, 0.92)
-          .setStrokeStyle(3, stroke)
-          .setInteractive({ useHandCursor: true })
-          .setVisible(isCoarse);
-        const lbl = createThaiText(scene, cx, cy, text, {
-          preset: 'caption',
-          fontSize: '12px',
-          color: '#f4f8ff',
-          align: 'center',
-          wrapWidth: radius * 1.7,
-        })
-          .setOrigin(0.5)
-          .setVisible(isCoarse);
-        pad.on('pointerdown', () => {
-          pad.setScale(0.93);
-          eventBus.emit('dungeon:combatAction', { action });
-        });
-        const releasePad = () => pad.setScale(1);
-        pad.on('pointerup', releasePad);
-        pad.on('pointerout', releasePad);
-        bag.trackCleanup(() => pad.removeAllListeners());
-        extraControls.push(pad, lbl);
-      };
+      // 1. Ultimate (r=58, dia=116 -> 62.8 CSS px >= 60)
+      const ultPad = scene.add
+        .circle(1044, 616, 58, 0xe8961e, 0.94)
+        .setStrokeStyle(3, 0xfff0a6)
+        .setInteractive({ useHandCursor: true })
+        .setVisible(isCoarse);
+      const ultLbl = createThaiText(scene, 1044, 616, '★ ULT\n6/R', {
+        preset: 'hud',
+        fontSize: '15px',
+        color: '#19223d',
+        align: 'center',
+      })
+        .setOrigin(0.5)
+        .setVisible(isCoarse);
 
-      // Dash (84px dia = 45.5 CSS px) & Target Cycle (84px dia) clear of center HUD/retreat
-      makeCombatPad(1096, 512, 42, 0x264b8c, 0x8bc6ff, 'หลบ\nShift', 'dodge');
-      makeCombatPad(1198, 386, 42, 0x2a3d72, 0x9bd0ff, 'เป้า\nTab', 'cycleTarget');
+      ultPad.on('pointerdown', () => ultPad.setScale(0.94));
+      const resetUlt = () => ultPad.setScale(1);
+      ultPad.on('pointerup', resetUlt);
+      ultPad.on('pointerout', resetUlt);
+      attachSkillTooltipTrigger(
+        scene,
+        ultPad,
+        bag,
+        () => this.tooltip.showForSkill('skill.combat.xray_overdrive', 1044, 548),
+        () => this.tooltip.hide(),
+        () => eventBus.emit('dungeon:combatAction', { action: 'ult' }),
+      );
+      bag.trackCleanup(() => ultPad.removeAllListeners());
+      extraControls.push(ultPad, ultLbl);
+
+      // 2. Dodge / Dash (r=44, dia=88 -> 47.7 CSS px >= 44)
+      const dodgePad = scene.add
+        .circle(932, 628, 44, 0x264b8c, 0.92)
+        .setStrokeStyle(3, 0x8bc6ff)
+        .setInteractive({ useHandCursor: true })
+        .setVisible(isCoarse);
+      const dodgeLbl = createThaiText(scene, 932, 628, isEn ? 'Dash' : 'หลบ', {
+        preset: 'hud',
+        fontSize: '13px',
+        color: '#f4f8ff',
+        align: 'center',
+      })
+        .setOrigin(0.5)
+        .setVisible(isCoarse);
+      dodgePad.on('pointerdown', () => {
+        dodgePad.setScale(0.93);
+        eventBus.emit('dungeon:combatAction', { action: 'dodge' });
+      });
+      const resetDodge = () => dodgePad.setScale(1);
+      dodgePad.on('pointerup', resetDodge);
+      dodgePad.on('pointerout', resetDodge);
+      bag.trackCleanup(() => dodgePad.removeAllListeners());
+      extraControls.push(dodgePad, dodgeLbl);
+
+      // 3. Cycle Target (r=44, dia=88 -> 47.7 CSS px >= 44)
+      const targetPad = scene.add
+        .circle(1208, 464, 44, 0x2a3d72, 0.92)
+        .setStrokeStyle(3, 0x9bd0ff)
+        .setInteractive({ useHandCursor: true })
+        .setVisible(isCoarse);
+      const targetLbl = createThaiText(scene, 1208, 464, isEn ? 'Target\nTab' : 'เป้า\nTab', {
+        preset: 'caption',
+        fontSize: '12px',
+        color: '#f4f8ff',
+        align: 'center',
+      })
+        .setOrigin(0.5)
+        .setVisible(isCoarse);
+      targetPad.on('pointerdown', () => {
+        targetPad.setScale(0.93);
+        eventBus.emit('dungeon:combatAction', { action: 'cycleTarget' });
+      });
+      const resetTarget = () => targetPad.setScale(1);
+      targetPad.on('pointerup', resetTarget);
+      targetPad.on('pointerout', resetTarget);
+      bag.trackCleanup(() => targetPad.removeAllListeners());
+      extraControls.push(targetPad, targetLbl);
+
+      // 4. Utility Consumable (r=44, dia=88 -> 47.7 CSS px >= 44)
+      const utilPad = scene.add
+        .circle(1208, 362, 44, 0x1b4728, 0.92)
+        .setStrokeStyle(3, 0x6fe3c1)
+        .setInteractive({ useHandCursor: true })
+        .setVisible(isCoarse);
+      const stock = getUtilityStock();
+      this.utilityLabel = createThaiText(scene, 1208, 362, `${isEn ? 'Item' : 'ฟื้นฟู'}\n×${stock.count}`, {
+        preset: 'caption',
+        fontSize: '12px',
+        color: '#f4f8ff',
+        align: 'center',
+      })
+        .setOrigin(0.5)
+        .setVisible(isCoarse);
+      utilPad.on('pointerdown', () => utilPad.setScale(0.93));
+      const resetUtil = () => utilPad.setScale(1);
+      utilPad.on('pointerup', resetUtil);
+      utilPad.on('pointerout', resetUtil);
+      attachSkillTooltipTrigger(
+        scene,
+        utilPad,
+        bag,
+        () => {
+          const cur = getUtilityStock();
+          this.tooltip.showForUtility(cur.itemId, cur.count, 1140, 310);
+        },
+        () => this.tooltip.hide(),
+        () => {
+          const cur = getUtilityStock();
+          eventBus.emit('hotbar:triggerSlot', { slotIndex: 6, skillId: cur.itemId ?? 'utility' });
+        },
+      );
+      bag.trackCleanup(() => utilPad.removeAllListeners());
+      bag.trackCleanup(
+        eventBus.on('store:changed', () => {
+          if (!this.utilityLabel?.active) return;
+          const cur = getUtilityStock();
+          this.utilityLabel.setText(`${getLocale() === 'en' ? 'Item' : 'ฟื้นฟู'}\n×${cur.count}`);
+        }),
+      );
+      extraControls.push(utilPad, this.utilityLabel);
     }
 
     if (isCoarse) {
       bag.trackCleanup(
         eventBus.on('dialogue:open', () => {
           resetStick();
+          this.stopAttackHold();
           this.container.setVisible(false);
         }),
       );
@@ -237,5 +391,10 @@ export class TouchControls {
     }
 
     this.container.add([this.stickGroup, this.interactBtn, this.interactLabel, ...extraControls]);
+  }
+
+  private stopAttackHold(): void {
+    this.attackHoldTimer?.remove(false);
+    this.attackHoldTimer = undefined;
   }
 }

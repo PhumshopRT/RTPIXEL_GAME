@@ -1,9 +1,47 @@
+import effectsData from '../data/effects.json';
 import type { Locale } from './i18n';
 
 export const SAVE_KEY = 'radtech-pixel-profile';
 export const BACKUP_KEY = 'radtech-pixel-profile.bak';
-export const SAVE_SCHEMA = 9;
+export const SAVE_SCHEMA = 10;
 export const MAX_LEVEL = 99;
+export const HOTBAR_SLOT_COUNT = 7;
+export const MAX_BAG_SLOTS = 99;
+export const MAX_ITEM_STACK = 999;
+
+export function tryAddInventoryWithBagProtection(
+  inventory: Record<string, number>,
+  itemId: string,
+  qty: number,
+): { added: number; bagFull: boolean } {
+  if (qty <= 0) return { added: 0, bagFull: false };
+  const existing = inventory[itemId];
+  if (existing !== undefined) {
+    const next = Math.min(MAX_ITEM_STACK, existing + qty);
+    const added = next - existing;
+    inventory[itemId] = next;
+    return { added, bagFull: added === 0 };
+  }
+  if (Object.keys(inventory).length >= MAX_BAG_SLOTS) {
+    return { added: 0, bagFull: true };
+  }
+  const added = Math.min(MAX_ITEM_STACK, qty);
+  inventory[itemId] = added;
+  return { added, bagFull: false };
+}
+
+export interface CombatRecords {
+  noiseLabClears?: number;
+  noiseLabAdvancedClears?: number;
+  noiseLabBestSec?: number;
+  totalBossDefeats?: number;
+}
+
+const ULTIMATE_SKILL_IDS = new Set<string>(
+  (effectsData as Array<{ skillIds?: string[]; ultCost?: number; tags?: string[] }>)
+    .filter((e) => (e.ultCost ?? 0) > 0 || e.tags?.includes('ult'))
+    .flatMap((e) => e.skillIds ?? []),
+);
 
 export type QuestLifecycle = 'locked' | 'available' | 'active' | 'ready_to_turn_in' | 'completed';
 export type SpecId = 'none' | 'xray' | 'ct' | 'mri' | 'rt';
@@ -45,10 +83,14 @@ export interface PlayerSettings {
   fontScale: 'normal' | 'large';
   showHints: boolean;
   reducedMotion: boolean;
+  screenShake: boolean;
+  damageNumbers: boolean;
+  overheadSkillNames: boolean;
+  autoLoot: boolean;
 }
 
-export interface ProfileV9 {
-  schema: 9;
+export interface ProfileV10 {
+  schema: 10;
   xp: number;
   coins: number;
   worldStamina: number;
@@ -59,9 +101,14 @@ export interface ProfileV9 {
   bestScores: Record<string, number>;
   skillPoints: number;
   unlockedSkills: string[];
+  skillLevels?: Record<string, number>;
+  tutorialCombatSkillGranted?: boolean;
+  combatRecords?: CombatRecords;
   specId: SpecId;
   secondarySpecId: SpecId;
   hotbarSlots: Array<string | null>;
+  hotbarOverflowBackup?: Array<string | null>;
+  hotbarMigrationNoticePending?: boolean;
   questStates: Record<string, QuestLifecycle>;
   questProgress: Record<string, number>;
   inventory: Record<string, number>;
@@ -95,11 +142,12 @@ export interface ProfileV9 {
   };
 }
 
-export type ProfileV8 = ProfileV9;
+export type ProfileV9 = ProfileV10;
+export type ProfileV8 = ProfileV10;
 
 /** Backward-compatible type aliases for existing system signatures. */
-export type ProfileV7 = ProfileV8;
-export type ProfileV6 = ProfileV8;
+export type ProfileV7 = ProfileV10;
+export type ProfileV6 = ProfileV10;
 
 export const DEFAULT_PDPA_STATE: Readonly<PdpaConsentState> = {
   consented: false,
@@ -118,6 +166,10 @@ export const DEFAULT_SETTINGS: Readonly<PlayerSettings> = {
   fontScale: 'normal',
   showHints: true,
   reducedMotion: false,
+  screenShake: true,
+  damageNumbers: true,
+  overheadSkillNames: true,
+  autoLoot: true,
 };
 
 export function createDefaultEquippedSlots(): Record<EquipSlotId, string | null> {
@@ -149,9 +201,13 @@ export function createDefaultProfile(): ProfileV9 {
     bestScores: {},
     skillPoints: 0,
     unlockedSkills: [],
+    skillLevels: {},
+    tutorialCombatSkillGranted: false,
     specId: 'none',
     secondarySpecId: 'none',
-    hotbarSlots: [null, null, null, null, null, null],
+    hotbarSlots: [null, null, null, null, null, null, null],
+    hotbarOverflowBackup: [],
+    hotbarMigrationNoticePending: false,
     questStates: {
       'q1-first-day': 'available',
       'q2-chest-pa': 'locked',
@@ -301,13 +357,55 @@ function sanitizeClearedDungeons(
   return out;
 }
 
-function sanitizeHotbarSlots(value: unknown): Array<string | null> {
-  const out: Array<string | null> = [null, null, null, null, null, null];
-  if (!Array.isArray(value)) return out;
-  for (let i = 0; i < 6; i++) {
-    out[i] = typeof value[i] === 'string' && value[i] ? (value[i] as string) : null;
+function migrateHotbarSlots(
+  value: unknown,
+  existingOverflow?: unknown,
+  existingNoticePending?: unknown,
+): {
+  slots: Array<string | null>;
+  overflowBackup: Array<string | null>;
+  noticePending: boolean;
+} {
+  const empty7: Array<string | null> = [null, null, null, null, null, null, null];
+  const prevOverflow = Array.isArray(existingOverflow)
+    ? existingOverflow.map((v) => (typeof v === 'string' && v ? v : null))
+    : [];
+
+  if (!Array.isArray(value)) {
+    return { slots: empty7, overflowBackup: prevOverflow, noticePending: Boolean(existingNoticePending) };
   }
-  return out;
+
+  // Already on 7-slot [1-5][Ult][Utility] layout
+  if (value.length >= HOTBAR_SLOT_COUNT) {
+    const out: Array<string | null> = [];
+    for (let i = 0; i < HOTBAR_SLOT_COUNT; i++) {
+      out.push(typeof value[i] === 'string' && value[i] ? (value[i] as string) : null);
+    }
+    return { slots: out, overflowBackup: prevOverflow, noticePending: Boolean(existingNoticePending) };
+  }
+
+  // Legacy <= 6-slot migration -> [1-5 (0..4), Ult (5), Utility (6)] without losing assignments
+  const legacyClean = value.slice(0, 6).map((v) => (typeof v === 'string' && v ? v : null));
+  const assigned = legacyClean.filter((v): v is string => Boolean(v));
+  const ults = assigned.filter((id) => ULTIMATE_SKILL_IDS.has(id));
+  const normals = assigned.filter((id) => !ULTIMATE_SKILL_IDS.has(id));
+
+  const out: Array<string | null> = [...empty7];
+  for (let i = 0; i < Math.min(5, normals.length); i++) {
+    out[i] = normals[i];
+  }
+  out[5] = ults[0] ?? null;
+  out[6] = null;
+
+  const overflowed = [...normals.slice(5), ...ults.slice(1)];
+  const hasAnyMoved = overflowed.length > 0 || (ults.length > 0 && legacyClean[5] !== ults[0]) || assigned.length > 0;
+  const backup = overflowed.length > 0 ? legacyClean : prevOverflow;
+  const noticePending =
+    typeof existingNoticePending === 'boolean'
+      ? existingNoticePending
+      : overflowed.length > 0 || (hasAnyMoved && legacyClean[5] !== null && legacyClean[5] !== out[5]);
+
+  return { slots: out, overflowBackup: backup, noticePending };
 }
 
 function mapLegacyEquipItemToSlot(itemId: string): EquipSlotId | null {
@@ -405,10 +503,10 @@ function mapLegacyQuestStepToStates(step: number, completedQuests: string[]): Re
  * Validates and migrates raw parsed JSON (schema 5, 6, 7, 8, or 9) into a strict ProfileV9.
  * Returns null if structurally invalid/corrupt so loadProfile can back it up and reset safely.
  */
-export function migrateProfile(raw: unknown): ProfileV9 | null {
+export function migrateProfile(raw: unknown): ProfileV10 | null {
   if (!isRecord(raw)) return null;
   const schema = raw.schema;
-  if (schema !== 5 && schema !== 6 && schema !== 7 && schema !== 8 && schema !== 9) return null;
+  if (schema !== 5 && schema !== 6 && schema !== 7 && schema !== 8 && schema !== 9 && schema !== 10) return null;
 
   if (typeof raw.xp !== 'number' || !Number.isFinite(raw.xp) || raw.xp < 0) return null;
   if (typeof raw.coins !== 'number' || !Number.isFinite(raw.coins) || raw.coins < 0) return null;
@@ -527,8 +625,13 @@ export function migrateProfile(raw: unknown): ProfileV9 | null {
 
   const bestScores = sanitizeNumberRecord(raw.bestScores);
   const questProgress = sanitizeNumberRecord(raw.questProgress);
+  const migratedHotbar = migrateHotbarSlots(
+    raw.hotbarSlots,
+    raw.hotbarOverflowBackup,
+    raw.hotbarMigrationNoticePending,
+  );
 
-  return {
+  const migratedResult: ProfileV10 = {
     ...base,
     xp: Math.floor(raw.xp),
     coins: Math.floor(raw.coins),
@@ -540,9 +643,13 @@ export function migrateProfile(raw: unknown): ProfileV9 | null {
     bestScores,
     skillPoints: finiteNonNegative(raw.skillPoints, 0),
     unlockedSkills,
+    skillLevels: sanitizeNumberRecord(raw.skillLevels, 1),
+    tutorialCombatSkillGranted: Boolean(raw.tutorialCombatSkillGranted),
     specId: sanitizeSpecId(raw.specId),
     secondarySpecId: sanitizeSpecId(raw.secondarySpecId),
-    hotbarSlots: sanitizeHotbarSlots(raw.hotbarSlots),
+    hotbarSlots: migratedHotbar.slots,
+    hotbarOverflowBackup: migratedHotbar.overflowBackup,
+    hotbarMigrationNoticePending: migratedHotbar.noticePending,
     questStates,
     questProgress,
     inventory: inv,
@@ -598,9 +705,35 @@ export function migrateProfile(raw: unknown): ProfileV9 | null {
       fontScale: settings.fontScale === 'large' ? 'large' : 'normal',
       showHints: typeof settings.showHints === 'boolean' ? settings.showHints : true,
       reducedMotion: typeof settings.reducedMotion === 'boolean' ? settings.reducedMotion : false,
+      screenShake: typeof settings.screenShake === 'boolean' ? settings.screenShake : true,
+      damageNumbers: typeof settings.damageNumbers === 'boolean' ? settings.damageNumbers : true,
+      overheadSkillNames: typeof settings.overheadSkillNames === 'boolean' ? settings.overheadSkillNames : true,
+      autoLoot: typeof settings.autoLoot === 'boolean' ? settings.autoLoot : true,
     },
     legacyState: sanitizeLegacyState(raw.legacyState, base.legacyState),
+    combatRecords: isRecord(raw.combatRecords)
+      ? {
+          noiseLabClears: finiteNonNegative(raw.combatRecords.noiseLabClears, 0),
+          noiseLabAdvancedClears: finiteNonNegative(raw.combatRecords.noiseLabAdvancedClears, 0),
+          noiseLabBestSec:
+            typeof raw.combatRecords.noiseLabBestSec === 'number' &&
+            Number.isFinite(raw.combatRecords.noiseLabBestSec) &&
+            raw.combatRecords.noiseLabBestSec > 0
+              ? raw.combatRecords.noiseLabBestSec
+              : undefined,
+          totalBossDefeats: finiteNonNegative(raw.combatRecords.totalBossDefeats, 0),
+        }
+      : {},
   };
+
+  // Preserve unknown additive/custom keys from newer or modded snapshots without data loss
+  const preserved: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (!(k in migratedResult) && k !== 'schema' && k !== 'completed') {
+      preserved[k] = v;
+    }
+  }
+  return { ...preserved, ...migratedResult } as ProfileV10;
 }
 
 export interface StorageLike {
@@ -610,11 +743,11 @@ export interface StorageLike {
 }
 
 export interface LoadResult {
-  profile: ProfileV9;
+  profile: ProfileV10;
   status: 'fresh' | 'loaded' | 'migrated' | 'corrupt_recovered';
 }
 
-/** Loads, validates, and migrates saved profile data (v5/v6/v7/v8->v9), backing up corrupt saves to `.bak`. */
+/** Loads, validates, and migrates saved profile data (v5..v9 -> v10), backing up pre-migration & corrupt saves to `.bak`. */
 export function loadProfile(storage: StorageLike = window.localStorage): LoadResult {
   const rawString = storage.getItem(SAVE_KEY);
   if (!rawString) {
@@ -632,7 +765,7 @@ export function loadProfile(storage: StorageLike = window.localStorage): LoadRes
   }
 
   const wasLegacy =
-    isRecord(parsed) && (parsed.schema === 5 || parsed.schema === 6 || parsed.schema === 7 || parsed.schema === 8);
+    isRecord(parsed) && typeof parsed.schema === 'number' && parsed.schema >= 5 && parsed.schema < SAVE_SCHEMA;
   const migrated = migrateProfile(parsed);
   if (!migrated) {
     storage.setItem(BACKUP_KEY, rawString);
@@ -642,6 +775,7 @@ export function loadProfile(storage: StorageLike = window.localStorage): LoadRes
   }
 
   if (wasLegacy) {
+    storage.setItem(BACKUP_KEY, rawString);
     saveProfile(migrated, storage);
     return { profile: migrated, status: 'migrated' };
   }

@@ -24,12 +24,14 @@ const HOTBAR_DIGIT_MAP: Record<string, number> = {
   Digit4: 3,
   Digit5: 4,
   Digit6: 5,
+  Digit7: 6,
   Numpad1: 0,
   Numpad2: 1,
   Numpad3: 2,
   Numpad4: 3,
   Numpad5: 4,
   Numpad6: 5,
+  Numpad7: 6,
 };
 
 /**
@@ -49,6 +51,25 @@ export class InputManager {
   private locked = false;
   private bound = false;
   private interactQueued = false;
+  private attackHeld = false;
+  private sceneContext: 'world' | 'dungeon' = 'world';
+
+  setSceneContext(ctx: 'world' | 'dungeon'): void {
+    this.sceneContext = ctx;
+    this.resetAll();
+  }
+
+  getSceneContext(): 'world' | 'dungeon' {
+    return this.sceneContext;
+  }
+
+  isAttackHeld(): boolean {
+    return !this.locked && this.attackHeld;
+  }
+
+  setVirtualAttackHeld(held: boolean): void {
+    this.attackHeld = held;
+  }
 
   private readonly onKeyDown = (e: KeyboardEvent): void => {
     const code = e.code;
@@ -94,19 +115,46 @@ export class InputManager {
       return;
     }
 
-    if (code === 'Tab' || code === 'KeyQ') {
-      if (code === 'Tab') e.preventDefault?.();
-      eventBus.emit('dungeon:combatAction', { action: 'cycleTarget' });
+    if (code === 'Tab') {
+      e.preventDefault?.();
+      eventBus.emit('dungeon:combatAction', { action: 'cycleTarget', direction: e.shiftKey ? -1 : 1 });
+      return;
+    }
+
+    if (code === 'KeyQ') {
+      if (this.sceneContext === 'dungeon') {
+        eventBus.emit('hotbar:triggerSlot', { slotIndex: 6, skillId: '' });
+      } else {
+        eventBus.emit('dungeon:combatAction', { action: 'cycleTarget', direction: 1 });
+      }
       return;
     }
 
     if (code === 'KeyF') {
+      this.attackHeld = true;
       eventBus.emit('dungeon:combatAction', { action: 'primaryAttack' });
       return;
     }
 
     if (code === 'KeyR') {
-      eventBus.emit('dungeon:combatAction', { action: 'ult' });
+      if (this.sceneContext === 'dungeon') {
+        eventBus.emit('hotbar:triggerSlot', { slotIndex: 5, skillId: '' });
+      } else {
+        eventBus.emit('dungeon:combatAction', { action: 'ult' });
+      }
+      return;
+    }
+
+    if (code === 'Space' && this.sceneContext === 'dungeon') {
+      e.preventDefault?.();
+      this.attackHeld = true;
+      eventBus.emit('dungeon:combatAction', { action: 'primaryAttack' });
+      return;
+    }
+
+    if (code === 'KeyE' && this.sceneContext === 'dungeon') {
+      this.interactQueued = true;
+      eventBus.emit('dungeon:combatAction', { action: 'interact' });
       return;
     }
 
@@ -117,13 +165,17 @@ export class InputManager {
   };
 
   /** Simulates a keyboard keydown event deterministically in Node/Vitest without DOM focus. */
-  dispatchKeyDownForTest(code: string, preventDefault: () => void = () => undefined): void {
-    this.onKeyDown({ code, preventDefault } as KeyboardEvent);
+  dispatchKeyDownForTest(code: string, preventDefault: () => void = () => undefined, shiftKey = false): void {
+    this.onKeyDown({ code, preventDefault, shiftKey } as KeyboardEvent);
     this.heldCodes.delete(code);
+    this.attackHeld = false;
   }
 
   private readonly onKeyUp = (e: KeyboardEvent): void => {
     this.heldCodes.delete(e.code);
+    if (e.code === 'KeyF' || (e.code === 'Space' && this.sceneContext === 'dungeon')) {
+      this.attackHeld = false;
+    }
   };
 
   private readonly onBlur = (): void => {
@@ -218,6 +270,7 @@ export class InputManager {
 
   resetMovement(): void {
     this.heldCodes.clear();
+    this.attackHeld = false;
     this.virtualDirs.up = false;
     this.virtualDirs.down = false;
     this.virtualDirs.left = false;

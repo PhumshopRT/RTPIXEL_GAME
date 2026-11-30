@@ -2,70 +2,84 @@ import Phaser from 'phaser';
 import { attachDevReferenceOverlay } from '../core/devHooks';
 import { eventBus, type MenuId } from '../core/EventBus';
 import { gameStore } from '../core/GameStore';
-import { t, getLocale } from '../core/i18n';
+import { getLocale, t } from '../core/i18n';
 import { inputManager } from '../core/InputManager';
 import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
-import { truncateThaiGraphemes } from '../core/thaiWrap';
 import { hotbarSystem } from '../systems/HotbarSystem';
-import { questSystem } from '../systems/QuestSystem';
 import { procedureSystem } from '../systems/ProcedureSystem';
-import { skillTreeSystem } from '../systems/SkillTreeSystem';
+import { questSystem } from '../systems/QuestSystem';
+import { CombatHotbarView } from '../ui/CombatHotbarView';
+import { CombatHudView } from '../ui/CombatHudView';
 import { DialogueBox } from '../ui/DialogueBox';
 import { FxManager } from '../ui/FxManager';
 import { MenuModalRenderer } from '../ui/MenuModals';
 import { MinimapWidget } from '../ui/MinimapWidget';
 import { createNineSlicePanel } from '../ui/Panel9Slice';
+import { TouchControls } from '../ui/TouchControls';
+import { XRayHudView } from '../ui/XRayHudView';
 import { DungeonOverlayView } from '../ui/modals/DungeonOverlayView';
 import { FellowPartyModalView } from '../ui/modals/FellowPartyModalView';
 import { QaLabOverlayModal } from '../ui/modals/QaLabModalView';
 import { ShopCraftOverlayModal } from '../ui/modals/ShopCraftModalView';
-import { TouchControls } from '../ui/TouchControls';
-import { XRayHudView } from '../ui/XRayHudView';
 
 interface UIData {
   mode?: 'hospital' | 'xray' | 'dungeon';
 }
 
+function mapRejectionReasonThai(reason: string, isEn: boolean, remainingMs?: number): string {
+  if (reason === 'insufficient_energy' || reason === 'insufficient_gauge') {
+    return isEn ? 'Not enough Energy!' : 'EN ไม่พอสำหรับสกิลนี้';
+  }
+  if (reason === 'on_cooldown') {
+    const sec = remainingMs ? ` (${(remainingMs / 1000).toFixed(1)}s)` : '';
+    return isEn ? `On Cooldown${sec}` : `กำลังคูลดาวน์${sec}`;
+  }
+  if (reason === 'not_learned') {
+    return isEn ? 'Skill locked' : 'สกิลยังไม่ปลดล็อก';
+  }
+  if (reason === 'out_of_stock') {
+    return isEn ? 'No utility items left' : 'ไอเทมฟื้นฟูหมด';
+  }
+  if (reason === 'empty_slot') {
+    return isEn ? 'Slot is empty' : 'ช่องสกิลยังว่าง';
+  }
+  if (reason === 'out_of_range') {
+    return isEn ? 'Out of range' : 'เป้าหมายอยู่นอกระยะ';
+  }
+  return isEn ? `Cannot cast (${reason})` : 'ไม่สามารถใช้สกิลได้ในขณะนี้';
+}
+
 /**
  * Parallel HUD & overlay scene running at fixed zoom = 1 on logical 1280x720.
- * Matches REF-HOSPITAL coordinates, self-hosted ui-atlas 9-slice frames & icons,
- * live minimap, typewriter dialogue, touch controls, and clickable Map modal.
+ * Hosts HospitalWorld HUD, XRayRoom HUD, or CombatHudView + CombatHotbarView + TouchControls + DungeonOverlayView.
  */
 export class UIScene extends Phaser.Scene {
   private readonly bag = new SceneDisposalBag();
   private mode: 'hospital' | 'xray' | 'dungeon' = 'hospital';
-  private levelText!: Phaser.GameObjects.Text;
-  private expText!: Phaser.GameObjects.Text;
-  private expFill!: Phaser.GameObjects.Rectangle;
-  private heartText!: Phaser.GameObjects.Text;
-  private coinText!: Phaser.GameObjects.Text;
+  private levelText?: Phaser.GameObjects.Text;
+  private expText?: Phaser.GameObjects.Text;
+  private expFill?: Phaser.GameObjects.Rectangle;
+  private heartText?: Phaser.GameObjects.Text;
+  private coinText?: Phaser.GameObjects.Text;
   private missionText?: Phaser.GameObjects.Text;
   private missionCheckDone?: Phaser.GameObjects.Image;
   private minimap?: MinimapWidget;
-  private toastText!: Phaser.GameObjects.Text;
-  private toastBg!: Phaser.GameObjects.Container;
+  private toastText?: Phaser.GameObjects.Text;
+  private toastBg?: Phaser.GameObjects.Container;
+  private levelUpBanner?: Phaser.GameObjects.Container;
+  private levelUpTween?: Phaser.Tweens.Tween;
   private modalRenderer?: MenuModalRenderer;
   private shopCraftModal?: ShopCraftOverlayModal;
   private qaLabModal?: QaLabOverlayModal;
   private fellowPartyModal?: FellowPartyModalView;
   private dungeonOverlay?: DungeonOverlayView;
-  private dungeonStageText?: Phaser.GameObjects.Text;
-  private dungeonTargetText?: Phaser.GameObjects.Text;
-  private dungeonTargetFill?: Phaser.GameObjects.Rectangle;
-  private dungeonBreakFill?: Phaser.GameObjects.Rectangle;
-  private dungeonFellowText?: Phaser.GameObjects.Text;
-  private dungeonFocusFill?: Phaser.GameObjects.Rectangle;
-  private dungeonFocusText?: Phaser.GameObjects.Text;
-  private dungeonUltText?: Phaser.GameObjects.Text;
-  private dungeonDashText?: Phaser.GameObjects.Text;
-  private dungeonShield = 100;
+  private combatHud?: CombatHudView;
+  private combatHotbar?: CombatHotbarView;
   private xrayHud?: XRayHudView;
   private fxManager?: FxManager;
   private mainMissionLabel?: Phaser.GameObjects.Text;
   private dockLabels: Phaser.GameObjects.Text[] = [];
-  private hotbarContainer?: Phaser.GameObjects.Container;
-  private hotbarCooldownTimer?: Phaser.Time.TimerEvent;
   private lastKnownLevel = 1;
 
   constructor() {
@@ -80,8 +94,30 @@ export class UIScene extends Phaser.Scene {
     this.cameras.main.setZoom(1).setRoundPixels(true);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.closeModalOverlay();
+      this.levelUpTween?.stop();
+      this.levelUpTween = undefined;
+      this.levelUpBanner?.destroy(true);
+      this.levelUpBanner = undefined;
       this.dungeonOverlay?.destroy();
       this.dungeonOverlay = undefined;
+      this.combatHud?.destroy();
+      this.combatHud = undefined;
+      this.combatHotbar?.destroy();
+      this.combatHotbar = undefined;
+      this.levelText = undefined;
+      this.expText = undefined;
+      this.expFill = undefined;
+      this.heartText = undefined;
+      this.coinText = undefined;
+      this.missionText = undefined;
+      this.missionCheckDone = undefined;
+      this.minimap = undefined;
+      this.toastBg = undefined;
+      this.toastText = undefined;
+      this.xrayHud = undefined;
+      this.fxManager = undefined;
+      this.mainMissionLabel = undefined;
+      this.dockLabels = [];
       this.bag.disposeAll();
     });
 
@@ -91,12 +127,17 @@ export class UIScene extends Phaser.Scene {
       new TouchControls(this, this.bag);
       new DialogueBox(this, this.bag);
     } else if (this.mode === 'dungeon') {
-      this.buildDungeonHud();
+      this.combatHud = new CombatHudView(this, this.bag);
       new TouchControls(this, this.bag, 'dungeon');
       this.dungeonOverlay = new DungeonOverlayView(this);
     } else {
       this.xrayHud = new XRayHudView(this, this.bag);
     }
+
+    if (this.mode === 'hospital' || this.mode === 'dungeon') {
+      this.combatHotbar = new CombatHotbarView(this, this.bag, this.mode);
+    }
+
     this.buildFooterNotice();
     this.buildToastOverlay();
     this.fxManager = new FxManager(this, this.bag, 'hud');
@@ -104,24 +145,35 @@ export class UIScene extends Phaser.Scene {
     this.bag.trackCleanup(
       eventBus.on('fx:play', ({ fxId, x, y, layer, critical, scale }) => {
         if (!this.scene.isActive()) return;
-        const resolvedLayer = layer ?? (this.mode === 'hospital' ? 'hud_below_modal' : 'world_actor_over');
+        const resolvedLayer = layer ?? (this.mode === 'hospital' ? 'hud_below_modal' : 'fx-high');
         if (resolvedLayer === 'hud_below_modal') {
           this.fxManager?.playBurst(fxId, x, y, { layer: 'hud_below_modal', critical, scale });
         }
       }),
     );
 
+    if (import.meta.env.VITE_TEST_HOOKS === '1') {
+      attachDevReferenceOverlay(this);
+      this.bag.trackCleanup(
+        eventBus.on('debug:toggle-physics', () => {
+          if (this.scene.isActive()) {
+            this.fxManager?.toggleDebugOverlay();
+          }
+        }),
+      );
+    }
+
     this.bag.trackCleanup(
       eventBus.on('hotbar:triggerSlot', ({ slotIndex }) => {
         if (!this.scene.isActive() || this.mode !== 'hospital') return;
         const pos = gameStore.getProfile().worldPositions.hospital ?? { x: 640, y: 360 };
         const res = hotbarSystem.triggerSlot(slotIndex, Date.now(), pos);
-        if (!res.fired && res.reason === 'on_cooldown' && res.remainingMs) {
-          const sec = (res.remainingMs / 1000).toFixed(1);
-          eventBus.emit('toast:show', {
-            message: getLocale() === 'en' ? `Cooldown: ${sec}s` : `สกิลกำลังคูลดาวน์ (${sec} วิ)`,
-            tone: 'warning',
-          });
+        if (!res.fired && res.reason) {
+          const isEn = getLocale() === 'en';
+          this.combatHotbar?.showRejection(
+            `slot:${slotIndex}`,
+            mapRejectionReasonThai(res.reason, isEn, res.remainingMs),
+          );
         }
       }),
     );
@@ -129,13 +181,37 @@ export class UIScene extends Phaser.Scene {
     this.bag.trackCleanup(
       eventBus.on('hotbar:triggered', () => {
         if (!this.scene.isActive()) return;
-        this.refreshHotbarStrip();
+        this.combatHotbar?.refresh();
       }),
     );
 
-    if (import.meta.env.VITE_TEST_HOOKS === '1') {
-      attachDevReferenceOverlay(this);
-    }
+    this.bag.trackCleanup(
+      eventBus.on('combat:skillRejected', ({ skillId, reason, remainingMs }) => {
+        if (!this.scene.isActive() || this.mode !== 'dungeon') return;
+        const isEn = getLocale() === 'en';
+        const idx = gameStore.getProfile().hotbarSlots.indexOf(skillId);
+        const key = idx === 6 || reason === 'out_of_stock' ? 'utility' : idx >= 0 ? `slot:${idx}` : 'attack';
+        this.combatHotbar?.showRejection(key, mapRejectionReasonThai(reason, isEn, remainingMs));
+      }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('combat:energyChanged', ({ energy, maxEnergy }) => {
+        if (!this.scene.isActive() || this.mode !== 'dungeon') return;
+        this.combatHotbar?.updateCombatState({ energy, maxEnergy });
+      }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('combat:consumableUsed', ({ itemId, cooldownMs }) => {
+        if (!this.scene.isActive() || this.mode !== 'dungeon') return;
+        this.combatHotbar?.updateCombatState({
+          utilityItemId: itemId,
+          utilityCooldownMs: cooldownMs,
+          utilityTotalCdMs: Math.max(1000, cooldownMs),
+        });
+      }),
+    );
 
     this.bag.trackCleanup(
       eventBus.on('store:changed', () => {
@@ -228,48 +304,12 @@ export class UIScene extends Phaser.Scene {
     this.bag.trackCleanup(
       eventBus.on('dungeon:hudUpdate', (snap) => {
         if (!this.scene.isActive() || this.mode !== 'dungeon') return;
-        this.dungeonShield = snap.shield;
-        this.heartText.setText(String(snap.shield));
-        const shutterBadge =
-          snap.shutterSolvedCount !== undefined && snap.shutterSolvedCount > 0
-            ? `  |  Shutter ${Math.min(2, snap.shutterSolvedCount)}/2`
-            : '';
-        const bossTag = snap.bossCounterActive ? '  |  ★ COUNTER!' : '';
-        this.dungeonStageText?.setText(
-          `Stage ${snap.stage}/${snap.totalStages}: ${snap.stageTitle}  |  Hits: ${snap.hitsTaken}${shutterBadge}${bossTag}`,
-        );
-        const targetLabel = snap.chestWaiting
-          ? getLocale() === 'en'
-            ? '✦ Boss Defeated — Open Loot Chest (E/Space)'
-            : '✦ ปราบบอสแล้ว — กด E/Space หรือคลิกหีบสมบัติ'
-          : `${snap.targetName} (${snap.targetHp}/${snap.targetMaxHp})`;
-        this.dungeonTargetText?.setText(targetLabel);
-        if (this.dungeonTargetFill) {
-          const pct = snap.chestWaiting
-            ? 1
-            : snap.targetMaxHp > 0
-              ? Math.max(0, Math.min(1, snap.targetHp / snap.targetMaxHp))
-              : 0;
-          this.dungeonTargetFill.width = Math.round(420 * pct);
-          this.dungeonTargetFill.setFillStyle(snap.chestWaiting ? 0xffd447 : 0xef4d65);
-        }
-        if (this.dungeonBreakFill) {
-          const bpct = Math.max(0, Math.min(1, (snap.breakGauge ?? 0) / 100));
-          this.dungeonBreakFill.width = Math.round(420 * bpct);
-        }
-        const alara = Math.round(snap.alaraFocus ?? 50);
-        if (this.dungeonFocusFill) {
-          this.dungeonFocusFill.width = Math.round(136 * Math.max(0, Math.min(1, alara / 100)));
-        }
-        this.dungeonFocusText?.setText(`ALARA ${alara}`);
-        const ult = Math.round(snap.ultGauge ?? 0);
-        this.dungeonUltText?.setText(`ULT ${ult}%`).setColor(ult >= 100 ? '#ffd447' : '#d9e8ff');
-        const dc = snap.dashCharges ?? 2;
-        const dm = snap.maxDashCharges ?? 2;
-        this.dungeonDashText?.setText(`DASH ${'●'.repeat(dc)}${'○'.repeat(Math.max(0, dm - dc))}`);
-        this.dungeonFellowText?.setText(
-          `AI Fellows: ${snap.fellowNames.join(' · ') || 'Solo'}\nEnemies Left: ${snap.enemiesRemaining}  |  Time: ${snap.elapsedSec}s`,
-        );
+        this.combatHud?.updateSnapshot(snap);
+        this.combatHotbar?.updateCombatState({
+          energy: snap.energy ?? 100,
+          maxEnergy: snap.maxEnergy ?? 100,
+          ultGauge: snap.ultGauge ?? 0,
+        });
       }),
     );
 
@@ -283,7 +323,16 @@ export class UIScene extends Phaser.Scene {
     this.bag.trackCleanup(
       eventBus.on('dungeon:debrief', (report) => {
         if (!this.scene.isActive() || this.mode !== 'dungeon') return;
+        inputManager.setLocked(true);
         this.dungeonOverlay?.showDebrief(report);
+      }),
+    );
+
+    this.bag.trackCleanup(
+      eventBus.on('combat:defeated', (payload) => {
+        if (!this.scene.isActive() || this.mode !== 'dungeon') return;
+        inputManager.setLocked(true);
+        this.dungeonOverlay?.showDefeat(payload);
       }),
     );
 
@@ -323,6 +372,16 @@ export class UIScene extends Phaser.Scene {
 
     if (gameStore.getLoadStatus() === 'corrupt_recovered') {
       this.showToast(t('save.corrupt_recovered'));
+    } else if (this.mode === 'hospital' || this.mode === 'dungeon') {
+      const mig = hotbarSystem.consumeMigrationNotice();
+      if (mig.show) {
+        const isEn = getLocale() === 'en';
+        this.showToast(
+          isEn
+            ? 'Hotbar upgraded to 7 slots ([1-5][Ult][Utility])! Check Skills (K) to review.'
+            : 'อัปเกรด Hotbar เป็น 7 ช่อง ([1-5][Ult][Utility]) แล้ว — ตรวจสอบการจัดสกิลได้ที่ปุ่ม K',
+        );
+      }
     }
 
     this.lastKnownLevel = gameStore.getLevelInfo().level;
@@ -341,46 +400,94 @@ export class UIScene extends Phaser.Scene {
     ) {
       return;
     }
-    this.fxManager?.playBurst(texKey, x, y, { layer: 'hud_below_modal', scale: 0.75, critical: false });
+    this.fxManager?.playBurst(texKey, x, y, { layer: 'hud_below_modal', scale: 1, critical: false });
+  }
+
+  private showNonBlockingLevelUpBanner(newLevel: number): void {
+    if (!this.scene.isActive()) return;
+    this.levelUpTween?.stop();
+    this.levelUpBanner?.destroy(true);
+
+    const isEn = getLocale() === 'en';
+    const bg = createNineSlicePanel(this, -170, -24, 340, 48, 'gold');
+    const lbl = createThaiText(
+      this,
+      0,
+      0,
+      isEn ? `★ LEVEL UP! Lv.${newLevel} (+1 SP)` : `★ เลเวลอัป! Lv.${newLevel} (+1 SP)`,
+      {
+        preset: 'heading',
+        fontSize: '15px',
+        color: '#19223d',
+      },
+    ).setOrigin(0.5);
+
+    const banner = this.add.container(640, 146, [bg, lbl]).setDepth(55);
+    this.levelUpBanner = banner;
+
+    const reduced = gameStore.getProfile().settings.reducedMotion;
+    if (reduced) {
+      const tmr = this.time.delayedCall(2000, () => {
+        if (banner.scene) banner.destroy(true);
+        if (this.levelUpBanner === banner) this.levelUpBanner = undefined;
+      });
+      this.bag.trackTimer(tmr);
+      return;
+    }
+
+    this.levelUpTween = this.tweens.add({
+      targets: banner,
+      y: 132,
+      alpha: { from: 1, to: 0 },
+      delay: 1500,
+      duration: 700,
+      onComplete: () => {
+        if (banner.scene) banner.destroy(true);
+        if (this.levelUpBanner === banner) this.levelUpBanner = undefined;
+      },
+    });
   }
 
   private buildTopHud(): void {
-    // Player Card (14,11 - 390,100)
-    createNineSlicePanel(this, 14, 11, 376, 89, 'navy');
-    this.add.rectangle(58, 55, 68, 68, 0x1e3c78).setStrokeStyle(2, 0x8bc6ff);
-    if (this.textures.exists('portrait-student-coat') && this.mode === 'hospital') {
-      this.add.image(58, 55, 'portrait-student-coat').setDisplaySize(64, 64);
-    } else if (this.textures.exists('portrait-student')) {
-      this.add.image(58, 55, 'portrait-student').setDisplaySize(64, 64);
+    if (this.mode !== 'dungeon') {
+      // Player Card (14,11 - 390,100) for Hospital & XRay scenes
+      createNineSlicePanel(this, 14, 11, 376, 89, 'navy');
+      this.add.rectangle(58, 55, 68, 68, 0x1e3c78).setStrokeStyle(2, 0x8bc6ff);
+      if (this.textures.exists('portrait-student-coat') && this.mode === 'hospital') {
+        this.add.image(58, 55, 'portrait-student-coat').setDisplaySize(64, 64);
+      } else if (this.textures.exists('portrait-student')) {
+        this.add.image(58, 55, 'portrait-student').setDisplaySize(64, 64);
+      }
+
+      this.levelText = createThaiText(this, 102, 16, '', {
+        preset: 'hud',
+        fontSize: '15px',
+        color: '#ffffff',
+      });
+
+      createThaiText(this, 102, 45, 'EXP', { preset: 'badge', fontSize: '12px', color: '#7dd7ff' });
+      this.expText = createThaiText(this, 374, 45, '0 / 100', {
+        preset: 'badge',
+        fontSize: '12px',
+        color: '#d9ecff',
+      }).setOrigin(1, 0);
+
+      this.add.rectangle(102, 80, 270, 10, 0x0b1736).setOrigin(0, 0.5).setStrokeStyle(1, 0x4b70aa);
+      this.expFill = this.add.rectangle(104, 80, 0, 6, 0x3ec8ff).setOrigin(0, 0.5);
+
+      // Top-right Hearts (942,17 - 1052,65)
+      createNineSlicePanel(this, 942, 17, 110, 48, 'navy');
+      if (this.textures.exists('ui-atlas')) {
+        this.add.image(966, 41, 'ui-atlas', 'icon-heart').setDisplaySize(24, 24);
+      }
+      this.heartText = createThaiText(this, 1016, 41, '100', {
+        preset: 'badge',
+        fontSize: '14px',
+        color: '#ffffff',
+      }).setOrigin(0.5);
     }
 
-    this.levelText = createThaiText(this, 102, 16, '', {
-      preset: 'hud',
-      fontSize: '15px',
-      color: '#ffffff',
-    });
-
-    createThaiText(this, 102, 45, 'EXP', { preset: 'badge', fontSize: '12px', color: '#7dd7ff' });
-    this.expText = createThaiText(this, 374, 45, '0 / 100', {
-      preset: 'badge',
-      fontSize: '12px',
-      color: '#d9ecff',
-    }).setOrigin(1, 0);
-
-    this.add.rectangle(102, 80, 270, 10, 0x0b1736).setOrigin(0, 0.5).setStrokeStyle(1, 0x4b70aa);
-    this.expFill = this.add.rectangle(104, 80, 0, 6, 0x3ec8ff).setOrigin(0, 0.5);
-
-    // Top-right Hearts (942,17 - 1052,65), Coins (1064,17 - 1183,65), Gear (1198,15 - 1263,73)
-    createNineSlicePanel(this, 942, 17, 110, 48, 'navy');
-    if (this.textures.exists('ui-atlas')) {
-      this.add.image(966, 41, 'ui-atlas', 'icon-heart').setDisplaySize(24, 24);
-    }
-    this.heartText = createThaiText(this, 1016, 41, '100', {
-      preset: 'badge',
-      fontSize: '14px',
-      color: '#ffffff',
-    }).setOrigin(0.5);
-
+    // Top-right Coins (1064,17 - 1183,65) & Gear (1198,15 - 1263,73)
     createNineSlicePanel(this, 1064, 17, 119, 48, 'navy');
     if (this.textures.exists('ui-atlas')) {
       this.add.image(1088, 41, 'ui-atlas', 'icon-coin').setDisplaySize(24, 24);
@@ -403,7 +510,6 @@ export class UIScene extends Phaser.Scene {
 
   private buildHospitalHud(): void {
     this.dockLabels = [];
-    // Main Mission box (15,119 - 268,222) - clickable to open Quest Log!
     const missionPanel = createNineSlicePanel(this, 15, 119, 253, 103, {
       variant: 'navy',
       onClick: () => {
@@ -435,7 +541,6 @@ export class UIScene extends Phaser.Scene {
       wrapWidth: 205,
     });
 
-    // Live clickable Minimap (1056,90 - 1263,275) + Instant Atlas/Warp & Dungeon Quick Pills
     this.minimap = new MinimapWidget(this, this.bag);
 
     const atlasBtn = createNineSlicePanel(this, 1056, 282, 207, 34, {
@@ -466,7 +571,7 @@ export class UIScene extends Phaser.Scene {
       color: '#88f4ff',
     }).setOrigin(0.5);
 
-    // Bottom-left 4 Dock Buttons: Bag, Skills, Achievement, Learning
+    // Bottom-left 4 Dock Buttons: Bag, Skills, Achievement, Learning (Hospital only — never in dungeon)
     const dockItems: Array<{ id: MenuId; label: string; iconFrame: string }> = [
       { id: 'bag', label: t('hud.dock.bag'), iconFrame: 'icon-bag' },
       { id: 'skills', label: t('hud.dock.skills'), iconFrame: 'icon-skills' },
@@ -496,86 +601,6 @@ export class UIScene extends Phaser.Scene {
     });
   }
 
-  private buildDungeonHud(): void {
-    // Top-center Stage + Active Target HP & Break Gauge Card (410, 14, width 460, height 92)
-    createNineSlicePanel(this, 410, 14, 460, 92, 'navy');
-    this.dungeonStageText = createThaiText(this, 640, 22, 'Stage 1/4: Scatter Phantom Crypt', {
-      preset: 'caption',
-      fontSize: '11px',
-      color: '#9ee7ff',
-    }).setOrigin(0.5, 0);
-    this.dungeonTargetText = createThaiText(this, 640, 44, 'Target Ready', {
-      preset: 'hud',
-      fontSize: '13px',
-      color: '#ffdb72',
-    }).setOrigin(0.5, 0);
-    this.add.rectangle(430, 74, 420, 11, 0x0b152a).setOrigin(0, 0.5).setStrokeStyle(1, 0x4b70aa);
-    this.dungeonTargetFill = this.add.rectangle(430, 74, 420, 9, 0xef4d65).setOrigin(0, 0.5);
-    this.add.rectangle(430, 88, 420, 5, 0x0b152a).setOrigin(0, 0.5).setStrokeStyle(1, 0x2c4775);
-    this.dungeonBreakFill = this.add.rectangle(430, 88, 0, 4, 0xffd447).setOrigin(0, 0.5);
-
-    // Left AI Clinical Fellows Card (14, 114, width 340, height 82)
-    createNineSlicePanel(this, 14, 114, 340, 82, 'navy');
-    this.dungeonFellowText = createThaiText(this, 28, 122, 'AI Fellows Ready', {
-      preset: 'caption',
-      fontSize: '11px',
-      color: '#8ef8c8',
-      wrapWidth: 312,
-      lineSpacing: 3,
-    });
-
-    // Combat V2 Gauge Strip: ALARA Focus + Ult % + Dash Pips (14, 202, width 340, height 44)
-    createNineSlicePanel(this, 14, 202, 340, 44, 'navy');
-    this.dungeonFocusText = createThaiText(this, 26, 210, 'ALARA 50', {
-      preset: 'caption',
-      fontSize: '10px',
-      color: '#6fe3c1',
-    });
-    this.add.rectangle(26, 232, 136, 7, 0x0b152a).setOrigin(0, 0.5).setStrokeStyle(1, 0x2e6478);
-    this.dungeonFocusFill = this.add.rectangle(26, 232, 68, 5, 0x4ce08a).setOrigin(0, 0.5);
-    this.dungeonUltText = createThaiText(this, 184, 217, 'ULT 0%', {
-      preset: 'hud',
-      fontSize: '11px',
-      color: '#d9e8ff',
-    }).setInteractive({ useHandCursor: true });
-    this.dungeonUltText.on('pointerdown', () => eventBus.emit('dungeon:combatAction', { action: 'ult' }));
-    this.dungeonDashText = createThaiText(this, 262, 217, 'DASH ●●', {
-      preset: 'hud',
-      fontSize: '11px',
-      color: '#88c8ff',
-    }).setInteractive({ useHandCursor: true });
-    this.dungeonDashText.on('pointerdown', () => eventBus.emit('dungeon:combatAction', { action: 'dodge' }));
-
-    // Bottom Center Primary Fire Button + Top-Right Retreat
-    const fireBtn = createNineSlicePanel(this, 510, 622, 260, 52, {
-      variant: 'gold',
-      onClick: () => {
-        eventBus.emit('audio:play', { cue: 'ui_click' });
-        eventBus.emit('dungeon:combatAction', { action: 'shoot' });
-      },
-    });
-    this.bag.trackCleanup(() => fireBtn.destroy());
-    createThaiText(this, 640, 648, '⚡ Collimator Beam (Space)', {
-      preset: 'hud',
-      fontSize: '13px',
-      color: '#19223d',
-    }).setOrigin(0.5);
-
-    const exitBtn = createNineSlicePanel(this, 1054, 622, 208, 52, {
-      variant: 'navy',
-      onClick: () => {
-        eventBus.emit('audio:play', { cue: 'ui_click' });
-        eventBus.emit('dungeon:combatAction', { action: 'retreat' });
-      },
-    });
-    this.bag.trackCleanup(() => exitBtn.destroy());
-    createThaiText(this, 1158, 648, '← ออกจากดันเจี้ยน', {
-      preset: 'hud',
-      fontSize: '12px',
-      color: '#e5f1ff',
-    }).setOrigin(0.5);
-  }
-
   private buildFooterNotice(): void {
     createThaiText(this, 640, 712, t('app.safety_notice'), {
       preset: 'caption',
@@ -587,8 +612,8 @@ export class UIScene extends Phaser.Scene {
   }
 
   private buildToastOverlay(): void {
-    this.toastBg = createNineSlicePanel(this, 360, 108, 560, 46, 'navy').setDepth(60).setVisible(false);
-    this.toastText = createThaiText(this, 640, 131, '', {
+    this.toastBg = createNineSlicePanel(this, 360, 114, 560, 44, 'navy').setDepth(60).setVisible(false);
+    this.toastText = createThaiText(this, 640, 136, '', {
       preset: 'body',
       fontSize: '14px',
       color: '#fff4c8',
@@ -601,12 +626,13 @@ export class UIScene extends Phaser.Scene {
   }
 
   private showToast(message: string): void {
+    if (!this.toastText?.active || !this.toastBg?.active) return;
     this.toastText.setText(message);
     this.toastBg.setVisible(true);
     this.toastText.setVisible(true);
     const timer = this.time.delayedCall(3200, () => {
-      if (this.toastBg.active) this.toastBg.setVisible(false);
-      if (this.toastText.active) this.toastText.setVisible(false);
+      if (this.toastBg?.active) this.toastBg.setVisible(false);
+      if (this.toastText?.active) this.toastText.setVisible(false);
     });
     this.bag.trackTimer(timer);
   }
@@ -643,130 +669,38 @@ export class UIScene extends Phaser.Scene {
   }
 
   private refreshFromStore(): void {
+    if (!this.scene.isActive()) return;
     const profile = gameStore.getProfile();
     const lv = gameStore.getLevelInfo();
     if (lv.level > this.lastKnownLevel) {
       this.playCelebrateFx('fx-level-up', 640, 240);
+      this.showNonBlockingLevelUpBanner(lv.level);
     }
     this.lastKnownLevel = lv.level;
-    this.levelText.setText(`Lv.${lv.level}  ${t('hud.student_title')}`);
-    this.expText.setText(`${lv.currentXp} / ${lv.nextLevelXp}`);
-    this.expFill.width = Math.round(266 * Math.min(1, lv.ratio));
-    this.heartText.setText(
-      String(
-        this.mode === 'xray'
-          ? procedureSystem.getSnapshot().heartsRemaining
-          : this.mode === 'dungeon'
-            ? this.dungeonShield
-            : profile.worldStamina,
-      ),
-    );
-    this.coinText.setText(profile.coins.toLocaleString('en-US'));
-    if (this.mode === 'hospital' || this.mode === 'dungeon') {
-      this.refreshHotbarStrip();
+    if (this.levelText?.active) this.levelText.setText(`Lv.${lv.level}  ${t('hud.student_title')}`);
+    if (this.expText?.active) this.expText.setText(`${lv.currentXp} / ${lv.nextLevelXp}`);
+    if (this.expFill?.active) {
+      this.expFill.width = Math.round(266 * Math.min(1, lv.ratio));
     }
+    if (this.heartText?.active) {
+      this.heartText.setText(
+        String(this.mode === 'xray' ? procedureSystem.getSnapshot().heartsRemaining : profile.worldStamina),
+      );
+    }
+    if (this.coinText?.active) {
+      this.coinText.setText(profile.coins.toLocaleString('en-US'));
+    }
+    this.combatHud?.updateFromStore();
+    this.combatHotbar?.refresh();
 
-    if (this.missionText) {
+    if (this.missionText?.active) {
       this.missionText.setText(questSystem.getTrackedObjectiveText());
       const tracked = questSystem.getPrimaryTrackedQuest();
-      this.missionCheckDone?.setVisible(
-        !tracked || (tracked.kind === 'main' && profile.questStates[tracked.id] === 'completed'),
-      );
-    }
-  }
-
-  private refreshHotbarStrip(): void {
-    this.hotbarCooldownTimer?.remove(false);
-    this.hotbarCooldownTimer = undefined;
-    this.hotbarContainer?.destroy(true);
-    this.hotbarContainer = undefined;
-    const slots = gameStore.getProfile().hotbarSlots;
-    if (!slots.some((s) => Boolean(s))) return;
-
-    const isCoarse =
-      typeof window !== 'undefined' &&
-      (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window || window.innerWidth <= 960);
-    const isEn = getLocale() === 'en';
-    const slotSize = isCoarse ? 82 : 44;
-    const stride = isCoarse ? 88 : 50;
-    const nowMs = Date.now();
-    let anyOnCooldown = false;
-
-    const objs: Phaser.GameObjects.GameObject[] = [];
-    for (let i = 0; i < 6; i++) {
-      let sx: number;
-      let sy: number;
-      if (isCoarse) {
-        if (this.mode === 'dungeon') {
-          sx = 180 + (i % 3) * stride;
-          sy = 524 + Math.floor(i / 3) * stride;
-        } else {
-          sx = 706 + i * stride;
-          sy = 610;
-        }
-      } else {
-        sx = (this.mode === 'dungeon' ? 32 : 478) + i * stride;
-        sy = 640;
-      }
-
-      const skillId = slots[i];
-      const def = skillId ? skillTreeSystem.getSkill(skillId) : undefined;
-      const cd = hotbarSystem.getSlotCooldownState(i, nowMs);
-      if (cd.remainingMs > 0) anyOnCooldown = true;
-
-      const panel = createNineSlicePanel(this, sx, sy, slotSize, slotSize, {
-        variant: def && cd.remainingMs === 0 ? 'gold' : 'navy',
-        onClick: () => {
-          eventBus.emit('audio:play', { cue: 'ui_click' });
-          eventBus.emit('hotbar:triggerSlot', { slotIndex: i, skillId: skillId ?? '' });
-        },
-      });
-      objs.push(panel);
-
-      objs.push(
-        createThaiText(this, sx + slotSize / 2, sy + (isCoarse ? 20 : 12), `${i + 1}`, {
-          preset: 'badge',
-          fontSize: isCoarse ? '14px' : '10px',
-          color: def && cd.remainingMs === 0 ? '#19223d' : '#7ea8dc',
-        }).setOrigin(0.5),
-      );
-
-      if (def) {
-        const rawName = isEn ? def.nameEn : def.nameTh;
-        const shortName = truncateThaiGraphemes(rawName, isCoarse ? 7 : 5);
-        objs.push(
-          createThaiText(this, sx + slotSize / 2, sy + (isCoarse ? 52 : 30), shortName, {
-            preset: 'caption',
-            fontSize: isCoarse ? '12px' : '8px',
-            color: cd.remainingMs > 0 ? '#b7cfff' : '#19223d',
-          }).setOrigin(0.5),
+      if (this.missionCheckDone?.active) {
+        this.missionCheckDone.setVisible(
+          !tracked || (tracked.kind === 'main' && profile.questStates[tracked.id] === 'completed'),
         );
       }
-
-      if (cd.remainingMs > 0) {
-        const shadeH = Math.max(8, Math.round((slotSize - 4) * cd.ratio));
-        objs.push(this.add.rectangle(sx + 2, sy + slotSize - 2, slotSize - 4, shadeH, 0x09132c, 0.72).setOrigin(0, 1));
-        objs.push(
-          createThaiText(this, sx + slotSize / 2, sy + slotSize / 2, `${Math.ceil(cd.remainingMs / 1000)}s`, {
-            preset: 'badge',
-            fontSize: isCoarse ? '16px' : '12px',
-            color: '#ffd54f',
-            stroke: '#0b142c',
-            strokeThickness: 3,
-          }).setOrigin(0.5),
-        );
-      }
-    }
-
-    this.hotbarContainer = this.add.container(0, 0, objs).setDepth(32);
-
-    if (anyOnCooldown) {
-      this.hotbarCooldownTimer = this.time.delayedCall(250, () => {
-        if (this.scene.isActive() && (this.mode === 'hospital' || this.mode === 'dungeon')) {
-          this.refreshHotbarStrip();
-        }
-      });
-      this.bag.trackTimer(this.hotbarCooldownTimer);
     }
   }
 }

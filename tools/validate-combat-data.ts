@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 interface SkillEntry {
   id: string;
   kind: string;
+  realityTh?: string;
 }
 
 interface EffectEntry {
@@ -44,6 +45,11 @@ export function validateCombatData(): string[] {
       errors.push(`Active skill ${sk.id} missing mapping in effects.json`);
     }
   }
+  for (const sk of skills) {
+    if (!sk.realityTh || !sk.realityTh.includes('ในความจริง:')) {
+      errors.push(`Skill ${sk.id} missing "ในความจริง:" clinical reality text`);
+    }
+  }
 
   // Enforce Pure-TS architecture: ZERO 'phaser' imports inside src/systems/combat/
   const combatDir = resolve('src/systems/combat');
@@ -55,15 +61,20 @@ export function validateCombatData(): string[] {
     }
   }
 
-  // Validate monsters.json & aiProfiles.json (windupMs >= 750ms, strictly descending boss phases, realConceptTh)
+  // Validate monsters.json & aiProfiles.json (tiered windupMs: >=400 small, >=800 big, >=1200 donut; descending boss phases; realConceptTh)
   const aiProfiles = JSON.parse(readFileSync(resolve('src/data/aiProfiles.json'), 'utf8')) as Array<{ id: string }>;
   const aiIds = new Set(aiProfiles.map((p) => p.id));
   const bestiary = JSON.parse(readFileSync(resolve('src/data/monsters.json'), 'utf8')) as {
     monsters: Array<{
       id: string;
       aiProfileId: string;
+      sizeTier?: 'mob_32' | 'miniboss_48' | 'boss_64';
       realConceptTh: string;
-      patterns: Array<{ id: string; telegraph: { windupMs: number } }>;
+      patterns: Array<{
+        id: string;
+        attackTokenCost?: number;
+        telegraph: { shape?: 'circle' | 'cone' | 'line' | 'cross' | 'donut'; windupMs: number };
+      }>;
       phases?: Array<{ phaseIndex: number; enterAtHpPct: number }>;
     }>;
   };
@@ -74,8 +85,17 @@ export function validateCombatData(): string[] {
       errors.push(`Monster ${mob.id} missing "ในความจริง" educational line`);
     }
     for (const pat of mob.patterns) {
-      if (pat.telegraph.windupMs < 750) {
-        errors.push(`Monster ${mob.id} pattern ${pat.id} telegraph windupMs (${pat.telegraph.windupMs}) < 750ms`);
+      const shape = pat.telegraph.shape ?? 'circle';
+      const minWindup =
+        shape === 'donut'
+          ? 1200
+          : (pat.attackTokenCost ?? 1) >= 2 || (mob.sizeTier && mob.sizeTier !== 'mob_32') || shape === 'cross'
+            ? 800
+            : 400;
+      if (pat.telegraph.windupMs < minWindup) {
+        errors.push(
+          `Monster ${mob.id} pattern ${pat.id} telegraph windupMs (${pat.telegraph.windupMs}) < ${minWindup}ms`,
+        );
       }
     }
     if (mob.phases?.length) {
@@ -102,6 +122,6 @@ if (isCli) {
     process.exit(1);
   }
   console.log(
-    'validate:combat OK (27/27 active skills -> effects.json, statuses verified, 0 Phaser imports in CombatCore)',
+    'validate:combat OK (33/33 active skills -> effects.json, 82/82 "ในความจริง:", statuses verified, 0 Phaser imports in CombatCore)',
   );
 }

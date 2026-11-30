@@ -27,6 +27,8 @@ export interface RTTestHooksApi {
     stage: number;
     shield: number;
     maxShield: number;
+    energy?: number;
+    maxEnergy?: number;
     enemiesRemaining: number;
     burstActive: boolean;
     activeBurstId: string | null;
@@ -37,10 +39,17 @@ export interface RTTestHooksApi {
     alaraFocus?: number;
     ultGauge?: number;
     dashCharges?: number;
+    lockedTargetId?: string | null;
     tokensUsed?: number;
     tokensMax?: number;
     aiStates?: string[];
   } | null;
+  readState?: () => Record<string, unknown>;
+  setHpEn?: (hp: number, en?: number) => boolean;
+  resetCooldowns?: () => void;
+  spawnWave?: (waveIndex: number) => boolean;
+  jumpBossPhase?: (phase: 1 | 2 | 3) => boolean;
+  setSeed?: (seed: number) => boolean;
   setQuestState: (questId: string, state: QuestLifecycle) => void;
   grantXp: (amount: number) => void;
   setTechnique: (kvp: number, mas: number, sid: number) => void;
@@ -107,6 +116,40 @@ export function installTestHooks(game: Phaser.Game): void {
         getDungeonState?: () => ReturnType<NonNullable<RTTestHooksApi['getDungeonState']>>;
       };
       return dg?.scene.isActive() && dg.getDungeonState ? dg.getDungeonState() : null;
+    },
+    readState: () => ({
+      ...window.__RTPIXEL__!.getState(),
+      dungeon: window.__RTPIXEL__!.getDungeonState?.() ?? null,
+    }),
+    setHpEn: (hp: number, en?: number) => {
+      const dg = game.scene.getScene('DungeonScene') as Phaser.Scene & {
+        devSetHpEn?: (h: number, e?: number) => boolean;
+      };
+      return Boolean(dg?.scene.isActive() && dg.devSetHpEn?.(hp, en));
+    },
+    resetCooldowns: () => {
+      const dg = game.scene.getScene('DungeonScene') as Phaser.Scene & {
+        devResetCooldowns?: () => void;
+      };
+      if (dg?.scene.isActive()) dg.devResetCooldowns?.();
+    },
+    spawnWave: (waveIndex: number) => {
+      const dg = game.scene.getScene('DungeonScene') as Phaser.Scene & {
+        devSpawnWave?: (w: number) => boolean;
+      };
+      return Boolean(dg?.scene.isActive() && dg.devSpawnWave?.(waveIndex));
+    },
+    jumpBossPhase: (phase: 1 | 2 | 3) => {
+      const dg = game.scene.getScene('DungeonScene') as Phaser.Scene & {
+        devJumpBossPhase?: (p: 1 | 2 | 3) => boolean;
+      };
+      return Boolean(dg?.scene.isActive() && dg.devJumpBossPhase?.(phase));
+    },
+    setSeed: (seed: number) => {
+      const dg = game.scene.getScene('DungeonScene') as Phaser.Scene & {
+        devSetSeed?: (s: number) => boolean;
+      };
+      return Boolean(dg?.scene.isActive() && dg.devSetSeed?.(seed));
     },
     teleport: (x: number, y: number) => {
       const worldScene = game.scene.getScene('HospitalWorldScene') as Phaser.Scene & {

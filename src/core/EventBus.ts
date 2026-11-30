@@ -42,7 +42,7 @@ export interface AppEvents {
   'craft:open': { workbenchId?: string };
   'qa:open': { caseId?: string };
   'economy:craftSuccess': { recipeId: string; resultItemId: string };
-  'dungeon:enter': { dungeonId: string };
+  'dungeon:enter': { dungeonId: string; difficulty?: 'normal' | 'advanced' };
   'dungeon:hudUpdate': {
     dungeonName: string;
     stage: number;
@@ -59,10 +59,20 @@ export interface AppEvents {
     enemiesRemaining: number;
     alaraFocus?: number;
     ultGauge?: number;
+    energy?: number;
+    maxEnergy?: number;
     dashCharges?: number;
     maxDashCharges?: number;
     breakGauge?: number;
+    staggerMax?: number;
     bossCounterActive?: boolean;
+    bossPhase?: number;
+    bossShieldHp?: number;
+    bossPylonsRemaining?: number;
+    targetId?: string | null;
+    targetIsBoss?: boolean;
+    targetIsElite?: boolean;
+    activeBuffs?: Array<{ statusId: string; remainingMs: number; polarity: 'buff' | 'debuff' }>;
     shutterSolvedCount?: number;
     chestWaiting?: boolean;
   };
@@ -76,8 +86,48 @@ export interface AppEvents {
   };
   'dungeon:burstAnswer': { choiceIndex: number; timedOut?: boolean };
   'dungeon:combatAction': {
-    action: 'shoot' | 'retreat' | 'replay' | 'dodge' | 'cycleTarget' | 'primaryAttack' | 'ult' | 'interact';
+    action:
+      'shoot' | 'retreat' | 'replay' | 'dodge' | 'cycleTarget' | 'clearTarget' | 'primaryAttack' | 'ult' | 'interact';
+    direction?: 1 | -1;
   };
+  'combat:hit': {
+    sourceId: string;
+    targetId: string;
+    amount: number;
+    isCrit: boolean;
+    isPlayerTarget: boolean;
+    x: number;
+    y: number;
+  };
+  'combat:skillCast': {
+    actorId: string;
+    skillId: string;
+    effectId: string;
+    fxId: string;
+    origin: { x: number; y: number };
+    targetPoint: { x: number; y: number };
+    hitCount: number;
+  };
+  'combat:skillRejected': { actorId: string; skillId: string; reason: string; remainingMs?: number };
+  'combat:statusChanged': { targetId: string; statusId: string; active: boolean; durationMs?: number };
+  'combat:targetChanged': {
+    targetId: string | null;
+    targetName?: string;
+    hp?: number;
+    maxHp?: number;
+    isBoss?: boolean;
+    isElite?: boolean;
+  };
+  'combat:waveChanged': { wave: number; totalWaves: number; title: string; breakSec?: number };
+  'combat:bossPhase': { bossId: string; fromPhase: number; toPhase: number; hpPct: number };
+  'combat:bossStagger': { bossId: string; gauge: number; maxGauge: number; stunned: boolean };
+  'combat:counterWindow': { bossId: string; active: boolean; durationMs?: number; success?: boolean };
+  'combat:energyChanged': { energy: number; maxEnergy: number; inCombat: boolean };
+  'combat:lootDropped': { itemId: string; qty: number; x: number; y: number; autoLooted: boolean };
+  'combat:defeated': { fatalAttackName: string; tip: string; checkpointWave: number };
+  'combat:hitstop': { attackerId: string; targetId: string; durationMs: number };
+  'combat:knockback': { targetId: string; dx: number; dy: number; immune: boolean; staggerAdded: number };
+  'combat:consumableUsed': { itemId: string; hpRestored: number; enRestored: number; cooldownMs: number };
   'dungeon:debrief': {
     runScore: number;
     grade: 'S' | 'A' | 'B' | 'C';

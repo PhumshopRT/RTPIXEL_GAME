@@ -61,7 +61,7 @@ describe('Phase 2 Core Systems: 6 Projections, 30 v1 Skills, Hotbar & 10-Slot Eq
     expect(res.profile.schema).toBe(SAVE_SCHEMA);
     expect(res.profile.equippedSlots.apron).toBe('lead-apron');
     expect(res.profile.equippedSlots.dosimeter).toBe('dosimeter-badge');
-    expect(res.profile.hotbarSlots).toHaveLength(6);
+    expect(res.profile.hotbarSlots).toHaveLength(7);
     expect(res.profile.legacyState.relationships['mentor-maya']).toBe(40);
   });
 

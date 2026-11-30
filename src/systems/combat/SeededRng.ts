@@ -6,6 +6,11 @@ export class SeededRng {
     this.state = seed >>> 0 || 0x9e3779b9;
   }
 
+  /** Resets PRNG state deterministically to a new seed (for replay / devHooks). */
+  reseed(seed: number): void {
+    this.state = seed >>> 0 || 0x9e3779b9;
+  }
+
   /** Returns float in [0, 1). */
   nextFloat(): number {
     this.state = (this.state + 0x6d2b79f5) >>> 0;

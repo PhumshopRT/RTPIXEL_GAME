@@ -108,8 +108,8 @@ function main(): void {
   if (v1Skills.length !== 30) {
     errors.push(`Expected exact 30 mvpV1 skills (6 Common + 4x6 Spec), found ${v1Skills.length}`);
   }
-  if (skills.length !== 76) {
-    errors.push(`Expected exact 76 total Phase 6 skills (12 Common + 4x16 Spec), found ${skills.length}`);
+  if (skills.length !== 82) {
+    errors.push(`Expected exact 82 total skills (76 Phase 6 + 6 M3 Combat), found ${skills.length}`);
   }
   for (const s of skills) {
     for (const prereq of s.prereqs) {
@@ -289,8 +289,8 @@ function main(): void {
       rewards: { rarePool: string[]; codexCardId?: string };
     }>
   >('src/data/dungeons.json');
-  if (dungeons.length !== 5)
-    errors.push(`Expected exact 5 endgame dungeons in dungeons.json, found ${dungeons.length}`);
+  if (dungeons.length !== 6)
+    errors.push(`Expected exact 6 endgame dungeons in dungeons.json, found ${dungeons.length}`);
   for (const dg of dungeons) {
     if (dg.stages.length < 4) errors.push(`Dungeon ${dg.id} expected 4 stages`);
     for (const b of dg.clinicalBursts) {

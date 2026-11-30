@@ -15,6 +15,9 @@ export interface SkillNodeDef {
   mvpV1?: boolean;
   kind?: 'passive_ux' | 'active_dungeon';
   cooldownMs?: number;
+  energyCost?: number;
+  maxLevel?: number;
+  isUltimate?: boolean;
   fxId?: string;
   tier: number;
   cost: number;
@@ -23,9 +26,67 @@ export interface SkillNodeDef {
   nameEn: string;
   descTh: string;
   descEn: string;
+  realityTh?: string;
+  realityEn?: string;
   icon: string;
   effect: { type: string; value: number };
 }
+
+export interface SkillUpgradeCost {
+  coins: number;
+  mats: Array<{ id: string; qty: number }>;
+}
+
+export const COMBAT_STARTER_SKILL_IDS = [
+  'skill.combat.photon_burst',
+  'skill.combat.pulse_scan',
+  'skill.combat.shield_barrier',
+  'skill.combat.static_field',
+  'skill.combat.resonance_wave',
+  'skill.combat.xray_overdrive',
+] as const;
+
+const REGULAR_UPGRADE_COSTS: Record<number, SkillUpgradeCost> = {
+  2: { coins: 120, mats: [{ id: 'mat-noise-crystal', qty: 2 }] },
+  3: {
+    coins: 220,
+    mats: [
+      { id: 'mat-noise-crystal', qty: 4 },
+      { id: 'mat-phantom-shard', qty: 1 },
+    ],
+  },
+  4: {
+    coins: 360,
+    mats: [
+      { id: 'mat-phantom-shard', qty: 3 },
+      { id: 'mat-noise-king-core', qty: 1 },
+    ],
+  },
+  5: {
+    coins: 550,
+    mats: [
+      { id: 'mat-phantom-shard', qty: 5 },
+      { id: 'mat-noise-king-core', qty: 2 },
+    ],
+  },
+};
+
+const ULT_UPGRADE_COSTS: Record<number, SkillUpgradeCost> = {
+  2: {
+    coins: 450,
+    mats: [
+      { id: 'mat-phantom-shard', qty: 4 },
+      { id: 'mat-noise-king-core', qty: 2 },
+    ],
+  },
+  3: {
+    coins: 800,
+    mats: [
+      { id: 'mat-phantom-shard', qty: 6 },
+      { id: 'mat-noise-king-core', qty: 4 },
+    ],
+  },
+};
 
 export interface ComputedSkillModifiers {
   highlightMismatch: boolean;
@@ -161,8 +222,13 @@ export class SkillTreeSystem {
         draft.skillPoints -= skill.cost;
         draft.unlockedSkills.push(id);
         if (skill.kind === 'active_dungeon' && !draft.hotbarSlots.includes(id)) {
-          const emptyIdx = draft.hotbarSlots.findIndex((s) => s === null);
-          if (emptyIdx !== -1) draft.hotbarSlots[emptyIdx] = id;
+          const isUlt = skill.tier >= 5 || skill.id === 'skill.combat.xray_overdrive';
+          if (isUlt && !draft.hotbarSlots[5]) {
+            draft.hotbarSlots[5] = id;
+          } else {
+            const emptyIdx = draft.hotbarSlots.slice(0, 5).findIndex((s) => s === null);
+            if (emptyIdx !== -1) draft.hotbarSlots[emptyIdx] = id;
+          }
         }
       }
     });
@@ -189,13 +255,109 @@ export class SkillTreeSystem {
       draft.coins = Math.max(0, draft.coins - costCoins);
       draft.skillPoints += refunded;
       draft.unlockedSkills = [];
-      draft.hotbarSlots = [null, null, null, null, null, null];
+      draft.skillLevels = {};
+      draft.hotbarSlots = [null, null, null, null, null, null, null];
       // Allow respec at ALL levels (including >25 and >75) to reset primary & secondary specializations cleanly
       draft.specId = 'none';
       draft.secondarySpecId = 'none';
     });
     eventBus.emit('skill:respecCompleted', { refundSp: refunded, coinCost: costCoins });
     eventBus.emit('audio:play', { cue: 'ui_click' });
+    return true;
+  }
+
+  getSkillLevel(skillId: string, profile: ProfileV7 = gameStore.getProfile()): number {
+    if (!profile.unlockedSkills.includes(skillId)) return 0;
+    return Math.max(1, profile.skillLevels?.[skillId] ?? 1);
+  }
+
+  getSkillMaxLevel(skill: SkillNodeDef): number {
+    return skill.maxLevel ?? (skill.isUltimate ? 3 : 5);
+  }
+
+  getUpgradeCost(skill: SkillNodeDef, targetLevel: number): SkillUpgradeCost | undefined {
+    return skill.isUltimate ? ULT_UPGRADE_COSTS[targetLevel] : REGULAR_UPGRADE_COSTS[targetLevel];
+  }
+
+  getSkillRankScaling(
+    skillId: string,
+    level: number,
+  ): {
+    damageMult: number;
+    energyReduction: number;
+    cooldownMult: number;
+  } {
+    const safeLv = Math.max(1, level);
+    const def = this.getSkill(skillId);
+    const isUlt = Boolean(def?.isUltimate);
+    return {
+      damageMult: 1 + (safeLv - 1) * (isUlt ? 0.2 : 0.15),
+      energyReduction: safeLv >= 4 ? 3 : 0,
+      cooldownMult: Math.max(0.75, 1 - (safeLv - 1) * 0.05),
+    };
+  }
+
+  canUpgradeSkill(
+    skillId: string,
+    profile: ProfileV7 = gameStore.getProfile(),
+  ): { ok: boolean; reason?: string; nextLevel?: number; cost?: SkillUpgradeCost } {
+    const skill = this.getSkill(skillId);
+    if (!skill) return { ok: false, reason: 'unknown_skill' };
+    if (skill.kind !== 'active_dungeon') return { ok: false, reason: 'not_active' };
+    if (!profile.unlockedSkills.includes(skillId)) return { ok: false, reason: 'not_learned' };
+    const curLv = this.getSkillLevel(skillId, profile);
+    const maxLv = this.getSkillMaxLevel(skill);
+    if (curLv >= maxLv) return { ok: false, reason: 'max_level' };
+    const nextLevel = curLv + 1;
+    const cost = this.getUpgradeCost(skill, nextLevel);
+    if (!cost) return { ok: false, reason: 'no_cost_table' };
+    if (profile.coins < cost.coins) return { ok: false, reason: 'insufficient_coins', nextLevel, cost };
+    for (const mat of cost.mats) {
+      if ((profile.inventory[mat.id] ?? 0) < mat.qty) {
+        return { ok: false, reason: `missing_mat_${mat.id}`, nextLevel, cost };
+      }
+    }
+    return { ok: true, nextLevel, cost };
+  }
+
+  upgradeSkill(skillId: string): boolean {
+    const check = this.canUpgradeSkill(skillId);
+    if (!check.ok || !check.cost || !check.nextLevel) return false;
+    const cost = check.cost;
+    const nextLevel = check.nextLevel;
+    gameStore.mutateProfile('skill_change', (draft) => {
+      draft.coins = Math.max(0, draft.coins - cost.coins);
+      for (const mat of cost.mats) {
+        const left = Math.max(0, (draft.inventory[mat.id] ?? 0) - mat.qty);
+        if (left === 0) delete draft.inventory[mat.id];
+        else draft.inventory[mat.id] = left;
+      }
+      draft.skillLevels = { ...(draft.skillLevels ?? {}), [skillId]: nextLevel };
+    });
+    eventBus.emit('audio:play', { cue: 'level_up' });
+    return true;
+  }
+
+  /** Grants free Photon Burst Lv.1 on first dungeon entry if player has no combat skills yet (0 SP). */
+  grantTutorialCombatSkill(): boolean {
+    const profile = gameStore.getProfile();
+    if (profile.tutorialCombatSkillGranted) return false;
+    const hasCombat = COMBAT_STARTER_SKILL_IDS.some((id) => profile.unlockedSkills.includes(id));
+    if (hasCombat) return false;
+    const freeId = 'skill.combat.photon_burst';
+    if (!this.getSkill(freeId)) return false;
+
+    gameStore.mutateProfile('skill_change', (draft) => {
+      if (!draft.unlockedSkills.includes(freeId)) {
+        draft.unlockedSkills.push(freeId);
+      }
+      draft.skillLevels = { ...(draft.skillLevels ?? {}), [freeId]: 1 };
+      draft.tutorialCombatSkillGranted = true;
+      if (!draft.hotbarSlots.includes(freeId)) {
+        const emptyIdx = draft.hotbarSlots.slice(0, 5).findIndex((s) => s === null);
+        if (emptyIdx !== -1) draft.hotbarSlots[emptyIdx] = freeId;
+      }
+    });
     return true;
   }
 

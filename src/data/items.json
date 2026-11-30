@@ -236,6 +236,34 @@
     "iconKey": "icon-bag"
   },
   {
+    "id": "item-hospital-corn-soup",
+    "nameTh": "ซุปข้าวโพดอุ่นโรงพยาบาล (Warm Corn Soup)",
+    "nameEn": "Hospital Warm Corn Soup",
+    "category": "consumable",
+    "rarity": "common",
+    "priceCoins": 75,
+    "staminaRestore": 35,
+    "hpRestorePct": 0.35,
+    "cooldownMs": 12000,
+    "descriptionTh": "ซุปอุ่นสูตรโภชนาการโรงพยาบาล ฟื้นฟู HP +35% ทันทีในดันเจี้ยน (CD 12 วิ) หรือ Stamina +35 นอกดันเจี้ยน (SIM)",
+    "descriptionEn": "Warm hospital nutrition soup restoring +35% HP in dungeons (12s CD) or +35 Stamina outside (SIM).",
+    "iconKey": "icon-bag"
+  },
+  {
+    "id": "item-honey-lime-electrolyte",
+    "nameTh": "น้ำผึ้งมะนาวเกลือแร่ (Honey Lime Drink)",
+    "nameEn": "Honey Lime Electrolyte Drink",
+    "category": "consumable",
+    "rarity": "uncommon",
+    "priceCoins": 95,
+    "staminaRestore": 25,
+    "energyRestore": 50,
+    "cooldownMs": 20000,
+    "descriptionTh": "เครื่องดื่มเกลือแร่น้ำผึ้งมะนาวเย็น ฟื้นฟู Energy +50 ทันทีในดันเจี้ยน (CD 20 วิ) หรือ Stamina +25 นอกดันเจี้ยน (SIM)",
+    "descriptionEn": "Chilled honey-lime electrolyte drink restoring +50 Energy in dungeons (20s CD) or +25 Stamina outside (SIM).",
+    "iconKey": "icon-bag"
+  },
+  {
     "id": "scroll-15pct-rule",
     "nameTh": "ตำราสรุปกฎ 15% kVp (Protocol Card)",
     "nameEn": "15% kVp Rule Protocol Scroll",
@@ -293,6 +321,39 @@
     "priceCoins": 160,
     "descriptionTh": "โลหะความหนาแน่นสูงสำหรับคราฟต์ตรา Golden Ray และอุปกรณ์ขั้นสูง",
     "descriptionEn": "High-atomic-number shielding foil for senior tier craft blueprints.",
+    "iconKey": "icon-achievement"
+  },
+  {
+    "id": "mat-noise-crystal",
+    "nameTh": "ผลึกสัญญาณรบกวน (Noise Crystal)",
+    "nameEn": "Noise Crystal",
+    "category": "material",
+    "rarity": "uncommon",
+    "priceCoins": 60,
+    "descriptionTh": "ผลึก Quantum Noise จาก Noise Slime ใช้สำหรับอัปเกรดสกิลต่อสู้ Lv.2–3 (SIM)",
+    "descriptionEn": "Quantum noise crystal dropped by Noise Slimes; used for Lv.2–3 combat skill upgrades.",
+    "iconKey": "icon-sponge"
+  },
+  {
+    "id": "mat-phantom-shard",
+    "nameTh": "เศษภาพหลอนการเคลื่อนไหว (Phantom Shard)",
+    "nameEn": "Phantom Shard",
+    "category": "material",
+    "rarity": "rare",
+    "priceCoins": 110,
+    "descriptionTh": "เศษคลื่นรบกวนจาก Motion Phantom ใช้สำหรับอัปเกรดสกิลต่อสู้ Lv.3–5 (SIM)",
+    "descriptionEn": "Motion blur shard dropped by Motion Phantoms; used for Lv.3–5 skill upgrades.",
+    "iconKey": "icon-skills"
+  },
+  {
+    "id": "mat-noise-king-core",
+    "nameTh": "แกนกลาง Noise King (Noise King Core)",
+    "nameEn": "Noise King Core",
+    "category": "material",
+    "rarity": "epic",
+    "priceCoins": 250,
+    "descriptionTh": "แกนพลังงานจากบอส Noise King ใช้สำหรับอัปเกรดสกิลขั้นสูง Lv.4–5 และ Ultimate (SIM)",
+    "descriptionEn": "Boss core from the Noise King; used for Lv.4–5 & Ultimate combat skill upgrades.",
     "iconKey": "icon-achievement"
   },
   {
@@ -369,5 +430,17 @@
     "descriptionEn": "NucMed Boss Codex Card (+10% Scatter Res, +12% EXP & Coins, 18F-FDG Uptake ref).",
     "iconKey": "icon-achievement",
     "stats": { "scatterResPct": 10, "extraXpPct": 12, "extraCoinPct": 12 }
+  },
+  {
+    "id": "title-noise-breaker",
+    "nameTh": "ฉายา: ผู้สลายสัญญาณรบกวน (Noise Breaker)",
+    "nameEn": "Title: Noise Breaker",
+    "category": "title",
+    "slot": "title",
+    "priceCoins": 300,
+    "descriptionTh": "ฉายาเกียรติยศ First Clear ห้องปฏิบัติการ Noise Lab (SIM)",
+    "descriptionEn": "Honor title awarded for First Clear of Noise Laboratory (SIM).",
+    "iconKey": "icon-achievement",
+    "stats": { "extraCoinPct": 5, "extraXpPct": 5 }
   }
 ]

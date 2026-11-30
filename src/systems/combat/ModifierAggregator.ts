@@ -7,6 +7,10 @@ import type { CombatEntityState, CombatStats, EffectSpec } from './types';
 export const COMBAT_ARMOR_K = 100;
 export const MAX_COMBAT_DAMAGE = 9999;
 export const MAX_GEAR_POWER_GAIN_RATIO = 0.3; // Gear never exceeds +30% power delta over naked baseline
+export const MAX_COMBAT_ENERGY = 100;
+export const ENERGY_REGEN_COMBAT_PER_SEC = 4;
+export const ENERGY_REGEN_OOC_PER_SEC = 8;
+export const ENERGY_ON_BASIC_HIT = 3;
 
 /** Computes CombatStats enforcing the <=30% equipment power cap and active status modifiers. */
 export function computeCombatStats(
@@ -45,12 +49,26 @@ export function computeCombatStats(
     5 + passiveCritBonus + (playerEntity?.statuses.some((s) => s.statusId === 'status.player.triage_focus') ? 12 : 0);
   const rawCdrPct = passiveCdrBonus + Math.round((statusMods.cooldownRateMult - 1) * 100);
 
+  const maxShield = Math.min(550, Math.max(100, baseShield + cappedStamina + passiveShieldBonus));
+  const potency = Math.min(250, Math.max(20, basePotency + cappedPotency + passivePotencyBonus));
+  const scatterDef = Math.min(220, equipment.scatterResPct * 2 + (skillMods.mriInterlock ? 8 : 0));
+  const critRatePct = Math.min(65, Math.max(5, rawCritPct));
+  const critMult = 1.5;
+
   return {
-    maxShield: Math.min(550, Math.max(100, baseShield + cappedStamina + passiveShieldBonus)),
-    potency: Math.min(250, Math.max(20, basePotency + cappedPotency + passivePotencyBonus)),
-    scatterDef: Math.min(220, equipment.scatterResPct * 2 + (skillMods.mriInterlock ? 8 : 0)),
-    critRatePct: Math.min(65, Math.max(5, rawCritPct)),
-    critMult: 1.5,
+    maxShield,
+    maxHp: maxShield,
+    atk: potency,
+    def: scatterDef,
+    potency,
+    scatterDef,
+    critRatePct,
+    critRate: critRatePct / 100,
+    critMult,
+    critDmg: critMult,
+    maxEnergy: MAX_COMBAT_ENERGY,
+    energyRegenCombat: ENERGY_REGEN_COMBAT_PER_SEC,
+    energyRegenOoc: ENERGY_REGEN_OOC_PER_SEC,
     cdrPct: Math.min(40, Math.max(0, rawCdrPct)),
     moveSpeedPx,
     poiseBreakMult: Math.min(1.5, 1 + (skillMods.rtLaserCue ? 0.12 : 0) + (skillMods.collimationSnap ? 0.1 : 0)),
@@ -72,12 +90,19 @@ export function computeSkillDamage(params: {
   target: CombatEntityState;
   statusSystem: StatusSystem;
   rng: SeededRng;
+  skillLevel?: number;
 }): DamageRollResult {
-  const { spec, casterStats, caster, target, statusSystem, rng } = params;
+  const { spec, casterStats, caster, target, statusSystem, rng, skillLevel = 1 } = params;
   const casterMods = statusSystem.getAggregatedMods(caster);
   const targetMods = statusSystem.getAggregatedMods(target);
 
-  const rawDmg = (spec.power + casterStats.potency * spec.potencyRatio) * casterMods.damageDealtMult;
+  const isUlt = Boolean(spec.ultCost || spec.tags.includes('ult'));
+  const rankMult = 1 + Math.max(0, skillLevel - 1) * (isUlt ? 0.2 : 0.15);
+  const baseDamage =
+    typeof spec.powerPct === 'number'
+      ? casterStats.atk * spec.powerPct
+      : spec.power + casterStats.potency * spec.potencyRatio;
+  const rawDmg = baseDamage * rankMult * casterMods.damageDealtMult;
   const hasArmorCrack = target.statuses.some((s) => s.statusId === 'status.enemy.armor_cracked');
   const effectiveArmor = Math.max(0, target.armor * (hasArmorCrack ? 0.72 : 1));
   const mitigated = rawDmg * (COMBAT_ARMOR_K / (COMBAT_ARMOR_K + effectiveArmor));
@@ -95,8 +120,8 @@ export function computeSkillDamage(params: {
   const roiMarked = target.statuses.some((s) => s.statusId === 'status.enemy.roi_marked');
   const critChance = Math.min(0.65, (casterStats.critRatePct + (roiMarked ? 15 : 0)) / 100);
   const isCrit = rng.nextFloat() < critChance || target.counterWindowUntilTick > 0;
-  const critMult = isCrit ? casterStats.critMult : 1.0;
-  const variance = rng.nextRange(0.92, 1.08);
+  const critMult = isCrit ? casterStats.critDmg : 1.0;
+  const variance = rng.nextRange(0.95, 1.05);
 
   const scaled = Math.round(mitigated * weaknessMult * targetMods.damageTakenMult * critMult * variance);
   return {
