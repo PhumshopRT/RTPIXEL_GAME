@@ -98,30 +98,49 @@ export class FxManager {
     return this.spawnInternal(texKey, framePrefix, x, y, { ...opts, layer, frameRate: fps }, reduced);
   }
 
-  /** Integer pixel-aligned Segmented Beam (replaces stretched/rotated sprite beams). */
+  /** Integer pixel-aligned Segmented Beam (stepped energy rail + glowing plasma nodes + safe spark crackles). */
   playSegmentedBeam(sx: number, sy: number, ex: number, ey: number, coreColor = 0xd9fbff, rimColor = 0x52cfff): void {
     if (!this.scene.scene.isActive()) return;
     const g = this.scene.add.graphics().setDepth(920);
     const dx = ex - sx;
     const dy = ey - sy;
     const dist = Math.max(8, Math.hypot(dx, dy));
-    const segments = Math.max(3, Math.min(18, Math.round(dist / 8)));
+    const segments = Math.max(4, Math.min(22, Math.round(dist / 7)));
+    const nx = -dy / dist;
+    const ny = dx / dist;
+
+    // Outer beam halo glow + alternating stepped lightning-pulse side sparks
     for (let i = 0; i <= segments; i++) {
       const t = i / segments;
       const px = Math.round(sx + dx * t);
       const py = Math.round(sy + dy * t);
-      const radius = i === 0 || i === segments ? 4 : 3;
-      g.fillStyle(rimColor, 0.9);
+      const radius = i === 0 || i === segments ? 6 : i % 3 === 0 ? 4 : 3;
+      g.fillStyle(rimColor, 0.45);
+      g.fillRect(px - radius - 1, py - radius - 1, (radius + 1) * 2, (radius + 1) * 2);
+      g.fillStyle(rimColor, 0.92);
       g.fillRect(px - radius, py - radius, radius * 2, radius * 2);
       g.fillStyle(coreColor, 1);
       g.fillRect(px - (radius - 1), py - (radius - 1), Math.max(2, radius * 2 - 2), Math.max(2, radius * 2 - 2));
+      if (i > 0 && i < segments && i % 2 === 1) {
+        const jx = Math.round(px + nx * ((i % 4 === 1 ? 1 : -1) * 5));
+        const jy = Math.round(py + ny * ((i % 4 === 1 ? 1 : -1) * 5));
+        g.fillStyle(0xffffff, 0.95);
+        g.fillRect(jx - 1, jy - 1, 2, 2);
+      }
     }
     this.scene.tweens.add({
       targets: g,
       alpha: 0,
-      duration: 140,
+      duration: 180,
       onComplete: () => g.destroy(),
     });
+  }
+
+  /** Subtle impact shake respecting Reduced Motion accessibility setting. */
+  triggerCameraShake(intensity = 0.0032, durationMs = 90): void {
+    if (!this.scene.scene.isActive() || !this.scene.cameras?.main) return;
+    if (gameStore.getProfile().settings.reducedMotion) return;
+    this.scene.cameras.main.shake(Math.min(160, durationMs), Math.min(0.006, intensity));
   }
 
   /** WCAG 2.3.1 governed camera/screen flash shared across scenes. */

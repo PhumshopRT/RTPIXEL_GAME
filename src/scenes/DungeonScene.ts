@@ -362,7 +362,7 @@ export class DungeonScene extends Phaser.Scene {
             const enemy = this.liveEnemies.find((e) => e.id === targetId);
             const pos = ev.payload.pos as { x?: number; y?: number } | undefined;
             const fxX = enemy?.sprite.x ?? Number(pos?.x ?? this.player.x);
-            const fxY = (enemy?.sprite.y ?? Number(pos?.y ?? this.player.y)) - 10;
+            const fxY = (enemy?.sprite.y ?? Number(pos?.y ?? this.player.y)) - 14;
             if (!hasSkillCast) {
               const srcObj =
                 sourceId === 'player'
@@ -372,9 +372,12 @@ export class DungeonScene extends Phaser.Scene {
                     : undefined;
               if (srcObj) {
                 const isPlayerBeam = sourceId === 'player';
+                if (isPlayerBeam) {
+                  this.worldFx?.playBurst('fx.combat.player.muzzle', srcObj.x, srcObj.y - 14, { scale: 0.85 });
+                }
                 this.worldFx?.playSegmentedBeam(
                   srcObj.x,
-                  srcObj.y - 12,
+                  srcObj.y - 14,
                   fxX,
                   fxY,
                   isPlayerBeam ? 0xd9fbff : 0xa6f7cb,
@@ -382,20 +385,32 @@ export class DungeonScene extends Phaser.Scene {
                 );
               }
             }
-            if (ev.type === 'combat.crit') {
-              this.worldFx?.playBurst('fx.combat.player.hit_crit', fxX, fxY, { critical: true });
-              this.worldFx?.triggerSafeFlash(0.18, 120, [255, 212, 71]);
+            if (ev.type === 'combat.crit' || amount >= 28) {
+              const scale = ev.type === 'combat.crit' ? 1.18 : 1.05;
+              this.worldFx?.playBurst('fx.combat.player.combo3', fxX, fxY, { critical: true, scale });
+              this.worldFx?.playBurst('fx.combat.player.hit_crit', fxX, fxY, { critical: true, scale });
+              this.worldFx?.triggerSafeFlash(0.16, 110, [255, 212, 71]);
+              this.worldFx?.triggerCameraShake(0.0028, 80);
             } else {
               this.worldFx?.playBurst('fx.combat.player.hit_normal', fxX, fxY);
             }
             if (enemy) {
+              if (enemy.sprite.scene && enemy.hp > amount) {
+                enemy.sprite.setTintFill(0xffffff);
+                const flashTimer = this.time.delayedCall(65, () => {
+                  if (this.scene.isActive() && enemy.sprite.scene) {
+                    enemy.sprite.clearTint();
+                  }
+                });
+                this.bag.trackCleanup(() => flashTimer.remove(false));
+              }
               const ent = this.combatCore.getEntity(targetId);
               if (ent) enemy.hp = ent.hp;
               const barW = enemy.boss ? 44 : 28;
               enemy.hpFill.width = Math.max(0, Math.round((enemy.hp / enemy.maxHp) * barW));
               this.spawnFloatingTag(
                 enemy.sprite.x,
-                enemy.sprite.y - 22,
+                enemy.sprite.y - (enemy.boss ? 40 : 28),
                 `${ev.type === 'combat.crit' ? 'CRIT ' : ''}-${amount}`,
                 ev.type === 'combat.crit' ? '#ffd447' : '#88c8ff',
               );
@@ -409,27 +424,46 @@ export class DungeonScene extends Phaser.Scene {
                 }
               }
               if (enemy.hp === 0) {
-                enemy.sprite.setVisible(false);
+                enemy.sprite.clearTint().setVisible(false);
                 enemy.hpBg.setVisible(false);
                 enemy.hpFill.setVisible(false);
               }
             }
           } else if (ev.type === 'combat.skill.cast') {
             const fxId = String(ev.payload.fxId ?? '');
+            const skillId = String(ev.payload.skillId ?? '');
             const origin = ev.payload.origin as { x?: number; y?: number } | undefined;
             const targetPoint = ev.payload.targetPoint as { x?: number; y?: number } | undefined;
             const binding = fxId ? fxBindingRegistry.get(fxId) : undefined;
+            const fxX = Number(targetPoint?.x ?? origin?.x ?? this.player.x);
+            const fxY = Number(targetPoint?.y ?? origin?.y ?? this.player.y);
             if (binding?.shapeHint === 'seg_beam' && origin && targetPoint) {
+              this.worldFx?.playBurst(
+                'fx.combat.player.muzzle',
+                Number(origin.x ?? this.player.x),
+                Number(origin.y ?? this.player.y) - 14,
+              );
               this.worldFx?.playSegmentedBeam(
                 Number(origin.x ?? this.player.x),
-                Number(origin.y ?? this.player.y) - 12,
-                Number(targetPoint.x ?? this.player.x),
-                Number(targetPoint.y ?? this.player.y),
+                Number(origin.y ?? this.player.y) - 14,
+                fxX,
+                fxY,
+                0xfff0a6,
+                0x52cfff,
               );
-            } else if (fxId) {
-              const fxX = Number(targetPoint?.x ?? origin?.x ?? this.player.x);
-              const fxY = Number(targetPoint?.y ?? origin?.y ?? this.player.y);
-              this.worldFx?.playBurst(fxId, fxX, fxY);
+            }
+            if (fxId) {
+              const isUlt = skillId.includes('iterative') || skillId.includes('isocenter') || fxId.includes('pillar');
+              this.worldFx?.playBurst(fxId, fxX, fxY, { critical: isUlt, scale: isUlt ? 1.25 : 1.08 });
+              if (isUlt) {
+                this.worldFx?.playBurst('fx.boss.lord_scatter.barrier_shatter', fxX, fxY, {
+                  critical: true,
+                  scale: 1.15,
+                });
+                this.worldFx?.playBurst('fx.combat.boss.sunburst', fxX, fxY - 12, { critical: true });
+                this.worldFx?.triggerSafeFlash(0.2, 130, [255, 240, 166]);
+                this.worldFx?.triggerCameraShake(0.004, 110);
+              }
             }
           } else if (ev.type === 'combat.entity.defeated') {
             const defeatedId = String(ev.payload.entityId ?? '');
@@ -456,12 +490,14 @@ export class DungeonScene extends Phaser.Scene {
               if (!this.encounteredKinds.includes(deadEnemy.kind)) {
                 this.encounteredKinds.push(deadEnemy.kind);
               }
-              this.worldFx?.playBurst('fx.combat.enemy.poof', deadEnemy.sprite.x, deadEnemy.sprite.y - 12);
+              this.worldFx?.playBurst('fx.combat.enemy.poof', deadEnemy.sprite.x, deadEnemy.sprite.y - 14, {
+                critical: true,
+              });
               this.worldFx?.playBurst('fx.combat.enemy.loot_drop', deadEnemy.sprite.x, deadEnemy.sprite.y);
             }
           } else if (ev.type === 'combat.dash') {
             this.player.setPosition(Number(ev.payload.x ?? this.player.x), Number(ev.payload.y ?? this.player.y));
-            this.worldFx?.playBurst('fx.combat.player.dash_wind', this.player.x, this.player.y);
+            this.worldFx?.playBurst('fx.combat.player.dash_wind', this.player.x, this.player.y - 10);
             this.spawnFloatingTag(
               this.player.x,
               this.player.y - 26,
@@ -483,8 +519,13 @@ export class DungeonScene extends Phaser.Scene {
             if (boss) {
               this.worldFx?.playBurst('fx.boss.lord_scatter.barrier_raise', boss.sprite.x, boss.sprite.y - 24, {
                 critical: true,
+                scale: 1.15,
+              });
+              this.worldFx?.playBurst('fx.combat.boss.sunburst', boss.sprite.x, boss.sprite.y - 24, {
+                critical: true,
               });
               this.worldFx?.triggerSafeFlash(0.2, 160, [255, 212, 71]);
+              this.worldFx?.triggerCameraShake(0.004, 110);
             }
             const bid = String(ev.payload.clinicalBurstId ?? '');
             const bDef = bid ? this.dungeonDef.clinicalBursts.find((b) => b.id === bid) : undefined;
@@ -497,9 +538,18 @@ export class DungeonScene extends Phaser.Scene {
               this.worldFx?.playBurst('fx.ui.combat.counter_ring', boss.sprite.x, boss.sprite.y - 24, {
                 critical: true,
               });
+              this.worldFx?.playBurst('fx.skill.rt.isocenter_pillar', boss.sprite.x, boss.sprite.y - 24, {
+                critical: true,
+                scale: 1.25,
+              });
               this.worldFx?.playBurst('fx.boss.lord_scatter.barrier_shatter', boss.sprite.x, boss.sprite.y - 24, {
                 critical: true,
+                scale: 1.15,
               });
+              this.worldFx?.playBurst('fx.combat.boss.sunburst', boss.sprite.x, boss.sprite.y - 24, {
+                critical: true,
+              });
+              this.worldFx?.triggerCameraShake(0.0045, 120);
             }
             eventBus.emit('toast:show', {
               message: getLocale() === 'en' ? 'COUNTER WINDOW! (1.35x DMG)' : 'เกราะแตก! โอกาสโต้กลับ (1.35× DMG)',
@@ -1264,7 +1314,12 @@ export class DungeonScene extends Phaser.Scene {
       this.chestSprite.setFrame('loot-chest-open');
       this.worldFx?.playBurst('fx.dungeon.loot.chest_open', this.chestSprite.x, this.chestSprite.y - 10, {
         critical: true,
+        scale: 1.15,
       });
+      this.worldFx?.playBurst('fx.combat.boss.sunburst', this.chestSprite.x, this.chestSprite.y - 18, {
+        critical: true,
+      });
+      this.worldFx?.triggerCameraShake(0.0025, 90);
     }
     this.chestPromptText?.destroy();
     this.chestPromptText = undefined;
