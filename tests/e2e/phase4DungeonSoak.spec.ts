@@ -42,7 +42,7 @@ test.describe('Phase 4 Scatter Phantom Crypt, AI Fellows, Bursts & MVP Gate E2E'
     await page.waitForTimeout(180);
     await page.keyboard.press('KeyE');
     await page.waitForTimeout(240);
-    await page.screenshot({ path: 'art/review/p4-guild-fellows-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p4-guild-fellows-1280x720.png' });
 
     // Launch Scatter Phantom Crypt straight from Guild Party Board CTA (920, 584)
     await clickCanvas(page, 920, 584);
@@ -64,7 +64,7 @@ test.describe('Phase 4 Scatter Phantom Crypt, AI Fellows, Bursts & MVP Gate E2E'
       }
 
       if (dg.stage === 4 && dg.playerX >= 680 && !combatShotTaken) {
-        await page.screenshot({ path: 'art/review/p4-dungeon-combat-1280x720.png' });
+        await page.screenshot({ path: 'test-results/e2e-screenshots/p4-dungeon-combat-1280x720.png' });
         combatShotTaken = true;
       }
 
@@ -79,7 +79,7 @@ test.describe('Phase 4 Scatter Phantom Crypt, AI Fellows, Bursts & MVP Gate E2E'
     // Wait cleanly until victory debrief appears
     await page.waitForFunction(() => Boolean(window.__RTPIXEL__?.getDungeonState?.()?.cleared), { timeout: 15000 });
     await page.waitForTimeout(250);
-    await page.screenshot({ path: 'art/review/p4-dungeon-debrief-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p4-dungeon-debrief-1280x720.png' });
 
     // Verify rewards, achievement & FPS
     const afterClear = await page.evaluate(() => window.__RTPIXEL__!.getState());

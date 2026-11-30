@@ -46,7 +46,7 @@ test.describe('Phase 4 Progression, Skill Tree DAG, Menus & Schema-5 E2E', () =>
     // Select rp-alara-heart node (Tier 1, col 3 -> center ~750, 218)
     await clickCanvas(page, 750, 218);
     await page.waitForTimeout(180);
-    await page.screenshot({ path: 'docs/screenshots/p4-skill-tree.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p4-skill-tree.png' });
 
     // Confirm unlock button (986, 481)
     await clickCanvas(page, 986, 481);
@@ -68,7 +68,7 @@ test.describe('Phase 4 Progression, Skill Tree DAG, Menus & Schema-5 E2E', () =>
     await page.waitForTimeout(150);
     await clickCanvas(page, 658, 564); // Start Quiz (3 Qs)
     await page.waitForTimeout(150);
-    await page.screenshot({ path: 'docs/screenshots/p4-learning-quiz.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p4-learning-quiz.png' });
     await clickCanvas(page, 800, 334); // Q1: Choice 0 (ALARA)
     await page.waitForTimeout(120);
     await clickCanvas(page, 800, 404); // Q2: Choice 1 (Justify)
@@ -116,6 +116,7 @@ test.describe('Phase 4 Progression, Skill Tree DAG, Menus & Schema-5 E2E', () =>
     const schema5Raw = readFileSync(resolve('tests/fixtures/schema5.json'), 'utf8');
 
     await page.goto('/', { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.__RTPIXEL__?.getState().activeScene === 'TitleScene');
     await page.evaluate((raw) => {
       localStorage.setItem('radtech-pixel-profile', raw);
     }, schema5Raw);

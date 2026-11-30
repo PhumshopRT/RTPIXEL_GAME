@@ -30,7 +30,7 @@ test.describe('Phase 3 XRayRoom Gate Checks', () => {
     await page.waitForTimeout(450);
 
     // Capture crisp 1280x720 XRayRoom screenshot for visual review vs REF-XRAY
-    await page.screenshot({ path: 'docs/screenshots/p3-xray-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p3-xray-1280x720.png' });
 
     const initialMission = await page.evaluate(() => window.__RTPIXEL__!.getState().mission);
     expect(initialMission.heartsRemaining).toBe(3);
@@ -88,7 +88,7 @@ test.describe('Phase 3 XRayRoom Gate Checks', () => {
 
     // Wait for scanner reveal + review modal
     await page.waitForTimeout(950);
-    await page.screenshot({ path: 'docs/screenshots/p3-xray-review.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p3-xray-review.png' });
 
     const finalState = await page.evaluate(() => window.__RTPIXEL__!.getState());
     expect(finalState.mission.sessionComplete).toBe(true);
@@ -110,7 +110,7 @@ test.describe('Phase 3 XRayRoom Gate Checks', () => {
     await page.goto('/?scene=XRayRoomScene', { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.__RTPIXEL__?.getState().activeScene === 'XRayRoomScene');
     await page.waitForTimeout(450);
-    await page.screenshot({ path: 'test-results/p3-xray-844x390-live.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p3-xray-844x390-live.png' });
     expect(errors).toEqual([]);
     await ctx.close();
   });
@@ -123,11 +123,11 @@ test.describe('Phase 3 XRayRoom Gate Checks', () => {
 
     await page.evaluate(() => window.__RTPIXEL__?.setRigPreviewMode?.('chest_pa'));
     await page.waitForTimeout(150);
-    await page.screenshot({ path: 'art/review/p1-rig-xray-pa-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p1-rig-xray-pa-1280x720.png' });
 
     await page.evaluate(() => window.__RTPIXEL__?.setRigPreviewMode?.('chest_lat'));
     await page.waitForTimeout(150);
-    await page.screenshot({ path: 'art/review/p1-rig-xray-lat-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p1-rig-xray-lat-1280x720.png' });
 
     await page.evaluate(() => window.__RTPIXEL__?.setRigPreviewMode?.(null));
     expect(errors).toEqual([]);

@@ -34,7 +34,7 @@ test.describe('Phase 3 Multi-Zone Atlas, Porter Fast Travel, Shops, Crafting & Q
     await page.waitForTimeout(200);
     await clickCanvas(page, 655, 316);
     await page.waitForTimeout(200);
-    await page.screenshot({ path: 'art/review/p3-atlas-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p3-atlas-1280x720.png' });
 
     // Click Fast Travel CTA button (945, 581) -> Porter transfers directly into zone_ward_qa
     await clickCanvas(page, 945, 581);
@@ -54,7 +54,7 @@ test.describe('Phase 3 Multi-Zone Atlas, Porter Fast Travel, Shops, Crafting & Q
     // Click Choice 1 ("Quantum Mottle -> Double mAs...") at (819, 326)
     await clickCanvas(page, 819, 326);
     await page.waitForTimeout(250);
-    await page.screenshot({ path: 'art/review/p3-qa-lab-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p3-qa-lab-1280x720.png' });
 
     const afterQa = await page.evaluate(() => window.__RTPIXEL__!.getState());
     expect(afterQa.profile.completedCases).toContain('qa-quantum-mottle');
@@ -94,13 +94,13 @@ test.describe('Phase 3 Multi-Zone Atlas, Porter Fast Travel, Shops, Crafting & Q
     await clickCanvas(page, 945, 581); // Fast Travel CTA
     await page.waitForFunction(() => window.__RTPIXEL__?.getState().profile.currentZone === 'zone_supply_mall');
     await page.waitForTimeout(250);
-    await page.screenshot({ path: 'art/review/p6-supply-mall-warps-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p6-supply-mall-warps-1280x720.png' });
 
     await page.evaluate(() => window.__RTPIXEL__!.teleport(328, 148));
     await page.waitForTimeout(200);
     await page.keyboard.press('KeyE');
     await page.waitForTimeout(220);
-    await page.screenshot({ path: 'art/review/p3-supply-mall-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p3-supply-mall-1280x720.png' });
 
     await page.keyboard.press('Escape');
     await page.waitForTimeout(160);

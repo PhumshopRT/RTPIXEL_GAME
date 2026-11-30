@@ -38,13 +38,13 @@ test.describe('Phase 6 Endgame: 13 Zones, 76 Skills Dual-Spec, Boss #5 Isotope V
     expect(await page.evaluate(() => window.__RTPIXEL__!.getState().profile.skillPoints)).toBeGreaterThanOrEqual(20);
 
     // 2. Verify Plaza Portal Props + HUD Warp Button -> Open Hospital Atlas (1159, 299)
-    await page.screenshot({ path: 'art/review/p6-plaza-warps-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p6-plaza-warps-1280x720.png' });
     await clickCanvas(page, 1159, 299);
     await page.waitForFunction(() => window.__RTPIXEL__?.getState().activeMenu === 'map');
     await page.waitForTimeout(200);
     await clickCanvas(page, 232, 208); // zone_ward_ct node
     await page.waitForTimeout(150);
-    await page.screenshot({ path: 'art/review/p6-endgame-atlas-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p6-endgame-atlas-1280x720.png' });
 
     await clickCanvas(page, 945, 581); // Porter fast-travel to CT Suite
     await page.waitForFunction(() => window.__RTPIXEL__?.getState().profile.currentZone === 'zone_ward_ct');
@@ -119,7 +119,7 @@ test.describe('Phase 6 Endgame: 13 Zones, 76 Skills Dual-Spec, Boss #5 Isotope V
     expect(dualProfile.specId).toBe('ct');
     expect(dualProfile.secondarySpecId).toBe('mri');
     expect(dualProfile.achievements).toContain('radiography-master-99');
-    await page.screenshot({ path: 'art/review/p6-skills76-mri-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p6-skills76-mri-1280x720.png' });
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => window.__RTPIXEL__?.getState().activeMenu === null);
 
@@ -129,7 +129,7 @@ test.describe('Phase 6 Endgame: 13 Zones, 76 Skills Dual-Spec, Boss #5 Isotope V
     await page.waitForTimeout(150);
     await clickCanvas(page, 512, 136); // Boss Codex & Mentorship tab
     await page.waitForTimeout(180);
-    await page.screenshot({ path: 'art/review/p6-codex-mentors-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p6-codex-mentors-1280x720.png' });
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => window.__RTPIXEL__?.getState().activeMenu === null);
 
@@ -147,7 +147,7 @@ test.describe('Phase 6 Endgame: 13 Zones, 76 Skills Dual-Spec, Boss #5 Isotope V
     await page.waitForTimeout(150);
     await clickCanvas(page, 882, 142); // Page 2: Endgame 7-8 tab (px=220+462+136+64 = 882, py=112+30=142)
     await page.waitForTimeout(180);
-    await page.screenshot({ path: 'art/review/p6-xray8-cases-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p6-xray8-cases-1280x720.png' });
     await page.evaluate(() => {
       window.__RTPIXEL__!.selectCase!('l-spine-ap');
       window.__RTPIXEL__!.setRigPreviewMode!('l_spine_ap');

@@ -259,6 +259,44 @@ function sanitizeSpecId(value: unknown): SpecId {
   return value === 'xray' || value === 'ct' || value === 'mri' || value === 'rt' ? value : 'none';
 }
 
+function sanitizeClearedDungeons(
+  rawValue: unknown,
+  questProgress: Record<string, number>,
+  bestScores: Record<string, number>,
+): Record<string, DungeonProgressEntry> {
+  const out: Record<string, DungeonProgressEntry> = {};
+  if (isRecord(rawValue)) {
+    for (const [dungeonId, entry] of Object.entries(rawValue)) {
+      if (!isRecord(entry)) continue;
+      out[dungeonId] = {
+        clears: Math.floor(finiteNonNegative(entry.clears, 0)),
+        bestScore: Math.floor(finiteNonNegative(entry.bestScore, 0)),
+        pityCounter: Math.floor(finiteNonNegative(entry.pityCounter, 0)),
+      };
+    }
+  }
+  // Recover historical clears/pity tracked in questProgress['dg:<id>:clears|pity'] if clearedDungeons was wiped.
+  for (const [key, value] of Object.entries(questProgress)) {
+    const match = key.match(/^dg:(.+):clears$/);
+    if (!match) continue;
+    const dungeonId = match[1];
+    const qpClears = Math.floor(finiteNonNegative(value, 0));
+    const qpPity = Math.floor(finiteNonNegative(questProgress[`dg:${dungeonId}:pity`], 0));
+    const existing = out[dungeonId];
+    if (existing) {
+      existing.clears = Math.max(existing.clears, qpClears);
+      existing.bestScore = Math.max(existing.bestScore, Math.floor(finiteNonNegative(bestScores[dungeonId], 0)));
+    } else if (qpClears > 0 || qpPity > 0) {
+      out[dungeonId] = {
+        clears: qpClears,
+        bestScore: Math.floor(finiteNonNegative(bestScores[dungeonId], 0)),
+        pityCounter: qpPity,
+      };
+    }
+  }
+  return out;
+}
+
 function sanitizeHotbarSlots(value: unknown): Array<string | null> {
   const out: Array<string | null> = [null, null, null, null, null, null];
   if (!Array.isArray(value)) return out;
@@ -483,6 +521,9 @@ export function migrateProfile(raw: unknown): ProfileV8 | null {
   const unlockedZones = sanitizeStringArray(raw.unlockedZones) ?? ['hospital'];
   const unlockedPorters = sanitizeStringArray(raw.unlockedPorters) ?? [];
 
+  const bestScores = sanitizeNumberRecord(raw.bestScores);
+  const questProgress = sanitizeNumberRecord(raw.questProgress);
+
   return {
     ...base,
     xp: Math.floor(raw.xp),
@@ -492,14 +533,14 @@ export function migrateProfile(raw: unknown): ProfileV8 | null {
     chapter: Math.max(1, finiteNonNegative(raw.chapter, 1)),
     missions: finiteNonNegative(raw.missions, 0),
     completedCases,
-    bestScores: sanitizeNumberRecord(raw.bestScores),
+    bestScores,
     skillPoints: finiteNonNegative(raw.skillPoints, 0),
     unlockedSkills,
     specId: sanitizeSpecId(raw.specId),
     secondarySpecId: sanitizeSpecId(raw.secondarySpecId),
     hotbarSlots: sanitizeHotbarSlots(raw.hotbarSlots),
     questStates,
-    questProgress: sanitizeNumberRecord(raw.questProgress),
+    questProgress,
     inventory: inv,
     equipped,
     equippedSlots,
@@ -534,7 +575,7 @@ export function migrateProfile(raw: unknown): ProfileV8 | null {
     activeFellowIds: sanitizeStringArray(raw.activeFellowIds)?.length
       ? sanitizeStringArray(raw.activeFellowIds)!
       : ['fellow.sompong', 'fellow.mali', 'fellow.dr_keng'],
-    clearedDungeons: base.clearedDungeons,
+    clearedDungeons: sanitizeClearedDungeons(raw.clearedDungeons, questProgress, bestScores),
     codexCards: sanitizeStringArray(raw.codexCards) ?? [],
     mutedPlayers: sanitizeStringArray(raw.mutedPlayers) ?? [],
     cloudLastSyncAt: finiteNonNegative(raw.cloudLastSyncAt, 0),
@@ -602,8 +643,24 @@ export function loadProfile(storage: StorageLike = window.localStorage): LoadRes
   return { profile: migrated, status: 'loaded' };
 }
 
-/** Persists schema-7 profile atomically into localStorage. */
-export function saveProfile(profile: ProfileV7, storage: StorageLike = window.localStorage): void {
+function isValidProfileJson(raw: string | null): boolean {
+  if (!raw) return false;
+  try {
+    return migrateProfile(JSON.parse(raw)) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Persists validated profile into localStorage after copying the last valid snapshot to `.bak`. */
+export function saveProfile(profile: ProfileV8, storage: StorageLike = window.localStorage): void {
+  const prevRaw = storage.getItem(SAVE_KEY);
+  const existingBak = storage.getItem(BACKUP_KEY);
+  // Never overwrite a quarantined corrupt save payload inside BACKUP_KEY during recovery auto-saves.
+  const bakHoldsQuarantinedCorrupt = existingBak !== null && !isValidProfileJson(existingBak);
+  if (!bakHoldsQuarantinedCorrupt && isValidProfileJson(prevRaw) && prevRaw) {
+    storage.setItem(BACKUP_KEY, prevRaw);
+  }
   storage.setItem(SAVE_KEY, JSON.stringify(profile));
 }
 

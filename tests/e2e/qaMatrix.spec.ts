@@ -41,7 +41,7 @@ test.describe('Phase 5 QA Matrix, Leak Checks, Accessibility & Touch Targets', (
       await page.waitForFunction(() => Boolean(window.__RTPIXEL__?.getState().playerPos));
       await page.waitForTimeout(300);
       if (vp.name === '1920x1080' || vp.name === '1366x768') {
-        await page.screenshot({ path: `docs/screenshots/p5-hospital-${vp.name}.png` });
+        await page.screenshot({ path: `test-results/e2e-screenshots/p5-hospital-${vp.name}.png` });
       }
 
       // Check dock touch target scaling meets practical minimum cleanly

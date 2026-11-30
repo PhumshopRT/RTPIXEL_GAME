@@ -64,7 +64,7 @@ test.describe('Phase 5 Multiplayer Channels, Quick-Chat, PDPA Shield & Save v8 E
     await clickCanvas(page, 336, 441);
     await page.waitForTimeout(200);
 
-    await page.screenshot({ path: 'art/review/p5-multiplayer-pdpa-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p5-multiplayer-pdpa-1280x720.png' });
 
     const beforeReload = await page.evaluate(() => window.__RTPIXEL__!.getState().profile);
     expect(beforeReload.schema).toBe(8);

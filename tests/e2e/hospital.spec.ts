@@ -24,7 +24,7 @@ test.describe('Phase 2 HospitalWorld Gate Checks', () => {
     await page.waitForTimeout(450);
 
     // 1. Capture clean initial 1280x720 HospitalWorld screenshot for visual comparison vs REF-HOSPITAL
-    await page.screenshot({ path: 'docs/screenshots/p2-hospital-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p2-hospital-1280x720.png' });
 
     const startState = await page.evaluate(() => window.__RTPIXEL__!.getState());
     expect(startState.playerPos).toEqual({ x: 336, y: 204 });
@@ -53,7 +53,7 @@ test.describe('Phase 2 HospitalWorld Gate Checks', () => {
     // Advance typewriter cleanly and select Accept CXR PA Referral choice
     await page.keyboard.press('KeyE');
     await page.waitForTimeout(180);
-    await page.screenshot({ path: 'docs/screenshots/p2-hospital-dialogue.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p2-hospital-dialogue.png' });
 
     // Click top gold choice button (900..1256, 540..578)
     const box = (await page.locator('#game-world canvas').boundingBox())!;
@@ -109,7 +109,7 @@ test.describe('Phase 2 HospitalWorld Gate Checks', () => {
     await page.goto('/?scene=HospitalWorldScene', { waitUntil: 'networkidle' });
     await page.waitForFunction(() => Boolean(window.__RTPIXEL__?.getState().playerPos));
     await page.waitForTimeout(450);
-    await page.screenshot({ path: 'docs/screenshots/p2-hospital-844x390.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p2-hospital-844x390.png' });
     expect(errors).toEqual([]);
     await ctx.close();
   });

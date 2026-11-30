@@ -108,4 +108,71 @@ describe('SaveManager', () => {
       dailyStartMissions: 2,
     });
   });
+
+  it('preserves clearedDungeons (clears, bestScore, pityCounter) across save/load roundtrip', () => {
+    const profile = loadProfile(makeMemoryStorage()).profile;
+    profile.clearedDungeons = {
+      'dungeon.scatter_crypt': { clears: 2, bestScore: 91, pityCounter: 2 },
+      'dungeon.helix_vortex': { clears: 1, bestScore: 76, pityCounter: 0 },
+    };
+    profile.questProgress['dg:dungeon.scatter_crypt:clears'] = 2;
+    profile.questProgress['dg:dungeon.scatter_crypt:pity'] = 2;
+
+    const storage = makeMemoryStorage();
+    saveProfile(profile, storage);
+    const reloaded = loadProfile(storage);
+
+    expect(reloaded.status).toBe('loaded');
+    expect(reloaded.profile.clearedDungeons).toEqual({
+      'dungeon.scatter_crypt': { clears: 2, bestScore: 91, pityCounter: 2 },
+      'dungeon.helix_vortex': { clears: 1, bestScore: 76, pityCounter: 0 },
+    });
+  });
+
+  it('recovers clearedDungeons from questProgress["dg:<id>:clears|pity"] and bestScores when clearedDungeons was wiped', () => {
+    const wipedPayload = {
+      ...loadProfile(makeMemoryStorage()).profile,
+      clearedDungeons: {},
+      bestScores: { 'dungeon.scatter_crypt': 88 },
+      questProgress: {
+        'dg:dungeon.scatter_crypt:clears': 3,
+        'dg:dungeon.scatter_crypt:pity': 1,
+      },
+    };
+    const storage = makeMemoryStorage({ [SAVE_KEY]: JSON.stringify(wipedPayload) });
+    const loaded = loadProfile(storage);
+
+    expect(loaded.profile.clearedDungeons['dungeon.scatter_crypt']).toEqual({
+      clears: 3,
+      bestScore: 88,
+      pityCounter: 1,
+    });
+  });
+
+  it('backs up previous valid profile to BACKUP_KEY atomically before overwriting SAVE_KEY', () => {
+    const first = loadProfile(makeMemoryStorage()).profile;
+    first.xp = 120;
+    const second = { ...first, xp: 450 };
+
+    const storage = makeMemoryStorage();
+    saveProfile(first, storage);
+    saveProfile(second, storage);
+
+    const backupParsed = JSON.parse(storage.store[BACKUP_KEY]) as { xp: number };
+    const currentParsed = JSON.parse(storage.store[SAVE_KEY]) as { xp: number };
+    expect(backupParsed.xp).toBe(120);
+    expect(currentParsed.xp).toBe(450);
+  });
+
+  it('preserves quarantined corrupt payload in BACKUP_KEY across subsequent auto-saves', () => {
+    const storage = makeMemoryStorage({ [SAVE_KEY]: '{BROKEN_SAVE_JSON' });
+    const recovered = loadProfile(storage);
+    expect(recovered.status).toBe('corrupt_recovered');
+    expect(storage.store[BACKUP_KEY]).toBe('{BROKEN_SAVE_JSON');
+
+    // Simulate a follow-up scene spawn auto-save
+    const nextSave = { ...recovered.profile, currentZone: 'hospital' };
+    saveProfile(nextSave, storage);
+    expect(storage.store[BACKUP_KEY]).toBe('{BROKEN_SAVE_JSON');
+  });
 });

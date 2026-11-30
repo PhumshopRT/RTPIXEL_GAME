@@ -61,7 +61,7 @@ test.describe('Phase 2 Clinical Multi-Pose, 30-Node Skills & 10-Slot Paper-Doll 
     await clickCanvas(page, 644, 390); // Equip Leaded Goggles
     await clickCanvas(page, 644, 578); // Equip Surgical Cap
     await page.waitForTimeout(200);
-    await page.screenshot({ path: 'art/review/p2-character-gear-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p2-character-gear-1280x720.png' });
 
     const charProfile = await page.evaluate(() => window.__RTPIXEL__!.getState().profile);
     expect(charProfile.equippedSlots.uniform).toBe('uniform-white-coat');
@@ -91,7 +91,7 @@ test.describe('Phase 2 Clinical Multi-Pose, 30-Node Skills & 10-Slot Paper-Doll 
     await clickCanvas(page, 332, 258);
     await clickCanvas(page, 986, 481);
     await page.waitForTimeout(200);
-    await page.screenshot({ path: 'art/review/p2-skills-v1-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p2-skills-v1-1280x720.png' });
 
     const specState = await page.evaluate(() => window.__RTPIXEL__!.getState().profile);
     expect(specState.specId).toBe('ct');
@@ -143,7 +143,7 @@ test.describe('Phase 2 Clinical Multi-Pose, 30-Node Skills & 10-Slot Paper-Doll 
     await page.waitForTimeout(120);
     await clickCanvas(page, 1155, 626); // EXPOSE!
     await page.waitForTimeout(950);
-    await page.screenshot({ path: 'art/review/p2-xray-knee-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p2-xray-knee-1280x720.png' });
 
     const kneeEval = await page.evaluate(() => window.__RTPIXEL__!.getState().mission);
     expect(kneeEval.sessionComplete).toBe(true);

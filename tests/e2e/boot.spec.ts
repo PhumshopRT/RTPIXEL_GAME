@@ -26,7 +26,7 @@ test.describe('Phase 1 Foundation & Boot Checks', () => {
     await page.waitForFunction(() => Boolean(window.__RTPIXEL__?.getState().sceneReady));
     await page.waitForTimeout(250);
 
-    await page.screenshot({ path: 'docs/screenshots/p1-title.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p1-title.png' });
     const titleState = await page.evaluate(() => window.__RTPIXEL__!.getState());
     expect(titleState.activeScene).toBe('TitleScene');
 
@@ -35,7 +35,7 @@ test.describe('Phase 1 Foundation & Boot Checks', () => {
     await page.mouse.click(box.x + (box.width * 640) / 1280, box.y + (box.height * 398) / 720);
     await page.waitForFunction(() => Boolean(window.__RTPIXEL__?.getState().playerPos));
     await page.waitForTimeout(300);
-    await page.screenshot({ path: 'docs/screenshots/p1-hospital-1280x720.png' });
+    await page.screenshot({ path: 'test-results/e2e-screenshots/p1-hospital-1280x720.png' });
 
     const initial = await page.evaluate(() => window.__RTPIXEL__!.getState());
     expect(initial.activeScene).toBe('HospitalWorldScene');
