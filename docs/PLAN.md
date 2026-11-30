@@ -92,3 +92,25 @@ Master blueprints live in [NEXT_INDEX.md](file:///c:/Users/phumshop/Desktop/เ�
 ### Expansion Phase 6 — Full Endgame Modalities (`CT / MRI / RT / NucMed · Lv.99`) (DONE)
 - [x] `[Exp-P6]` Graduated `ctMriWings`, `collection`, and `relationships` to `true`, unlocked all `13` connected walkable hospital zones (`zone_ward_{ct,mri,rt,nucmed}` with `$0` props `ct-gantry`, `mri-scanner`, `linac-gantry`, `pet-scanner` and interactive SIM consoles, `7,955` total reachable tiles, `100%` warp parity)
 - [x] `[Exp-P6]` Expanded `skills.json` to exact `76` acyclic nodes (`12 Common + 4×16 Spec`, keeping `30` v1 nodes intact) with `Lv.75+` Dual Specialization UI, added `5` playable dungeons (`scatter_crypt`, `helix_vortex`, `tesla_quench`, `bunker_isocenter`, `isotope_vault`) with `$0` boss art & educational Clinical Bursts, built `CollectionSystem` (`5` Boss Codex Cards + `4` Department Mentors), added `Skull Caldwell (-15°)` & `L-Spine AP` (`8` X-Ray Cases), verified `48/48` unit + `26/26` E2E + `5` Viewports QA Matrix, merged to `main` & deployed `gh-pages`
+
+---
+
+## Combat & Dungeon Expansion MVP Vertical Slice (`feat/combat-dungeon-mvp`, Phases 1–4)
+
+### Combat Phase 1 (`ph.combat.1`) — P0 Fixes, Skill Wiring & Pure-TS 20Hz `CombatCore` (DONE)
+- [x] Fixed `SaveManager` (`clearedDungeons` preservation/recovery + quarantined corrupt `.bak`), E2E screenshot isolation (`test-results/e2e-screenshots/`), Hotbar 3-input parity (`Digit` / `Numpad` / HUD click), `KeyP` modal lock, `minLevel` dungeon gate, PDPA overlap, mobile `>=44 CSS px` touch HUD, `expText` sizing
+- [x] Fixed `SkillTreeSystem` (`respecSkills` Lv>25 + 6 passive types `ct_pitch_cue`, `ct_drl_alert`, `mri_sar_cue`, `mri_interlock`, `rt_decay_clock`, `rt_uptake_cue` wired to UI/consoles)
+- [x] Extracted Pure-TS 20Hz `CombatCore` (`0` Phaser imports, 27 active dungeon skill effects, 16 statuses + CC DR, 3-hit chain, 2-charge Dash + Perfect Dodge, ALARA Focus, Ult Gauge, Boss Break `1200ms` counter, `<=30%` gear cap) + `validate-combat-data.ts`
+
+### Combat Phase 2 (`ph.combat.2`) — Monster AI, Attack Tokens, Boss Phases & AI Fellows (DONE)
+- [x] Authored `monsters.json` (8 species + 4 affixes + `"ในความจริง"` field notes) & `aiProfiles.json` (8 archetypes)
+- [x] Implemented `AttackTokenPool`, `ThreatTable` (15% hysteresis), `MonsterAI` (10-state HFSM, A* no-corner-cut, 2000ms stuck guard, LOD), `BossScript` (2P `boss.fog_wraith` / 3P `boss.lord_scatter` + soft enrage), `AiFellowController` (`sompong`/`mali`/`dr_keng`), and `F1` Dev AI Overlay (`VITE_TEST_HOOKS=1` only)
+
+### Combat Phase 3 (`ph.combat.3`) — PixelFX Batch 1 & Photosensitive Safety (DONE)
+- [x] Baked `$0` Batch 1 PixelFX atlases (`pixelfx-core-ui`, `pixelfx-combat-common`, `pixelfx-crypt-pack` via `pixelfx-workbench --no-actor`, strict 51-color `radtech.palette.json`, 0 semi-alpha, strobe-sanitized) + `fxBindings.json` + `validate-fx-safety.ts`
+- [x] Implemented cross-scene `globalFlashGovernor` (`<=3/1000ms` WCAG 2.3.1), world vs HUD `FxManager` isolation, integer `Seg-Beam` (no rotated baked sprites), pooled colorblind-safe telegraphs (`GFX-Pool`), and `Tween-Bbox` status overlays
+
+### Combat Phase 4 (`ph.combat.4`) — Scatter Crypt 68×22 MVP Slice, Loot, HUD, Save v9 & QA (DONE)
+- [x] Expanded `dungeon_scatter_crypt.json` (`68×22`, 5-tile doorways, Lead Baffle Pillars, Chamber 2 Shutter A/B puzzle, `enemy-lead-baffle-golem` & `enemy-collimator-drone` sprites, `(0.5, 1)` enemy feet pivot) while keeping classic `58×18` arena for endgame dungeons #2–5
+- [x] Activated `DEFAULT_FEATURE_FLAGS.combatV2Core = true`, upgraded Combat HUD (ALARA Focus, Ult %, Dash x2 pips, Break Gauge) + dynamic `DungeonOverlayView` (Non-DPS fellow summary, `"ในความจริง"` bestiary notes, Interactive Boss Chest)
+- [x] Implemented `LootSystem` (on-kill banked crafting materials, `N=6` pity, rarity badges, `set.alara_sentinel` 2pc/4pc + Duty Token Quartermaster exchange), upgraded `SAVE_SCHEMA = 9` (`v5/v6/v7/v8 → v9` migration fixtures), retired 6 unreferenced legacy assets, and passed full `npm run check`, `format:check`, and 5-Viewport E2E QA matrix

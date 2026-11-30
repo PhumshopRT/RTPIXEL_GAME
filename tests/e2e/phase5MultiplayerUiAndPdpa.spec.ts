@@ -67,17 +67,17 @@ test.describe('Phase 5 Multiplayer Channels, Quick-Chat, PDPA Shield & Save v8 E
     await page.screenshot({ path: 'test-results/e2e-screenshots/p5-multiplayer-pdpa-1280x720.png' });
 
     const beforeReload = await page.evaluate(() => window.__RTPIXEL__!.getState().profile);
-    expect(beforeReload.schema).toBe(8);
+    expect(beforeReload.schema).toBe(9);
     expect(beforeReload.pdpa.ageGroup).toBe('adult');
     expect(beforeReload.pdpa.consented).toBe(true);
     expect(beforeReload.pdpa.quickChatOnly).toBe(false);
     expect(beforeReload.cloudLastSyncAt).toBeGreaterThan(0);
 
-    // 4. Reload & verify Schema v8 PDPA + cloudLastSyncAt persistence
+    // 4. Reload & verify Schema v9 PDPA + cloudLastSyncAt persistence
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForFunction(() => Boolean(window.__RTPIXEL__?.getState().playerPos));
     const persisted = await page.evaluate(() => window.__RTPIXEL__!.getState().profile);
-    expect(persisted.schema).toBe(8);
+    expect(persisted.schema).toBe(9);
     expect(persisted.pdpa.ageGroup).toBe('adult');
     expect(persisted.pdpa.consented).toBe(true);
     expect(persisted.cloudLastSyncAt).toBeGreaterThan(0);

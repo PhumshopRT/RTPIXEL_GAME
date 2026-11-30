@@ -1,0 +1,83 @@
+{
+  "schema": 8,
+  "xp": 18200,
+  "coins": 3200,
+  "worldStamina": 120,
+  "maxWorldStamina": 150,
+  "chapter": 3,
+  "missions": 14,
+  "completedCases": ["chest-pa", "chest-lateral", "dungeon.scatter_crypt"],
+  "bestScores": { "chest-pa": 100, "dungeon.scatter_crypt": 92 },
+  "skillPoints": 6,
+  "unlockedSkills": ["pc-calm-breath", "xray-collimator-ray", "xray-lead-dome"],
+  "specId": "xray",
+  "secondarySpecId": "ct",
+  "hotbarSlots": ["pc-calm-breath", "xray-collimator-ray", "xray-lead-dome", null, null, null],
+  "questStates": {
+    "q1-first-day": "completed",
+    "q2-chest-pa": "completed",
+    "q3-debrief-skills": "completed",
+    "s1-garden-marker": "completed",
+    "s2-safety-board": "completed"
+  },
+  "questProgress": { "dg:dungeon.scatter_crypt:clears": 3, "dg:dungeon.scatter_crypt:pity": 3 },
+  "inventory": {
+    "student-id": 1,
+    "apron-alara-plus": 1,
+    "eyewear-leaded-goggles": 1,
+    "mat-tungsten-foil": 2
+  },
+  "equipped": ["apron-alara-plus", "eyewear-leaded-goggles"],
+  "equippedSlots": {
+    "uniform": "uniform-intern-scrubs",
+    "apron": "apron-alara-plus",
+    "dosimeter": null,
+    "markers": null,
+    "eyewear": "eyewear-leaded-goggles",
+    "footwear": null,
+    "tool_main": null,
+    "badge_aura": null,
+    "headwear": null,
+    "title": "title-xray-specialist"
+  },
+  "achievements": ["first-exposure", "scatter-crypt-clear"],
+  "completedLessons": ["lesson-alara"],
+  "lessonScores": { "lesson-alara": 100 },
+  "hiddenFinds": ["find-garden-marker"],
+  "visitedZones": ["hospital", "zone_garden", "zone_guild_hall"],
+  "unlockedZones": ["hospital", "zone_garden", "zone_guild_hall"],
+  "unlockedPorters": ["porter-guild"],
+  "dutyTokens": 7,
+  "mentorshipRep": { "mentor-maya": 70 },
+  "currentZone": "zone_guild_hall",
+  "worldPositions": { "zone_guild_hall": { "x": 220, "y": 148 } },
+  "pdpa": {
+    "consented": true,
+    "ageGroup": "adult",
+    "quickChatOnly": false,
+    "consentTimestamp": 1732752000000
+  },
+  "onlineHandle": "RadTech-Alpha",
+  "activeFellowIds": ["fellow.sompong", "fellow.mali", "fellow.dr_keng"],
+  "clearedDungeons": {
+    "dungeon.scatter_crypt": { "clears": 3, "bestScore": 92, "pityCounter": 3 }
+  },
+  "codexCards": ["card-scattered-photon"],
+  "mutedPlayers": [],
+  "cloudLastSyncAt": 1732752005000,
+  "settings": {
+    "bgmVolume": 0.4,
+    "sfxVolume": 0.7,
+    "locale": "th",
+    "textSpeed": "normal",
+    "fontScale": "normal",
+    "showHints": true,
+    "reducedMotion": false
+  },
+  "legacyState": {
+    "relationships": { "mentor-maya": 70, "nurse-reception": 45 },
+    "defeatedMonsters": ["enemy.mottle_slime", "boss.lord_scatter"],
+    "dailyClaimDate": "2026-11-28",
+    "dailyStartMissions": 4
+  }
+}

@@ -18,7 +18,7 @@ export const DEFAULT_FEATURE_FLAGS: Readonly<FeatureFlags> = {
   collection: true,
   cases2to5: true,
   ctMriWings: true,
-  combatV2Core: false,
+  combatV2Core: true,
 };
 
 let currentFlags: FeatureFlags = { ...DEFAULT_FEATURE_FLAGS };

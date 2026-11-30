@@ -10,38 +10,41 @@
         "stage": 1,
         "titleTh": "โถงคัดกรองมืด (Darkroom Entry)",
         "titleEn": "Stage 1 · Darkroom Entry",
-        "arenaBounds": { "minX": 32, "maxX": 224 },
+        "arenaBounds": { "minX": 32, "maxX": 240 },
         "enemies": [
-          { "id": "enemy-mottle-slime-1a", "kind": "enemy.mottle_slime", "nameTh": "Quantum Mottle Slime", "nameEn": "Mottle Slime", "sprite": "enemy-mottle-slime", "maxHp": 60, "x": 144, "y": 128, "scatterRateMs": 2200, "boss": false },
-          { "id": "enemy-artifact-mimic-1b", "kind": "enemy.artifact_mimic", "nameTh": "Zipper Artifact Mimic", "nameEn": "Artifact Mimic", "sprite": "enemy-artifact-mimic", "maxHp": 75, "x": 184, "y": 176, "scatterRateMs": 2500, "boss": false }
+          { "id": "enemy-mottle-slime-1a", "kind": "enemy.mottle_slime", "nameTh": "Quantum Mottle Slime", "nameEn": "Mottle Slime", "sprite": "enemy-mottle-slime", "maxHp": 60, "x": 168, "y": 128, "scatterRateMs": 2200, "boss": false },
+          { "id": "enemy-lead-baffle-golem-1b", "kind": "enemy.lead_baffle_golem", "nameTh": "Lead Baffle Golem", "nameEn": "Lead Baffle Golem", "sprite": "enemy-lead-baffle-golem", "maxHp": 115, "x": 200, "y": 176, "scatterRateMs": 2600, "boss": false },
+          { "id": "enemy-artifact-mimic-1c", "kind": "enemy.artifact_mimic", "nameTh": "Zipper Artifact Mimic", "nameEn": "Artifact Mimic", "sprite": "enemy-artifact-mimic", "maxHp": 75, "x": 184, "y": 240, "scatterRateMs": 2500, "boss": false }
         ]
       },
       {
         "stage": 2,
-        "titleTh": "เขาวงกตกริดบีบแสง (Grid & Collimation Maze)",
-        "titleEn": "Stage 2 · Grid Maze",
-        "arenaBounds": { "minX": 240, "maxX": 448 },
+        "titleTh": "เขาวงกตกริดบีบแสง (Shutter A/B Maze)",
+        "titleEn": "Stage 2 · Grid & Shutter A/B Maze",
+        "arenaBounds": { "minX": 272, "maxX": 528 },
         "enemies": [
-          { "id": "enemy-scatter-bat-2a", "kind": "enemy.scatter_bat", "nameTh": "90° Compton Bat A", "nameEn": "90° Scatter Bat", "sprite": "enemy-scatter-bat", "maxHp": 80, "x": 336, "y": 112, "scatterRateMs": 1900, "boss": false },
-          { "id": "enemy-scatter-bat-2b", "kind": "enemy.scatter_bat", "nameTh": "90° Compton Bat B", "nameEn": "90° Scatter Bat", "sprite": "enemy-scatter-bat", "maxHp": 80, "x": 384, "y": 184, "scatterRateMs": 2000, "boss": false }
+          { "id": "enemy-scatter-bat-2a", "kind": "enemy.scatter_bat", "nameTh": "90° Compton Bat A", "nameEn": "90° Scatter Bat", "sprite": "enemy-scatter-bat", "maxHp": 80, "x": 384, "y": 144, "scatterRateMs": 1900, "boss": false },
+          { "id": "enemy-collimator-drone-2b", "kind": "enemy.collimator_drone", "nameTh": "Uncollimated Stray Drone", "nameEn": "Collimator Drone", "sprite": "enemy-collimator-drone", "maxHp": 85, "x": 448, "y": 192, "scatterRateMs": 2200, "boss": false },
+          { "id": "enemy-scatter-bat-2c", "kind": "enemy.scatter_bat", "nameTh": "90° Compton Bat B", "nameEn": "90° Scatter Bat", "sprite": "enemy-scatter-bat", "maxHp": 80, "x": 416, "y": 240, "scatterRateMs": 2000, "boss": false }
         ]
       },
       {
         "stage": 3,
         "titleTh": "มินิบอส: Foggy Grid Wraith",
         "titleEn": "Stage 3 · Mini-Boss Foggy Grid Wraith",
-        "arenaBounds": { "minX": 464, "maxX": 672 },
+        "arenaBounds": { "minX": 560, "maxX": 784 },
         "enemies": [
-          { "id": "boss-fog-wraith", "kind": "boss.fog_wraith", "nameTh": "Foggy Grid Wraith (Mini-Boss)", "nameEn": "Foggy Grid Wraith", "sprite": "boss-fog-wraith", "maxHp": 160, "x": 576, "y": 148, "scatterRateMs": 1650, "boss": true }
+          { "id": "boss-fog-wraith", "kind": "boss.fog_wraith", "nameTh": "Foggy Grid Wraith (Mini-Boss)", "nameEn": "Foggy Grid Wraith", "sprite": "boss-fog-wraith", "maxHp": 185, "x": 688, "y": 176, "scatterRateMs": 1650, "boss": true },
+          { "id": "enemy-collimator-drone-3a", "kind": "enemy.collimator_drone", "nameTh": "Uncollimated Stray Drone", "nameEn": "Collimator Drone", "sprite": "enemy-collimator-drone", "maxHp": 85, "x": 640, "y": 128, "scatterRateMs": 2200, "boss": false }
         ]
       },
       {
         "stage": 4,
         "titleTh": "บอสใหญ่: Lord Scattered Photon",
         "titleEn": "Stage 4 · Boss Lord Scattered Photon",
-        "arenaBounds": { "minX": 688, "maxX": 880 },
+        "arenaBounds": { "minX": 816, "maxX": 1056 },
         "enemies": [
-          { "id": "boss-lord-scatter", "kind": "boss.lord_scatter", "nameTh": "Lord Scattered Photon", "nameEn": "Lord Scattered Photon", "sprite": "boss-lord-scatter", "maxHp": 280, "x": 792, "y": 148, "scatterRateMs": 1500, "boss": true }
+          { "id": "boss-lord-scatter", "kind": "boss.lord_scatter", "nameTh": "Lord Scattered Photon", "nameEn": "Lord Scattered Photon", "sprite": "boss-lord-scatter", "maxHp": 300, "x": 944, "y": 176, "scatterRateMs": 1500, "boss": true }
         ]
       }
     ],

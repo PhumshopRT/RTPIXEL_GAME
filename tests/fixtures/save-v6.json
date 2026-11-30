@@ -1,0 +1,42 @@
+{
+  "schema": 6,
+  "xp": 320,
+  "coins": 880,
+  "worldStamina": 95,
+  "maxWorldStamina": 100,
+  "chapter": 1,
+  "missions": 3,
+  "completedCases": ["chest-pa"],
+  "bestScores": { "chest-pa": 96 },
+  "skillPoints": 2,
+  "unlockedSkills": ["rp-alara-heart"],
+  "questStates": {
+    "q1-first-day": "completed",
+    "q2-chest-pa": "completed",
+    "q3-debrief-skills": "active",
+    "s1-garden-marker": "completed",
+    "s2-safety-board": "locked"
+  },
+  "questProgress": {},
+  "inventory": {
+    "student-id": 1,
+    "uniform-intern-scrubs": 1,
+    "title-junior-intern": 1,
+    "lead-markers-rl": 1
+  },
+  "equipped": ["uniform-intern-scrubs", "lead-markers-rl"],
+  "achievements": ["first-exposure"],
+  "completedLessons": ["lesson-alara"],
+  "lessonScores": { "lesson-alara": 100 },
+  "hiddenFinds": ["find-garden-marker"],
+  "visitedZones": ["hospital", "zone_garden"],
+  "currentZone": "zone_garden",
+  "worldPositions": { "hospital": { "x": 384, "y": 400 }, "zone_garden": { "x": 160, "y": 180 } },
+  "settings": { "bgmVolume": 0.4, "sfxVolume": 0.7, "locale": "th", "textSpeed": "normal", "fontScale": "normal", "showHints": true },
+  "legacyState": {
+    "relationships": { "mentor-maya": 30 },
+    "defeatedMonsters": ["enemy.mottle_slime"],
+    "dailyClaimDate": "2026-11-26",
+    "dailyStartMissions": 1
+  }
+}

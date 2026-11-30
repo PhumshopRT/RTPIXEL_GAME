@@ -53,7 +53,12 @@ export class UIScene extends Phaser.Scene {
   private dungeonStageText?: Phaser.GameObjects.Text;
   private dungeonTargetText?: Phaser.GameObjects.Text;
   private dungeonTargetFill?: Phaser.GameObjects.Rectangle;
+  private dungeonBreakFill?: Phaser.GameObjects.Rectangle;
   private dungeonFellowText?: Phaser.GameObjects.Text;
+  private dungeonFocusFill?: Phaser.GameObjects.Rectangle;
+  private dungeonFocusText?: Phaser.GameObjects.Text;
+  private dungeonUltText?: Phaser.GameObjects.Text;
+  private dungeonDashText?: Phaser.GameObjects.Text;
   private dungeonShield = 100;
   private xrayHud?: XRayHudView;
   private fxManager?: FxManager;
@@ -225,14 +230,43 @@ export class UIScene extends Phaser.Scene {
         if (!this.scene.isActive() || this.mode !== 'dungeon') return;
         this.dungeonShield = snap.shield;
         this.heartText.setText(String(snap.shield));
+        const shutterBadge =
+          snap.shutterSolvedCount !== undefined && snap.shutterSolvedCount > 0
+            ? `  |  Shutter ${Math.min(2, snap.shutterSolvedCount)}/2`
+            : '';
+        const bossTag = snap.bossCounterActive ? '  |  ★ COUNTER!' : '';
         this.dungeonStageText?.setText(
-          `Stage ${snap.stage}/${snap.totalStages}: ${snap.stageTitle}  |  Hits: ${snap.hitsTaken}`,
+          `Stage ${snap.stage}/${snap.totalStages}: ${snap.stageTitle}  |  Hits: ${snap.hitsTaken}${shutterBadge}${bossTag}`,
         );
-        this.dungeonTargetText?.setText(`${snap.targetName} (${snap.targetHp}/${snap.targetMaxHp})`);
+        const targetLabel = snap.chestWaiting
+          ? getLocale() === 'en'
+            ? '✦ Boss Defeated — Open Loot Chest (E/Space)'
+            : '✦ ปราบบอสแล้ว — กด E/Space หรือคลิกหีบสมบัติ'
+          : `${snap.targetName} (${snap.targetHp}/${snap.targetMaxHp})`;
+        this.dungeonTargetText?.setText(targetLabel);
         if (this.dungeonTargetFill) {
-          const pct = snap.targetMaxHp > 0 ? Math.max(0, Math.min(1, snap.targetHp / snap.targetMaxHp)) : 0;
+          const pct = snap.chestWaiting
+            ? 1
+            : snap.targetMaxHp > 0
+              ? Math.max(0, Math.min(1, snap.targetHp / snap.targetMaxHp))
+              : 0;
           this.dungeonTargetFill.width = Math.round(420 * pct);
+          this.dungeonTargetFill.setFillStyle(snap.chestWaiting ? 0xffd447 : 0xef4d65);
         }
+        if (this.dungeonBreakFill) {
+          const bpct = Math.max(0, Math.min(1, (snap.breakGauge ?? 0) / 100));
+          this.dungeonBreakFill.width = Math.round(420 * bpct);
+        }
+        const alara = Math.round(snap.alaraFocus ?? 50);
+        if (this.dungeonFocusFill) {
+          this.dungeonFocusFill.width = Math.round(136 * Math.max(0, Math.min(1, alara / 100)));
+        }
+        this.dungeonFocusText?.setText(`ALARA ${alara}`);
+        const ult = Math.round(snap.ultGauge ?? 0);
+        this.dungeonUltText?.setText(`ULT ${ult}%`).setColor(ult >= 100 ? '#ffd447' : '#d9e8ff');
+        const dc = snap.dashCharges ?? 2;
+        const dm = snap.maxDashCharges ?? 2;
+        this.dungeonDashText?.setText(`DASH ${'●'.repeat(dc)}${'○'.repeat(Math.max(0, dm - dc))}`);
         this.dungeonFellowText?.setText(
           `AI Fellows: ${snap.fellowNames.join(' · ') || 'Solo'}\nEnemies Left: ${snap.enemiesRemaining}  |  Time: ${snap.elapsedSec}s`,
         );
@@ -463,23 +497,25 @@ export class UIScene extends Phaser.Scene {
   }
 
   private buildDungeonHud(): void {
-    // Top-center Stage + Active Target HP Card (410, 14, width 460, height 84)
-    createNineSlicePanel(this, 410, 14, 460, 84, 'navy');
-    this.dungeonStageText = createThaiText(this, 640, 24, 'Stage 1/4: Scatter Phantom Crypt', {
+    // Top-center Stage + Active Target HP & Break Gauge Card (410, 14, width 460, height 92)
+    createNineSlicePanel(this, 410, 14, 460, 92, 'navy');
+    this.dungeonStageText = createThaiText(this, 640, 22, 'Stage 1/4: Scatter Phantom Crypt', {
       preset: 'caption',
       fontSize: '11px',
       color: '#9ee7ff',
     }).setOrigin(0.5, 0);
-    this.dungeonTargetText = createThaiText(this, 640, 46, 'Target Ready', {
+    this.dungeonTargetText = createThaiText(this, 640, 44, 'Target Ready', {
       preset: 'hud',
       fontSize: '13px',
       color: '#ffdb72',
     }).setOrigin(0.5, 0);
-    this.add.rectangle(430, 76, 420, 12, 0x0b152a).setOrigin(0, 0.5).setStrokeStyle(1, 0x4b70aa);
-    this.dungeonTargetFill = this.add.rectangle(430, 76, 420, 10, 0xef4d65).setOrigin(0, 0.5);
+    this.add.rectangle(430, 74, 420, 11, 0x0b152a).setOrigin(0, 0.5).setStrokeStyle(1, 0x4b70aa);
+    this.dungeonTargetFill = this.add.rectangle(430, 74, 420, 9, 0xef4d65).setOrigin(0, 0.5);
+    this.add.rectangle(430, 88, 420, 5, 0x0b152a).setOrigin(0, 0.5).setStrokeStyle(1, 0x2c4775);
+    this.dungeonBreakFill = this.add.rectangle(430, 88, 0, 4, 0xffd447).setOrigin(0, 0.5);
 
-    // Left AI Clinical Fellows Card (14, 114, width 340, height 88)
-    createNineSlicePanel(this, 14, 114, 340, 88, 'navy');
+    // Left AI Clinical Fellows Card (14, 114, width 340, height 82)
+    createNineSlicePanel(this, 14, 114, 340, 82, 'navy');
     this.dungeonFellowText = createThaiText(this, 28, 122, 'AI Fellows Ready', {
       preset: 'caption',
       fontSize: '11px',
@@ -487,6 +523,28 @@ export class UIScene extends Phaser.Scene {
       wrapWidth: 312,
       lineSpacing: 3,
     });
+
+    // Combat V2 Gauge Strip: ALARA Focus + Ult % + Dash Pips (14, 202, width 340, height 44)
+    createNineSlicePanel(this, 14, 202, 340, 44, 'navy');
+    this.dungeonFocusText = createThaiText(this, 26, 210, 'ALARA 50', {
+      preset: 'caption',
+      fontSize: '10px',
+      color: '#6fe3c1',
+    });
+    this.add.rectangle(26, 232, 136, 7, 0x0b152a).setOrigin(0, 0.5).setStrokeStyle(1, 0x2e6478);
+    this.dungeonFocusFill = this.add.rectangle(26, 232, 68, 5, 0x4ce08a).setOrigin(0, 0.5);
+    this.dungeonUltText = createThaiText(this, 184, 217, 'ULT 0%', {
+      preset: 'hud',
+      fontSize: '11px',
+      color: '#d9e8ff',
+    }).setInteractive({ useHandCursor: true });
+    this.dungeonUltText.on('pointerdown', () => eventBus.emit('dungeon:combatAction', { action: 'ult' }));
+    this.dungeonDashText = createThaiText(this, 262, 217, 'DASH ●●', {
+      preset: 'hud',
+      fontSize: '11px',
+      color: '#88c8ff',
+    }).setInteractive({ useHandCursor: true });
+    this.dungeonDashText.on('pointerdown', () => eventBus.emit('dungeon:combatAction', { action: 'dodge' }));
 
     // Bottom Center Primary Fire Button + Top-Right Retreat
     const fireBtn = createNineSlicePanel(this, 510, 622, 260, 52, {

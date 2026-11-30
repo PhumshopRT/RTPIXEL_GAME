@@ -153,13 +153,14 @@ export class DungeonOverlayView {
     const shield = this.scene.add.rectangle(mx, my, mw, mh, 0, 0).setOrigin(0).setInteractive();
     items.push(shield, createNineSlicePanel(this.scene, mx, my, mw, mh, 'navy'));
 
+    const dgTitle = payload.dungeonName ?? 'Scatter Phantom Crypt';
     items.push(
       createThaiText(
         this.scene,
         mx + 28,
         my + 22,
-        isEn ? 'Scatter Crypt Cleared — Combat & ALARA Report' : 'พิชิต Scatter Phantom Crypt สำเร็จ — สรุปผลปฏิบัติการ',
-        { preset: 'heading', fontSize: '19px', color: '#ffdb72' },
+        isEn ? `${dgTitle} Cleared — Combat & ALARA Report` : `พิชิต ${dgTitle} สำเร็จ — สรุปผลปฏิบัติการ`,
+        { preset: 'heading', fontSize: '18px', color: '#ffdb72' },
       ),
     );
 
@@ -193,12 +194,11 @@ export class DungeonOverlayView {
       );
     }
 
-    // Loot & Duty Token Pity Details
+    // Loot, Duty Token Pity, Party Summary & Bestiary "ในความจริง" Notes
     items.push(createNineSlicePanel(this.scene, mx + 256, my + 74, mw - 284, 304, 'navy'));
+    const rarityBadge = payload.rareItemRarity ? ` [${payload.rareItemRarity.toUpperCase()}]` : '';
     const rareName = payload.rareItemDropped
-      ? isEn
-        ? (equipmentSystem.getItem(payload.rareItemDropped)?.nameEn ?? payload.rareItemDropped)
-        : (equipmentSystem.getItem(payload.rareItemDropped)?.nameTh ?? payload.rareItemDropped)
+      ? `${isEn ? (equipmentSystem.getItem(payload.rareItemDropped)?.nameEn ?? payload.rareItemDropped) : (equipmentSystem.getItem(payload.rareItemDropped)?.nameTh ?? payload.rareItemDropped)}${rarityBadge}`
       : isEn
         ? `None (Pity Progress: ${payload.pityCounter}/6)`
         : `ยังไม่ออกรอบนี้ (สะสม Pity: ${payload.pityCounter}/6 การันตีรอบที่ 6)`;
@@ -211,17 +211,39 @@ export class DungeonOverlayView {
         ? 'Check Bag/Character if already collected'
         : 'การ์ด Codex สะสมแล้วหรือรอสุ่มรอบถัดไป';
 
+    const matEntries = Object.entries(payload.bankedMaterials ?? {}).filter(([, q]) => q > 0);
+    const matLine =
+      matEntries.length > 0
+        ? matEntries
+            .map(
+              ([id, qty]) =>
+                `${isEn ? (equipmentSystem.getItem(id)?.nameEn ?? id) : (equipmentSystem.getItem(id)?.nameTh ?? id)} ×${qty}`,
+            )
+            .join(', ')
+        : isEn
+          ? 'None banked'
+          : 'เก็บเข้ากระเป๋าเมื่อสังหารมอนสเตอร์';
+    const setLine = payload.setBonusLabel ? `\n• Active Set: ${payload.setBonusLabel}` : '';
+    const partyLine = payload.partySummary ? `\n• ${payload.partySummary}` : '';
+    const bestiaryLines =
+      payload.bestiaryNotes && payload.bestiaryNotes.length > 0
+        ? `\n${payload.bestiaryNotes
+            .slice(0, 2)
+            .map((b) => `📘 ${b.name}: ${b.concept}`)
+            .join('\n')}`
+        : '';
+
     const summary = isEn
-      ? `• EXP Earned: +${payload.xpAwarded} EXP\n• Coins Earned: +${payload.coinsAwarded} G\n• Duty Tokens (Pity): +${payload.tokensAwarded} Tokens\n• Rare Drop: ${rareName}\n• Boss Codex Card: ${cardName}\n• Total Crypt Clears: ${payload.totalClears}`
-      : `• ค่าประสบการณ์: +${payload.xpAwarded} EXP\n• เหรียญรางวัล: +${payload.coinsAwarded} Coins\n• เหรียญ Duty Tokens: +${payload.tokensAwarded} Tokens (ใช้แลกร้าน Quartermaster)\n• Rare Blueprint Drop: ${rareName}\n• การ์ด Boss Codex: ${cardName}\n• จำนวนรอบที่พิชิตสำเร็จ: ${payload.totalClears} รอบ`;
+      ? `• EXP / Coins / Duty Tokens: +${payload.xpAwarded} EXP · +${payload.coinsAwarded} G · +${payload.tokensAwarded} Tokens (Clears: ${payload.totalClears})\n• Rare Drop: ${rareName}\n• Boss Codex Card: ${cardName}\n• Banked Materials: ${matLine}${setLine}${partyLine}${bestiaryLines}`
+      : `• รางวัล: +${payload.xpAwarded} EXP · +${payload.coinsAwarded} Coins · +${payload.tokensAwarded} Duty Tokens (เคลียร์ ${payload.totalClears} รอบ)\n• Rare Drop: ${rareName}\n• Boss Codex: ${cardName}\n• วัตถุดิบเข้าคลัง: ${matLine}${setLine}${partyLine}${bestiaryLines}`;
 
     items.push(
-      createThaiText(this.scene, mx + 278, my + 98, summary, {
+      createThaiText(this.scene, mx + 276, my + 88, summary, {
         preset: 'body',
-        fontSize: '13px',
+        fontSize: '12px',
         color: '#edf5ff',
-        wrapWidth: mw - 328,
-        lineSpacing: 10,
+        wrapWidth: mw - 324,
+        lineSpacing: 5,
       }),
     );
 
@@ -247,7 +269,7 @@ export class DungeonOverlayView {
       my + mh - 74,
       392,
       50,
-      isEn ? '↻ Replay Scatter Crypt' : '↻ ลงดันเจี้ยนอีกรอบ (Replay)',
+      isEn ? `↻ Replay ${dgTitle}` : `↻ ลง${dgTitle}อีกรอบ`,
       'navy',
       () => {
         this.destroy();

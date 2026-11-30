@@ -57,6 +57,14 @@ export interface AppEvents {
     fellowNames: string[];
     elapsedSec: number;
     enemiesRemaining: number;
+    alaraFocus?: number;
+    ultGauge?: number;
+    dashCharges?: number;
+    maxDashCharges?: number;
+    breakGauge?: number;
+    bossCounterActive?: boolean;
+    shutterSolvedCount?: number;
+    chestWaiting?: boolean;
   };
   'dungeon:burstPrompt': {
     burstId: string;
@@ -81,6 +89,12 @@ export interface AppEvents {
     codexCardDropped: string | null;
     pityCounter: number;
     totalClears: number;
+    dungeonName?: string;
+    rareItemRarity?: 'common' | 'uncommon' | 'rare' | 'epic';
+    bankedMaterials?: Record<string, number>;
+    bestiaryNotes?: Array<{ kind: string; name: string; concept: string }>;
+    partySummary?: string;
+    setBonusLabel?: string;
   };
   'party:open': undefined;
   'input:escape': undefined;

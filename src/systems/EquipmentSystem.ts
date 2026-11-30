@@ -1,7 +1,10 @@
 import { gameStore } from '../core/GameStore';
 import { getLocale } from '../core/i18n';
-import { EQUIP_SLOTS, type EquipSlotId, type ProfileV7 } from '../core/SaveManager';
+import { EQUIP_SLOTS, type EquipSlotId, type ProfileV9 } from '../core/SaveManager';
 import itemsData from '../data/items.json';
+
+export type ItemRarity = 'common' | 'uncommon' | 'rare' | 'epic';
+export type EquipmentSetId = 'set.alara_sentinel';
 
 export interface ItemStats {
   bonusStamina?: number;
@@ -18,6 +21,8 @@ export interface ItemDef {
   nameTh: string;
   nameEn: string;
   category: string;
+  rarity?: ItemRarity;
+  setId?: EquipmentSetId;
   slot?: EquipSlotId;
   paperDollLayer?: string;
   priceCoins?: number;
@@ -38,6 +43,21 @@ export interface ComputedEquipmentSummary {
   skillPotencyBonus: number;
   visibleLayers: string[];
   activeTitle: string;
+  alaraSetCount: number;
+  alaraSetTier: 'none' | '2pc' | '4pc';
+}
+
+export function getRarityColor(rarity: ItemRarity): string {
+  switch (rarity) {
+    case 'epic':
+      return '#f0a6ff';
+    case 'rare':
+      return '#ffd447';
+    case 'uncommon':
+      return '#4ce08a';
+    default:
+      return '#d9e8ff';
+  }
 }
 
 export const SLOT_META: Record<EquipSlotId, { labelTh: string; labelEn: string }> = {
@@ -65,7 +85,7 @@ export class EquipmentSystem {
     return ITEMS.find((i) => i.id === id);
   }
 
-  getOwnedItemsForSlot(slot: EquipSlotId, profile: ProfileV7 = gameStore.getProfile()): ItemDef[] {
+  getOwnedItemsForSlot(slot: EquipSlotId, profile: ProfileV9 = gameStore.getProfile()): ItemDef[] {
     return ITEMS.filter((item) => item.slot === slot && (profile.inventory[item.id] ?? 0) > 0);
   }
 
@@ -129,7 +149,11 @@ export class EquipmentSystem {
     return true;
   }
 
-  getSummary(profile: ProfileV7 = gameStore.getProfile()): ComputedEquipmentSummary {
+  getItemRarity(itemId: string): ItemRarity {
+    return this.getItem(itemId)?.rarity ?? 'common';
+  }
+
+  getSummary(profile: ProfileV9 = gameStore.getProfile()): ComputedEquipmentSummary {
     const locale = getLocale();
     let bonusStamina = 0;
     let moveSpeedPct = 0;
@@ -138,6 +162,7 @@ export class EquipmentSystem {
     let extraXpPct = 0;
     let extraCoinPct = 0;
     let skillPotencyBonus = 0;
+    let alaraSetCount = 0;
     const visibleLayers: string[] = [];
 
     for (const slot of EQUIP_SLOTS) {
@@ -146,6 +171,7 @@ export class EquipmentSystem {
       const def = this.getItem(itemId);
       if (!def) continue;
       if (def.paperDollLayer) visibleLayers.push(def.paperDollLayer);
+      if (def.setId === 'set.alara_sentinel') alaraSetCount += 1;
       const st = def.stats;
       if (!st) continue;
       bonusStamina += st.bonusStamina ?? 0;
@@ -155,6 +181,16 @@ export class EquipmentSystem {
       extraXpPct += st.extraXpPct ?? 0;
       extraCoinPct += st.extraCoinPct ?? 0;
       skillPotencyBonus += st.skillPotency ?? 0;
+    }
+
+    const alaraSetTier: 'none' | '2pc' | '4pc' = alaraSetCount >= 4 ? '4pc' : alaraSetCount >= 2 ? '2pc' : 'none';
+    if (alaraSetTier === '2pc') {
+      scatterResPct += 4;
+      skillPotencyBonus += 5;
+    } else if (alaraSetTier === '4pc') {
+      bonusStamina += 10;
+      scatterResPct += 8;
+      skillPotencyBonus += 12;
     }
 
     const titleId = profile.equippedSlots.title;
@@ -168,9 +204,12 @@ export class EquipmentSystem {
       flashResistPct: Math.min(60, flashResistPct),
       extraXpMult: extraXpPct / 100,
       extraCoinMult: extraCoinPct / 100,
-      skillPotencyBonus,
+      // Keep gear power bonus cleanly bounded within <= 30% core envelope
+      skillPotencyBonus: Math.min(45, skillPotencyBonus),
       visibleLayers,
       activeTitle,
+      alaraSetCount,
+      alaraSetTier,
     };
   }
 }

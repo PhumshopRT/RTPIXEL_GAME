@@ -5,6 +5,7 @@ import { getLocale } from '../core/i18n';
 import { inputManager } from '../core/InputManager';
 import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
+import classicArenaMapJson from '../data/dungeon_arena_classic.json';
 import cryptMapJson from '../data/maps/dungeon_scatter_crypt.json';
 import { getFeatureFlags } from '../core/featureFlags';
 import { gameStore } from '../core/GameStore';
@@ -17,6 +18,7 @@ import { dungeonSystem, type ClinicalBurstDef, type DungeonDef } from '../system
 import { equipmentSystem } from '../systems/EquipmentSystem';
 import { fellowSystem } from '../systems/FellowSystem';
 import { hotbarSystem } from '../systems/HotbarSystem';
+import { lootSystem, type PartyContributionStats } from '../systems/LootSystem';
 import { skillTreeSystem } from '../systems/SkillTreeSystem';
 import { FxManager } from '../ui/FxManager';
 
@@ -53,7 +55,7 @@ const DUNGEON_ZOOM = 3;
  */
 export class DungeonScene extends Phaser.Scene {
   private readonly bag = new SceneDisposalBag();
-  private readonly mapData = cryptMapJson as unknown as TiledMapData;
+  private mapData: TiledMapData = cryptMapJson as unknown as TiledMapData;
   private walkGrid!: WalkGrid;
   private dungeonDef!: DungeonDef;
   private collisionLayer!: Phaser.Tilemaps.TilemapLayer;
@@ -68,7 +70,22 @@ export class DungeonScene extends Phaser.Scene {
   private stageIndex = 0; // 0..3
   private liveEnemies: LiveEnemy[] = [];
   private hazards: TelegraphHazard[] = [];
+  private shutters: Array<{
+    id: string;
+    label: string;
+    x: number;
+    y: number;
+    solved: boolean;
+    plate: Phaser.GameObjects.Rectangle;
+    text: Phaser.GameObjects.Text;
+  }> = [];
   private chestSprite?: Phaser.GameObjects.Image;
+  private chestPromptText?: Phaser.GameObjects.Text;
+  private chestWaiting = false;
+  private chestOpened = false;
+  private bankedMaterials: Record<string, number> = {};
+  private encounteredKinds: string[] = [];
+  private partyContrib: PartyContributionStats = { sompongAssists: 0, maliHeals: 0, kengHintsAndStrikes: 0 };
 
   private shield = 100;
   private maxShield = 100;
@@ -223,6 +240,9 @@ export class DungeonScene extends Phaser.Scene {
 
   init(data?: { dungeonId?: string }): void {
     this.dungeonDef = dungeonSystem.getDungeon(data?.dungeonId ?? 'dungeon.scatter_crypt')!;
+    this.mapData = (this.dungeonDef.id === 'dungeon.scatter_crypt'
+      ? cryptMapJson
+      : classicArenaMapJson) as unknown as TiledMapData;
   }
 
   create(): void {
@@ -231,6 +251,20 @@ export class DungeonScene extends Phaser.Scene {
       this.liveEnemies = [];
       for (const h of this.hazards) h.graphic.destroy();
       this.hazards = [];
+      for (const s of this.shutters) {
+        s.plate.destroy();
+        s.text.destroy();
+      }
+      this.shutters = [];
+      this.chestSprite?.destroy();
+      this.chestSprite = undefined;
+      this.chestPromptText?.destroy();
+      this.chestPromptText = undefined;
+      this.chestWaiting = false;
+      this.chestOpened = false;
+      this.bankedMaterials = {};
+      this.encounteredKinds = [];
+      this.partyContrib = { sompongAssists: 0, maliHeals: 0, kengHintsAndStrikes: 0 };
       this.fellowSprites = [];
       this.dollLayers = [];
       this.worldFx = undefined;
@@ -252,6 +286,13 @@ export class DungeonScene extends Phaser.Scene {
     this.activeBurst = null;
     this.burstPaused = false;
     this.cleared = false;
+    this.chestWaiting = false;
+    this.chestOpened = false;
+    this.chestSprite = undefined;
+    this.chestPromptText = undefined;
+    this.bankedMaterials = {};
+    this.encounteredKinds = [];
+    this.partyContrib = { sompongAssists: 0, maliHeals: 0, kengHintsAndStrikes: 0 };
     this.startTimeMs = this.time.now;
 
     const eq = equipmentSystem.getSummary();
@@ -266,6 +307,7 @@ export class DungeonScene extends Phaser.Scene {
     this.cameras.main.setZoom(DUNGEON_ZOOM).setRoundPixels(true).setBounds(0, 0, mapW, mapH).fadeIn(180, 10, 19, 48);
 
     this.buildTileLayers();
+    this.buildShutterSwitches();
     this.worldFx = new FxManager(this, this.bag, 'world');
     this.worldFx.preloadGroup('dungeon:common');
     this.worldFx.preloadGroup('dungeon:scatter_crypt');
@@ -357,6 +399,15 @@ export class DungeonScene extends Phaser.Scene {
                 `${ev.type === 'combat.crit' ? 'CRIT ' : ''}-${amount}`,
                 ev.type === 'combat.crit' ? '#ffd447' : '#88c8ff',
               );
+              if (enemy.boss && enemy.hp > 0 && this.stageIndex === this.dungeonDef.stages.length - 1) {
+                const pct = (enemy.hp / enemy.maxHp) * 100;
+                for (const burst of this.dungeonDef.clinicalBursts) {
+                  if (!this.triggeredBursts.has(burst.id) && pct <= burst.triggerHpPct) {
+                    this.triggerClinicalBurst(burst);
+                    break;
+                  }
+                }
+              }
               if (enemy.hp === 0) {
                 enemy.sprite.setVisible(false);
                 enemy.hpBg.setVisible(false);
@@ -400,7 +451,12 @@ export class DungeonScene extends Phaser.Scene {
             }
             const deadEnemy = this.liveEnemies.find((e) => e.id === defeatedId);
             if (deadEnemy) {
-              this.worldFx?.playBurst('fx.combat.enemy.poof', deadEnemy.sprite.x, deadEnemy.sprite.y - 8);
+              const matId = lootSystem.recordMonsterDefeat(deadEnemy.kind);
+              if (matId) this.bankedMaterials[matId] = (this.bankedMaterials[matId] ?? 0) + 1;
+              if (!this.encounteredKinds.includes(deadEnemy.kind)) {
+                this.encounteredKinds.push(deadEnemy.kind);
+              }
+              this.worldFx?.playBurst('fx.combat.enemy.poof', deadEnemy.sprite.x, deadEnemy.sprite.y - 12);
               this.worldFx?.playBurst('fx.combat.enemy.loot_drop', deadEnemy.sprite.x, deadEnemy.sprite.y);
             }
           } else if (ev.type === 'combat.dash') {
@@ -413,6 +469,9 @@ export class DungeonScene extends Phaser.Scene {
               '#8ef8c8',
             );
           } else if (ev.type === 'combat.heal' || ev.type === 'combat.shield') {
+            const healer = String(ev.payload.sourceId ?? '');
+            if (healer === 'fellow.mali') this.partyContrib.maliHeals += 1;
+            else if (healer === 'fellow.sompong') this.partyContrib.sompongAssists += 1;
             this.spawnFloatingTag(
               this.player.x,
               this.player.y - 26,
@@ -422,7 +481,7 @@ export class DungeonScene extends Phaser.Scene {
           } else if (ev.type === 'combat.boss.phase') {
             const boss = this.liveEnemies.find((e) => e.boss && e.hp > 0);
             if (boss) {
-              this.worldFx?.playBurst('fx.boss.lord_scatter.barrier_raise', boss.sprite.x, boss.sprite.y - 8, {
+              this.worldFx?.playBurst('fx.boss.lord_scatter.barrier_raise', boss.sprite.x, boss.sprite.y - 24, {
                 critical: true,
               });
               this.worldFx?.triggerSafeFlash(0.2, 160, [255, 212, 71]);
@@ -435,10 +494,10 @@ export class DungeonScene extends Phaser.Scene {
           } else if (ev.type === 'combat.boss.break') {
             const boss = this.liveEnemies.find((e) => e.boss && e.hp > 0);
             if (boss) {
-              this.worldFx?.playBurst('fx.ui.combat.counter_ring', boss.sprite.x, boss.sprite.y - 8, {
+              this.worldFx?.playBurst('fx.ui.combat.counter_ring', boss.sprite.x, boss.sprite.y - 24, {
                 critical: true,
               });
-              this.worldFx?.playBurst('fx.boss.lord_scatter.barrier_shatter', boss.sprite.x, boss.sprite.y - 8, {
+              this.worldFx?.playBurst('fx.boss.lord_scatter.barrier_shatter', boss.sprite.x, boss.sprite.y - 24, {
                 critical: true,
               });
             }
@@ -452,6 +511,11 @@ export class DungeonScene extends Phaser.Scene {
               eventBus.emit('toast:show', { message: `Combat: ${r}`, tone: 'warning' });
             }
           }
+          if (ev.type === 'combat.hit' || ev.type === 'combat.crit') {
+            const src = String(ev.payload.sourceId ?? '');
+            if (src === 'fellow.dr_keng') this.partyContrib.kengHintsAndStrikes += 1;
+            else if (src === 'fellow.sompong') this.partyContrib.sompongAssists += 1;
+          }
         }
       }
 
@@ -461,7 +525,7 @@ export class DungeonScene extends Phaser.Scene {
         const ent = this.combatCore.getEntity(enemy.id);
         if (!ent || enemy.hp <= 0) continue;
         enemy.sprite.setPosition(Math.round(ent.x), Math.round(ent.y)).setDepth(ent.y);
-        const barY = Math.round(ent.y) - (enemy.boss ? 34 : 22);
+        const barY = Math.round(ent.y) - (enemy.boss ? 56 : 36);
         const barW = enemy.boss ? 44 : 28;
         enemy.hpBg.setPosition(Math.round(ent.x), barY);
         enemy.hpFill.setPosition(Math.round(ent.x) - barW / 2, barY);
@@ -473,10 +537,23 @@ export class DungeonScene extends Phaser.Scene {
         this.renderAiDebugOverlay();
       }
 
-      if (this.liveEnemies.length > 0 && this.liveEnemies.every((e) => e.hp <= 0)) {
+      if (!this.chestWaiting && this.liveEnemies.length > 0 && this.liveEnemies.every((e) => e.hp <= 0)) {
         this.onStageCleared();
-        this.rebuildCombatCoreForStage();
+        if (!this.chestWaiting) {
+          this.rebuildCombatCoreForStage();
+        }
       }
+    }
+
+    this.checkShutterInteractions();
+    if (
+      this.chestWaiting &&
+      !this.chestOpened &&
+      this.chestSprite &&
+      Math.hypot(this.player.x - this.chestSprite.x, this.player.y - this.chestSprite.y) <= 44
+    ) {
+      this.openBossChest();
+      return;
     }
 
     let frameIdx: number;
@@ -679,9 +756,61 @@ export class DungeonScene extends Phaser.Scene {
     });
   }
 
+  private buildShutterSwitches(): void {
+    const objects = this.mapData.layers.find((l) => l.name === 'Objects')?.objects ?? [];
+    for (const obj of objects) {
+      if (obj.type !== 'zone_prop' || !obj.name.startsWith('shutter-')) continue;
+      const sx = Math.round(obj.x + (obj.width ?? 16) / 2);
+      const sy = Math.round(obj.y + (obj.height ?? 16) / 2);
+      const label = obj.name === 'shutter-a' ? 'Shutter A' : 'Shutter B';
+      const plate = this.add.rectangle(sx, sy, 18, 18, 0x1d3c6a, 0.92).setStrokeStyle(1.5, 0xffd447).setDepth(-5);
+      const text = createThaiText(this, sx, sy - 14, label, {
+        preset: 'caption',
+        fontSize: '7px',
+        color: '#ffd447',
+        stroke: '#101830',
+        strokeThickness: 2,
+      })
+        .setOrigin(0.5)
+        .setDepth(-4);
+      this.shutters.push({ id: obj.name, label, x: sx, y: sy, solved: false, plate, text });
+    }
+  }
+
+  private checkShutterInteractions(): void {
+    if (this.stageIndex !== 1 || this.shutters.length === 0) return;
+    for (const s of this.shutters) {
+      if (s.solved) continue;
+      if (Math.hypot(this.player.x - s.x, this.player.y - s.y) <= 24) {
+        s.solved = true;
+        s.plate.setFillStyle(0x4ce08a, 0.95).setStrokeStyle(1.5, 0xffffff);
+        s.text.setText(`${s.label} OK`).setColor('#4ce08a');
+        this.shield = Math.min(this.maxShield, this.shield + 10);
+        if (this.combatCore) {
+          this.combatCore.getPlayer().hp = this.shield;
+        }
+        this.worldFx?.playBurst('fx.skill.common.calm_wave', s.x, s.y);
+        this.spawnFloatingTag(s.x, s.y - 16, `${s.label} +10`, '#4ce08a');
+        const allSolved = this.shutters.every((x) => x.solved);
+        if (allSolved) {
+          eventBus.emit('toast:show', {
+            message:
+              getLocale() === 'en'
+                ? 'Collimator Shutters A/B Aligned! -25% Scatter Hazard'
+                : 'บีบ Collimator Shutter A/B ครบ! ลดอันตราย Scatter ลง 25%',
+            tone: 'success',
+          });
+        }
+        this.emitHudSnapshot();
+      }
+    }
+  }
+
   private spawnPlayerAndFellows(): void {
-    const startX = 72;
-    const startY = 152;
+    const objects = this.mapData.layers.find((l) => l.name === 'Objects')?.objects ?? [];
+    const sp = objects.find((o) => o.type === 'spawn');
+    const startX = sp ? Math.round(sp.x + 8) : 72;
+    const startY = sp ? Math.round(sp.y + 8) : 152;
     this.playerShadow = this.add.ellipse(startX, startY, 14, 5, 0x0b1228, 0.38).setDepth(startY - 1);
     this.player = this.physics.add
       .sprite(startX, startY, 'hospital-chars', 12)
@@ -750,19 +879,23 @@ export class DungeonScene extends Phaser.Scene {
     const hasTex = this.textures.exists('dungeon-crypt');
 
     for (const e of stage.enemies) {
+      if (!this.encounteredKinds.includes(e.kind)) {
+        this.encounteredKinds.push(e.kind);
+      }
       const scaledHp = Math.round(e.maxHp * scaling);
       const frame = hasTex ? `${e.sprite}-0` : undefined;
       const spr = this.add
         .image(e.x, e.y, hasTex ? 'dungeon-crypt' : 'ui-atlas', frame)
-        .setOrigin(0.5, 0.5)
+        .setOrigin(0.5, 1)
         .setDepth(e.y);
       const barW = e.boss ? 44 : 28;
+      const barOffset = e.boss ? 56 : 36;
       const hpBg = this.add
-        .rectangle(e.x, e.y - (e.boss ? 34 : 22), barW, 4, 0x0d152a)
+        .rectangle(e.x, e.y - barOffset, barW, 4, 0x0d152a)
         .setStrokeStyle(1, 0x141a33)
         .setDepth(900);
       const hpFill = this.add
-        .rectangle(e.x - barW / 2, e.y - (e.boss ? 34 : 22), barW, 4, e.boss ? 0xef4d65 : 0x5fb5ff)
+        .rectangle(e.x - barW / 2, e.y - barOffset, barW, 4, e.boss ? 0xef4d65 : 0x5fb5ff)
         .setOrigin(0, 0.5)
         .setDepth(901);
 
@@ -813,6 +946,10 @@ export class DungeonScene extends Phaser.Scene {
     this.bag.trackCleanup(
       eventBus.on('player:interact-trigger', () => {
         if (!this.scene.isActive() || this.burstPaused || this.cleared) return;
+        if (this.chestWaiting && !this.chestOpened) {
+          this.openBossChest();
+          return;
+        }
         if (this.localController) {
           this.localController.queueAction('primary_attack');
         } else {
@@ -824,6 +961,14 @@ export class DungeonScene extends Phaser.Scene {
     this.bag.trackCleanup(
       eventBus.on('dungeon:combatAction', ({ action }) => {
         if (!this.scene.isActive()) return;
+        if (
+          this.chestWaiting &&
+          !this.chestOpened &&
+          (action === 'interact' || action === 'shoot' || action === 'primaryAttack')
+        ) {
+          this.openBossChest();
+          return;
+        }
         if ((action === 'shoot' || action === 'primaryAttack') && !this.burstPaused && !this.cleared) {
           if (this.localController) this.localController.queueAction('primary_attack');
           else this.firePlayerCollimatorRay();
@@ -897,7 +1042,18 @@ export class DungeonScene extends Phaser.Scene {
           eventBus.emit('audio:play', { cue: 'level_up' });
           if (boss) {
             boss.stunUntilMs = this.time.now + 2400;
-            this.damageEnemy(boss, 55, '#ffd447');
+            if (this.combatCore) {
+              const ent = this.combatCore.getEntity(boss.id);
+              if (ent && ent.hp > 0) {
+                ent.hp = Math.max(1, ent.hp - 55);
+                boss.hp = ent.hp;
+                const barW = boss.boss ? 44 : 28;
+                boss.hpFill.width = Math.max(0, Math.round((boss.hp / boss.maxHp) * barW));
+                this.spawnFloatingTag(boss.sprite.x, boss.sprite.y - 26, '-55', '#ffd447');
+              }
+            } else {
+              this.damageEnemy(boss, 55, '#ffd447');
+            }
           }
           eventBus.emit('toast:show', {
             message: getLocale() === 'en' ? 'Clinical Barrier Shattered!' : 'ทำลายเกราะคลินิกสำเร็จ! บอสติด Stun!',
@@ -906,6 +1062,9 @@ export class DungeonScene extends Phaser.Scene {
         } else {
           this.hitsTaken += 1;
           this.shield = Math.max(5, this.shield - 28);
+          if (this.combatCore) {
+            this.combatCore.getPlayer().hp = this.shield;
+          }
           this.spawnFloatingTag(this.player.x, this.player.y - 26, 'REPEAT DOSE -28', '#ef4d65');
           eventBus.emit('audio:play', { cue: 'error' });
         }
@@ -1061,24 +1220,69 @@ export class DungeonScene extends Phaser.Scene {
       return;
     }
 
-    // Main Boss defeated -> Spawn Treasure Chest & Complete Run!
-    this.cleared = true;
-    inputManager.setLocked(true);
+    // Main Boss defeated -> Spawn Interactive Loot Chest before locking & emitting debrief
+    this.chestWaiting = true;
     for (const h of this.hazards) h.graphic.destroy();
     this.hazards = [];
+    this.worldFx?.syncTelegraphs([], 0);
+
+    const lastStage = this.dungeonDef.stages[this.dungeonDef.stages.length - 1];
+    const chestX = lastStage
+      ? Math.round((lastStage.arenaBounds.minX + lastStage.arenaBounds.maxX) / 2)
+      : Math.round(this.player.x);
+    const chestY = Math.round((this.walkGrid.height * this.walkGrid.tileHeight) / 2);
 
     if (this.textures.exists('dungeon-crypt')) {
-      this.chestSprite = this.add.image(792, 148, 'dungeon-crypt', 'loot-chest-open').setDepth(148);
-      void this.chestSprite;
+      this.chestSprite = this.add
+        .image(chestX, chestY, 'dungeon-crypt', 'loot-chest-closed')
+        .setOrigin(0.5, 1)
+        .setDepth(chestY)
+        .setInteractive({ useHandCursor: true });
+      this.chestSprite.on('pointerdown', () => this.openBossChest());
     }
+    this.chestPromptText = createThaiText(
+      this,
+      chestX,
+      chestY - 38,
+      getLocale() === 'en' ? 'E / Space · Open Chest' : 'E / Space · เปิดหีบสมบัติ',
+      { preset: 'badge', fontSize: '8px', color: '#ffd447', stroke: '#101830', strokeThickness: 2 },
+    )
+      .setOrigin(0.5)
+      .setDepth(952);
+    this.worldFx?.playBurst('fx.dungeon.loot.rare_beam', chestX, chestY - 10, { critical: true });
+    this.emitHudSnapshot();
+  }
+
+  private openBossChest(): void {
+    if (this.chestOpened || this.cleared) return;
+    this.chestOpened = true;
+    this.chestWaiting = false;
+    this.cleared = true;
+    inputManager.setLocked(true);
+
+    if (this.chestSprite && this.textures.exists('dungeon-crypt')) {
+      this.chestSprite.setFrame('loot-chest-open');
+      this.worldFx?.playBurst('fx.dungeon.loot.chest_open', this.chestSprite.x, this.chestSprite.y - 10, {
+        critical: true,
+      });
+    }
+    this.chestPromptText?.destroy();
+    this.chestPromptText = undefined;
 
     const elapsedSec = Math.max(5, Math.round((this.time.now - this.startTimeMs) / 1000));
-    const report = dungeonSystem.recordDungeonClear(this.dungeonDef.id, {
-      burstSolvedCount: this.burstSolvedCount,
-      burstTotal: this.dungeonDef.clinicalBursts.length,
-      hitsTaken: this.hitsTaken,
-      elapsedSec,
-    });
+    const report = lootSystem.completeDungeonRun(
+      this.dungeonDef.id,
+      {
+        burstSolvedCount: this.burstSolvedCount,
+        burstTotal: this.dungeonDef.clinicalBursts.length,
+        hitsTaken: this.hitsTaken,
+        elapsedSec,
+      },
+      this.encounteredKinds,
+      this.bankedMaterials,
+      this.partyContrib,
+      this.shutters.filter((s) => s.solved).length,
+    );
     eventBus.emit('dungeon:debrief', report);
   }
 
@@ -1205,6 +1409,9 @@ export class DungeonScene extends Phaser.Scene {
     const st = this.dungeonDef.stages[this.stageIndex];
     const target = this.findNearestLivingEnemy() ?? this.liveEnemies.find((e) => e.hp > 0) ?? null;
     const isEn = getLocale() === 'en';
+    const v2Snap = this.combatCore?.getSnapshot();
+    const targetEnt = target && this.combatCore ? this.combatCore.getEntity(target.id) : undefined;
+    const bossEnt = v2Snap?.entities.find((e) => e.isBoss && e.hp > 0);
     eventBus.emit('dungeon:hudUpdate', {
       dungeonName: isEn ? this.dungeonDef.nameEn : this.dungeonDef.nameTh,
       stage: this.stageIndex + 1,
@@ -1219,6 +1426,14 @@ export class DungeonScene extends Phaser.Scene {
       fellowNames: fellowSystem.getActiveFellows().map((f) => (isEn ? f.nameEn : f.nameTh)),
       elapsedSec: Math.round((this.time.now - this.startTimeMs) / 1000),
       enemiesRemaining: this.liveEnemies.filter((e) => e.hp > 0).length,
+      alaraFocus: v2Snap?.alaraFocus,
+      ultGauge: v2Snap?.ultGauge,
+      dashCharges: v2Snap?.dashCharges,
+      maxDashCharges: v2Snap?.maxDashCharges,
+      breakGauge: (targetEnt?.usesBreakGauge ? targetEnt.breakGauge : bossEnt?.breakGauge) ?? 0,
+      bossCounterActive: Boolean(bossEnt && v2Snap && bossEnt.counterWindowUntilTick > v2Snap.tick),
+      shutterSolvedCount: this.shutters.filter((s) => s.solved).length,
+      chestWaiting: this.chestWaiting,
     });
   }
 }

@@ -97,6 +97,8 @@
     "stock": [
       { "itemId": "emblem-golden-ray", "price": 3 },
       { "itemId": "apron-alara-plus", "price": 4 },
+      { "itemId": "eyewear-leaded-goggles", "price": 2 },
+      { "itemId": "dosimeter-badge", "price": 2 },
       { "itemId": "uniform-white-coat", "price": 2 },
       { "itemId": "mat-tungsten-foil", "price": 1 }
     ]

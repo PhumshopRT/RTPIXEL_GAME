@@ -248,6 +248,42 @@ def make_lead_dome() -> Image.Image:
     return im
 
 
+def make_lead_baffle_golem(frame: int) -> Image.Image:
+    im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    dy = -1 if frame == 1 else 0
+    # Drop shadow anchored near feet (0.5, 1)
+    d.ellipse([5, 26, 26, 31], fill=c("ink_deep", 95))
+    # Heavy Pb shoulder blocks & torso
+    d.rounded_rectangle([3, 10 + dy, 28, 26 + dy], radius=4, fill=c("road_dark"), outline=INK)
+    d.rounded_rectangle([6, 8 + dy, 25, 22 + dy], radius=3, fill=c("wall_shade"), outline=INK)
+    d.rectangle([6, 22 + dy, 13, 28], fill=c("road_base"), outline=INK)
+    d.rectangle([18, 22 + dy, 25, 28], fill=c("road_base"), outline=INK)
+    # Pb stamp & visor slit
+    d.rectangle([10, 10 + dy, 21, 13 + dy], fill=INK)
+    d.rectangle([12, 11 + dy, 19, 12 + dy], fill=c("ui_gold_hi") if frame == 1 else c("trefoil_yellow"))
+    d.rectangle([13, 16 + dy, 18, 20 + dy], fill=c("scrub_hi"), outline=INK)
+    return im
+
+
+def make_collimator_drone(frame: int) -> Image.Image:
+    im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    dy = -1 if frame == 1 else 0
+    # Ground hover shadow
+    d.ellipse([8, 26, 23, 30], fill=c("ink_deep", 85))
+    # Geometric aperture body
+    d.rounded_rectangle([6, 8 + dy, 25, 23 + dy], radius=4, fill=c("ui_bg_mid"), outline=INK)
+    d.rectangle([8, 10 + dy, 23, 21 + dy], fill=c("road_dark"), outline=INK)
+    # Moving collimator blades (frame 0 narrow, frame 1 wide flash)
+    gap = 4 if frame == 1 else 2
+    d.rectangle([10, 12 + dy, 16 - gap, 19 + dy], fill=c("wall_shade"))
+    d.rectangle([16 + gap, 12 + dy, 21, 19 + dy], fill=c("wall_shade"))
+    d.rectangle([15 - (1 if frame == 1 else 0), 12 + dy, 16 + (1 if frame == 1 else 0), 19 + dy], fill=c("glass_hi"))
+    d.rectangle([14, 5 + dy, 17, 8 + dy], fill=c("ui_gold_base"), outline=INK)
+    return im
+
+
 def build() -> None:
     frames = {
         "enemy-mottle-slime-0": make_mottle_slime(0),
@@ -256,6 +292,10 @@ def build() -> None:
         "enemy-artifact-mimic-1": make_artifact_mimic(1),
         "enemy-scatter-bat-0": make_scatter_bat(0),
         "enemy-scatter-bat-1": make_scatter_bat(1),
+        "enemy-lead-baffle-golem-0": make_lead_baffle_golem(0),
+        "enemy-lead-baffle-golem-1": make_lead_baffle_golem(1),
+        "enemy-collimator-drone-0": make_collimator_drone(0),
+        "enemy-collimator-drone-1": make_collimator_drone(1),
         "boss-fog-wraith-0": make_fog_wraith(0),
         "boss-fog-wraith-1": make_fog_wraith(1),
         "boss-lord-scatter-0": make_lord_scatter(0),

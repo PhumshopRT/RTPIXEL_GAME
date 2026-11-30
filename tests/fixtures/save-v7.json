@@ -1,0 +1,68 @@
+{
+  "schema": 7,
+  "xp": 4500,
+  "coins": 1650,
+  "worldStamina": 110,
+  "maxWorldStamina": 125,
+  "chapter": 2,
+  "missions": 8,
+  "completedCases": ["chest-pa", "hand-pa"],
+  "bestScores": { "chest-pa": 100, "hand-pa": 94 },
+  "skillPoints": 4,
+  "unlockedSkills": ["pc-calm-breath", "xray-collimator-ray"],
+  "specId": "xray",
+  "hotbarSlots": ["pc-calm-breath", "xray-collimator-ray", null, null, null, null],
+  "questStates": {
+    "q1-first-day": "completed",
+    "q2-chest-pa": "completed",
+    "q3-debrief-skills": "completed",
+    "s1-garden-marker": "completed",
+    "s2-safety-board": "completed"
+  },
+  "questProgress": { "dg:dungeon.scatter_crypt:clears": 2, "dg:dungeon.scatter_crypt:pity": 2 },
+  "inventory": {
+    "student-id": 1,
+    "uniform-intern-scrubs": 1,
+    "dosimeter-badge": 1,
+    "mat-lead-plate": 3
+  },
+  "equipped": ["uniform-intern-scrubs", "dosimeter-badge"],
+  "equippedSlots": {
+    "uniform": "uniform-intern-scrubs",
+    "apron": null,
+    "dosimeter": "dosimeter-badge",
+    "markers": null,
+    "eyewear": null,
+    "footwear": null,
+    "tool_main": null,
+    "badge_aura": null,
+    "headwear": null,
+    "title": "title-junior-intern"
+  },
+  "achievements": ["first-exposure"],
+  "completedLessons": ["lesson-alara"],
+  "lessonScores": { "lesson-alara": 100 },
+  "hiddenFinds": ["find-garden-marker"],
+  "visitedZones": ["hospital", "zone_garden", "zone_guild_hall"],
+  "unlockedZones": ["hospital", "zone_garden", "zone_guild_hall"],
+  "unlockedPorters": ["porter-guild"],
+  "dutyTokens": 4,
+  "mentorshipRep": { "mentor-maya": 50 },
+  "currentZone": "zone_guild_hall",
+  "worldPositions": { "zone_guild_hall": { "x": 220, "y": 148 } },
+  "settings": {
+    "bgmVolume": 0.4,
+    "sfxVolume": 0.7,
+    "locale": "th",
+    "textSpeed": "fast",
+    "fontScale": "normal",
+    "showHints": true,
+    "reducedMotion": false
+  },
+  "legacyState": {
+    "relationships": { "mentor-maya": 50 },
+    "defeatedMonsters": ["enemy.mottle_slime"],
+    "dailyClaimDate": "2026-11-27",
+    "dailyStartMissions": 2
+  }
+}

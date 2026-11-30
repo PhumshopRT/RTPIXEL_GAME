@@ -2,7 +2,7 @@ import type { Locale } from './i18n';
 
 export const SAVE_KEY = 'radtech-pixel-profile';
 export const BACKUP_KEY = 'radtech-pixel-profile.bak';
-export const SAVE_SCHEMA = 8;
+export const SAVE_SCHEMA = 9;
 export const MAX_LEVEL = 99;
 
 export type QuestLifecycle = 'locked' | 'available' | 'active' | 'ready_to_turn_in' | 'completed';
@@ -47,8 +47,8 @@ export interface PlayerSettings {
   reducedMotion: boolean;
 }
 
-export interface ProfileV8 {
-  schema: 8;
+export interface ProfileV9 {
+  schema: 9;
   xp: number;
   coins: number;
   worldStamina: number;
@@ -83,6 +83,7 @@ export interface ProfileV8 {
   activeFellowIds: string[];
   clearedDungeons: Record<string, DungeonProgressEntry>;
   codexCards: string[];
+  dungeonBestiarySeen: string[];
   mutedPlayers: string[];
   cloudLastSyncAt: number;
   settings: PlayerSettings;
@@ -93,6 +94,8 @@ export interface ProfileV8 {
     dailyStartMissions: number;
   };
 }
+
+export type ProfileV8 = ProfileV9;
 
 /** Backward-compatible type aliases for existing system signatures. */
 export type ProfileV7 = ProfileV8;
@@ -132,8 +135,8 @@ export function createDefaultEquippedSlots(): Record<EquipSlotId, string | null>
   };
 }
 
-/** Returns a fresh, validated default schema-7 profile. */
-export function createDefaultProfile(): ProfileV7 {
+/** Returns a fresh, validated default schema-9 profile. */
+export function createDefaultProfile(): ProfileV9 {
   return {
     schema: SAVE_SCHEMA,
     xp: 0,
@@ -180,6 +183,7 @@ export function createDefaultProfile(): ProfileV7 {
     activeFellowIds: ['fellow.sompong', 'fellow.mali', 'fellow.dr_keng'],
     clearedDungeons: {},
     codexCards: [],
+    dungeonBestiarySeen: [],
     mutedPlayers: [],
     cloudLastSyncAt: 0,
     settings: { ...DEFAULT_SETTINGS },
@@ -398,13 +402,13 @@ function mapLegacyQuestStepToStates(step: number, completedQuests: string[]): Re
 }
 
 /**
- * Validates and migrates raw parsed JSON (schema 5, 6, 7, or 8) into a strict ProfileV8.
+ * Validates and migrates raw parsed JSON (schema 5, 6, 7, 8, or 9) into a strict ProfileV9.
  * Returns null if structurally invalid/corrupt so loadProfile can back it up and reset safely.
  */
-export function migrateProfile(raw: unknown): ProfileV8 | null {
+export function migrateProfile(raw: unknown): ProfileV9 | null {
   if (!isRecord(raw)) return null;
   const schema = raw.schema;
-  if (schema !== 5 && schema !== 6 && schema !== 7 && schema !== 8) return null;
+  if (schema !== 5 && schema !== 6 && schema !== 7 && schema !== 8 && schema !== 9) return null;
 
   if (typeof raw.xp !== 'number' || !Number.isFinite(raw.xp) || raw.xp < 0) return null;
   if (typeof raw.coins !== 'number' || !Number.isFinite(raw.coins) || raw.coins < 0) return null;
@@ -577,6 +581,7 @@ export function migrateProfile(raw: unknown): ProfileV8 | null {
       : ['fellow.sompong', 'fellow.mali', 'fellow.dr_keng'],
     clearedDungeons: sanitizeClearedDungeons(raw.clearedDungeons, questProgress, bestScores),
     codexCards: sanitizeStringArray(raw.codexCards) ?? [],
+    dungeonBestiarySeen: sanitizeStringArray(raw.dungeonBestiarySeen) ?? [],
     mutedPlayers: sanitizeStringArray(raw.mutedPlayers) ?? [],
     cloudLastSyncAt: finiteNonNegative(raw.cloudLastSyncAt, 0),
     settings: {
@@ -605,11 +610,11 @@ export interface StorageLike {
 }
 
 export interface LoadResult {
-  profile: ProfileV8;
+  profile: ProfileV9;
   status: 'fresh' | 'loaded' | 'migrated' | 'corrupt_recovered';
 }
 
-/** Loads, validates, and migrates saved profile data (v5/v6/v7->v8), backing up corrupt saves to `.bak`. */
+/** Loads, validates, and migrates saved profile data (v5/v6/v7/v8->v9), backing up corrupt saves to `.bak`. */
 export function loadProfile(storage: StorageLike = window.localStorage): LoadResult {
   const rawString = storage.getItem(SAVE_KEY);
   if (!rawString) {
@@ -626,7 +631,8 @@ export function loadProfile(storage: StorageLike = window.localStorage): LoadRes
     return { profile: fresh, status: 'corrupt_recovered' };
   }
 
-  const wasLegacy = isRecord(parsed) && (parsed.schema === 5 || parsed.schema === 6 || parsed.schema === 7);
+  const wasLegacy =
+    isRecord(parsed) && (parsed.schema === 5 || parsed.schema === 6 || parsed.schema === 7 || parsed.schema === 8);
   const migrated = migrateProfile(parsed);
   if (!migrated) {
     storage.setItem(BACKUP_KEY, rawString);

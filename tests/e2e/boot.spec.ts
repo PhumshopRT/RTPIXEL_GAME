@@ -76,7 +76,7 @@ test.describe('Phase 1 Foundation & Boot Checks', () => {
       profile: window.__RTPIXEL__!.getState().profile,
     }));
     expect(backupAndState.backup).toBe('{BROKEN_SAVE_JSON');
-    expect(backupAndState.profile.schema).toBe(8);
+    expect(backupAndState.profile.schema).toBe(9);
     expect(backupAndState.profile.coins).toBe(500);
     expect(errors).toEqual([]);
   });

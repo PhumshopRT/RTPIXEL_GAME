@@ -62,7 +62,7 @@ test.describe('Phase 4 Scatter Phantom Crypt, AI Fellows, Bursts & MVP Gate E2E'
 
     // 2. Fight through Stages 1 -> 4 with Collimator Beam + dodge right through corridors
     let combatShotTaken = false;
-    for (let step = 0; step < 80; step++) {
+    for (let step = 0; step < 140; step++) {
       const dg = await page.evaluate(() => window.__RTPIXEL__!.getDungeonState!());
       if (!dg || dg.cleared) break;
 
@@ -73,12 +73,12 @@ test.describe('Phase 4 Scatter Phantom Crypt, AI Fellows, Bursts & MVP Gate E2E'
         continue;
       }
 
-      if (dg.stage === 4 && dg.playerX >= 680 && !combatShotTaken) {
+      if (dg.stage === 4 && dg.playerX >= 820 && !combatShotTaken) {
         await page.screenshot({ path: 'test-results/e2e-screenshots/p4-dungeon-combat-1280x720.png' });
         combatShotTaken = true;
       }
 
-      const stageTargetX = dg.stage === 1 ? 140 : dg.stage === 2 ? 320 : dg.stage === 3 ? 520 : 710;
+      const stageTargetX = dg.stage === 1 ? 140 : dg.stage === 2 ? 390 : dg.stage === 3 ? 650 : 880;
       const moveRight = dg.playerX < stageTargetX;
       if (moveRight) await page.keyboard.down('KeyD');
       await page.keyboard.press('Space');
@@ -87,7 +87,7 @@ test.describe('Phase 4 Scatter Phantom Crypt, AI Fellows, Bursts & MVP Gate E2E'
     }
 
     // Wait cleanly until victory debrief appears
-    await page.waitForFunction(() => Boolean(window.__RTPIXEL__?.getDungeonState?.()?.cleared), { timeout: 15000 });
+    await page.waitForFunction(() => Boolean(window.__RTPIXEL__?.getDungeonState?.()?.cleared), { timeout: 22000 });
     await page.waitForTimeout(250);
     await page.screenshot({ path: 'test-results/e2e-screenshots/p4-dungeon-debrief-1280x720.png' });
 
