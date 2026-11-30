@@ -1,0 +1,75 @@
+[
+  {
+    "id": "ai.basic_chaser",
+    "archetype": "basic",
+    "preferredRangePx": { "min": 18, "max": 34 },
+    "moveSpeedPx": 56,
+    "aggroRadiusPx": 170,
+    "strafeWeight": 0.15,
+    "patternRotation": "weighted"
+  },
+  {
+    "id": "ai.ranged_kiter",
+    "archetype": "ranged",
+    "preferredRangePx": { "min": 88, "max": 135 },
+    "moveSpeedPx": 58,
+    "aggroRadiusPx": 200,
+    "strafeWeight": 0.55,
+    "retreatOnLowHpPct": 25,
+    "patternRotation": "weighted"
+  },
+  {
+    "id": "ai.charging_mimic",
+    "archetype": "charging",
+    "preferredRangePx": { "min": 28, "max": 92 },
+    "moveSpeedPx": 72,
+    "aggroRadiusPx": 150,
+    "strafeWeight": 0.25,
+    "patternRotation": "sequential"
+  },
+  {
+    "id": "ai.tank_baffle",
+    "archetype": "tank",
+    "preferredRangePx": { "min": 22, "max": 44 },
+    "moveSpeedPx": 38,
+    "aggroRadiusPx": 165,
+    "strafeWeight": 0.05,
+    "patternRotation": "sequential"
+  },
+  {
+    "id": "ai.support_ooze",
+    "archetype": "support",
+    "preferredRangePx": { "min": 76, "max": 120 },
+    "moveSpeedPx": 48,
+    "aggroRadiusPx": 180,
+    "strafeWeight": 0.35,
+    "patternRotation": "weighted"
+  },
+  {
+    "id": "ai.controller_drone",
+    "archetype": "controller",
+    "preferredRangePx": { "min": 96, "max": 148 },
+    "moveSpeedPx": 60,
+    "aggroRadiusPx": 210,
+    "strafeWeight": 0.45,
+    "patternRotation": "sequential"
+  },
+  {
+    "id": "ai.miniboss_wraith",
+    "archetype": "mini_boss",
+    "preferredRangePx": { "min": 44, "max": 115 },
+    "moveSpeedPx": 62,
+    "aggroRadiusPx": 240,
+    "strafeWeight": 0.4,
+    "patternRotation": "phase_driven"
+  },
+  {
+    "id": "ai.boss_lord_scatter",
+    "archetype": "final_boss",
+    "preferredRangePx": { "min": 52, "max": 135 },
+    "moveSpeedPx": 66,
+    "aggroRadiusPx": 280,
+    "strafeWeight": 0.45,
+    "patternRotation": "phase_driven"
+  }
+]

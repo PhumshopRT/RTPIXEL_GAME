@@ -164,6 +164,8 @@ export interface CombatEvent {
     | 'combat.status.removed'
     | 'combat.entity.defeated'
     | 'combat.boss.break'
+    | 'combat.boss.phase'
+    | 'combat.boss.enrage'
     | 'combat.telegraph.start'
     | 'combat.telegraph.end';
   payload: Record<string, unknown>;
@@ -180,6 +182,9 @@ export interface CombatSessionConfig {
   bounds?: { minX: number; maxX: number; minY: number; maxY: number };
   entities: CombatEntityState[];
   playerId?: string;
+  enableMonsterAi?: boolean;
+  maxAttackTokens?: number;
+  mobAffixes?: Record<string, string>;
 }
 
 export interface CombatSnapshot {

@@ -37,6 +37,9 @@ export interface RTTestHooksApi {
     alaraFocus?: number;
     ultGauge?: number;
     dashCharges?: number;
+    tokensUsed?: number;
+    tokensMax?: number;
+    aiStates?: string[];
   } | null;
   setQuestState: (questId: string, state: QuestLifecycle) => void;
   grantXp: (amount: number) => void;

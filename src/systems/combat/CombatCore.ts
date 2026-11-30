@@ -1,8 +1,12 @@
+import { AttackTokenPool } from './AttackTokenPool';
+import { BossScript } from './BossScript';
 import { EffectRegistry } from './EffectRegistry';
 import { computeCombatStats, computePlayerDamageTaken } from './ModifierAggregator';
+import { getAffixSpec, getMonsterSpec, MonsterAI } from './MonsterAI';
 import { SeededRng } from './SeededRng';
 import { FIXED_TICK_MS, StatusSystem } from './StatusSystem';
 import { TargetingSystem } from './TargetingSystem';
+import { ThreatTable } from './ThreatTable';
 import type {
   ActorIntent,
   CombatEntityState,
@@ -12,6 +16,7 @@ import type {
   CombatStats,
   CombatStepResult,
   EffectSpec,
+  IActorController,
   TelegraphInstance,
 } from './types';
 
@@ -24,13 +29,18 @@ const COMBO_RESET_TICKS = Math.round(1200 / FIXED_TICK_MS); // 1.2s combo decay
 /**
  * Pure-TS, framework-agnostic 20 Hz deterministic Combat Simulation Core.
  * Drives 3-hit primary attack chain, 2-charge Dash, GCD + 120ms buffer, 27 Skill Effects,
- * Statuses + CC DR, ALARA Focus, Skill-Earned Ult Gauge, and Boss Break/Counter Windows.
+ * Statuses + CC DR, ALARA Focus, Skill-Earned Ult Gauge, Monster HFSM AI, Attack Tokens & Boss Phases.
  */
 export class CombatCore {
   private readonly rng: SeededRng;
   private readonly statusSystem = new StatusSystem();
   private readonly targeting = new TargetingSystem();
   private readonly effects = new EffectRegistry();
+  private readonly tokenPool: AttackTokenPool;
+  private readonly threatTable = new ThreatTable();
+  private readonly monsterAI = new MonsterAI();
+  private readonly bossScript = new BossScript();
+  private readonly controllers: IActorController[] = [];
 
   private config: CombatSessionConfig;
   private entities: CombatEntityState[] = [];
@@ -52,15 +62,16 @@ export class CombatCore {
   private dashRechargeAtTick = 0;
   private comboStep: 1 | 2 | 3 = 1;
   private comboExpiresAtTick = 0;
-  private primaryCooldownUntilTick = 0;
+  private readonly primaryCooldownByActor = new Map<string, number>();
   private gcdEndsAtTick = 0;
   private lockedTargetId: string | null = null;
-  private readonly skillCooldownEndsAtTick = new Map<string, number>();
+  private readonly skillCooldownByActor = new Map<string, Map<string, number>>();
 
   constructor(config: CombatSessionConfig) {
     this.config = config;
     this.playerId = config.playerId ?? 'player';
     this.rng = new SeededRng(config.seed);
+    this.tokenPool = new AttackTokenPool(config.maxAttackTokens ?? 2);
     this.entities = config.entities.map((e) => ({
       ...e,
       weaknessTags: [...e.weaknessTags],
@@ -68,6 +79,60 @@ export class CombatCore {
       statusImmunities: [...e.statusImmunities],
       statuses: e.statuses.map((s) => ({ ...s })),
     }));
+    if (config.enableMonsterAi) {
+      for (const ent of this.entities) {
+        if (ent.team !== 'enemy') continue;
+        const affixId = config.mobAffixes?.[ent.id];
+        const affix = affixId ? getAffixSpec(affixId) : undefined;
+        if (affix) {
+          ent.maxHp = Math.round(ent.maxHp * affix.hpMult);
+          ent.hp = ent.maxHp;
+          ent.armor += affix.armorAdd;
+        }
+        const spec = getMonsterSpec(ent.kind);
+        if (spec?.startsStealthed) ent.stealthed = true;
+        this.monsterAI.registerMob(ent, affixId);
+        if (ent.isBoss) this.bossScript.registerBoss(ent.id, 0);
+      }
+    }
+  }
+
+  attachController(controller: IActorController): void {
+    this.controllers.push(controller);
+  }
+
+  /** Swaps next stage's enemy encounter cleanly while preserving player gauges, dash charges, & cooldowns. */
+  loadStageEnemies(nextEnemies: CombatEntityState[], mobAffixes?: Record<string, string>): void {
+    this.telegraphs = [];
+    this.tokenPool.clear();
+    this.monsterAI.clear();
+    this.bossScript.clear();
+    this.lockedTargetId = null;
+
+    const allies = this.entities.filter((e) => e.team !== 'enemy');
+    const clonedEnemies = nextEnemies.map((e) => ({
+      ...e,
+      weaknessTags: [...e.weaknessTags],
+      resistTags: [...e.resistTags],
+      statusImmunities: [...e.statusImmunities],
+      statuses: e.statuses.map((s) => ({ ...s })),
+    }));
+    if (this.config.enableMonsterAi) {
+      for (const ent of clonedEnemies) {
+        const affixId = mobAffixes?.[ent.id];
+        const affix = affixId ? getAffixSpec(affixId) : undefined;
+        if (affix) {
+          ent.maxHp = Math.round(ent.maxHp * affix.hpMult);
+          ent.hp = ent.maxHp;
+          ent.armor += affix.armorAdd;
+        }
+        const spec = getMonsterSpec(ent.kind);
+        if (spec?.startsStealthed) ent.stealthed = true;
+        this.monsterAI.registerMob(ent, affixId);
+        if (ent.isBoss) this.bossScript.registerBoss(ent.id, this.tickCount);
+      }
+    }
+    this.entities = [...allies, ...clonedEnemies];
   }
 
   private readonly nextSeq = (): number => ++this.eventSeq;
@@ -167,11 +232,61 @@ export class CombatCore {
       }
     }
 
-    // 4. Process Queued Actor Intents
+    // 4. Poll attached AI/local controllers & process Queued Actor Intents
+    if (this.controllers.length > 0) {
+      const snapView = this.getSnapshot();
+      for (const ctrl of this.controllers) {
+        const polled = ctrl.pollIntent(this.tickCount, snapView);
+        if (polled) this.pendingIntents.push(polled);
+      }
+    }
+
     const batch = this.pendingIntents.splice(0, this.pendingIntents.length);
     for (const intent of batch) {
       this.replayLog.push(intent);
       this.processIntent(intent, stats);
+    }
+
+    // 4b. Tick Boss Phase Scripts & Monster HFSM AI
+    if (this.config.enableMonsterAi) {
+      for (const enemy of this.entities) {
+        if (enemy.team !== 'enemy' || enemy.hp <= 0) continue;
+        const spec = getMonsterSpec(enemy.kind);
+        if (!spec) continue;
+
+        if (enemy.isBoss) {
+          const bossRes = this.bossScript.evaluateTick(enemy, spec, this.tickCount);
+          if (bossRes.transition) {
+            this.frameEvents.push({
+              seq: this.nextSeq(),
+              tick: this.tickCount,
+              type: 'combat.boss.phase',
+              payload: { ...bossRes.transition },
+            });
+          }
+          if (bossRes.newlyEnraged) {
+            this.frameEvents.push({
+              seq: this.nextSeq(),
+              tick: this.tickCount,
+              type: 'combat.boss.enrage',
+              payload: { bossId: enemy.id },
+            });
+          }
+        }
+
+        this.monsterAI.tickMob({
+          mob: enemy,
+          entities: this.entities,
+          player,
+          nowTick: this.tickCount,
+          tokenPool: this.tokenPool,
+          threatTable: this.threatTable,
+          bossScript: enemy.isBoss ? this.bossScript : undefined,
+          walkGrid: this.config.walkGrid,
+          spawnTelegraph: (tel) => this.spawnTelegraph(tel),
+          moveAlongGrid: (ent, ux, uy, dist) => this.moveDistanceAlongWalkGrid(ent, ux, uy, dist),
+        });
+      }
     }
 
     // 5. Resolve Active Telegraphs whose windup reached endsAtTick
@@ -183,6 +298,20 @@ export class CombatCore {
       events,
       snapshot: this.getSnapshot(),
     };
+  }
+
+  resolveClinicalBurst(bossId: string, correct: boolean): void {
+    const boss = this.getEntity(bossId);
+    if (!boss) return;
+    this.bossScript.onClinicalBurstResolved(boss, correct, this.tickCount);
+    if (correct) {
+      this.frameEvents.push({
+        seq: this.nextSeq(),
+        tick: this.tickCount,
+        type: 'combat.boss.break',
+        payload: { bossId: boss.id, counterDurationMs: 1200, viaBurst: true },
+      });
+    }
   }
 
   private processIntent(intent: ActorIntent, stats: CombatStats): void {
@@ -253,37 +382,45 @@ export class CombatCore {
     }
 
     if (intent.action === 'primary_attack') {
-      if (this.tickCount < this.primaryCooldownUntilTick) return;
-      const specId = `eff.core.basic_hit${this.comboStep}`;
+      const cdEnd = this.primaryCooldownByActor.get(actor.id) ?? 0;
+      if (this.tickCount < cdEnd) return;
+      const isHuman = actor.id === this.playerId;
+      const specId = isHuman ? `eff.core.basic_hit${this.comboStep}` : 'eff.core.basic_hit1';
       const spec = this.effects.getEffect(specId);
       if (!spec) return;
 
       const aim = this.targeting.resolveAimAngle(
         actor,
         intent.aimAngleDeg,
-        this.lockedTargetId,
+        isHuman ? this.lockedTargetId : (intent.targetId ?? null),
         this.entities,
         spec.rangePx,
       );
       actor.facingDeg = aim;
       const res = this.executeSpec(actor, stats, spec, aim);
-      if (res.hitCount > 0 && this.comboStep === 3) {
-        this.adjustUlt(5);
+      this.primaryCooldownByActor.set(
+        actor.id,
+        this.tickCount + Math.max(2, Math.round(spec.cooldownMs / FIXED_TICK_MS)),
+      );
+      if (isHuman) {
+        if (res.hitCount > 0 && this.comboStep === 3) {
+          this.adjustUlt(5);
+        }
+        this.comboStep = this.comboStep === 1 ? 2 : this.comboStep === 2 ? 3 : 1;
+        this.comboExpiresAtTick = this.tickCount + COMBO_RESET_TICKS;
       }
-      this.primaryCooldownUntilTick = this.tickCount + Math.max(2, Math.round(spec.cooldownMs / FIXED_TICK_MS));
-      this.comboStep = this.comboStep === 1 ? 2 : this.comboStep === 2 ? 3 : 1;
-      this.comboExpiresAtTick = this.tickCount + COMBO_RESET_TICKS;
       return;
     }
 
     if (intent.action === 'skill_slot' || intent.action === 'ult') {
+      const isHuman = actor.id === this.playerId;
       const slotSkillId =
         intent.skillId || (intent.slotIndex !== undefined ? (this.config.hotbarSlots[intent.slotIndex] ?? '') : '');
       if (!slotSkillId) {
         this.emitRejected(actor.id, '', 'empty_slot');
         return;
       }
-      if (!this.config.unlockedSkills.includes(slotSkillId)) {
+      if (isHuman && !this.config.unlockedSkills.includes(slotSkillId)) {
         this.emitRejected(actor.id, slotSkillId, 'not_learned');
         return;
       }
@@ -294,18 +431,23 @@ export class CombatCore {
       }
       const spec = specs[0];
 
-      if (spec.ultCost && this.ultGauge < spec.ultCost) {
+      if (isHuman && spec.ultCost && this.ultGauge < spec.ultCost) {
         this.emitRejected(actor.id, slotSkillId, 'insufficient_gauge', spec.ultCost - this.ultGauge);
         return;
       }
 
-      const cdEndTick = this.skillCooldownEndsAtTick.get(slotSkillId) ?? 0;
+      let actorCds = this.skillCooldownByActor.get(actor.id);
+      if (!actorCds) {
+        actorCds = new Map<string, number>();
+        this.skillCooldownByActor.set(actor.id, actorCds);
+      }
+      const cdEndTick = actorCds.get(slotSkillId) ?? 0;
       if (this.tickCount < cdEndTick) {
         this.emitRejected(actor.id, slotSkillId, 'on_cooldown', (cdEndTick - this.tickCount) * FIXED_TICK_MS);
         return;
       }
 
-      if (!spec.bypassGcd && this.tickCount < this.gcdEndsAtTick) {
+      if (isHuman && !spec.bypassGcd && this.tickCount < this.gcdEndsAtTick) {
         const remainingMs = (this.gcdEndsAtTick - this.tickCount) * FIXED_TICK_MS;
         if (this.gcdEndsAtTick - this.tickCount <= BUFFER_TICKS) {
           this.bufferedSkillIntent = {
@@ -317,11 +459,10 @@ export class CombatCore {
         return;
       }
 
-      // Single-target range check before committing cooldown
       const aim = this.targeting.resolveAimAngle(
         actor,
         intent.aimAngleDeg,
-        this.lockedTargetId,
+        isHuman ? this.lockedTargetId : (intent.targetId ?? null),
         this.entities,
         spec.rangePx,
       );
@@ -330,7 +471,7 @@ export class CombatCore {
           caster: actor,
           spec,
           aimAngleDeg: aim,
-          lockedTargetId: this.lockedTargetId,
+          lockedTargetId: isHuman ? this.lockedTargetId : (intent.targetId ?? null),
           entities: this.entities,
           grid: this.config.walkGrid,
         });
@@ -340,15 +481,12 @@ export class CombatCore {
         }
       }
 
-      if (spec.ultCost) {
+      if (isHuman && spec.ultCost) {
         this.ultGauge = Math.max(0, this.ultGauge - spec.ultCost);
       }
       const effectiveCdMs = Math.round(spec.cooldownMs * (1 - Math.min(0.4, stats.cdrPct / 100)));
-      this.skillCooldownEndsAtTick.set(
-        slotSkillId,
-        this.tickCount + Math.max(1, Math.round(effectiveCdMs / FIXED_TICK_MS)),
-      );
-      if (!spec.bypassGcd) {
+      actorCds.set(slotSkillId, this.tickCount + Math.max(1, Math.round(effectiveCdMs / FIXED_TICK_MS)));
+      if (isHuman && !spec.bypassGcd) {
         this.gcdEndsAtTick = this.tickCount + GCD_TICKS;
       }
       actor.facingDeg = aim;
@@ -413,6 +551,10 @@ export class CombatCore {
   ): void {
     if (enemy.hp <= 0) return;
     enemy.hp = Math.max(0, enemy.hp - amount);
+    const attacker = this.getEntity(sourceId);
+    const roleMult = attacker?.kind.includes('sompong') ? 1.5 : 1.0;
+    this.threatTable.addThreat(enemy.id, sourceId, amount, roleMult);
+
     this.frameEvents.push({
       seq: this.nextSeq(),
       tick: this.tickCount,
@@ -421,6 +563,8 @@ export class CombatCore {
     });
 
     if (enemy.hp === 0) {
+      this.tokenPool.releaseToken(enemy.id);
+      this.threatTable.clearMob(enemy.id);
       this.frameEvents.push({
         seq: this.nextSeq(),
         tick: this.tickCount,
@@ -615,6 +759,43 @@ export class CombatCore {
       entities: this.entities.map((e) => ({ ...e, statuses: [...e.statuses] })),
       telegraphs: this.telegraphs.map((t) => ({ ...t })),
       stats: this.getStats(player),
+    };
+  }
+
+  getAiDebugState(): {
+    tokensUsed: number;
+    tokensMax: number;
+    mobs: Array<{
+      id: string;
+      kind: string;
+      state: string;
+      targetId: string | null;
+      topThreat: number;
+      waypoints: Array<{ x: number; y: number }>;
+      bossPhase: number;
+      enraged: boolean;
+      breakGauge: number;
+    }>;
+  } {
+    return {
+      tokensUsed: this.tokenPool.getUsedTokens(this.tickCount),
+      tokensMax: this.tokenPool.getMaxTokens(),
+      mobs: this.monsterAI.getAllRuntimes().map((rt) => {
+        const threat = this.threatTable.getThreatSnapshot(rt.entityId);
+        const bossRt = this.bossScript.getState(rt.entityId);
+        const ent = this.getEntity(rt.entityId);
+        return {
+          id: rt.entityId,
+          kind: rt.kind,
+          state: rt.state,
+          targetId: threat.currentTargetId ?? rt.targetId,
+          topThreat: threat.topThreat,
+          waypoints: rt.cachedPath.slice(0, 6),
+          bossPhase: bossRt?.currentPhase ?? 1,
+          enraged: bossRt?.enraged ?? false,
+          breakGauge: ent?.breakGauge ?? 0,
+        };
+      }),
     };
   }
 

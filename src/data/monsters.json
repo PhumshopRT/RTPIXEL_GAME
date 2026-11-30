@@ -1,0 +1,504 @@
+{
+  "affixes": [
+    {
+      "id": "affix.collimated_armor",
+      "nameTh": "เกราะบีบแสง (Collimated Armor)",
+      "nameEn": "Collimated Armor",
+      "hpMult": 1.35,
+      "armorAdd": 25,
+      "speedMult": 0.95,
+      "damageMult": 1.1
+    },
+    {
+      "id": "affix.rapid_scatter",
+      "nameTh": "กระเจิงไว (Rapid Scatter)",
+      "nameEn": "Rapid Scatter",
+      "hpMult": 1.2,
+      "armorAdd": 5,
+      "speedMult": 1.15,
+      "damageMult": 1.15
+    },
+    {
+      "id": "affix.magnetic_aura",
+      "nameTh": "สนามแม่เหล็กดึงรั้ง (Magnetic Pull)",
+      "nameEn": "Magnetic Pull",
+      "hpMult": 1.25,
+      "armorAdd": 10,
+      "speedMult": 1.0,
+      "damageMult": 1.1
+    },
+    {
+      "id": "affix.dosimeter_link",
+      "nameTh": "เชื่อมโยงโดซิมิเตอร์ (Dosimeter Link)",
+      "nameEn": "Dosimeter Link",
+      "hpMult": 1.3,
+      "armorAdd": 15,
+      "speedMult": 1.05,
+      "damageMult": 1.15
+    }
+  ],
+  "monsters": [
+    {
+      "id": "enemy.mottle_slime",
+      "nameTh": "Quantum Mottle Slime",
+      "nameEn": "Quantum Mottle Slime",
+      "archetype": "basic",
+      "sizeTier": "mob_32",
+      "spriteKey": "dungeon-crypt",
+      "framePrefix": "enemy-mottle-slime",
+      "pivot": { "x": 0.5, "y": 1 },
+      "maxHp": 60,
+      "armor": 8,
+      "maxPoise": 25,
+      "usesBreakGauge": false,
+      "moveSpeedPx": 54,
+      "attackRangePx": 38,
+      "attackCooldownMs": 2200,
+      "attackDamage": 12,
+      "aggroRadiusPx": 170,
+      "leashRadiusPx": 260,
+      "attackTokenCost": 1,
+      "weaknessTags": ["xray", "collimation"],
+      "resistTags": [],
+      "statusImmunities": [],
+      "aiProfileId": "ai.basic_chaser",
+      "patterns": [
+        {
+          "id": "pat.slime.mottle_splash",
+          "nameTh": "คลื่น Quantum Noise",
+          "cooldownMs": 2200,
+          "attackTokenCost": 1,
+          "damage": 12,
+          "applyStatusId": "status.player.scatter_slow",
+          "telegraph": {
+            "id": "tel.slime.splash",
+            "shape": "circle",
+            "radiusOrLengthPx": 34,
+            "widthOrAngleDeg": 360,
+            "windupMs": 850,
+            "lingerMs": 150
+          }
+        }
+      ],
+      "realConceptTh": "ในความจริง Quantum Mottle เกิดจากโฟตอน (mAs) น้อยเกินไป ทำให้ภาพเป็นเม็ดเกรนหยาบ ลดความคมชัดในการวินิจฉัย",
+      "realConceptEn": "In clinical radiography, Quantum Mottle results from insufficient photon fluence (low mAs), creating grainy noise.",
+      "srcIds": ["src.combat.rad.iaea-radiography"]
+    },
+    {
+      "id": "enemy.artifact_mimic",
+      "nameTh": "Zipper Artifact Mimic",
+      "nameEn": "Zipper Artifact Mimic",
+      "archetype": "charging",
+      "sizeTier": "mob_32",
+      "spriteKey": "dungeon-crypt",
+      "framePrefix": "enemy-artifact-mimic",
+      "pivot": { "x": 0.5, "y": 1 },
+      "maxHp": 75,
+      "armor": 14,
+      "maxPoise": 30,
+      "usesBreakGauge": false,
+      "moveSpeedPx": 68,
+      "attackRangePx": 86,
+      "attackCooldownMs": 2500,
+      "attackDamage": 15,
+      "aggroRadiusPx": 160,
+      "leashRadiusPx": 260,
+      "attackTokenCost": 1,
+      "startsStealthed": true,
+      "weaknessTags": ["mri", "collimation"],
+      "resistTags": [],
+      "statusImmunities": [],
+      "aiProfileId": "ai.charging_mimic",
+      "patterns": [
+        {
+          "id": "pat.mimic.zipper_lunge",
+          "nameTh": "พุ่งซิปโลหะปลอม",
+          "cooldownMs": 2500,
+          "attackTokenCost": 1,
+          "damage": 15,
+          "applyStatusId": "status.player.flash_blind",
+          "telegraph": {
+            "id": "tel.mimic.lunge",
+            "shape": "line",
+            "radiusOrLengthPx": 86,
+            "widthOrAngleDeg": 22,
+            "windupMs": 900,
+            "lingerMs": 150
+          }
+        }
+      ],
+      "realConceptTh": "ในความจริง โลหะ/ซิปบนเสื้อผู้ป่วยสร้าง Artifact บังรอยโรคจริง จึงต้องถอดโลหะออกก่อนถ่ายภาพเสมอ",
+      "realConceptEn": "In practice, metallic zippers or jewelry create radiopaque artifacts that obscure true anatomy.",
+      "srcIds": ["src.combat.rad.iaea-radiography"]
+    },
+    {
+      "id": "enemy.scatter_bat",
+      "nameTh": "90° Compton Bat",
+      "nameEn": "90° Compton Bat",
+      "archetype": "ranged",
+      "sizeTier": "mob_32",
+      "spriteKey": "dungeon-crypt",
+      "framePrefix": "enemy-scatter-bat",
+      "pivot": { "x": 0.5, "y": 1 },
+      "maxHp": 80,
+      "armor": 10,
+      "maxPoise": 20,
+      "usesBreakGauge": false,
+      "moveSpeedPx": 60,
+      "attackRangePx": 130,
+      "attackCooldownMs": 2100,
+      "attackDamage": 14,
+      "aggroRadiusPx": 200,
+      "leashRadiusPx": 290,
+      "attackTokenCost": 1,
+      "weaknessTags": ["collimation", "xray"],
+      "resistTags": [],
+      "statusImmunities": [],
+      "aiProfileId": "ai.ranged_kiter",
+      "patterns": [
+        {
+          "id": "pat.bat.compton_cone",
+          "nameTh": "กรวยกระเจิง Compton 90°",
+          "cooldownMs": 2100,
+          "attackTokenCost": 1,
+          "damage": 14,
+          "telegraph": {
+            "id": "tel.bat.cone",
+            "shape": "cone",
+            "radiusOrLengthPx": 120,
+            "widthOrAngleDeg": 90,
+            "windupMs": 950,
+            "lingerMs": 180
+          }
+        }
+      ],
+      "realConceptTh": "ในความจริง มุมตั้งฉาก 90° กับลำรังสีหลักและระยะห่าง >=2 เมตร มีความเข้มรังสีกระเจิงต่ำที่สุด",
+      "realConceptEn": "In reality, standing at 90 degrees to the primary beam and >=2m away minimizes scattered radiation exposure.",
+      "srcIds": ["src.combat.rad.iaea-radiography"]
+    },
+    {
+      "id": "enemy.lead_baffle_golem",
+      "nameTh": "Lead Baffle Golem",
+      "nameEn": "Lead Baffle Golem",
+      "archetype": "tank",
+      "sizeTier": "mob_32",
+      "spriteKey": "dungeon-crypt",
+      "framePrefix": "enemy-lead-baffle-golem",
+      "pivot": { "x": 0.5, "y": 1 },
+      "maxHp": 115,
+      "armor": 45,
+      "maxPoise": 50,
+      "usesBreakGauge": false,
+      "moveSpeedPx": 40,
+      "attackRangePx": 46,
+      "attackCooldownMs": 2600,
+      "attackDamage": 18,
+      "aggroRadiusPx": 170,
+      "leashRadiusPx": 260,
+      "attackTokenCost": 1,
+      "weaknessTags": ["physical_align", "rt"],
+      "resistTags": ["xray"],
+      "statusImmunities": [],
+      "aiProfileId": "ai.tank_baffle",
+      "patterns": [
+        {
+          "id": "pat.golem.baffle_slam",
+          "nameTh": "กระแทกแผ่นตะกั่ว",
+          "cooldownMs": 2600,
+          "attackTokenCost": 1,
+          "damage": 18,
+          "applyStatusId": "status.player.stunned",
+          "telegraph": {
+            "id": "tel.golem.slam",
+            "shape": "circle",
+            "radiusOrLengthPx": 48,
+            "widthOrAngleDeg": 360,
+            "windupMs": 1100,
+            "lingerMs": 180
+          }
+        }
+      ],
+      "realConceptTh": "ในความจริง ผนังและฉากกำบังตะกั่ว (Pb) ช่วยดูดซับโฟตอนกระเจิงเพื่อคุ้มครองเจ้าหน้าที่นอกห้องฉาย",
+      "realConceptEn": "Lead structural barriers attenuate secondary scatter radiation to keep occupational dose ALARA.",
+      "srcIds": ["src.combat.rad.icrp-103-alara"]
+    },
+    {
+      "id": "enemy.collimator_drone",
+      "nameTh": "Uncollimated Stray Drone",
+      "nameEn": "Uncollimated Stray Drone",
+      "archetype": "controller",
+      "sizeTier": "mob_32",
+      "spriteKey": "dungeon-crypt",
+      "framePrefix": "enemy-collimator-drone",
+      "pivot": { "x": 0.5, "y": 1 },
+      "maxHp": 85,
+      "armor": 12,
+      "maxPoise": 28,
+      "usesBreakGauge": false,
+      "moveSpeedPx": 58,
+      "attackRangePx": 150,
+      "attackCooldownMs": 2400,
+      "attackDamage": 16,
+      "aggroRadiusPx": 210,
+      "leashRadiusPx": 300,
+      "attackTokenCost": 1,
+      "weaknessTags": ["collimation", "xray"],
+      "resistTags": [],
+      "statusImmunities": [],
+      "aiProfileId": "ai.controller_drone",
+      "patterns": [
+        {
+          "id": "pat.drone.stray_beam",
+          "nameTh": "ลำแสงเปิดกว้างผิดขนาด",
+          "cooldownMs": 2400,
+          "attackTokenCost": 1,
+          "damage": 16,
+          "applyStatusId": "status.player.scatter_slow",
+          "telegraph": {
+            "id": "tel.drone.beam",
+            "shape": "line",
+            "radiusOrLengthPx": 145,
+            "widthOrAngleDeg": 18,
+            "windupMs": 1000,
+            "lingerMs": 150
+          }
+        }
+      ],
+      "realConceptTh": "ในความจริง การเปิด Collimator กว้างเกิน ROI เพิ่มปริมาณเนื้อเยื่อที่โดนรังสีและลด Image Contrast ทันที",
+      "realConceptEn": "Over-opening collimator blades irradiates unnecessary tissue and degrades radiographic contrast via scatter.",
+      "srcIds": ["src.combat.rad.iaea-radiography"]
+    },
+    {
+      "id": "enemy.ferro_imp",
+      "nameTh": "Ferro Imp",
+      "nameEn": "Ferro Imp",
+      "archetype": "support",
+      "sizeTier": "mob_32",
+      "spriteKey": "dungeon-crypt",
+      "framePrefix": "enemy-ferro-imp",
+      "pivot": { "x": 0.5, "y": 1 },
+      "maxHp": 90,
+      "armor": 16,
+      "maxPoise": 25,
+      "usesBreakGauge": false,
+      "moveSpeedPx": 56,
+      "attackRangePx": 110,
+      "attackCooldownMs": 2300,
+      "attackDamage": 14,
+      "aggroRadiusPx": 185,
+      "leashRadiusPx": 280,
+      "attackTokenCost": 1,
+      "weaknessTags": ["mri", "cleanse"],
+      "resistTags": [],
+      "statusImmunities": [],
+      "aiProfileId": "ai.support_ooze",
+      "patterns": [
+        {
+          "id": "pat.imp.ferro_pulse",
+          "nameTh": "คลื่นโลหะปนเปื้อน",
+          "cooldownMs": 2300,
+          "attackTokenCost": 1,
+          "damage": 14,
+          "applyStatusId": "status.player.contaminated",
+          "telegraph": {
+            "id": "tel.imp.pulse",
+            "shape": "circle",
+            "radiusOrLengthPx": 46,
+            "widthOrAngleDeg": 360,
+            "windupMs": 950,
+            "lingerMs": 150
+          }
+        }
+      ],
+      "realConceptTh": "ในความจริง วัตถุ Ferromagnetic ห้ามเข้าใกล้สนามแม่เหล็ก MRI 1.5T–3.0T เด็ดขาดเพื่อป้องกัน Missile Effect",
+      "realConceptEn": "Ferromagnetic items are strictly barred from MRI Zone IV due to deadly projectile (missile) hazards.",
+      "srcIds": ["src.combat.mri.acr-safety"]
+    },
+    {
+      "id": "boss.fog_wraith",
+      "nameTh": "Foggy Grid Wraith (Mini-Boss)",
+      "nameEn": "Foggy Grid Wraith (Mini-Boss)",
+      "archetype": "mini_boss",
+      "sizeTier": "miniboss_48",
+      "spriteKey": "dungeon-crypt",
+      "framePrefix": "boss-fog-wraith",
+      "pivot": { "x": 0.5, "y": 1 },
+      "maxHp": 160,
+      "armor": 25,
+      "maxPoise": 100,
+      "usesBreakGauge": true,
+      "moveSpeedPx": 60,
+      "attackRangePx": 120,
+      "attackCooldownMs": 1800,
+      "attackDamage": 18,
+      "aggroRadiusPx": 240,
+      "leashRadiusPx": 340,
+      "attackTokenCost": 2,
+      "weaknessTags": ["collimation", "xray"],
+      "resistTags": [],
+      "statusImmunities": ["stun"],
+      "aiProfileId": "ai.miniboss_wraith",
+      "patterns": [
+        {
+          "id": "pat.wraith.grid_cutoff",
+          "nameTh": "Grid Cutoff Sweep",
+          "cooldownMs": 1900,
+          "attackTokenCost": 2,
+          "damage": 18,
+          "applyStatusId": "status.player.scatter_slow",
+          "telegraph": {
+            "id": "tel.wraith.cone",
+            "shape": "cone",
+            "radiusOrLengthPx": 110,
+            "widthOrAngleDeg": 90,
+            "windupMs": 950,
+            "lingerMs": 180
+          }
+        },
+        {
+          "id": "pat.wraith.fog_nova",
+          "nameTh": "คลื่นหมอก Scatter วงแหวน",
+          "cooldownMs": 2800,
+          "attackTokenCost": 2,
+          "damage": 22,
+          "telegraph": {
+            "id": "tel.wraith.nova",
+            "shape": "circle",
+            "radiusOrLengthPx": 68,
+            "widthOrAngleDeg": 360,
+            "windupMs": 1150,
+            "lingerMs": 200
+          }
+        }
+      ],
+      "phases": [
+        {
+          "phaseIndex": 1,
+          "enterAtHpPct": 100,
+          "speedMult": 1.0,
+          "cooldownMult": 1.0,
+          "unlockedPatternIds": ["pat.wraith.grid_cutoff"]
+        },
+        {
+          "phaseIndex": 2,
+          "enterAtHpPct": 50,
+          "speedMult": 1.18,
+          "cooldownMult": 0.85,
+          "unlockedPatternIds": ["pat.wraith.grid_cutoff", "pat.wraith.fog_nova"],
+          "counterWindowMs": 1200
+        }
+      ],
+      "enrageAfterSec": 180,
+      "counterDamageMult": 1.35,
+      "realConceptTh": "ในความจริง Anti-Scatter Grid ที่เอียงหรือกลับด้านจะตัดโฟตอนปฐมภูมิจนเกิด Grid Cutoff และภาพซีดหรือมืดเป็นแถบ",
+      "realConceptEn": "Misaligned or upside-down anti-scatter grids cause Grid Cutoff, forcing unnecessary repeat exposures.",
+      "srcIds": ["src.combat.rad.iaea-radiography"]
+    },
+    {
+      "id": "boss.lord_scatter",
+      "nameTh": "Lord Scattered Photon",
+      "nameEn": "Lord Scattered Photon",
+      "archetype": "final_boss",
+      "sizeTier": "boss_64",
+      "spriteKey": "dungeon-crypt",
+      "framePrefix": "boss-lord-scatter",
+      "pivot": { "x": 0.5, "y": 1 },
+      "maxHp": 280,
+      "armor": 38,
+      "maxPoise": 100,
+      "usesBreakGauge": true,
+      "moveSpeedPx": 64,
+      "attackRangePx": 145,
+      "attackCooldownMs": 1650,
+      "attackDamage": 22,
+      "aggroRadiusPx": 280,
+      "leashRadiusPx": 380,
+      "attackTokenCost": 2,
+      "weaknessTags": ["collimation", "xray", "physical_align"],
+      "resistTags": [],
+      "statusImmunities": ["stun"],
+      "aiProfileId": "ai.boss_lord_scatter",
+      "patterns": [
+        {
+          "id": "pat.lord.compton_fan",
+          "nameTh": "พัดกระเจิง Compton 90°",
+          "cooldownMs": 1800,
+          "attackTokenCost": 2,
+          "damage": 20,
+          "applyStatusId": "status.player.scatter_slow",
+          "telegraph": {
+            "id": "tel.lord.cone",
+            "shape": "cone",
+            "radiusOrLengthPx": 125,
+            "widthOrAngleDeg": 90,
+            "windupMs": 950,
+            "lingerMs": 180
+          }
+        },
+        {
+          "id": "pat.lord.stray_flare",
+          "nameTh": "ลำแสงไม่บีบขอบ",
+          "cooldownMs": 2200,
+          "attackTokenCost": 2,
+          "damage": 24,
+          "telegraph": {
+            "id": "tel.lord.beam",
+            "shape": "line",
+            "radiusOrLengthPx": 150,
+            "widthOrAngleDeg": 24,
+            "windupMs": 1000,
+            "lingerMs": 200
+          }
+        },
+        {
+          "id": "pat.lord.scatter_nova",
+          "nameTh": "ระเบิดโฟตอนกระเจิง ALARA Check",
+          "cooldownMs": 3000,
+          "attackTokenCost": 2,
+          "damage": 28,
+          "applyStatusId": "status.player.flash_blind",
+          "telegraph": {
+            "id": "tel.lord.nova",
+            "shape": "circle",
+            "radiusOrLengthPx": 80,
+            "widthOrAngleDeg": 360,
+            "windupMs": 1250,
+            "lingerMs": 220
+          }
+        }
+      ],
+      "phases": [
+        {
+          "phaseIndex": 1,
+          "enterAtHpPct": 100,
+          "speedMult": 1.0,
+          "cooldownMult": 1.0,
+          "unlockedPatternIds": ["pat.lord.compton_fan", "pat.lord.stray_flare"]
+        },
+        {
+          "phaseIndex": 2,
+          "enterAtHpPct": 70,
+          "speedMult": 1.15,
+          "cooldownMult": 0.85,
+          "unlockedPatternIds": ["pat.lord.compton_fan", "pat.lord.stray_flare", "pat.lord.scatter_nova"],
+          "clinicalBurstId": "burst-15pct",
+          "counterWindowMs": 1200
+        },
+        {
+          "phaseIndex": 3,
+          "enterAtHpPct": 30,
+          "speedMult": 1.3,
+          "cooldownMult": 0.75,
+          "unlockedPatternIds": ["pat.lord.compton_fan", "pat.lord.stray_flare", "pat.lord.scatter_nova"],
+          "clinicalBurstId": "burst-positioning",
+          "counterWindowMs": 1200
+        }
+      ],
+      "enrageAfterSec": 240,
+      "counterDamageMult": 1.35,
+      "realConceptTh": "ในความจริง กฎ +15% kVp ลด mAs ลงครึ่งหนึ่ง ร่วมกับการบีบ Collimation และฉากตะกั่ว คือหัวใจของ ALARA",
+      "realConceptEn": "Applying the 15% kVp rule with tight collimation and lead barriers lowers patient and staff radiation dose.",
+      "srcIds": ["src.combat.rad.iaea-radiography", "src.combat.rad.icrp-103-alara"]
+    }
+  ]
+}

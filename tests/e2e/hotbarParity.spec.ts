@@ -142,13 +142,17 @@ test.describe('Hotbar Parity, KeyP Lock, MinLevel Gate & Mobile Touch Targets', 
     const initial = await page.evaluate(() => window.__RTPIXEL__!.getDungeonState!()!);
     expect(initial.combatV2Active).toBe(true);
     expect(initial.dashCharges).toBe(2);
+    expect(initial.tokensMax).toBe(2);
+    expect(initial.aiStates?.length).toBeGreaterThanOrEqual(1);
 
-    // Move close & trigger 3-hit primary + dash + hotbar skill
+    // Toggle F1 Dev AI Overlay + move/attack/dash/skill cleanly
+    await page.keyboard.press('F1');
     await page.keyboard.press('Space');
     await page.waitForTimeout(320);
     await page.keyboard.press('ShiftLeft');
     await page.keyboard.press('Digit2');
     await page.waitForTimeout(200);
+    await page.keyboard.press('F1');
 
     const updated = await page.evaluate(() => window.__RTPIXEL__!.getDungeonState!()!);
     expect(updated.dashCharges).toBeLessThan(2);

@@ -8,6 +8,7 @@ import { createThaiText } from '../core/ThaiText';
 import cryptMapJson from '../data/maps/dungeon_scatter_crypt.json';
 import { getFeatureFlags } from '../core/featureFlags';
 import { gameStore } from '../core/GameStore';
+import { AiFellowController } from '../systems/combat/AiFellowController';
 import { CombatCore } from '../systems/combat/CombatCore';
 import { LocalPlayerController } from '../systems/combat/LocalPlayerController';
 import type { CombatEntityState } from '../systems/combat/types';
@@ -19,6 +20,7 @@ import { skillTreeSystem } from '../systems/SkillTreeSystem';
 
 interface LiveEnemy {
   id: string;
+  kind: string;
   name: string;
   hp: number;
   maxHp: number;
@@ -85,6 +87,10 @@ export class DungeonScene extends Phaser.Scene {
   private hudSyncClockMs = 0;
   private combatCore?: CombatCore;
   private localController?: LocalPlayerController;
+  private aiDebugEnabled = false;
+  private aiDebugGraphic?: Phaser.GameObjects.Graphics;
+  private aiDebugTexts: Phaser.GameObjects.Text[] = [];
+  private v2TelegraphGraphic?: Phaser.GameObjects.Graphics;
 
   constructor() {
     super('DungeonScene');
@@ -110,18 +116,16 @@ export class DungeonScene extends Phaser.Scene {
     const eq = equipmentSystem.getSummary();
     const mods = skillTreeSystem.getModifiers();
 
-    const playerEntity: CombatEntityState = {
-      id: 'player',
-      kind: 'player',
-      name: 'Player',
-      team: 'player',
+    const makeCoreEntity = (
+      partial: Partial<CombatEntityState> & Pick<CombatEntityState, 'id' | 'kind' | 'name' | 'team'>,
+    ): CombatEntityState => ({
       isBoss: false,
-      x: this.player.x,
-      y: this.player.y,
-      facingDeg: this.facing === 2 ? 180 : this.facing === 1 ? -90 : this.facing === 0 ? 90 : 0,
+      x: 0,
+      y: 0,
+      facingDeg: 0,
       radiusPx: 10,
-      hp: this.shield,
-      maxHp: this.maxShield,
+      hp: 100,
+      maxHp: 100,
       tempShield: 0,
       armor: 0,
       poise: 0,
@@ -137,36 +141,60 @@ export class DungeonScene extends Phaser.Scene {
       resistTags: [],
       statusImmunities: [],
       statuses: [],
-    };
+      ...partial,
+    });
 
-    const enemyEntities: CombatEntityState[] = this.liveEnemies.map((e) => ({
-      id: e.id,
-      kind: e.spriteKey,
-      name: e.name,
-      team: 'enemy',
-      isBoss: e.boss,
-      x: e.sprite.x,
-      y: e.sprite.y,
-      facingDeg: 180,
-      radiusPx: e.boss ? 20 : 12,
-      hp: e.hp,
-      maxHp: e.maxHp,
-      tempShield: 0,
-      armor: e.boss ? 50 : 15,
-      poise: 0,
-      maxPoise: e.boss ? 100 : 30,
-      breakGauge: 0,
-      usesBreakGauge: e.boss,
-      stealthed: false,
-      exposedUntilTick: 0,
-      iframeUntilTick: 0,
-      counterWindowUntilTick: 0,
-      stunnedUntilTick: 0,
-      weaknessTags: ['collimation', 'xray'],
-      resistTags: [],
-      statusImmunities: [],
-      statuses: [],
-    }));
+    const playerEntity = makeCoreEntity({
+      id: 'player',
+      kind: 'player',
+      name: 'Player',
+      team: 'player',
+      x: this.player.x,
+      y: this.player.y,
+      facingDeg: this.facing === 2 ? 180 : this.facing === 1 ? -90 : this.facing === 0 ? 90 : 0,
+      hp: this.shield,
+      maxHp: this.maxShield,
+    });
+
+    const activeFellows = fellowSystem.getActiveFellows();
+    const fellowEntities: CombatEntityState[] = this.fellowSprites.map((fs) => {
+      const fDef = activeFellows.find((a) => a.id === fs.id);
+      return makeCoreEntity({
+        id: fs.id,
+        kind: fs.id,
+        name: fDef?.nameEn ?? fs.id,
+        team: 'player',
+        x: fs.sprite.x,
+        y: fs.sprite.y,
+        hp: this.maxShield,
+        maxHp: this.maxShield,
+      });
+    });
+
+    const enemyEntities: CombatEntityState[] = this.liveEnemies.map((e) =>
+      makeCoreEntity({
+        id: e.id,
+        kind: e.kind,
+        name: e.name,
+        team: 'enemy',
+        isBoss: e.boss,
+        x: e.sprite.x,
+        y: e.sprite.y,
+        facingDeg: 180,
+        radiusPx: e.boss ? 20 : 12,
+        hp: e.hp,
+        maxHp: e.maxHp,
+        armor: e.boss ? 38 : 14,
+        maxPoise: e.boss ? 100 : 28,
+        usesBreakGauge: e.boss,
+        weaknessTags: ['collimation', 'xray'],
+      }),
+    );
+
+    if (this.combatCore && this.localController) {
+      this.combatCore.loadStageEnemies(enemyEntities);
+      return;
+    }
 
     this.localController?.dispose();
     this.localController = new LocalPlayerController('player');
@@ -178,8 +206,17 @@ export class DungeonScene extends Phaser.Scene {
       unlockedSkills: profile.unlockedSkills,
       hotbarSlots: profile.hotbarSlots,
       walkGrid: this.walkGrid,
-      entities: [playerEntity, ...enemyEntities],
+      entities: [playerEntity, ...fellowEntities, ...enemyEntities],
+      enableMonsterAi: true,
+      maxAttackTokens: 2,
     });
+
+    for (const fs of this.fellowSprites) {
+      const fDef = activeFellows.find((a) => a.id === fs.id);
+      if (fDef) {
+        this.combatCore.attachController(new AiFellowController(fs.id, fDef.role));
+      }
+    }
   }
 
   init(data?: { dungeonId?: string }): void {
@@ -194,6 +231,13 @@ export class DungeonScene extends Phaser.Scene {
       this.hazards = [];
       this.fellowSprites = [];
       this.dollLayers = [];
+      this.v2TelegraphGraphic?.destroy();
+      this.v2TelegraphGraphic = undefined;
+      this.aiDebugGraphic?.destroy();
+      this.aiDebugGraphic = undefined;
+      for (const t of this.aiDebugTexts) t.destroy();
+      this.aiDebugTexts = [];
+      this.aiDebugEnabled = false;
       this.localController?.dispose();
       this.localController = undefined;
       this.combatCore = undefined;
@@ -247,11 +291,12 @@ export class DungeonScene extends Phaser.Scene {
       pEnt.y = this.player.y;
       pEnt.facingDeg = this.facing === 2 ? 180 : this.facing === 1 ? -90 : this.facing === 0 ? 90 : 0;
       this.localController.setMovement(vec.x, vec.y);
-      const polled = this.localController.pollIntent(
-        this.combatCore.getSnapshot().tick + 1,
-        this.combatCore.getSnapshot(),
-      );
-      if (polled && polled.action !== 'move') this.combatCore.submitIntent(polled);
+      const preSnap = this.combatCore.getSnapshot();
+      for (let q = 0; q < 8; q++) {
+        const polled = this.localController.pollIntent(preSnap.tick + 1, preSnap);
+        if (!polled || polled.action === 'move') break;
+        this.combatCore.submitIntent(polled);
+      }
 
       for (const step of this.combatCore.advanceTime(Math.min(250, delta))) {
         this.shield = step.snapshot.shield;
@@ -292,6 +337,17 @@ export class DungeonScene extends Phaser.Scene {
               `+${Number(ev.payload.amount ?? 0)} SHIELD`,
               '#6fe3c1',
             );
+          } else if (ev.type === 'combat.boss.phase') {
+            const bid = String(ev.payload.clinicalBurstId ?? '');
+            const bDef = bid ? this.dungeonDef.clinicalBursts.find((b) => b.id === bid) : undefined;
+            if (bDef && !this.triggeredBursts.has(bDef.id)) {
+              this.triggerClinicalBurst(bDef);
+            }
+          } else if (ev.type === 'combat.boss.break') {
+            eventBus.emit('toast:show', {
+              message: getLocale() === 'en' ? 'COUNTER WINDOW! (1.35x DMG)' : 'เกราะแตก! โอกาสโต้กลับ (1.35× DMG)',
+              tone: 'success',
+            });
           } else if (ev.type === 'combat.skill.rejected') {
             const r = String(ev.payload.reason ?? '');
             if (r === 'insufficient_gauge' || r === 'out_of_range' || r === 'on_cooldown') {
@@ -300,6 +356,24 @@ export class DungeonScene extends Phaser.Scene {
           }
         }
       }
+
+      // Sync CombatCore enemy/fellow positions, render V2 telegraphs, & draw optional F1 AI overlay
+      const v2Snap = this.combatCore.getSnapshot();
+      for (const enemy of this.liveEnemies) {
+        const ent = this.combatCore.getEntity(enemy.id);
+        if (!ent || enemy.hp <= 0) continue;
+        enemy.sprite.setPosition(Math.round(ent.x), Math.round(ent.y)).setDepth(ent.y);
+        const barY = Math.round(ent.y) - (enemy.boss ? 34 : 22);
+        const barW = enemy.boss ? 44 : 28;
+        enemy.hpBg.setPosition(Math.round(ent.x), barY);
+        enemy.hpFill.setPosition(Math.round(ent.x) - barW / 2, barY);
+      }
+
+      this.renderV2Telegraphs(v2Snap.telegraphs);
+      if (import.meta.env.VITE_TEST_HOOKS === '1') {
+        this.renderAiDebugOverlay();
+      }
+
       if (this.liveEnemies.length > 0 && this.liveEnemies.every((e) => e.hp <= 0)) {
         this.onStageCleared();
         this.rebuildCombatCoreForStage();
@@ -332,27 +406,35 @@ export class DungeonScene extends Phaser.Scene {
         .setDepth(this.player.y + 2);
     }
 
-    // Orbit AI Fellows smoothly in staggered trail formation
+    // Orbit AI Fellows smoothly (or sync CombatCore fellow coords when V2 active)
     this.fellowSprites.forEach((f, idx) => {
-      const offsetX = -22 - idx * 14;
-      const offsetY = idx === 0 ? -10 : idx === 1 ? 12 : -2;
-      const targetX = Phaser.Math.Clamp(this.player.x + offsetX, 20, 900);
-      const targetY = Phaser.Math.Clamp(this.player.y + offsetY, 36, 260);
-      f.sprite.x += (targetX - f.sprite.x) * Math.min(1, delta * 0.008);
-      f.sprite.y += (targetY - f.sprite.y) * Math.min(1, delta * 0.008);
+      const v2Ent = this.combatCore?.getEntity(f.id);
+      if (v2Ent && this.combatCore) {
+        f.sprite.x += (v2Ent.x - f.sprite.x) * Math.min(1, delta * 0.015);
+        f.sprite.y += (v2Ent.y - f.sprite.y) * Math.min(1, delta * 0.015);
+      } else {
+        const offsetX = -22 - idx * 14;
+        const offsetY = idx === 0 ? -10 : idx === 1 ? 12 : -2;
+        const targetX = Phaser.Math.Clamp(this.player.x + offsetX, 20, 900);
+        const targetY = Phaser.Math.Clamp(this.player.y + offsetY, 36, 260);
+        f.sprite.x += (targetX - f.sprite.x) * Math.min(1, delta * 0.008);
+        f.sprite.y += (targetY - f.sprite.y) * Math.min(1, delta * 0.008);
+      }
       f.sprite.setFrame(f.roleIndex * 16 + this.facing * 4).setDepth(f.sprite.y);
     });
 
     this.updateStageAdvancement();
-    this.updateEnemiesAndHazards(time);
+    if (!this.combatCore) {
+      this.updateEnemiesAndHazards(time);
 
-    // Mali <65% auto-heal check
-    const heal = fellowSystem.shouldAutoHeal(this.shield, this.maxShield, this.lastHealAtMs, time);
-    if (heal > 0) {
-      this.lastHealAtMs = time;
-      this.shield = Math.min(this.maxShield, this.shield + heal);
-      this.spawnFloatingTag(this.player.x, this.player.y - 28, `+${heal} SHIELD`, '#6fe3c1');
-      eventBus.emit('audio:play', { cue: 'step_ok' });
+      // Mali <65% auto-heal check (V2 uses AiFellowController inside CombatCore)
+      const heal = fellowSystem.shouldAutoHeal(this.shield, this.maxShield, this.lastHealAtMs, time);
+      if (heal > 0) {
+        this.lastHealAtMs = time;
+        this.shield = Math.min(this.maxShield, this.shield + heal);
+        this.spawnFloatingTag(this.player.x, this.player.y - 28, `+${heal} SHIELD`, '#6fe3c1');
+        eventBus.emit('audio:play', { cue: 'step_ok' });
+      }
     }
 
     this.hudSyncClockMs += delta;
@@ -360,6 +442,101 @@ export class DungeonScene extends Phaser.Scene {
       this.hudSyncClockMs = 0;
       this.emitHudSnapshot();
     }
+  }
+
+  private renderV2Telegraphs(
+    telegraphs: ReadonlyArray<
+      Readonly<{
+        id: string;
+        shape: 'circle' | 'cone' | 'line';
+        x: number;
+        y: number;
+        angleDeg: number;
+        radiusOrLengthPx: number;
+        widthOrAngleDeg: number;
+      }>
+    >,
+  ): void {
+    if (!this.v2TelegraphGraphic) {
+      this.v2TelegraphGraphic = this.add.graphics().setDepth(20);
+    }
+    this.v2TelegraphGraphic.clear();
+    if (telegraphs.length === 0) return;
+
+    this.v2TelegraphGraphic.lineStyle(1.5, 0xef4d65, 0.9);
+    this.v2TelegraphGraphic.fillStyle(0xef4d65, 0.22);
+    for (const tel of telegraphs) {
+      if (tel.shape === 'circle') {
+        this.v2TelegraphGraphic.fillCircle(tel.x, tel.y, tel.radiusOrLengthPx);
+        this.v2TelegraphGraphic.strokeCircle(tel.x, tel.y, tel.radiusOrLengthPx);
+      } else if (tel.shape === 'cone') {
+        const rad = Phaser.Math.DegToRad(tel.angleDeg);
+        const half = Phaser.Math.DegToRad(tel.widthOrAngleDeg / 2);
+        this.v2TelegraphGraphic.beginPath();
+        this.v2TelegraphGraphic.moveTo(tel.x, tel.y);
+        this.v2TelegraphGraphic.arc(tel.x, tel.y, tel.radiusOrLengthPx, rad - half, rad + half, false);
+        this.v2TelegraphGraphic.closePath();
+        this.v2TelegraphGraphic.fillPath();
+        this.v2TelegraphGraphic.strokePath();
+      } else {
+        const rad = Phaser.Math.DegToRad(tel.angleDeg);
+        const ex = tel.x + Math.cos(rad) * tel.radiusOrLengthPx;
+        const ey = tel.y + Math.sin(rad) * tel.radiusOrLengthPx;
+        this.v2TelegraphGraphic.lineBetween(tel.x, tel.y, ex, ey);
+      }
+    }
+  }
+
+  private renderAiDebugOverlay(): void {
+    if (import.meta.env.VITE_TEST_HOOKS !== '1') return;
+    if (!this.aiDebugEnabled || !this.combatCore) {
+      this.aiDebugGraphic?.clear();
+      for (const t of this.aiDebugTexts) t.setVisible(false);
+      return;
+    }
+    if (!this.aiDebugGraphic) {
+      this.aiDebugGraphic = this.add.graphics().setDepth(960);
+    }
+    this.aiDebugGraphic.clear();
+    const dbg = this.combatCore.getAiDebugState();
+
+    while (this.aiDebugTexts.length < dbg.mobs.length + 1) {
+      this.aiDebugTexts.push(
+        createThaiText(this, 0, 0, '', { preset: 'caption', fontSize: '6px', color: '#ffd447' }).setDepth(961),
+      );
+    }
+    this.aiDebugTexts[0]
+      .setPosition(this.player.x - 30, this.player.y - 36)
+      .setText(`TKN ${dbg.tokensUsed}/${dbg.tokensMax}`)
+      .setVisible(true);
+
+    dbg.mobs.forEach((m, i) => {
+      const mobEnt = this.combatCore?.getEntity(m.id);
+      const lbl = this.aiDebugTexts[i + 1];
+      if (!mobEnt || mobEnt.hp <= 0) {
+        lbl.setVisible(false);
+        return;
+      }
+      lbl
+        .setPosition(mobEnt.x - 18, mobEnt.y - 32)
+        .setText(`${m.state}`)
+        .setVisible(true);
+      const tgt = m.targetId ? this.combatCore?.getEntity(m.targetId) : undefined;
+      if (tgt) {
+        this.aiDebugGraphic!.lineStyle(1, 0xef4d65, 0.7);
+        this.aiDebugGraphic!.lineBetween(mobEnt.x, mobEnt.y, tgt.x, tgt.y);
+      }
+      if (m.waypoints.length > 0) {
+        this.aiDebugGraphic!.lineStyle(1, 0x56c9ff, 0.7);
+        let px = mobEnt.x;
+        let py = mobEnt.y;
+        for (const wp of m.waypoints) {
+          this.aiDebugGraphic!.lineBetween(px, py, wp.x, wp.y);
+          px = wp.x;
+          py = wp.y;
+        }
+      }
+    });
   }
 
   public getDungeonState(): {
@@ -377,8 +554,12 @@ export class DungeonScene extends Phaser.Scene {
     alaraFocus?: number;
     ultGauge?: number;
     dashCharges?: number;
+    tokensUsed?: number;
+    tokensMax?: number;
+    aiStates?: string[];
   } {
     const snap = this.combatCore?.getSnapshot();
+    const dbg = this.combatCore?.getAiDebugState();
     return {
       dungeonId: this.dungeonDef.id,
       stage: this.stageIndex + 1,
@@ -394,6 +575,9 @@ export class DungeonScene extends Phaser.Scene {
       alaraFocus: snap?.alaraFocus,
       ultGauge: snap?.ultGauge,
       dashCharges: snap?.dashCharges,
+      tokensUsed: dbg?.tokensUsed,
+      tokensMax: dbg?.tokensMax,
+      aiStates: dbg?.mobs.map((m) => m.state),
     };
   }
 
@@ -528,6 +712,7 @@ export class DungeonScene extends Phaser.Scene {
 
       this.liveEnemies.push({
         id: e.id,
+        kind: e.kind,
         name: isEn ? e.nameEn : e.nameTh,
         hp: scaledHp,
         maxHp: scaledHp,
@@ -544,6 +729,16 @@ export class DungeonScene extends Phaser.Scene {
   }
 
   private bindEvents(): void {
+    if (import.meta.env.VITE_TEST_HOOKS === '1') {
+      this.bag.trackCleanup(
+        eventBus.on('debug:toggle-physics', () => {
+          if (!this.scene.isActive()) return;
+          this.aiDebugEnabled = !this.aiDebugEnabled;
+          this.renderAiDebugOverlay();
+        }),
+      );
+    }
+
     this.bag.trackCleanup(
       eventBus.on('player:interact-trigger', () => {
         if (!this.scene.isActive() || this.burstPaused || this.cleared) return;
@@ -622,7 +817,11 @@ export class DungeonScene extends Phaser.Scene {
         inputManager.setLocked(false);
 
         const boss = this.liveEnemies.find((e) => e.boss && e.hp > 0);
-        if (!timedOut && choiceIndex === burst.correctIndex) {
+        const solved = !timedOut && choiceIndex === burst.correctIndex;
+        if (boss && this.combatCore) {
+          this.combatCore.resolveClinicalBurst(boss.id, solved);
+        }
+        if (solved) {
           this.burstSolvedCount += 1;
           eventBus.emit('audio:play', { cue: 'level_up' });
           if (boss) {
