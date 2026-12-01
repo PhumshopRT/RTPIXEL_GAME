@@ -103,6 +103,7 @@ export interface ProfileV10 {
   unlockedSkills: string[];
   skillLevels?: Record<string, number>;
   tutorialCombatSkillGranted?: boolean;
+  tutorialUtilityProvisioned?: boolean;
   combatRecords?: CombatRecords;
   specId: SpecId;
   secondarySpecId: SpecId;
@@ -203,6 +204,7 @@ export function createDefaultProfile(): ProfileV9 {
     unlockedSkills: [],
     skillLevels: {},
     tutorialCombatSkillGranted: false,
+    tutorialUtilityProvisioned: false,
     specId: 'none',
     secondarySpecId: 'none',
     hotbarSlots: [null, null, null, null, null, null, null],
@@ -645,6 +647,7 @@ export function migrateProfile(raw: unknown): ProfileV10 | null {
     unlockedSkills,
     skillLevels: sanitizeNumberRecord(raw.skillLevels, 1),
     tutorialCombatSkillGranted: Boolean(raw.tutorialCombatSkillGranted),
+    tutorialUtilityProvisioned: Boolean(raw.tutorialUtilityProvisioned),
     specId: sanitizeSpecId(raw.specId),
     secondarySpecId: sanitizeSpecId(raw.secondarySpecId),
     hotbarSlots: migratedHotbar.slots,

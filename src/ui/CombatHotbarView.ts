@@ -10,6 +10,7 @@ import itemsData from '../data/items.json';
 import type { ItemDef } from '../systems/EquipmentSystem';
 import { hotbarSystem } from '../systems/HotbarSystem';
 import { skillTreeSystem } from '../systems/SkillTreeSystem';
+import { resolveViewportInputMode } from './inputMode';
 import { createNineSlicePanel } from './Panel9Slice';
 import {
   attachSkillTooltipTrigger,
@@ -156,6 +157,11 @@ export class CombatHotbarView {
     this.tooltip = new SkillTooltipView(scene, bag);
 
     bag.trackCleanup(() => this.destroy());
+    const onResize = () => {
+      if (this.scene.scene.isActive()) this.refresh();
+    };
+    this.scene.scale.on('resize', onResize);
+    bag.trackCleanup(() => this.scene.scale.off('resize', onResize));
   }
 
   updateCombatState(partial: Partial<HotbarHudState>): void {
@@ -224,9 +230,7 @@ export class CombatHotbarView {
 
     const profile = gameStore.getProfile();
     const slots = profile.hotbarSlots;
-    const isCoarse =
-      typeof window !== 'undefined' &&
-      (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window || window.innerWidth <= 960);
+    const { useCompactPhoneHotbar: isCoarse } = resolveViewportInputMode();
 
     if (this.mode === 'hospital' && !slots.some((s) => Boolean(s))) {
       this.destroy();

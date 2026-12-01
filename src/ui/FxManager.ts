@@ -9,6 +9,7 @@ import statusesData from '../data/statuses.json';
 import { fxBindingRegistry, type FxBindingSpec } from '../systems/combat/FxBindings';
 import type { CombatEntityState, StatusDef, TelegraphInstance } from '../systems/combat/types';
 import { globalFlashGovernor, resolveSafeFlashParams, shouldDedupeFx } from '../systems/FxSafety';
+import { resolveViewportInputMode } from './inputMode';
 import {
   ensureHitFlashTexture,
   ensurePixelSwatchTexture,
@@ -312,9 +313,7 @@ export class FxManager {
     this.scene = scene;
     this.bag = bag;
     this.role = role;
-    this.isCoarse =
-      typeof window !== 'undefined' &&
-      (window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window || window.innerWidth <= 960);
+    this.isCoarse = resolveViewportInputMode().useCompactPhoneHotbar;
 
     this.maxActiveFx = this.isCoarse ? 24 : 40;
     this.maxParticles = this.isCoarse ? 80 : 150;

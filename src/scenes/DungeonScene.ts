@@ -340,9 +340,23 @@ export class DungeonScene extends Phaser.Scene {
       eventBus.emit('toast:show', {
         message:
           getLocale() === 'en'
-            ? 'Tutorial Skill Unlocked: Photon Burst (Lv.1) assigned to Slot 1!'
-            : 'ปลดล็อกสกิลฝึกหัดฟรี: Photon Burst (Lv.1) ใส่ช่องที่ 1 แล้ว!',
+            ? 'Tutorial Skill Unlocked: Photon Burst (Lv.1) assigned! Unlock all 6 in [K] -> Common -> Page 2.'
+            : 'ปลดล็อกสกิลฝึกหัดฟรี: Photon Burst (Lv.1) แล้ว! (เปิด [K] สายพื้นฐาน หน้า 2 เพื่อปลดล็อกครบ 6 สกิล)',
         tone: 'success',
+      });
+    }
+    const starterCheck = gameStore.getProfile();
+    const hasStarterFood =
+      (starterCheck.inventory['item-hospital-corn-soup'] ?? 0) > 0 ||
+      (starterCheck.inventory['item-honey-lime-electrolyte'] ?? 0) > 0;
+    if (!starterCheck.tutorialUtilityProvisioned && !hasStarterFood) {
+      gameStore.mutateProfile('hotbar_change', (draft) => {
+        draft.inventory['item-hospital-corn-soup'] = (draft.inventory['item-hospital-corn-soup'] ?? 0) + 2;
+        draft.tutorialUtilityProvisioned = true;
+      });
+    } else if (!starterCheck.tutorialUtilityProvisioned) {
+      gameStore.mutateProfile('hotbar_change', (draft) => {
+        draft.tutorialUtilityProvisioned = true;
       });
     }
     hotbarSystem.ensureUtilityConsumable();

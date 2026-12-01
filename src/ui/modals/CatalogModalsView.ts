@@ -306,6 +306,22 @@ export function renderSkillTreeContent(ctx: ModalRenderContext, state: CatalogMo
           { preset: 'hud', fontSize: '12px', color: '#8ad8ff' },
         ),
       );
+      if (tabId === 'common' && totalPages > 1) {
+        const jumpLabel =
+          curPage === 0
+            ? isEn
+              ? '⚔️ Combat Skills (6) ▶'
+              : '⚔️ สกิลต่อสู้ทั้ง 6 (หน้า 2) ▶'
+            : isEn
+              ? '◀ Clinical Basics (P.1)'
+              : '◀ สกิลคลินิก (หน้า 1)';
+        makeBtn(mx + 506, my + 84, 184, 28, jumpLabel, curPage === 0 ? 'gold' : 'navy', () => {
+          state.skillPage = curPage === 0 ? 1 : 0;
+          const targetNode = allNodes[state.skillPage * PAGE_SIZE];
+          if (targetNode) state.selectedSkillId = targetNode.id;
+          reRender('skills');
+        });
+      }
     }
 
     nodes.forEach((s, idx) => {

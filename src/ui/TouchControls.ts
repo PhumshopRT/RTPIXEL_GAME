@@ -7,6 +7,7 @@ import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
 import itemsData from '../data/items.json';
 import type { ItemDef } from '../systems/EquipmentSystem';
+import { resolveViewportInputMode } from './inputMode';
 import { attachSkillTooltipTrigger, SkillTooltipView } from './SkillTooltipView';
 
 const ITEMS = itemsData as ItemDef[];
@@ -68,12 +69,7 @@ export class TouchControls {
     this.container = scene.add.container(0, 0).setDepth(40);
     this.tooltip = new SkillTooltipView(scene, bag);
 
-    const isCoarse =
-      typeof window !== 'undefined' &&
-      (window.matchMedia?.('(pointer: coarse)').matches ||
-        'ontouchstart' in window ||
-        (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ||
-        window.innerWidth <= 960);
+    const { showTouchControls: isCoarse } = resolveViewportInputMode();
 
     if (isCoarse && scene.input.manager.pointersTotal < 4) {
       scene.input.addPointer(2);

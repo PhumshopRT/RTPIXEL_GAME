@@ -4,6 +4,7 @@ import { CombatCore } from '../../src/systems/combat/CombatCore';
 import type { CombatEntityState } from '../../src/systems/combat/types';
 import { equipmentSystem } from '../../src/systems/EquipmentSystem';
 import { COMBAT_STARTER_SKILL_IDS, skillTreeSystem } from '../../src/systems/SkillTreeSystem';
+import { resolveViewportInputMode } from '../../src/ui/inputMode';
 
 function makeMemoryStorage() {
   const map = new Map<string, string>();
@@ -142,5 +143,55 @@ describe('M3 6 Combat Skills, Tutorial Free Grant, Rank Upgrades & Clinical Real
     lv1.core.submitIntent({ actorId: 'player', clientSeq: 3, action: 'skill_slot', slotIndex: 1, aimAngleDeg: 0 });
     const ok = lv1.core.stepFixedTick();
     expect(ok.events.some((e) => e.type === 'combat.skill.cast')).toBe(true);
+  });
+
+  it('keeps bottom-center 8-slot hotbar enabled on touchscreen laptops & tablets (>=1000px) and phone touch on <1000px', () => {
+    const origWin = globalThis.window;
+    const origNav = globalThis.navigator;
+    const mockEnv = (opts: {
+      innerWidth: number;
+      coarse: boolean;
+      fine: boolean;
+      anyCoarse?: boolean;
+      ontouchstart?: boolean;
+      maxTouchPoints?: number;
+    }) => {
+      const fakeWin: Record<string, unknown> = {
+        innerWidth: opts.innerWidth,
+        matchMedia: (q: string) => ({
+          matches:
+            q === '(pointer: coarse)'
+              ? opts.coarse
+              : q === '(pointer: fine)'
+                ? opts.fine
+                : q === '(any-pointer: coarse)'
+                  ? Boolean(opts.anyCoarse)
+                  : false,
+        }),
+      };
+      if (opts.ontouchstart) fakeWin.ontouchstart = () => {};
+      Object.defineProperty(globalThis, 'window', { value: fakeWin, configurable: true });
+      Object.defineProperty(globalThis, 'navigator', {
+        value: { maxTouchPoints: opts.maxTouchPoints ?? 0 },
+        configurable: true,
+      });
+    };
+
+    try {
+      // Desktop touchscreen laptop (1366px, pointer: fine + ontouchstart) -> full bar, no virtual pads
+      mockEnv({ innerWidth: 1366, coarse: false, fine: true, anyCoarse: true, ontouchstart: true, maxTouchPoints: 5 });
+      expect(resolveViewportInputMode()).toEqual({ showTouchControls: false, useCompactPhoneHotbar: false });
+
+      // Tablet / iPad landscape (1180px, hasTouch) -> shows touch controls AND keeps full 8-slot bottom-center bar
+      mockEnv({ innerWidth: 1180, coarse: true, fine: false, anyCoarse: true, ontouchstart: true, maxTouchPoints: 5 });
+      expect(resolveViewportInputMode()).toEqual({ showTouchControls: true, useCompactPhoneHotbar: false });
+
+      // Phone landscape (844px, hasTouch) -> shows touch controls + compact 90x90 phone hotbar
+      mockEnv({ innerWidth: 844, coarse: true, fine: false, anyCoarse: true, ontouchstart: true, maxTouchPoints: 5 });
+      expect(resolveViewportInputMode()).toEqual({ showTouchControls: true, useCompactPhoneHotbar: true });
+    } finally {
+      Object.defineProperty(globalThis, 'window', { value: origWin, configurable: true });
+      Object.defineProperty(globalThis, 'navigator', { value: origNav, configurable: true });
+    }
   });
 });
