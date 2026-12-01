@@ -110,8 +110,8 @@
   },
   {
     "fxId": "fx.combat.player.muzzle",
-    "atlasKey": "fx-combat-common",
-    "framePrefix": "combat-muzzle",
+    "atlasKey": "fx-combat-m1",
+    "framePrefix": "combat-hit-normal-m1",
     "fps": 22,
     "layer": "world_actor_over",
     "dedupeMs": 60,
@@ -410,9 +410,18 @@
     "fxId": "fx.combat.skill.photon_burst.travel",
     "atlasKey": "fx-combat-m3",
     "framePrefix": "skill-photon-travel",
-    "fps": 18,
+    "fps": 22,
     "layer": "world_actor_over",
-    "dedupeMs": 50,
+    "dedupeMs": 40,
+    "preloadGroup": "dungeon:common"
+  },
+  {
+    "fxId": "fx.combat.skill.fireball.gold",
+    "atlasKey": "fx-combat-m3",
+    "framePrefix": "skill-fireball-gold",
+    "fps": 22,
+    "layer": "world_actor_over",
+    "dedupeMs": 40,
     "preloadGroup": "dungeon:common"
   },
   {

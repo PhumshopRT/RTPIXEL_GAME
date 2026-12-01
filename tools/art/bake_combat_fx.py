@@ -429,7 +429,8 @@ def bake_m1_proof() -> None:
 def bake_m3_skills() -> None:
     specs = [
         ("arcane/spell-charge", "combat-charge", "CYAN", 401, 18, 12, False, 0.56, {"light": 0.75}, 0.0, 1.0),
-        ("projectiles/plasma-shot", "skill-photon-travel", "CYAN", 402, 18, 10, False, 0.60, {"light": 0.75}, 0.0, 1.0),
+        ("fire/fireball", "skill-photon-travel", "CYAN", 402, 22, 12, False, 0.62, {"light": 0.9}, 0.0, 1.0),
+        ("fire/fireball", "skill-fireball-gold", "GOLD", 412, 22, 12, False, 0.62, {"light": 0.9}, 0.0, 1.0),
         ("arcane/mana-burst", "skill-photon-impact", "CYAN", 403, 20, 12, True, 0.54, {"light": 0.70}, 0.04, 0.85),
         ("ice/frost-nova", "skill-resonance-wave", "BLUE", 404, 18, 12, False, 0.52, {"light": 0.75}, 0.06, 0.86),
         ("arcane/rune-circle", "skill-static-field", "PURPLE", 405, 15, 12, False, 0.62, {"light": 0.75}, 0.0, 1.0),

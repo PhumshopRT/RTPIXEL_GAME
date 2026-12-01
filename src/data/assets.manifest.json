@@ -143,14 +143,14 @@
     {
       "key": "fx-combat-m1",
       "type": "atlas",
-      "preload": false,
+      "preload": true,
       "path": "assets/fx/pixelfx-combat-m1.png",
       "atlasJson": "assets/fx/pixelfx-combat-m1.json"
     },
     {
       "key": "fx-combat-m3",
       "type": "atlas",
-      "preload": false,
+      "preload": true,
       "path": "assets/fx/pixelfx-combat-m3.png",
       "atlasJson": "assets/fx/pixelfx-combat-m3.json"
     },

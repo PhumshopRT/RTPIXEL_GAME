@@ -514,11 +514,12 @@ export class DungeonScene extends Phaser.Scene {
               if (srcObj) {
                 const isPlayerBeam = sourceId === 'player';
                 const boltRamp = isCrit ? 'GOLD' : isPlayerBeam ? 'CYAN' : 'WHITE';
+                const hitFxId = isCrit
+                  ? 'fx.combat.hit.crit'
+                  : amount >= 28
+                    ? 'fx.combat.hit.heavy'
+                    : 'fx.combat.hit.normal';
                 if (isPlayerBeam) {
-                  this.worldFx?.playBurst('fx.combat.player.muzzle', srcObj.x, srcObj.y - 16, {
-                    scale: 0.65,
-                    flipX: fxX < srcObj.x,
-                  });
                   this.worldFx?.triggerSquashStretch(this.player, 1.08, 0.93, 90);
                 }
                 this.worldFx?.playProjectileTravel(
@@ -528,27 +529,31 @@ export class DungeonScene extends Phaser.Scene {
                   fxX,
                   fxY,
                   {
-                    scale: isCrit ? 0.82 : isPlayerBeam ? 0.68 : 0.56,
-                    durationMs: 88,
+                    scale: isCrit ? 1.12 : isPlayerBeam ? 0.96 : 0.82,
+                    durationMs: isPlayerBeam ? 210 : 240,
                     ramp: boltRamp,
                     critical: isCrit,
+                    impactFxId: hitFxId,
+                    impactParticles: isCrit ? 8 : 4,
                   },
                 );
               }
+            } else if (isCrit) {
+              this.worldFx?.playBurst('fx.combat.hit.crit', fxX, fxY, { critical: true, scale: 1.1 });
+            } else if (amount >= 28) {
+              this.worldFx?.playBurst('fx.combat.hit.heavy', fxX, fxY, { scale: 1.04 });
+            } else {
+              this.worldFx?.playBurst('fx.combat.hit.normal', fxX, fxY);
             }
             if (isCrit) {
-              this.worldFx?.playBurst('fx.combat.player.combo3', fxX, fxY, { critical: true, scale: 1.1 });
-              this.worldFx?.playBurst('fx.combat.hit.crit', fxX, fxY, { critical: true, scale: 1.12 });
               this.worldFx?.triggerSafeFlash(0.16, 110, [255, 212, 71]);
               this.worldFx?.triggerCameraShake(0.0018, 80, 'crit');
               if (sourceId === 'player') eventBus.emit('audio:play', { cue: 'attack_crit' });
             } else if (amount >= 28) {
-              this.worldFx?.playBurst('fx.combat.hit.heavy', fxX, fxY, { scale: 1.04 });
               this.worldFx?.triggerCameraShake(0.0014, 70, 'boss_hit');
               if (sourceId === 'player') eventBus.emit('audio:play', { cue: 'attack_hit' });
-            } else {
-              this.worldFx?.playBurst('fx.combat.hit.normal', fxX, fxY);
-              if (sourceId === 'player') eventBus.emit('audio:play', { cue: 'attack_hit' });
+            } else if (sourceId === 'player') {
+              eventBus.emit('audio:play', { cue: 'attack_hit' });
             }
             eventBus.emit('combat:hit', {
               sourceId,
@@ -776,7 +781,13 @@ export class DungeonScene extends Phaser.Scene {
             }
           } else if (ev.type === 'combat.dash') {
             this.player.setPosition(Number(ev.payload.x ?? this.player.x), Number(ev.payload.y ?? this.player.y));
-            this.worldFx?.playBurst('fx.combat.player.dash_wind', this.player.x, this.player.y - 10);
+            this.worldFx?.emitPixelParticles(this.player.x, this.player.y - 6, {
+              ramp: 'CYAN',
+              count: 8,
+              speedMin: 25,
+              speedMax: 65,
+              lifeMs: 180,
+            });
             this.spawnFloatingTag(
               this.player.x,
               this.player.y - 26,
@@ -1811,10 +1822,9 @@ export class DungeonScene extends Phaser.Scene {
   }
 
   private animateRayBolt(sx: number, sy: number, ex: number, ey: number, empowered = false): void {
-    this.worldFx?.playBurst('fx.combat.player.muzzle', sx, sy, { scale: 0.65, flipX: ex < sx });
     this.worldFx?.playProjectileTravel('fx.combat.skill.photon_burst.travel', sx, sy, ex, ey, {
-      scale: empowered ? 0.85 : 0.68,
-      durationMs: 90,
+      scale: empowered ? 1.08 : 0.94,
+      durationMs: 220,
       ramp: empowered ? 'GOLD' : 'CYAN',
       critical: empowered,
       impactFxId: empowered ? 'fx.combat.hit.crit' : 'fx.combat.hit.normal',

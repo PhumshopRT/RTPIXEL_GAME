@@ -1880,29 +1880,9 @@
         "h": 37
       }
     },
-    "skill-photon-travel-0": {
-      "frame": {
-        "x": 1422,
-        "y": 158,
-        "w": 43,
-        "h": 25
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 6,
-        "y": 0,
-        "w": 43,
-        "h": 25
-      },
-      "sourceSize": {
-        "w": 49,
-        "h": 30
-      }
-    },
     "skill-shield-hit-8": {
       "frame": {
-        "x": 1467,
+        "x": 1422,
         "y": 158,
         "w": 17,
         "h": 25
@@ -1922,7 +1902,7 @@
     },
     "skill-shield-break-6": {
       "frame": {
-        "x": 1486,
+        "x": 1441,
         "y": 158,
         "w": 82,
         "h": 24
@@ -1940,29 +1920,9 @@
         "h": 36
       }
     },
-    "skill-photon-travel-3": {
-      "frame": {
-        "x": 1570,
-        "y": 158,
-        "w": 36,
-        "h": 22
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 13,
-        "y": 8,
-        "w": 36,
-        "h": 22
-      },
-      "sourceSize": {
-        "w": 49,
-        "h": 30
-      }
-    },
     "skill-shield-hit-9": {
       "frame": {
-        "x": 1608,
+        "x": 1525,
         "y": 158,
         "w": 15,
         "h": 22
@@ -1982,7 +1942,7 @@
     },
     "skill-xray-overdrive-2": {
       "frame": {
-        "x": 1625,
+        "x": 1542,
         "y": 158,
         "w": 42,
         "h": 21
@@ -2000,110 +1960,50 @@
         "h": 111
       }
     },
-    "skill-photon-travel-2": {
+    "skill-fireball-gold-4": {
       "frame": {
-        "x": 1669,
+        "x": 1586,
         "y": 158,
-        "w": 43,
-        "h": 20
+        "w": 45,
+        "h": 16
       },
       "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 6,
-        "y": 6,
-        "w": 43,
-        "h": 20
-      },
-      "sourceSize": {
-        "w": 49,
-        "h": 30
-      }
-    },
-    "skill-photon-travel-9": {
-      "frame": {
-        "x": 1714,
-        "y": 158,
-        "w": 42,
-        "h": 20
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 6,
-        "y": 2,
-        "w": 42,
-        "h": 20
-      },
-      "sourceSize": {
-        "w": 49,
-        "h": 30
-      }
-    },
-    "skill-photon-travel-1": {
-      "frame": {
-        "x": 1758,
-        "y": 158,
-        "w": 38,
-        "h": 17
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 11,
-        "y": 9,
-        "w": 38,
-        "h": 17
-      },
-      "sourceSize": {
-        "w": 49,
-        "h": 30
-      }
-    },
-    "skill-photon-travel-5": {
-      "frame": {
-        "x": 1798,
-        "y": 158,
-        "w": 48,
-        "h": 17
-      },
-      "rotated": false,
-      "trimmed": true,
+      "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
-        "y": 9,
-        "w": 48,
-        "h": 17
+        "y": 0,
+        "w": 45,
+        "h": 16
       },
       "sourceSize": {
-        "w": 49,
-        "h": 30
+        "w": 45,
+        "h": 16
       }
     },
-    "skill-photon-travel-8": {
+    "skill-fireball-gold-10": {
       "frame": {
-        "x": 1848,
+        "x": 1633,
         "y": 158,
-        "w": 35,
-        "h": 17
+        "w": 37,
+        "h": 15
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
-        "x": 13,
-        "y": 4,
-        "w": 35,
-        "h": 17
+        "x": 8,
+        "y": 1,
+        "w": 37,
+        "h": 15
       },
       "sourceSize": {
-        "w": 49,
-        "h": 30
+        "w": 45,
+        "h": 16
       }
     },
     "skill-xray-overdrive-1": {
       "frame": {
-        "x": 2,
-        "y": 192,
+        "x": 1672,
+        "y": 158,
         "w": 42,
         "h": 15
       },
@@ -2120,50 +2020,10 @@
         "h": 111
       }
     },
-    "skill-photon-travel-4": {
-      "frame": {
-        "x": 46,
-        "y": 192,
-        "w": 40,
-        "h": 14
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 9,
-        "y": 9,
-        "w": 40,
-        "h": 14
-      },
-      "sourceSize": {
-        "w": 49,
-        "h": 30
-      }
-    },
-    "skill-photon-travel-6": {
-      "frame": {
-        "x": 88,
-        "y": 192,
-        "w": 43,
-        "h": 14
-      },
-      "rotated": false,
-      "trimmed": true,
-      "spriteSourceSize": {
-        "x": 5,
-        "y": 7,
-        "w": 43,
-        "h": 14
-      },
-      "sourceSize": {
-        "w": 49,
-        "h": 30
-      }
-    },
     "skill-xray-overdrive-0": {
       "frame": {
-        "x": 133,
-        "y": 192,
+        "x": 1716,
+        "y": 158,
         "w": 42,
         "h": 14
       },
@@ -2180,29 +2040,449 @@
         "h": 111
       }
     },
-    "skill-photon-travel-7": {
+    "skill-fireball-gold-11": {
       "frame": {
-        "x": 177,
-        "y": 192,
-        "w": 47,
+        "x": 1760,
+        "y": 158,
+        "w": 37,
+        "h": 13
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 1,
+        "w": 37,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 16
+      }
+    },
+    "skill-fireball-gold-3": {
+      "frame": {
+        "x": 1799,
+        "y": 158,
+        "w": 40,
+        "h": 13
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 1,
+        "w": 40,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 16
+      }
+    },
+    "skill-photon-travel-1": {
+      "frame": {
+        "x": 1841,
+        "y": 158,
+        "w": 36,
+        "h": 13
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 0,
+        "w": 36,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 14
+      }
+    },
+    "skill-fireball-gold-0": {
+      "frame": {
+        "x": 1879,
+        "y": 158,
+        "w": 37,
         "h": 12
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
-        "x": 2,
-        "y": 8,
-        "w": 47,
+        "x": 8,
+        "y": 0,
+        "w": 37,
         "h": 12
       },
       "sourceSize": {
-        "w": 49,
-        "h": 30
+        "w": 45,
+        "h": 16
+      }
+    },
+    "skill-fireball-gold-7": {
+      "frame": {
+        "x": 2,
+        "y": 192,
+        "w": 39,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 1,
+        "w": 39,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 16
+      }
+    },
+    "skill-photon-travel-0": {
+      "frame": {
+        "x": 43,
+        "y": 192,
+        "w": 32,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 1,
+        "w": 32,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 14
+      }
+    },
+    "skill-photon-travel-11": {
+      "frame": {
+        "x": 77,
+        "y": 192,
+        "w": 44,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 44,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 14
+      }
+    },
+    "skill-photon-travel-2": {
+      "frame": {
+        "x": 123,
+        "y": 192,
+        "w": 42,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 1,
+        "w": 42,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 14
+      }
+    },
+    "skill-photon-travel-6": {
+      "frame": {
+        "x": 167,
+        "y": 192,
+        "w": 41,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 0,
+        "w": 41,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 14
+      }
+    },
+    "skill-photon-travel-7": {
+      "frame": {
+        "x": 210,
+        "y": 192,
+        "w": 40,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 1,
+        "w": 40,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 14
+      }
+    },
+    "skill-photon-travel-8": {
+      "frame": {
+        "x": 252,
+        "y": 192,
+        "w": 44,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 2,
+        "w": 44,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 14
+      }
+    },
+    "skill-fireball-gold-5": {
+      "frame": {
+        "x": 298,
+        "y": 192,
+        "w": 35,
+        "h": 11
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 1,
+        "w": 35,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 16
+      }
+    },
+    "skill-fireball-gold-6": {
+      "frame": {
+        "x": 335,
+        "y": 192,
+        "w": 37,
+        "h": 11
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 1,
+        "w": 37,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 16
+      }
+    },
+    "skill-fireball-gold-8": {
+      "frame": {
+        "x": 374,
+        "y": 192,
+        "w": 39,
+        "h": 11
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 2,
+        "w": 39,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 16
+      }
+    },
+    "skill-fireball-gold-9": {
+      "frame": {
+        "x": 415,
+        "y": 192,
+        "w": 36,
+        "h": 11
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 2,
+        "w": 36,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 16
+      }
+    },
+    "skill-photon-travel-5": {
+      "frame": {
+        "x": 453,
+        "y": 192,
+        "w": 45,
+        "h": 11
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 1,
+        "w": 45,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 14
+      }
+    },
+    "skill-fireball-gold-1": {
+      "frame": {
+        "x": 500,
+        "y": 192,
+        "w": 38,
+        "h": 10
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 2,
+        "w": 38,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 16
+      }
+    },
+    "skill-fireball-gold-2": {
+      "frame": {
+        "x": 540,
+        "y": 192,
+        "w": 39,
+        "h": 10
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 2,
+        "w": 39,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 16
+      }
+    },
+    "skill-photon-travel-10": {
+      "frame": {
+        "x": 581,
+        "y": 192,
+        "w": 41,
+        "h": 10
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 2,
+        "w": 41,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 14
+      }
+    },
+    "skill-photon-travel-3": {
+      "frame": {
+        "x": 624,
+        "y": 192,
+        "w": 38,
+        "h": 10
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 2,
+        "w": 38,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 14
+      }
+    },
+    "skill-photon-travel-4": {
+      "frame": {
+        "x": 664,
+        "y": 192,
+        "w": 40,
+        "h": 10
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 2,
+        "w": 40,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 14
+      }
+    },
+    "skill-photon-travel-9": {
+      "frame": {
+        "x": 706,
+        "y": 192,
+        "w": 41,
+        "h": 10
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 2,
+        "w": 41,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 14
       }
     },
     "skill-resonance-wave-10": {
       "frame": {
-        "x": 226,
+        "x": 749,
         "y": 192,
         "w": 101,
         "h": 8
@@ -2222,7 +2502,7 @@
     },
     "skill-shield-break-7": {
       "frame": {
-        "x": 329,
+        "x": 852,
         "y": 192,
         "w": 58,
         "h": 8
@@ -2242,7 +2522,7 @@
     },
     "skill-shield-break-8": {
       "frame": {
-        "x": 389,
+        "x": 912,
         "y": 192,
         "w": 56,
         "h": 8
@@ -2262,7 +2542,7 @@
     },
     "skill-shield-break-9": {
       "frame": {
-        "x": 447,
+        "x": 970,
         "y": 192,
         "w": 49,
         "h": 4
@@ -2287,8 +2567,8 @@
     "image": "pixelfx-combat-m3.png",
     "format": "RGBA8888",
     "size": {
-      "w": 1899,
-      "h": 209
+      "w": 1918,
+      "h": 206
     },
     "scale": "1"
   }

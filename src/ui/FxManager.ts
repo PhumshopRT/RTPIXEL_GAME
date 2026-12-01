@@ -421,8 +421,8 @@ export class FxManager {
   }
 
   /**
-   * Fires an oriented, traveling PixelFX projectile bolt from `(fromX, fromY)` to `(toX, toY)`
-   * with pixel-aligned motion, directional trail sparks, and synchronized arrival impact.
+   * Fires a smooth-gliding PixelFX fireball/orb projectile from `(fromX, fromY)` to `(toX, toY)`
+   * with oriented flame tail, trailing pixel embers, and arrival impact burst.
    */
   playProjectileTravel(
     fxIdOrKey: string,
@@ -443,42 +443,35 @@ export class FxManager {
     const dx = toX - fromX;
     const dy = toY - fromY;
     const dist = Math.max(8, Math.hypot(dx, dy));
-    const speedPxPerMs = 0.92;
-    const travelMs = Math.max(75, Math.min(220, opts.durationMs ?? Math.round(dist / speedPxPerMs)));
-    // Snap orientation to clean 15-deg steps (quantized) and keep bolt right-facing in its sprite space
+    const speedPxPerMs = 0.58;
+    const travelMs = Math.max(165, Math.min(320, opts.durationMs ?? Math.round(dist / speedPxPerMs)));
     const rawAngle = Math.atan2(dy, dx);
-    const snapStep = Math.PI / 12;
-    const snappedAngle = Math.round(rawAngle / snapStep) * snapStep;
     const ramp: FxRampId = opts.ramp ?? (opts.critical ? 'GOLD' : 'CYAN');
     const reduced = this.getCombatSettings().reducedMotion;
 
-    const cat = FX_CATALOG_MAP.get(fxIdOrKey);
-    const binding = fxBindingRegistry.get(fxIdOrKey);
-    const texKey = cat?.atlasKey ?? binding?.atlasKey ?? fxIdOrKey;
+    const resolvedFxId =
+      fxIdOrKey === 'fx.combat.skill.photon_burst.travel' && (opts.critical || ramp === 'GOLD')
+        ? 'fx.combat.skill.fireball.gold'
+        : fxIdOrKey;
+    const cat = FX_CATALOG_MAP.get(resolvedFxId);
+    const binding = fxBindingRegistry.get(resolvedFxId);
+    const texKey = cat?.atlasKey ?? binding?.atlasKey ?? resolvedFxId;
     const framePrefix = cat?.framePrefix ?? binding?.framePrefix;
-    const fps = cat?.fps ?? binding?.fps ?? 20;
+    const fps = cat?.fps ?? binding?.fps ?? 22;
 
-    // Always spawn crisp origin muzzle spark at barrel
+    // Subtle crisp barrel ember puff at launch point (no giant opaque blob)
     this.emitPixelParticles(fromX, fromY, {
       ramp,
       count: opts.critical ? 5 : 3,
-      speedMin: 20,
-      speedMax: 55,
+      speedMin: 22,
+      speedMax: 52,
       lifeMs: 140,
       critical: opts.critical,
     });
 
-    const spawnFallbackBolt = (): void => {
-      this.playSegmentedBeam(
-        fromX,
-        fromY,
-        toX,
-        toY,
-        opts.critical ? 0xfff0a6 : 0xd9fbff,
-        opts.critical ? 0xffd447 : 0x52cfff,
-      );
+    const spawnFallbackImpact = (): void => {
       if (opts.impactFxId) {
-        const hitTmr = this.scene.time.delayedCall(Math.min(90, travelMs), () => {
+        const hitTmr = this.scene.time.delayedCall(Math.min(120, travelMs), () => {
           if (!this.scene.scene.isActive()) return;
           this.playBurst(opts.impactFxId!, toX, toY, { critical: opts.critical });
           if ((opts.impactParticles ?? 0) > 0) {
@@ -491,55 +484,53 @@ export class FxManager {
 
     if (!this.scene.textures.exists(texKey)) {
       queueManifestKey(this.scene, texKey);
-      spawnFallbackBolt();
+      spawnFallbackImpact();
       return true;
     }
 
     const entry = this.spawnInternal(
-      fxIdOrKey,
+      resolvedFxId,
       texKey,
       framePrefix,
       fromX,
       fromY,
       {
         layer: 'fx-high',
-        scale: opts.scale ?? 0.85,
+        scale: opts.scale ?? 0.96,
         critical: opts.critical,
         priority: opts.critical ? 'critical' : 'high',
         frameRate: fps,
-        pivot: { x: 0.55, y: 0.5 },
+        pivot: cat?.pivot ?? { x: 0.72, y: 0.5 },
         loop: true,
-        durationMs: travelMs + 30,
-        rotationRad: snappedAngle,
+        durationMs: travelMs + 40,
+        rotationRad: rawAngle,
       },
       reduced,
     );
 
     if (!entry) {
-      spawnFallbackBolt();
+      spawnFallbackImpact();
       return true;
     }
 
     let lastSparkProgress = 0;
     const tween = this.scene.tweens.add({
       targets: entry.sprite,
-      x: Math.round(toX),
-      y: Math.round(toY),
-      duration: reduced ? Math.min(90, travelMs) : travelMs,
-      ease: 'Quad.easeOut',
+      x: toX,
+      y: toY,
+      duration: reduced ? Math.min(110, travelMs) : travelMs,
+      ease: 'Sine.easeOut',
       onUpdate: (tw) => {
         if (!entry.sprite.scene) return;
-        entry.sprite.x = Math.round(entry.sprite.x);
-        entry.sprite.y = Math.round(entry.sprite.y);
         const prog = tw.progress;
-        if (!reduced && prog - lastSparkProgress >= 0.34 && prog < 0.92) {
+        if (!reduced && prog - lastSparkProgress >= 0.24 && prog < 0.94) {
           lastSparkProgress = prog;
           this.emitPixelParticles(entry.sprite.x, entry.sprite.y, {
             ramp,
             count: 2,
-            speedMin: 12,
-            speedMax: 36,
-            lifeMs: 140,
+            speedMin: 10,
+            speedMax: 30,
+            lifeMs: 160,
           });
         }
       },
@@ -586,9 +577,10 @@ export class FxManager {
       const startY = casterPos.y - 16;
       const endX = tx;
       const endY = ty - 12;
-      this.playBurst('fx.combat.charge', startX, startY + 6, { scale: 0.85, durationMs: 220 });
+      this.playBurst('fx.combat.charge', startX, startY + 6, { scale: 0.72, durationMs: 200 });
       this.playProjectileTravel('fx.combat.skill.photon_burst.travel', startX, startY, endX, endY, {
-        scale: 0.92,
+        scale: 1.04,
+        durationMs: 240,
         ramp: 'CYAN',
         impactFxId: 'fx.combat.skill.photon_burst.impact',
         impactParticles: 10,
@@ -725,49 +717,25 @@ export class FxManager {
   }
 
   /**
-   * Sleek integer-pixel photon beam tracer (2px bright core + thin 4px rim glow + subtle sparkle trail).
-   * Replaces chunky square-block lines with a sharp modern pixel rail.
+   * Fires a smooth PixelFX fireball projectile along `(sx, sy) -> (ex, ey)` instead of dotted line rects.
    */
-  playSegmentedBeam(sx: number, sy: number, ex: number, ey: number, coreColor = 0xd9fbff, rimColor = 0x52cfff): void {
-    if (!this.scene.scene.isActive()) return;
-    const g = this.scene.add.graphics().setDepth(FX_DEPTH_BANDS['fx-high']);
-    this.activeBeams.add(g);
-    const dx = ex - sx;
-    const dy = ey - sy;
-    const dist = Math.max(8, Math.hypot(dx, dy));
-    const steps = Math.max(8, Math.min(48, Math.round(dist / 3)));
-
-    // Crisp outer rim glow line (1-pixel stepped Bresenham-like stamps)
-    g.fillStyle(rimColor, 0.55);
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const px = Math.round(sx + dx * t);
-      const py = Math.round(sy + dy * t);
-      g.fillRect(px - 2, py - 2, 4, 4);
-    }
-
-    // Crisp 2px core tracer + muzzle & tip nodes
-    g.fillStyle(coreColor, 1);
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const px = Math.round(sx + dx * t);
-      const py = Math.round(sy + dy * t);
-      g.fillRect(px - 1, py - 1, 2, 2);
-    }
-    g.fillStyle(0xffffff, 1);
-    g.fillRect(Math.round(sx) - 2, Math.round(sy) - 2, 4, 4);
-    g.fillRect(Math.round(ex) - 2, Math.round(ey) - 2, 4, 4);
-
-    this.scene.tweens.add({
-      targets: g,
-      alpha: 0,
-      duration: 120,
-      ease: 'Quad.easeOut',
-      onComplete: () => {
-        this.activeBeams.delete(g);
-        g.destroy();
+  playSegmentedBeam(sx: number, sy: number, ex: number, ey: number, coreColor = 0xd9fbff, _rimColor = 0x52cfff): void {
+    const isGold = coreColor === 0xfff0a6 || coreColor === 0xffd447;
+    this.playProjectileTravel(
+      isGold ? 'fx.combat.skill.fireball.gold' : 'fx.combat.skill.photon_burst.travel',
+      sx,
+      sy,
+      ex,
+      ey,
+      {
+        scale: isGold ? 1.0 : 0.92,
+        durationMs: 220,
+        ramp: isGold ? 'GOLD' : 'CYAN',
+        critical: isGold,
+        impactFxId: isGold ? 'fx.combat.hit.crit' : 'fx.combat.hit.normal',
+        impactParticles: 4,
       },
-    });
+    );
   }
 
   /**
