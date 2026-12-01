@@ -530,11 +530,13 @@ export class DungeonScene extends Phaser.Scene {
                   fxY,
                   {
                     scale: isCrit ? 1.12 : isPlayerBeam ? 0.96 : 0.82,
-                    durationMs: isPlayerBeam ? 210 : 240,
+                    durationMs: isPlayerBeam ? 190 : 220,
                     ramp: boltRamp,
                     critical: isCrit,
                     impactFxId: hitFxId,
                     impactParticles: isCrit ? 8 : 4,
+                    targetObj: enemy?.sprite,
+                    targetOffsetY: -14,
                   },
                 );
               }

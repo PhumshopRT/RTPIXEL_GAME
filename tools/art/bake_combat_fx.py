@@ -216,14 +216,18 @@ def quantize_and_extract_frames(
     extracted = []
     for out_idx, crop in enumerate(processed):
         aligned = crop.crop((ux0, uy0, ux1, uy1))
-        bbox = aligned.getbbox()
-        if not bbox:
-            trimmed = Image.new("RGBA", (2, 2), (0, 0, 0, 0))
-            tx, ty, tw, th = 0, 0, 2, 2
+        if prefix in ("skill-photon-travel", "skill-fireball-gold"):
+            tx, ty, tw, th = 0, 0, shared_w, shared_h
+            trimmed = aligned
         else:
-            tx, ty, bx2, by2 = bbox
-            tw, th = bx2 - tx, by2 - ty
-            trimmed = aligned.crop(bbox)
+            bbox = aligned.getbbox()
+            if not bbox:
+                trimmed = Image.new("RGBA", (2, 2), (0, 0, 0, 0))
+                tx, ty, tw, th = 0, 0, 2, 2
+            else:
+                tx, ty, bx2, by2 = bbox
+                tw, th = bx2 - tx, by2 - ty
+                trimmed = aligned.crop(bbox)
         extracted.append(
             {
                 "name": f"{prefix}-{out_idx}",

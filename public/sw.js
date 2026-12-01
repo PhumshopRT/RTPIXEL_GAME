@@ -36,6 +36,21 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+  const isHashedAsset = /\/assets\/(?:index|vendor)-[^/]+\.(?:js|css)$/i.test(url.pathname) || url.pathname.includes('/assets/fonts/');
+  if (!isHashedAsset) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-cache' })
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request)),
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)

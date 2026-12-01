@@ -154,6 +154,24 @@ interface CombatVisualSettings {
   overheadSkillNames?: boolean;
 }
 
+interface ActiveProjectile {
+  entry: SpritePoolEntry;
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  targetObj?: { x: number; y: number; scene?: Phaser.Scene };
+  targetOffsetY: number;
+  elapsedMs: number;
+  durationMs: number;
+  sparkTimerMs: number;
+  ramp: FxRampId;
+  critical: boolean;
+  reduced: boolean;
+  impactFxId?: string;
+  impactParticles: number;
+}
+
 const PRIORITY_RANK: Record<FxPriority, number> = {
   low: 0,
   normal: 1,
@@ -271,9 +289,10 @@ export class FxManager {
   private flashesRejected = 0;
   private trauma = 0;
   private traumaClock = 0;
-  private readonly activeProjectileTweens = new Set<Phaser.Tweens.Tween>();
+  private readonly activeProjectiles: ActiveProjectile[] = [];
 
   private readonly onSceneUpdate = (_time: number, delta: number): void => {
+    this.updateProjectiles(delta);
     this.updateParticles(delta);
     this.updateTraumaShake(delta);
     for (const flash of this.activeHitFlashes.values()) {
@@ -421,8 +440,8 @@ export class FxManager {
   }
 
   /**
-   * Fires a smooth-gliding PixelFX fireball/orb projectile from `(fromX, fromY)` to `(toX, toY)`
-   * with oriented flame tail, trailing pixel embers, and arrival impact burst.
+   * Fires a smooth linear-velocity PixelFX fireball/orb projectile from `(fromX, fromY)` to `(toX, toY)`
+   * (optionally tracking a live target sprite), with oriented flame tail, trailing embers, and arrival impact.
    */
   playProjectileTravel(
     fxIdOrKey: string,
@@ -437,14 +456,16 @@ export class FxManager {
       critical?: boolean;
       impactFxId?: string;
       impactParticles?: number;
+      targetObj?: { x: number; y: number; scene?: Phaser.Scene };
+      targetOffsetY?: number;
     } = {},
   ): boolean {
     if (!this.scene.scene.isActive()) return false;
     const dx = toX - fromX;
     const dy = toY - fromY;
     const dist = Math.max(8, Math.hypot(dx, dy));
-    const speedPxPerMs = 0.58;
-    const travelMs = Math.max(165, Math.min(320, opts.durationMs ?? Math.round(dist / speedPxPerMs)));
+    const speedPxPerMs = 0.52;
+    const travelMs = Math.max(140, Math.min(340, opts.durationMs ?? Math.round(dist / speedPxPerMs)));
     const rawAngle = Math.atan2(dy, dx);
     const ramp: FxRampId = opts.ramp ?? (opts.critical ? 'GOLD' : 'CYAN');
     const reduced = this.getCombatSettings().reducedMotion;
@@ -459,19 +480,19 @@ export class FxManager {
     const framePrefix = cat?.framePrefix ?? binding?.framePrefix;
     const fps = cat?.fps ?? binding?.fps ?? 22;
 
-    // Subtle crisp barrel ember puff at launch point (no giant opaque blob)
+    // Subtle crisp barrel ember puff at launch point
     this.emitPixelParticles(fromX, fromY, {
       ramp,
       count: opts.critical ? 5 : 3,
-      speedMin: 22,
-      speedMax: 52,
-      lifeMs: 140,
+      speedMin: 20,
+      speedMax: 48,
+      lifeMs: 130,
       critical: opts.critical,
     });
 
     const spawnFallbackImpact = (): void => {
       if (opts.impactFxId) {
-        const hitTmr = this.scene.time.delayedCall(Math.min(120, travelMs), () => {
+        const hitTmr = this.scene.time.delayedCall(Math.min(140, travelMs), () => {
           if (!this.scene.scene.isActive()) return;
           this.playBurst(opts.impactFxId!, toX, toY, { critical: opts.critical });
           if ((opts.impactParticles ?? 0) > 0) {
@@ -488,6 +509,7 @@ export class FxManager {
       return true;
     }
 
+    const effectiveDuration = reduced ? Math.min(110, travelMs) : travelMs;
     const entry = this.spawnInternal(
       resolvedFxId,
       texKey,
@@ -502,7 +524,7 @@ export class FxManager {
         frameRate: fps,
         pivot: cat?.pivot ?? { x: 0.72, y: 0.5 },
         loop: true,
-        durationMs: travelMs + 40,
+        durationMs: effectiveDuration + 600,
         rotationRad: rawAngle,
       },
       reduced,
@@ -513,51 +535,84 @@ export class FxManager {
       return true;
     }
 
-    let lastSparkProgress = 0;
-    const tween = this.scene.tweens.add({
-      targets: entry.sprite,
-      x: toX,
-      y: toY,
-      duration: reduced ? Math.min(110, travelMs) : travelMs,
-      ease: 'Sine.easeOut',
-      onUpdate: (tw) => {
-        if (!entry.sprite.scene) return;
-        const prog = tw.progress;
-        if (!reduced && prog - lastSparkProgress >= 0.24 && prog < 0.94) {
-          lastSparkProgress = prog;
-          this.emitPixelParticles(entry.sprite.x, entry.sprite.y, {
-            ramp,
-            count: 2,
-            speedMin: 10,
-            speedMax: 30,
-            lifeMs: 160,
-          });
-        }
-      },
-      onComplete: () => {
-        this.activeProjectileTweens.delete(tween);
-        if (entry.sprite.scene) {
-          entry.sprite.setRotation(0).setActive(false).setVisible(false).stop();
-        }
-        entry.loopTimer?.remove(false);
-        const idx = this.activeSprites.indexOf(entry);
-        if (idx >= 0) this.activeSprites.splice(idx, 1);
+    // Cancel any leftover loopTimer; updateProjectiles owns lifecycle deterministically
+    entry.loopTimer?.remove(false);
+    entry.loopTimer = undefined;
 
-        if (!this.scene.scene.isActive()) return;
-        if (opts.impactFxId) {
-          this.playBurst(opts.impactFxId, toX, toY, { critical: opts.critical });
-        }
-        if ((opts.impactParticles ?? 0) > 0) {
-          this.emitPixelParticles(toX, toY, {
-            ramp,
-            count: opts.impactParticles,
-            critical: opts.critical,
-          });
-        }
-      },
+    this.activeProjectiles.push({
+      entry,
+      fromX,
+      fromY,
+      toX,
+      toY,
+      targetObj: opts.targetObj,
+      targetOffsetY: opts.targetOffsetY ?? -14,
+      elapsedMs: 0,
+      durationMs: effectiveDuration,
+      sparkTimerMs: 0,
+      ramp,
+      critical: Boolean(opts.critical),
+      reduced,
+      impactFxId: opts.impactFxId,
+      impactParticles: opts.impactParticles ?? 0,
     });
-    this.activeProjectileTweens.add(tween);
     return true;
+  }
+
+  private updateProjectiles(deltaMs: number): void {
+    if (this.activeProjectiles.length === 0) return;
+    for (let i = this.activeProjectiles.length - 1; i >= 0; i--) {
+      const p = this.activeProjectiles[i];
+      const sp = p.entry.sprite;
+      if (!sp.scene || !sp.active || !sp.visible) {
+        this.activeProjectiles.splice(i, 1);
+        continue;
+      }
+
+      if (p.targetObj?.scene) {
+        p.toX = p.targetObj.x;
+        p.toY = p.targetObj.y + p.targetOffsetY;
+      }
+
+      p.elapsedMs += deltaMs;
+      const t = Math.min(1, p.elapsedMs / Math.max(1, p.durationMs));
+      const ang = Math.atan2(p.toY - p.fromY, p.toX - p.fromX);
+      const cx = p.fromX + (p.toX - p.fromX) * t;
+      const cy = p.fromY + (p.toY - p.fromY) * t;
+      sp.setPosition(cx, cy).setRotation(ang);
+
+      p.sparkTimerMs += deltaMs;
+      if (!p.reduced && p.sparkTimerMs >= 38 && t < 0.92) {
+        p.sparkTimerMs = 0;
+        this.emitPixelParticles(cx - Math.cos(ang) * 10, cy - Math.sin(ang) * 10, {
+          ramp: p.ramp,
+          count: 1,
+          speedMin: 8,
+          speedMax: 24,
+          lifeMs: 150,
+        });
+      }
+
+      if (t >= 1) {
+        this.activeProjectiles.splice(i, 1);
+        sp.setRotation(0).setFlip(false, false).setActive(false).setVisible(false).stop();
+        const activeIdx = this.activeSprites.indexOf(p.entry);
+        if (activeIdx >= 0) this.activeSprites.splice(activeIdx, 1);
+
+        if (this.scene.scene.isActive()) {
+          if (p.impactFxId) {
+            this.playBurst(p.impactFxId, p.toX, p.toY, { critical: p.critical });
+          }
+          if (p.impactParticles > 0) {
+            this.emitPixelParticles(p.toX, p.toY, {
+              ramp: p.ramp,
+              count: p.impactParticles,
+              critical: p.critical,
+            });
+          }
+        }
+      }
+    }
   }
 
   /**
@@ -1469,6 +1524,12 @@ export class FxManager {
       entry.sprite.setOrigin(0.5, 0.5);
     }
 
+    // Cancel any leftover activeProjectiles or tweens attached to recycled entry
+    this.scene.tweens?.killTweensOf(entry.sprite);
+    for (let pi = this.activeProjectiles.length - 1; pi >= 0; pi--) {
+      if (this.activeProjectiles[pi].entry === entry) this.activeProjectiles.splice(pi, 1);
+    }
+
     this.activeSprites.push(entry);
     const scale = opts.scale ?? 1;
     entry.sprite
@@ -1524,9 +1585,15 @@ export class FxManager {
 
     if (bestIdx === -1) return false;
     const [victim] = this.activeSprites.splice(bestIdx, 1);
+    victim.loopTimer?.remove(false);
+    victim.loopTimer = undefined;
+    for (let pi = this.activeProjectiles.length - 1; pi >= 0; pi--) {
+      if (this.activeProjectiles[pi].entry === victim) this.activeProjectiles.splice(pi, 1);
+    }
     if (victim.sprite.scene) {
+      this.scene.tweens?.killTweensOf(victim.sprite);
       victim.sprite.removeAllListeners(Phaser.Animations.Events.ANIMATION_COMPLETE);
-      victim.sprite.setActive(false).setVisible(false).stop();
+      victim.sprite.setRotation(0).setFlip(false, false).setActive(false).setVisible(false).stop();
     }
     this.evictedCount += 1;
     return true;
@@ -1600,10 +1667,7 @@ export class FxManager {
     }
     this.activeHitFlashes.clear();
 
-    for (const tw of this.activeProjectileTweens) {
-      tw.stop();
-    }
-    this.activeProjectileTweens.clear();
+    this.activeProjectiles.length = 0;
 
     for (const b of this.activeBeams) {
       if (b.scene) b.destroy();
