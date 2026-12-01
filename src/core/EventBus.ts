@@ -1,7 +1,19 @@
 /** Strongly-typed application event payloads separating systems, Phaser scenes, and UI. */
 export type MenuId = 'bag' | 'character' | 'skills' | 'achievement' | 'learning' | 'quest' | 'map' | 'settings';
 export type SceneId = 'TitleScene' | 'HospitalWorldScene' | 'XRayRoomScene' | 'DungeonScene';
-export type AudioCueId = 'ui_click' | 'dialogue_tick' | 'step_ok' | 'xray_expose' | 'level_up' | 'coin' | 'error';
+export type AudioCueId =
+  | 'ui_click'
+  | 'dialogue_tick'
+  | 'step_ok'
+  | 'xray_expose'
+  | 'level_up'
+  | 'coin'
+  | 'error'
+  | 'attack_hit'
+  | 'attack_crit'
+  | 'skill_cast'
+  | 'boss_warning'
+  | 'loot_pickup';
 
 export interface DialoguePayload {
   speakerId: string;

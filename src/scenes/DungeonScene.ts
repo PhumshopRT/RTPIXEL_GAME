@@ -513,27 +513,42 @@ export class DungeonScene extends Phaser.Scene {
                     : undefined;
               if (srcObj) {
                 const isPlayerBeam = sourceId === 'player';
+                const boltRamp = isCrit ? 'GOLD' : isPlayerBeam ? 'CYAN' : 'WHITE';
                 if (isPlayerBeam) {
-                  this.worldFx?.playBurst('fx.combat.player.muzzle', srcObj.x, srcObj.y - 14, { scale: 0.85 });
+                  this.worldFx?.playBurst('fx.combat.player.muzzle', srcObj.x, srcObj.y - 16, {
+                    scale: 0.65,
+                    flipX: fxX < srcObj.x,
+                  });
+                  this.worldFx?.triggerSquashStretch(this.player, 1.08, 0.93, 90);
                 }
-                this.worldFx?.playSegmentedBeam(
+                this.worldFx?.playProjectileTravel(
+                  'fx.combat.skill.photon_burst.travel',
                   srcObj.x,
-                  srcObj.y - 14,
+                  srcObj.y - 16,
                   fxX,
                   fxY,
-                  isPlayerBeam ? 0xd9fbff : 0xa6f7cb,
-                  isPlayerBeam ? 0x52cfff : 0x4ce08a,
+                  {
+                    scale: isCrit ? 0.82 : isPlayerBeam ? 0.68 : 0.56,
+                    durationMs: 88,
+                    ramp: boltRamp,
+                    critical: isCrit,
+                  },
                 );
               }
             }
-            if (isCrit || amount >= 28) {
-              const scale = isCrit ? 1.18 : 1.05;
-              this.worldFx?.playBurst('fx.combat.player.combo3', fxX, fxY, { critical: true, scale });
-              this.worldFx?.playBurst('fx.combat.hit.crit', fxX, fxY, { critical: true, scale });
+            if (isCrit) {
+              this.worldFx?.playBurst('fx.combat.player.combo3', fxX, fxY, { critical: true, scale: 1.1 });
+              this.worldFx?.playBurst('fx.combat.hit.crit', fxX, fxY, { critical: true, scale: 1.12 });
               this.worldFx?.triggerSafeFlash(0.16, 110, [255, 212, 71]);
-              this.worldFx?.triggerCameraShake(0.0018, 80, isCrit ? 'crit' : 'boss_hit');
+              this.worldFx?.triggerCameraShake(0.0018, 80, 'crit');
+              if (sourceId === 'player') eventBus.emit('audio:play', { cue: 'attack_crit' });
+            } else if (amount >= 28) {
+              this.worldFx?.playBurst('fx.combat.hit.heavy', fxX, fxY, { scale: 1.04 });
+              this.worldFx?.triggerCameraShake(0.0014, 70, 'boss_hit');
+              if (sourceId === 'player') eventBus.emit('audio:play', { cue: 'attack_hit' });
             } else {
               this.worldFx?.playBurst('fx.combat.hit.normal', fxX, fxY);
+              if (sourceId === 'player') eventBus.emit('audio:play', { cue: 'attack_hit' });
             }
             eventBus.emit('combat:hit', {
               sourceId,
@@ -547,6 +562,7 @@ export class DungeonScene extends Phaser.Scene {
             if (enemy) {
               if (enemy.sprite.scene && enemy.hp > amount) {
                 this.worldFx?.triggerHitFlash(enemy.sprite, 70, 0xffffff);
+                this.worldFx?.triggerSquashStretch(enemy.sprite, 1.12, 0.88, 95);
               }
               const ent = this.combatCore.getEntity(targetId);
               if (ent) enemy.hp = ent.hp;
@@ -650,15 +666,23 @@ export class DungeonScene extends Phaser.Scene {
               const skName = getLocale() === 'en' ? skillDef.nameEn : skillDef.nameTh;
               this.worldFx?.playOverheadSkillName(this.player.x, this.player.y - 34, skName);
             }
-            if (binding?.shapeHint === 'seg_beam' && origin && targetPoint) {
+            const handledMulti = fxId
+              ? this.worldFx?.playSkillMultiLayerFx?.(
+                  skillId,
+                  { x: Number(origin?.x ?? this.player.x), y: Number(origin?.y ?? this.player.y) },
+                  { x: fxX, y: fxY },
+                )
+              : false;
+            if (!handledMulti && binding?.shapeHint === 'seg_beam' && origin && targetPoint) {
               this.worldFx?.playBurst(
                 'fx.combat.player.muzzle',
                 Number(origin.x ?? this.player.x),
-                Number(origin.y ?? this.player.y) - 14,
+                Number(origin.y ?? this.player.y) - 16,
+                { scale: 0.72, flipX: fxX < Number(origin.x ?? this.player.x) },
               );
               this.worldFx?.playSegmentedBeam(
                 Number(origin.x ?? this.player.x),
-                Number(origin.y ?? this.player.y) - 14,
+                Number(origin.y ?? this.player.y) - 16,
                 fxX,
                 fxY,
                 0xfff0a6,
@@ -666,11 +690,6 @@ export class DungeonScene extends Phaser.Scene {
               );
             }
             if (fxId) {
-              const handledMulti = this.worldFx?.playSkillMultiLayerFx?.(
-                skillId,
-                { x: Number(origin?.x ?? this.player.x), y: Number(origin?.y ?? this.player.y) },
-                { x: fxX, y: fxY },
-              );
               if (!handledMulti) {
                 this.worldFx?.playBurst(fxId, fxX, fxY, { critical: isUlt, scale: isUlt ? 1.25 : 1.08 });
               }
@@ -683,6 +702,10 @@ export class DungeonScene extends Phaser.Scene {
                 this.worldFx?.triggerSafeFlash(0.2, 130, [255, 240, 166]);
                 this.worldFx?.triggerCameraShake(0.002, 110, 'ult');
               }
+            }
+            if (String(ev.payload.actorId ?? 'player') === 'player') {
+              this.worldFx?.triggerSquashStretch(this.player, isUlt ? 1.16 : 1.1, isUlt ? 0.86 : 0.92, 105);
+              eventBus.emit('audio:play', { cue: isUlt ? 'xray_expose' : 'skill_cast' });
             }
             eventBus.emit('combat:skillCast', {
               actorId: String(ev.payload.actorId ?? 'player'),
@@ -788,7 +811,8 @@ export class DungeonScene extends Phaser.Scene {
                 critical: true,
               });
               this.worldFx?.triggerSafeFlash(0.2, 160, [255, 212, 71]);
-              this.worldFx?.triggerCameraShake(0.004, 110);
+              this.worldFx?.triggerCameraShake(0.004, 110, 'boss_hit');
+              eventBus.emit('audio:play', { cue: 'boss_warning' });
             }
             const bid = String(ev.payload.clinicalBurstId ?? '');
             const bDef = bid ? this.dungeonDef.clinicalBursts.find((b) => b.id === bid) : undefined;
@@ -1774,20 +1798,28 @@ export class DungeonScene extends Phaser.Scene {
 
     const target = this.findNearestLivingEnemy();
     const dmg = (empowered ? 44 : 24) + equipmentSystem.getSummary().skillPotencyBonus;
-    eventBus.emit('audio:play', { cue: 'xray_expose' });
+    eventBus.emit('audio:play', { cue: empowered ? 'xray_expose' : 'attack_hit' });
 
     if (target) {
-      this.animateRayBolt(this.player.x, this.player.y - 14, target.sprite.x, target.sprite.y);
+      this.animateRayBolt(this.player.x, this.player.y - 16, target.sprite.x, target.sprite.y - 12, empowered);
       this.damageEnemy(target, dmg, empowered ? '#ffd447' : '#88c8ff');
     } else {
       const dx = this.facing === 2 ? -60 : this.facing === 3 ? 60 : 0;
       const dy = this.facing === 1 ? -60 : this.facing === 0 ? 60 : 0;
-      this.animateRayBolt(this.player.x, this.player.y - 14, this.player.x + dx, this.player.y + dy);
+      this.animateRayBolt(this.player.x, this.player.y - 16, this.player.x + dx, this.player.y - 16 + dy, empowered);
     }
   }
 
-  private animateRayBolt(sx: number, sy: number, ex: number, ey: number): void {
-    this.worldFx?.playSegmentedBeam(sx, sy, ex, ey);
+  private animateRayBolt(sx: number, sy: number, ex: number, ey: number, empowered = false): void {
+    this.worldFx?.playBurst('fx.combat.player.muzzle', sx, sy, { scale: 0.65, flipX: ex < sx });
+    this.worldFx?.playProjectileTravel('fx.combat.skill.photon_burst.travel', sx, sy, ex, ey, {
+      scale: empowered ? 0.85 : 0.68,
+      durationMs: 90,
+      ramp: empowered ? 'GOLD' : 'CYAN',
+      critical: empowered,
+      impactFxId: empowered ? 'fx.combat.hit.crit' : 'fx.combat.hit.normal',
+      impactParticles: empowered ? 8 : 4,
+    });
   }
 
   private findNearestLivingEnemy(): LiveEnemy | null {
@@ -1928,6 +1960,7 @@ export class DungeonScene extends Phaser.Scene {
         onComplete: () => {
           node.destroy();
           this.worldFx?.playBurst('fx.loot.pickup', this.player.x, this.player.y - 10, { scale: 0.7 });
+          eventBus.emit('audio:play', { cue: 'loot_pickup' });
         },
       });
       eventBus.emit('combat:lootDropped', { itemId, qty, x, y, autoLooted: true });

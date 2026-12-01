@@ -269,9 +269,13 @@ export class FxManager {
   private evictedCount = 0;
   private flashesAllowed = 0;
   private flashesRejected = 0;
+  private trauma = 0;
+  private traumaClock = 0;
+  private readonly activeProjectileTweens = new Set<Phaser.Tweens.Tween>();
 
   private readonly onSceneUpdate = (_time: number, delta: number): void => {
     this.updateParticles(delta);
+    this.updateTraumaShake(delta);
     for (const flash of this.activeHitFlashes.values()) {
       if (flash.overlay?.scene && flash.target.scene) {
         flash.overlay
@@ -337,6 +341,8 @@ export class FxManager {
       frameRate?: number;
       bucketKey?: string;
       durationMs?: number;
+      flipX?: boolean;
+      rotationRad?: number;
     } = {},
   ): boolean {
     if (!this.scene.scene.isActive()) return false;
@@ -401,15 +407,166 @@ export class FxManager {
       return false;
     }
 
-    return this.spawnInternal(
+    return Boolean(
+      this.spawnInternal(
+        fxIdOrKey,
+        texKey,
+        framePrefix,
+        x,
+        y,
+        { ...opts, layer, frameRate: fps, priority, scale, pivot, loop },
+        reduced,
+      ),
+    );
+  }
+
+  /**
+   * Fires an oriented, traveling PixelFX projectile bolt from `(fromX, fromY)` to `(toX, toY)`
+   * with pixel-aligned motion, directional trail sparks, and synchronized arrival impact.
+   */
+  playProjectileTravel(
+    fxIdOrKey: string,
+    fromX: number,
+    fromY: number,
+    toX: number,
+    toY: number,
+    opts: {
+      scale?: number;
+      durationMs?: number;
+      ramp?: FxRampId;
+      critical?: boolean;
+      impactFxId?: string;
+      impactParticles?: number;
+    } = {},
+  ): boolean {
+    if (!this.scene.scene.isActive()) return false;
+    const dx = toX - fromX;
+    const dy = toY - fromY;
+    const dist = Math.max(8, Math.hypot(dx, dy));
+    const speedPxPerMs = 0.92;
+    const travelMs = Math.max(75, Math.min(220, opts.durationMs ?? Math.round(dist / speedPxPerMs)));
+    // Snap orientation to clean 15-deg steps (quantized) and keep bolt right-facing in its sprite space
+    const rawAngle = Math.atan2(dy, dx);
+    const snapStep = Math.PI / 12;
+    const snappedAngle = Math.round(rawAngle / snapStep) * snapStep;
+    const ramp: FxRampId = opts.ramp ?? (opts.critical ? 'GOLD' : 'CYAN');
+    const reduced = this.getCombatSettings().reducedMotion;
+
+    const cat = FX_CATALOG_MAP.get(fxIdOrKey);
+    const binding = fxBindingRegistry.get(fxIdOrKey);
+    const texKey = cat?.atlasKey ?? binding?.atlasKey ?? fxIdOrKey;
+    const framePrefix = cat?.framePrefix ?? binding?.framePrefix;
+    const fps = cat?.fps ?? binding?.fps ?? 20;
+
+    // Always spawn crisp origin muzzle spark at barrel
+    this.emitPixelParticles(fromX, fromY, {
+      ramp,
+      count: opts.critical ? 5 : 3,
+      speedMin: 20,
+      speedMax: 55,
+      lifeMs: 140,
+      critical: opts.critical,
+    });
+
+    const spawnFallbackBolt = (): void => {
+      this.playSegmentedBeam(
+        fromX,
+        fromY,
+        toX,
+        toY,
+        opts.critical ? 0xfff0a6 : 0xd9fbff,
+        opts.critical ? 0xffd447 : 0x52cfff,
+      );
+      if (opts.impactFxId) {
+        const hitTmr = this.scene.time.delayedCall(Math.min(90, travelMs), () => {
+          if (!this.scene.scene.isActive()) return;
+          this.playBurst(opts.impactFxId!, toX, toY, { critical: opts.critical });
+          if ((opts.impactParticles ?? 0) > 0) {
+            this.emitPixelParticles(toX, toY, { ramp, count: opts.impactParticles, critical: opts.critical });
+          }
+        });
+        this.bag.trackTimer(hitTmr);
+      }
+    };
+
+    if (!this.scene.textures.exists(texKey)) {
+      queueManifestKey(this.scene, texKey);
+      spawnFallbackBolt();
+      return true;
+    }
+
+    const entry = this.spawnInternal(
       fxIdOrKey,
       texKey,
       framePrefix,
-      x,
-      y,
-      { ...opts, layer, frameRate: fps, priority, scale, pivot, loop },
+      fromX,
+      fromY,
+      {
+        layer: 'fx-high',
+        scale: opts.scale ?? 0.85,
+        critical: opts.critical,
+        priority: opts.critical ? 'critical' : 'high',
+        frameRate: fps,
+        pivot: { x: 0.55, y: 0.5 },
+        loop: true,
+        durationMs: travelMs + 30,
+        rotationRad: snappedAngle,
+      },
       reduced,
     );
+
+    if (!entry) {
+      spawnFallbackBolt();
+      return true;
+    }
+
+    let lastSparkProgress = 0;
+    const tween = this.scene.tweens.add({
+      targets: entry.sprite,
+      x: Math.round(toX),
+      y: Math.round(toY),
+      duration: reduced ? Math.min(90, travelMs) : travelMs,
+      ease: 'Quad.easeOut',
+      onUpdate: (tw) => {
+        if (!entry.sprite.scene) return;
+        entry.sprite.x = Math.round(entry.sprite.x);
+        entry.sprite.y = Math.round(entry.sprite.y);
+        const prog = tw.progress;
+        if (!reduced && prog - lastSparkProgress >= 0.34 && prog < 0.92) {
+          lastSparkProgress = prog;
+          this.emitPixelParticles(entry.sprite.x, entry.sprite.y, {
+            ramp,
+            count: 2,
+            speedMin: 12,
+            speedMax: 36,
+            lifeMs: 140,
+          });
+        }
+      },
+      onComplete: () => {
+        this.activeProjectileTweens.delete(tween);
+        if (entry.sprite.scene) {
+          entry.sprite.setRotation(0).setActive(false).setVisible(false).stop();
+        }
+        entry.loopTimer?.remove(false);
+        const idx = this.activeSprites.indexOf(entry);
+        if (idx >= 0) this.activeSprites.splice(idx, 1);
+
+        if (!this.scene.scene.isActive()) return;
+        if (opts.impactFxId) {
+          this.playBurst(opts.impactFxId, toX, toY, { critical: opts.critical });
+        }
+        if ((opts.impactParticles ?? 0) > 0) {
+          this.emitPixelParticles(toX, toY, {
+            ramp,
+            count: opts.impactParticles,
+            critical: opts.critical,
+          });
+        }
+      },
+    });
+    this.activeProjectileTweens.add(tween);
+    return true;
   }
 
   /**
@@ -425,16 +582,17 @@ export class FxManager {
     const ty = targetPos?.y ?? casterPos.y;
 
     if (skillId === 'skill.combat.photon_burst') {
-      this.playBurst('fx.combat.charge', casterPos.x, casterPos.y - 8, { durationMs: 260 });
-      this.playBurst('fx.combat.skill.photon_burst.travel', (casterPos.x + tx) / 2, (casterPos.y + ty) / 2 - 10, {
-        durationMs: 320,
+      const startX = casterPos.x;
+      const startY = casterPos.y - 16;
+      const endX = tx;
+      const endY = ty - 12;
+      this.playBurst('fx.combat.charge', startX, startY + 6, { scale: 0.85, durationMs: 220 });
+      this.playProjectileTravel('fx.combat.skill.photon_burst.travel', startX, startY, endX, endY, {
+        scale: 0.92,
+        ramp: 'CYAN',
+        impactFxId: 'fx.combat.skill.photon_burst.impact',
+        impactParticles: 10,
       });
-      const impactTmr = this.scene.time.delayedCall(120, () => {
-        if (!this.scene.scene.isActive()) return;
-        this.playBurst('fx.combat.skill.photon_burst.impact', tx, ty - 10);
-        this.emitPixelParticles(tx, ty - 10, { ramp: 'CYAN', count: 10 });
-      });
-      this.bag.trackTimer(impactTmr);
       return true;
     }
 
@@ -566,7 +724,10 @@ export class FxManager {
     return spawned;
   }
 
-  /** Integer pixel-aligned Segmented Beam (stepped energy rail + glowing plasma nodes + safe spark crackles). */
+  /**
+   * Sleek integer-pixel photon beam tracer (2px bright core + thin 4px rim glow + subtle sparkle trail).
+   * Replaces chunky square-block lines with a sharp modern pixel rail.
+   */
   playSegmentedBeam(sx: number, sy: number, ex: number, ey: number, coreColor = 0xd9fbff, rimColor = 0x52cfff): void {
     if (!this.scene.scene.isActive()) return;
     const g = this.scene.add.graphics().setDepth(FX_DEPTH_BANDS['fx-high']);
@@ -574,32 +735,34 @@ export class FxManager {
     const dx = ex - sx;
     const dy = ey - sy;
     const dist = Math.max(8, Math.hypot(dx, dy));
-    const segments = Math.max(4, Math.min(22, Math.round(dist / 7)));
-    const nx = -dy / dist;
-    const ny = dx / dist;
+    const steps = Math.max(8, Math.min(48, Math.round(dist / 3)));
 
-    for (let i = 0; i <= segments; i++) {
-      const t = i / segments;
+    // Crisp outer rim glow line (1-pixel stepped Bresenham-like stamps)
+    g.fillStyle(rimColor, 0.55);
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
       const px = Math.round(sx + dx * t);
       const py = Math.round(sy + dy * t);
-      const radius = i === 0 || i === segments ? 6 : i % 3 === 0 ? 4 : 3;
-      g.fillStyle(rimColor, 0.45);
-      g.fillRect(px - radius - 1, py - radius - 1, (radius + 1) * 2, (radius + 1) * 2);
-      g.fillStyle(rimColor, 0.92);
-      g.fillRect(px - radius, py - radius, radius * 2, radius * 2);
-      g.fillStyle(coreColor, 1);
-      g.fillRect(px - (radius - 1), py - (radius - 1), Math.max(2, radius * 2 - 2), Math.max(2, radius * 2 - 2));
-      if (i > 0 && i < segments && i % 2 === 1) {
-        const jx = Math.round(px + nx * ((i % 4 === 1 ? 1 : -1) * 5));
-        const jy = Math.round(py + ny * ((i % 4 === 1 ? 1 : -1) * 5));
-        g.fillStyle(0xffffff, 0.95);
-        g.fillRect(jx - 1, jy - 1, 2, 2);
-      }
+      g.fillRect(px - 2, py - 2, 4, 4);
     }
+
+    // Crisp 2px core tracer + muzzle & tip nodes
+    g.fillStyle(coreColor, 1);
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const px = Math.round(sx + dx * t);
+      const py = Math.round(sy + dy * t);
+      g.fillRect(px - 1, py - 1, 2, 2);
+    }
+    g.fillStyle(0xffffff, 1);
+    g.fillRect(Math.round(sx) - 2, Math.round(sy) - 2, 4, 4);
+    g.fillRect(Math.round(ex) - 2, Math.round(ey) - 2, 4, 4);
+
     this.scene.tweens.add({
       targets: g,
       alpha: 0,
-      duration: 180,
+      duration: 120,
+      ease: 'Quad.easeOut',
       onComplete: () => {
         this.activeBeams.delete(g);
         g.destroy();
@@ -607,17 +770,66 @@ export class FxManager {
     });
   }
 
-  /** Toggleable camera shake strictly capped to <= 2px on crit, ult, or boss big hits. */
-  triggerCameraShake(intensity = 0.0015, durationMs = 90, reason: ShakeReason = 'crit'): void {
+  /**
+   * Trauma-based smooth dual-sine camera shake (game-feel skill), strictly capped <= 2px
+   * on crit, ult, or boss big hits, decaying in real time and returning cleanly to (0, 0).
+   */
+  triggerCameraShake(intensity = 0.0015, _durationMs = 90, reason: ShakeReason = 'crit'): void {
     if (!this.scene.scene.isActive() || !this.scene.cameras?.main) return;
     const settings = this.getCombatSettings();
     if (settings.reducedMotion || settings.screenShake === false) return;
     if (reason === 'normal') return;
 
-    const camWidth = Math.max(320, this.scene.cameras.main.width || 1280);
-    const maxIntensityFor2Px = 2 / camWidth;
-    const clampedIntensity = Math.min(maxIntensityFor2Px, Math.max(0.0004, intensity));
-    this.scene.cameras.main.shake(Math.min(140, Math.max(40, durationMs)), clampedIntensity);
+    const add = reason === 'ult' ? 0.85 : reason === 'boss_hit' ? 0.65 : Math.min(0.7, Math.max(0.35, intensity * 350));
+    this.trauma = Math.min(1, this.trauma + add);
+  }
+
+  private updateTraumaShake(deltaMs: number): void {
+    const cam = this.scene.cameras?.main;
+    if (!cam) return;
+    const settings = this.getCombatSettings();
+    if (settings.reducedMotion || settings.screenShake === false || this.trauma <= 0) {
+      if (this.trauma > 0 || cam.followOffset.x !== 0 || cam.followOffset.y !== 0) {
+        this.trauma = 0;
+        cam.followOffset.set(0, 0);
+      }
+      return;
+    }
+
+    const dt = Math.min(0.05, Math.max(0.001, deltaMs / 1000));
+    this.trauma = Math.max(0, this.trauma - 2.8 * dt);
+    if (this.trauma <= 0.001) {
+      this.trauma = 0;
+      cam.followOffset.set(0, 0);
+      return;
+    }
+
+    const shake = this.trauma * this.trauma; // trauma^2 curve capped <= 2px
+    this.traumaClock += dt * 36;
+    const ox = Math.round(2 * shake * Math.sin(this.traumaClock * 1.7));
+    const oy = Math.round(2 * shake * Math.sin(this.traumaClock * 2.3));
+    cam.followOffset.set(ox, oy);
+  }
+
+  /** Brief elastic squash & stretch pop on hit/cast (always settles back to exact base scale). */
+  triggerSquashStretch(
+    target: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | undefined,
+    peakScaleX = 1.14,
+    peakScaleY = 0.88,
+    durationMs = 110,
+  ): void {
+    if (!target || !target.scene || this.getCombatSettings().reducedMotion) return;
+    const baseScale = Math.abs(target.scaleX) > 1.5 ? 2 : 1;
+    const signX = target.scaleX < 0 ? -1 : 1;
+    this.scene.tweens.killTweensOf(target);
+    target.setScale(signX * baseScale * peakScaleX, baseScale * peakScaleY);
+    this.scene.tweens.add({
+      targets: target,
+      scaleX: signX * baseScale,
+      scaleY: baseScale,
+      duration: Math.max(60, Math.min(180, durationMs)),
+      ease: 'Back.easeOut',
+    });
   }
 
   /** Host-safe hit-stop (40..100ms) pausing only attacker/target animations without freezing timers/HUD. */
@@ -902,7 +1114,7 @@ export class FxManager {
       .setVisible(true);
   }
 
-  /** RO-style overhead floating cast skill name above caster head (0.8s, toggleable). */
+  /** RO-style overhead floating cast skill name above caster head (0.8s, non-overlapping, toggleable). */
   playOverheadSkillName(
     x: number,
     y: number,
@@ -913,13 +1125,24 @@ export class FxManager {
     const settings = this.getCombatSettings();
     if (settings.overheadSkillNames === false) return false;
 
+    const rx = Math.round(x);
+    let ry = Math.round(y);
+    // Avoid overlapping labels on rapid combo/skill casts
+    for (let pass = 0; pass < 4; pass++) {
+      const collides = this.overheadLabels.some(
+        (l) => l.active && l.text.scene && Math.abs(l.text.x - rx) < 80 && Math.abs(l.text.y - ry) < 16,
+      );
+      if (!collides) break;
+      ry -= 16;
+    }
+
     let slot = this.overheadLabels.find((l) => !l.active);
     if (!slot) {
       if (this.overheadLabels.length >= MAX_OVERHEAD_LABELS) {
         slot = this.overheadLabels[0];
         slot.timer?.remove(false);
       } else {
-        const text = createThaiText(this.scene, x, y, '', {
+        const text = createThaiText(this.scene, rx, ry, '', {
           preset: 'caption',
           fontSize: '11px',
           color: '#ffef9f',
@@ -939,7 +1162,7 @@ export class FxManager {
     slot.text
       .setText(skillName)
       .setColor(opts.color ?? '#ffef9f')
-      .setPosition(Math.round(x), Math.round(y))
+      .setPosition(rx, ry)
       .setAlpha(1)
       .setVisible(true);
 
@@ -1215,9 +1438,11 @@ export class FxManager {
       pivot?: { x: number; y: number };
       loop?: boolean;
       durationMs?: number;
+      flipX?: boolean;
+      rotationRad?: number;
     },
     reduced: boolean,
-  ): boolean {
+  ): SpritePoolEntry | null {
     const poolKey = `${texKey}:${framePrefix ?? '*'}`;
     const animKey = framePrefix ? `${texKey}:${framePrefix}:${opts.loop ? 'loop' : 'pooled'}` : `${texKey}-pooled-anim`;
     if (!this.scene.anims.exists(animKey)) {
@@ -1234,7 +1459,7 @@ export class FxManager {
             return na - nb;
           });
       }
-      if (frames.length === 0) return false;
+      if (frames.length === 0) return null;
       this.scene.anims.create({
         key: animKey,
         frames: frames.map((frame) => ({ key: texKey, frame })),
@@ -1246,7 +1471,7 @@ export class FxManager {
     this.reclaimInactiveSprites();
     if (this.activeSprites.length >= this.maxActiveFx) {
       const evicted = this.evictLowestPrioritySprite(opts.priority);
-      if (!evicted) return false;
+      if (!evicted) return null;
     }
 
     const depth = FX_DEPTH_BANDS[opts.layer];
@@ -1278,14 +1503,18 @@ export class FxManager {
 
     this.activeSprites.push(entry);
     const scale = opts.scale ?? 1;
-    entry.sprite.setScale(scale).setAlpha(reduced ? 0.65 : 1);
+    entry.sprite
+      .setScale(scale)
+      .setAlpha(reduced ? 0.65 : 1)
+      .setRotation(opts.rotationRad ?? 0)
+      .setFlip(Boolean(opts.flipX), false);
     entry.loopTimer?.remove(false);
     entry.loopTimer = undefined;
     entry.sprite.removeAllListeners(Phaser.Animations.Events.ANIMATION_COMPLETE);
     if (!opts.loop) {
       entry.sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
         if (entry && entry.sprite.scene) {
-          entry.sprite.setActive(false).setVisible(false);
+          entry.sprite.setRotation(0).setFlip(false, false).setActive(false).setVisible(false);
         }
         const idx = this.activeSprites.indexOf(entry!);
         if (idx >= 0) this.activeSprites.splice(idx, 1);
@@ -1295,7 +1524,7 @@ export class FxManager {
       entry.loopTimer = this.scene.time.delayedCall(ttl, () => {
         if (entry && entry.sprite.scene) {
           entry.sprite.stop();
-          entry.sprite.setActive(false).setVisible(false);
+          entry.sprite.setRotation(0).setFlip(false, false).setActive(false).setVisible(false);
         }
         const idx = this.activeSprites.indexOf(entry!);
         if (idx >= 0) this.activeSprites.splice(idx, 1);
@@ -1303,7 +1532,7 @@ export class FxManager {
       this.bag.trackTimer(entry.loopTimer);
     }
     entry.sprite.play(animKey);
-    return true;
+    return entry;
   }
 
   private evictLowestPrioritySprite(incomingPriority: FxPriority): boolean {
@@ -1403,10 +1632,19 @@ export class FxManager {
     }
     this.activeHitFlashes.clear();
 
+    for (const tw of this.activeProjectileTweens) {
+      tw.stop();
+    }
+    this.activeProjectileTweens.clear();
+
     for (const b of this.activeBeams) {
       if (b.scene) b.destroy();
     }
     this.activeBeams.clear();
+
+    this.trauma = 0;
+    this.traumaClock = 0;
+    this.scene.cameras?.main?.followOffset?.set(0, 0);
 
     this.targetReticle?.destroy();
     this.targetReticle = undefined;
