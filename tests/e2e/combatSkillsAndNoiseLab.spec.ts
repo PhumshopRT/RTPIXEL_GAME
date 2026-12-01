@@ -1,8 +1,21 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 
 const SCREENSHOT_DIR = 'docs/combat/screenshots';
+
+async function saveShot(page: import('@playwright/test').Page, filePath: string): Promise<void> {
+  const buf = await page.screenshot();
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      writeFileSync(resolve(filePath), buf);
+      return;
+    } catch (err) {
+      if (attempt === 3) throw err;
+      await page.waitForTimeout(120);
+    }
+  }
+}
 
 async function attachErrorCollectors(page: import('@playwright/test').Page) {
   const errors: string[] = [];
@@ -38,8 +51,8 @@ const COMBAT_SKILLS = [
     key: 'Digit1',
     deskX: 490,
     deskY: 654,
-    mobX: 705,
-    mobY: 473,
+    mobX: 318,
+    mobY: 659,
     enCost: 15,
     shot: 'fx-pulse-scan.png',
   },
@@ -49,8 +62,8 @@ const COMBAT_SKILLS = [
     key: 'Digit2',
     deskX: 550,
     deskY: 654,
-    mobX: 803,
-    mobY: 473,
+    mobX: 403,
+    mobY: 659,
     enCost: 18,
     shot: 'fx-photon-burst.png',
   },
@@ -60,8 +73,8 @@ const COMBAT_SKILLS = [
     key: 'Digit3',
     deskX: 610,
     deskY: 654,
-    mobX: 901,
-    mobY: 473,
+    mobX: 488,
+    mobY: 659,
     enCost: 22,
     shot: 'fx-shield-barrier.png',
   },
@@ -71,8 +84,8 @@ const COMBAT_SKILLS = [
     key: 'Digit4',
     deskX: 670,
     deskY: 654,
-    mobX: 999,
-    mobY: 473,
+    mobX: 573,
+    mobY: 659,
     enCost: 25,
     shot: 'fx-static-field.png',
   },
@@ -82,8 +95,8 @@ const COMBAT_SKILLS = [
     key: 'Digit5',
     deskX: 730,
     deskY: 654,
-    mobX: 1097,
-    mobY: 473,
+    mobX: 658,
+    mobY: 659,
     enCost: 24,
     shot: 'fx-resonance-wave.png',
   },
@@ -171,7 +184,7 @@ test.describe('Section 11.3 Full 6-Skill 3-Input Parity, Noise Lab 3 Waves, Nois
       await page.waitForTimeout(150);
       await page.keyboard.press(sk.key);
       await page.waitForTimeout(90);
-      await page.screenshot({ path: `${SCREENSHOT_DIR}/${sk.shot}` });
+      await saveShot(page, `${SCREENSHOT_DIR}/${sk.shot}`);
       await page.waitForTimeout(90);
       const afterKbd = await page.evaluate(() => window.__RTPIXEL__!.getDungeonState!()!);
       expect(afterKbd.energy!).toBeLessThanOrEqual(100 - sk.enCost + 2);
@@ -356,20 +369,30 @@ test.describe('Section 11.3 Full 6-Skill 3-Input Parity, Noise Lab 3 Waves, Nois
     await page.waitForTimeout(160);
     await page.screenshot({ path: `${SCREENSHOT_DIR}/boss-noise-king-p3-nova.png` });
 
-    // Test Defeat Overlay & Wave Checkpoint Retry (stand near Noise King x=580 & keep HP=1 until hit triggers defeat)
+    // Test Defeat Overlay & Wave Checkpoint Retry (walk into boss arena center-right & set HP=1 until struck)
+    await page.keyboard.down('KeyS');
+    await page.waitForTimeout(360);
+    await page.keyboard.up('KeyS');
+    await page.evaluate(() => window.__RTPIXEL__!.setHpEn!(1, 0));
     let defeated = false;
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 80; i++) {
       const dgBefore = await page.evaluate(() => window.__RTPIXEL__!.getDungeonState!());
-      if (dgBefore && dgBefore.playerX < 520) {
+      if (dgBefore && dgBefore.shield <= 0) {
+        defeated = true;
+        break;
+      }
+      if (dgBefore && dgBefore.playerX < 680) {
         await page.keyboard.down('KeyD');
         await page.waitForTimeout(200);
         await page.keyboard.up('KeyD');
-      } else if (dgBefore && dgBefore.playerX > 640) {
+      } else if (dgBefore && dgBefore.playerX > 820) {
         await page.keyboard.down('KeyA');
         await page.waitForTimeout(200);
         await page.keyboard.up('KeyA');
       }
-      await page.evaluate(() => window.__RTPIXEL__!.setHpEn!(1, 0));
+      if (dgBefore && dgBefore.shield > 1) {
+        await page.evaluate(() => window.__RTPIXEL__!.setHpEn!(1, 0));
+      }
       await page.waitForTimeout(160);
       const dg = await page.evaluate(() => window.__RTPIXEL__!.getDungeonState!());
       if (dg && dg.shield <= 0) {

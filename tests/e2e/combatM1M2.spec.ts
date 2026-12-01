@@ -226,14 +226,14 @@ test.describe('M1+M2 Combat Foundation, 7-Slot Hotbar Parity, Rejection & Touch 
     const scale = canvasBox.width / 1280;
     expect(136 * scale).toBeGreaterThanOrEqual(72); // Attack r=68 -> >=72 CSS px
     expect(116 * scale).toBeGreaterThanOrEqual(60); // Ult r=58 -> >=60 CSS px
-    expect(90 * scale).toBeGreaterThanOrEqual(48); // Skill 1-5 90x90 -> >=48 CSS px
+    expect(82 * scale).toBeGreaterThanOrEqual(44); // Unified bottom 8-slot bar 82x82 -> >=44 CSS px
     expect(88 * scale).toBeGreaterThanOrEqual(44); // Dodge / Target / Utility r=44 -> >=44 CSS px
 
-    // Tap Cycle Target (1208, 464), Skill 1 (705, 473), Attack (1184, 596), Utility (1208, 362)
+    // Tap Cycle Target (1208, 464), Skill 1 (318, 659), Attack (1184, 596), Utility (1208, 362)
     await mobPage.evaluate(() => window.__RTPIXEL__!.setHpEn!(60, 100));
     await tapCanvas(mobPage, 1208, 464);
     await mobPage.waitForTimeout(120);
-    await tapCanvas(mobPage, 705, 473);
+    await tapCanvas(mobPage, 318, 659);
     await mobPage.waitForTimeout(180);
     const afterTapSkill = await mobPage.evaluate(() => window.__RTPIXEL__!.getDungeonState!()!);
     expect(afterTapSkill.energy!).toBeLessThan(100);

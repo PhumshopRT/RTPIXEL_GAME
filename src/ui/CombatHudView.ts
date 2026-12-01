@@ -6,7 +6,6 @@ import { SceneDisposalBag } from '../core/SceneRouter';
 import { createThaiText } from '../core/ThaiText';
 import statusesData from '../data/statuses.json';
 import type { StatusDef } from '../systems/combat/types';
-import { resolveViewportInputMode } from './inputMode';
 import { createNineSlicePanel } from './Panel9Slice';
 
 const STATUS_MAP = new Map<string, StatusDef>((statusesData as StatusDef[]).map((s) => [s.id, s]));
@@ -130,23 +129,20 @@ export class CombatHudView {
     this.buffContainer = this.scene.add.container(14, 124);
     objs.push(this.buffContainer);
 
-    // Compact AI Fellows & Dash strip on desktop & tablets (clear of mobile phone joystick; sized for 1-2 lines)
-    const { useCompactPhoneHotbar: isCoarse } = resolveViewportInputMode();
-    if (!isCoarse) {
-      objs.push(createNineSlicePanel(this.scene, 14, 152, 360, 44, 'navy'));
-      this.fellowText = createThaiText(this.scene, 24, 160, 'Fellows Ready', {
-        preset: 'caption',
-        fontSize: '10px',
-        color: '#8ef8c8',
-        wrapWidth: 252,
-      });
-      this.dashText = createThaiText(this.scene, 362, 174, 'DASH ●●', {
-        preset: 'badge',
-        fontSize: '10px',
-        color: '#88c8ff',
-      }).setOrigin(1, 0.5);
-      objs.push(this.fellowText, this.dashText);
-    }
+    // Compact AI Fellows & Dash strip on all viewports (y=152..196 sits 276px above virtual joystick)
+    objs.push(createNineSlicePanel(this.scene, 14, 152, 360, 44, 'navy'));
+    this.fellowText = createThaiText(this.scene, 24, 160, 'Fellows Ready', {
+      preset: 'caption',
+      fontSize: '10px',
+      color: '#8ef8c8',
+      wrapWidth: 252,
+    });
+    this.dashText = createThaiText(this.scene, 362, 174, 'DASH ●●', {
+      preset: 'badge',
+      fontSize: '10px',
+      color: '#88c8ff',
+    }).setOrigin(1, 0.5);
+    objs.push(this.fellowText, this.dashText);
 
     this.root.add(objs);
   }

@@ -275,21 +275,55 @@ export class CombatHotbarView {
     const profile = gameStore.getProfile();
     const rootItems: Phaser.GameObjects.GameObject[] = [];
 
-    if (this.mode === 'dungeon' && !isCoarse) {
-      // Desktop bottom-center layout: [Attack 62] [1..5 56] [Ult 62] [Utility 56]
-      const y = 626;
+    if (this.mode === 'dungeon') {
+      // Unified bottom 8-slot RPG bar [SPC] [1..5] [6/R] [Q] across Desktop, Tablet, and Compact Mobile (>=44 CSS px)
+      const cfg = isCoarse
+        ? {
+            y: 618,
+            atkY: 618,
+            atkSize: 82,
+            slotX: 277,
+            stride: 85,
+            slotSize: 82,
+            ultX: 702,
+            ultY: 617,
+            ultSize: 84,
+            utilX: 790,
+            utilSize: 82,
+            atkX: 192,
+            shieldX: 186,
+            shieldW: 692,
+            shieldH: 92,
+          }
+        : {
+            y: 626,
+            atkY: 623,
+            atkSize: 62,
+            slotX: 462,
+            stride: 60,
+            slotSize: 56,
+            ultX: 762,
+            ultY: 623,
+            ultSize: 62,
+            utilX: 830,
+            utilSize: 56,
+            atkX: 394,
+            shieldX: 388,
+            shieldW: 504,
+            shieldH: 70,
+          };
       const barShield = this.scene.add
-        .rectangle(388, y - 6, 504, 70, 0x000000, 0)
+        .rectangle(cfg.shieldX, cfg.y - 6, cfg.shieldW, cfg.shieldH, 0x000000, 0)
         .setOrigin(0)
         .setInteractive();
       rootItems.push(barShield);
 
-      rootItems.push(this.buildNormalAttackSlot(394, y - 3, 62, isEn));
+      rootItems.push(this.buildNormalAttackSlot(cfg.atkX, cfg.atkY, cfg.atkSize, isEn));
 
       for (let i = 0; i < 5; i++) {
-        const sx = 462 + i * 60;
+        const sx = cfg.slotX + i * cfg.stride;
         const skillId = slots[i] ?? null;
-        rootItems.push(this.buildSkillSlot(sx, y, 56, i, `${i + 1}`, skillId, skillLevels, isEn, false));
+        rootItems.push(this.buildSkillSlot(sx, cfg.y, cfg.slotSize, i, `${i + 1}`, skillId, skillLevels, isEn, false));
       }
 
       const ultSkillId = slots[5] ?? 'skill.combat.xray_overdrive';
@@ -297,18 +331,20 @@ export class CombatHotbarView {
         ? true
         : profile.unlockedSkills.includes('skill.combat.xray_overdrive') || this.hudState.ultGauge >= 100;
       rootItems.push(
-        this.buildSkillSlot(762, y - 3, 62, 5, '6/R', ultHasSkill ? ultSkillId : null, skillLevels, isEn, true),
+        this.buildSkillSlot(
+          cfg.ultX,
+          cfg.ultY,
+          cfg.ultSize,
+          5,
+          '6/R',
+          ultHasSkill ? ultSkillId : null,
+          skillLevels,
+          isEn,
+          true,
+        ),
       );
 
-      rootItems.push(this.buildUtilitySlot(830, y, 56, isEn));
-    } else if (this.mode === 'dungeon' && isCoarse) {
-      // Mobile 844x390 non-overlapping 90x90 (~48.75 CSS px) skill buttons above Attack/Ult cluster
-      const sy = 428;
-      for (let i = 0; i < 5; i++) {
-        const sx = 660 + i * 98;
-        const skillId = slots[i] ?? null;
-        rootItems.push(this.buildSkillSlot(sx, sy, 90, i, `${i + 1}`, skillId, skillLevels, isEn, false));
-      }
+      rootItems.push(this.buildUtilitySlot(cfg.utilX, cfg.y, cfg.utilSize, isEn));
     } else {
       const slotSize = isCoarse ? 66 : 48;
       const stride = isCoarse ? 72 : 54;
@@ -422,7 +458,11 @@ export class CombatHotbarView {
     if (this.scene.textures.exists('combat-icons')) {
       c.add(this.scene.add.image(size / 2, size / 2 - 4, 'combat-icons', 'icon-basic-attack').setDisplaySize(26, 26));
     } else if (this.scene.textures.exists('ui-atlas')) {
-      c.add(this.scene.add.image(size / 2, size / 2 - 4, 'ui-atlas', 'icon-target').setDisplaySize(24, 24));
+      c.add(
+        this.scene.add
+          .image(size / 2, size / 2 - 4, 'ui-atlas', 'icon-target')
+          .setDisplaySize(size >= 70 ? 32 : 24, size >= 70 ? 32 : 24),
+      );
     } else {
       c.add(
         createThaiText(this.scene, size / 2, size / 2 - 4, '⚡', {
@@ -701,33 +741,36 @@ export class CombatHotbarView {
     const panel = createNineSlicePanel(this.scene, 0, 0, size, size, 'navy');
     c.add(panel);
 
+    const utilIconSz = size >= 70 ? 32 : 24;
     if (this.scene.textures.exists('combat-icons')) {
       c.add(
         this.scene.add
           .image(size / 2, size / 2 - 5, 'combat-icons', resolveConsumableIconFrame(itemId))
-          .setDisplaySize(24, 24)
+          .setDisplaySize(utilIconSz, utilIconSz)
           .setAlpha(count > 0 ? 1 : 0.4),
       );
     } else if (this.scene.textures.exists('ui-atlas')) {
       c.add(
         this.scene.add
           .image(size / 2, size / 2 - 5, 'ui-atlas', 'icon-bag')
-          .setDisplaySize(22, 22)
+          .setDisplaySize(utilIconSz - 2, utilIconSz - 2)
           .setAlpha(count > 0 ? 1 : 0.4),
       );
     }
 
-    c.add(createThaiText(this.scene, 4, 1, 'Q', { preset: 'badge', fontSize: '9px', color: '#8ef8c8' }));
+    const badgePx = size >= 70 ? '11px' : '9px';
+    const subPx = size >= 70 ? '10px' : '8px';
+    c.add(createThaiText(this.scene, 4, 1, 'Q', { preset: 'badge', fontSize: badgePx, color: '#8ef8c8' }));
     c.add(
       createThaiText(this.scene, 4, size - 2, isEn ? 'Item' : 'ฟื้นฟู', {
         preset: 'caption',
-        fontSize: '8px',
+        fontSize: subPx,
         color: '#dcebff',
       }).setOrigin(0, 1),
     );
     const countText = createThaiText(this.scene, size - 3, size - 2, `×${count}`, {
       preset: 'badge',
-      fontSize: '9px',
+      fontSize: badgePx,
       color: count > 0 ? '#ffd447' : '#ef4d65',
     }).setOrigin(1, 1);
     c.add(countText);
